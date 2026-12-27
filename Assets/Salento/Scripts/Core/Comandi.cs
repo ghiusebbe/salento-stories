@@ -136,6 +136,9 @@ namespace Salento.Core
                 for (int i = 0; i < s_tastiComuni.Length && !tastiera; i++) tastiera = Input.GetKey(s_tastiComuni[i]);
                 if (tastiera) return s_usaPad = false;
                 bool pad = PadInUso || Input.GetAxisRaw("Horizontal") != 0f || Input.GetAxisRaw("Vertical") != 0f;
+                // su certi telefoni un sensore risulta "joystick" con un asse fisso: lì si crede solo ai pulsanti del pad, se no i comandi
+                // a tocco sparirebbero appena si alzano le dita
+                if (Tocco.Attivo) pad = false;
                 // fino al 12: sui pad PS4 il 13 è il touchpad, che su certi modelli risulta sempre premuto
                 for (var k = KeyCode.JoystickButton0; k <= KeyCode.JoystickButton12 && !pad; k++) pad = Input.GetKey(k);
                 if (pad) s_usaPad = true;

@@ -315,7 +315,7 @@ namespace Salento.Missions
                 if ((InApe(me) || gara) && mm.ActiveMission == null && !appenaSmesso)
                 {
                     int record = InApe(me) ? mm.Save.jobBestApe : mm.Save.jobBestGara;
-                    if (Taxi != null && Taxi.SiPuo(me)) Hud.Invito(jobKey, "Corsa a tempo <color=#d6c4a0>(tieni premuto: tassista abusivo)</color>");
+                    if (Taxi != null && Taxi.SiPuo(me)) Hud.Invito(jobKey, "Corsa a tempo <color=#d6c4a0>(tieni premuto: tassista abusivo)</color>", true);
                     else Hud.Invito(jobKey, (InApe(me) ? "Consegne di pasticciotti" : "Corsa a tempo tra i paesi")
                         + (record > 0 ? $" <color=#d6c4a0>(record: {record}{(InApe(me) ? "" : " tappe")})</color>" : ""));
                 }

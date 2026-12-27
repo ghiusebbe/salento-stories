@@ -64,15 +64,15 @@ Sul PC si vedono con **Salento > Prova il livello Cellulare sul PC**: lì il mou
 | **Trascinare** sul resto dello schermo | Gira la visuale (quanto in fretta: *Opzioni > Dito*) |
 | **Pulsanti a destra, a piedi** | Spara o colpisci (tenuto) · salta · corri (resta acceso finché ti muovi) · mira (si accende e si spegne; solo con un'arma da fuoco) · accovacciati · sali, quando sei vicino a un mezzo |
 | **Pulsanti a destra, su un mezzo** | Gas · freno e retromarcia · scendi (in volo: paracadute) · freno a mano · clacson · spara dal finestrino con pistola o mitraglietta (tenuto: compare il mirino). Sul jet: il cannone |
-| **In alto, accanto al radar** | Pausa · telefono |
+| **In alto, accanto al radar** | Pausa (anche nelle scene) · telefono |
 | **Sotto il radar, su un mezzo** | Cambia visuale · radio: un tocco = stazione dopo, tenuto = ruota |
 | **Il radar** | Apre la mappa grande |
 | **Il disegno dell'arma**, in alto a destra | Un tocco = arma dopo. Tenuto = ruota: scorri il dito verso lo spicchio e alzalo, oppure alza il dito e tocca lo spicchio. *Annulla* in fondo, o un tocco fuori dalla ruota, la chiude |
-| **Le scritte con la manina** ("Sali su...", "Entra", "Inizia la missione", "Paga la sosta"...) | Si toccano. Dove il tasto andava tenuto premuto (comprare un parcheggio, il turno da tassista) si tiene il dito |
+| **Le scritte con la manina** ("Entra", "Inizia la missione", "Paga la sosta"...) | Si toccano. Dove il tasto andava tenuto premuto (comprare un parcheggio, il turno da tassista) si tiene il dito. Se una scritta finisce sotto il pollice della leva, lì vale un tocco breve: un dito che si sposta è la leva. Per salire su un mezzo c'è il pulsante *sali*, senza scritta |
 | **Nelle scene** | Il pulsante *avanti*, o un tocco sulla battuta, passa a quella dopo; "Salta la scena" si tocca. Le battute dette mentre giochi passano da sole |
 | **Quattro dita** | Fotogrammi al secondo e memoria, in alto a sinistra |
 
-Sul telefono non si vedono il tachimetro, il nome del paese e del mezzo e le righe dei tasti: lo spazio serve ai pollici. Con un pad Bluetooth collegato i pulsanti spariscono e vale la [tabella del pad](#gamepad).
+Sul telefono non si vedono il tachimetro, il nome del paese e del mezzo e le righe dei tasti: lo spazio serve ai pollici. Con un pad Bluetooth collegato i pulsanti spariscono al primo pulsante premuto sul pad, e vale la [tabella del pad](#gamepad).
 
 - **Menu, negozi, diario, pausa**: si toccano le voci. Gli elenchi lunghi si scorrono strisciando il dito; una voce si sceglie quando alzi il dito senza averlo mosso.
 - **Telefono di Uccio**: tocca icone e righe, striscia per scorrere gli elenchi; le due scritte in fondo sono *apri* e *indietro*. Per metterlo via: *indietro* dalla prima pagina, o di nuovo il pulsante del telefono.

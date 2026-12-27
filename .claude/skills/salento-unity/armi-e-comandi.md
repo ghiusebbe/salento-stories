@@ -43,7 +43,8 @@ finché in `Docs/Salento/DA_FARE.md` c'è scritto "mai provato", non dare per bu
 - **Un invito disegnato con `Hud.Invito` o `Hud.InvitoLuogo` si tocca da solo** (ci pensa `Hud`, con `Tocco.Zona`). Una riga di
   tasti disegnata a mano no: registrala con `Tocco.Zona(rettangolo, tasto)` mentre la disegni (solo in `Repaint`; vale dal fotogramma dopo).
 - **I menu a tutto schermo** (`PlayerController.UiOpen`, `Menu.*`) vanno già col dito: Unity dà a IMGUI il primo dito come mouse.
-  Quello che si tocca mentre si gioca no (il primo dito di solito è sulla leva): lì `Tocco.Zona`, `Tocco.Toccato`, `Tocco.Trascinato`, `Tocco.Pizzico`.
+  Quello che si tocca mentre si gioca no (il primo dito di solito è sulla leva): lì `Tocco.Zona`, `Tocco.Toccato`, `Tocco.Trascinato`. Lo zoom con due dita c'è solo sulla
+  mappa grande, che legge le dita da sé (`Missions/SalentoMinimap.Grande.cs`, `Gesti`).
   Un pannello che non è `UiOpen` e non vuole la leva o la visuale sotto di sé chiama `Tocco.Mio(rettangolo)`.
 - **Un comando nuovo che serve giocando** vuole il suo pulsante in `Tocco.Disponi` (posto in millimetri dal bordo, simbolo nuovo in
   `Tools/genera_tocco.py` e nell'elenco `Icona`, nello stesso ordine) oppure un invito toccabile. Poi aggiorna la bozza:

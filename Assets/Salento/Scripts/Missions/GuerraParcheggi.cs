@@ -430,7 +430,7 @@ namespace Salento.Missions
             var me = Ped.Instance;
             var mm = MissionManager.Instance;
             if (me == null || mm == null || !Hud.Adesso || PlayerController.UiOpen || PlayerController.CutsceneActive || mm.ActiveMission != null) return;
-            if (m_vicino && m_righe > 0) Hud.InvitoLuogo(m_qui.p.nome, Hud.Tufo, m_sotto, m_tasti, m_azioni, m_righe);
+            if (m_vicino && m_righe > 0) Hud.InvitoLuogo(m_qui.p.nome, Hud.Tufo, m_sotto, m_tasti, m_azioni, m_righe, m_qui.S.mio ? KeyCode.None : Usa);
             DisegnaGuaio(me);
         }
     }

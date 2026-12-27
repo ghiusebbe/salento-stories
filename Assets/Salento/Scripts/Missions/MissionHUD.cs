@@ -641,7 +641,8 @@ namespace Salento.Missions
             if (scritti != m_soldiScritti) { m_soldiScritti = scritti; m_soldiTesto = Hud.Euro(scritti); }
             float cifra = 46f * u * Mathf.Min(1f, larga / Mathf.Max(1f, Hud.LargaScritta(m_soldiTesto, 46f * u)));      // da milionari le cifre si stringono
             Hud.Scritta(m_soldiTesto, x1, piede, cifra, scritti < 0 ? Hud.Rosso : Hud.Tufo, 1f);
-            if (nuovi && intero) Hud.Scritta(m_guadagnoTesto, x1, piede + (stelle ? 98f : 44f) * u, 30f * u, Con(m_guadagno > 0 ? Hud.Verde : Hud.Rosso, Mathf.Clamp01((3f - da) / 0.5f)), 1f);
+            if (nuovi && intero && !(stelle && Tocco.Mostra))      // col tocco, da ricercati, lì ci sono le scritte delle stelle: basta la cifra che gira
+                Hud.Scritta(m_guadagnoTesto, x1, piede + (stelle ? 98f : 44f) * u, 30f * u, Con(m_guadagno > 0 ? Hud.Verde : Hud.Rosso, Mathf.Clamp01((3f - da) / 0.5f)), 1f);
         }
 
         DialogueLine m_rigaDi;
@@ -654,12 +655,21 @@ namespace Salento.Missions
             if (!Hud.Adesso) return;
             float u = Hud.U, t = u;      // t: quanto sono grandi le lettere
             float cx = W * 0.5f, larga = giu > 0f ? W * 0.66f : Hud.Preso(Hud.Posto.Telefono) ? W - 800f * u : Mathf.Max(W * 0.5f, W - 780f * u);      // in gioco stanno fra il radar e il quadrante, o il telefono
+            bool sopra = false;        // col tocco, quando fra leva e pulsanti non c'è posto: la battuta va sopra i pulsanti
             if (giu <= 0f && Tocco.Mostra && Tocco.LargoADestra > 0f)
             {
                 // col tocco in basso ci sono i pollici: le battute stanno fra la leva e i pulsanti. Larghe come sempre girerebbero attorno
                 // ai pulsanti uno dopo l'altro fino a metà schermo, e lì non c'è posto: una battuta lunga non si vedrebbe.
                 // Dove lo spazio è poco (schermi 16:9) le lettere tornano grandi come sul PC, se no la battuta diventa una colonna
                 float x1 = W - Tocco.LargoADestra - 14f * u, x0 = Mathf.Min(Screen.safeArea.xMin + 38f * Tocco.Mm, x1 - 300f * u);
+                // in auto col telefono in mano su uno schermo 16:9 gas e freno stanno più a sinistra e fra loro e la leva resta una colonna,
+                // sotto il pollice che sterza: se sopra i pulsanti c'è posto, la battuta va lì, larga
+                if (x1 - 300f * u < Screen.safeArea.xMin + 38f * Tocco.Mm && Tocco.Ingombro.y - 14f * u - H * 0.25f > 200f * u)
+                {
+                    sopra = true;
+                    x0 = Screen.safeArea.xMin + 38f * Tocco.Mm;
+                    x1 = (Hud.Preso(Hud.Posto.Telefono) ? W - 378f * u : W) - 14f * u;
+                }
                 cx = (x0 + x1) * 0.5f;
                 larga = Mathf.Min(larga, x1 - x0);
                 t *= Mathf.Clamp(larga / (560f * u), 0.8f, 1f);
@@ -678,9 +688,9 @@ namespace Salento.Missions
             }
             float it = string.IsNullOrEmpty(m_line.it) ? 0f : Hud.AltoParagrafo(m_line.it, larga, 28f * t, Hud.Mano.Corsivo) + 2f * u, alto = it + Hud.AltoParagrafo(m_rigaTesto, larga, 36f * t);
             float vera = Mathf.Min(larga, Mathf.Max(Hud.LargaRiga(m_rigaTesto, 36f * t), Hud.LargaRiga(m_line.it, 28f * t, Hud.Mano.Corsivo)));
-            var r = new Rect(cx - vera * 0.5f, H - 60f * u + giu - alto, vera, alto);
+            var r = new Rect(cx - vera * 0.5f, (sopra ? Tocco.Ingombro.y - 14f * u : H - 60f * u + giu) - alto, vera, alto);
             if (giu > 0f) Hud.Occupa(Hud.Posto.Sottotitoli, r);
-            else if (!Hud.Posa(Hud.Posto.Sottotitoli, ref r, -1, H * 0.4f)) return;
+            else if (!Hud.Posa(Hud.Posto.Sottotitoli, ref r, -1, H * (sopra ? 0.25f : 0.4f))) return;
             // col tocco, nelle scene, la battuta di una missione si salta toccandola, come con Invio. Non le altre scritte (radio, telefonate), e non
             // davanti a un menu: lì Invio sceglie. Mentre si gioca no: la battuta sta dove si posano i pollici, e un dito che voleva la leva o la
             // visuale la salterebbe senza averla letta (e resterebbe preso dalla battuta, senza sterzare né girare)

@@ -121,8 +121,8 @@ namespace Salento.Missions
             Zitto();
             m_nero = m_neroMeta = 0f;
             PlayerController.Seduto = false;
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
+            Cursor.lockState = Tocco.Attivo ? CursorLockMode.None : CursorLockMode.Locked;      // col tocco non c'è un mouse da catturare (nella prova sul PC è il dito)
+            Cursor.visible = Tocco.Attivo;
             FollowCamera.SwallowClick = Input.GetMouseButton(0);     // il clic di adesso non deve sparare
         }
 
@@ -137,7 +137,7 @@ namespace Salento.Missions
         protected void TieniMouse()
         {
             Cursor.lockState = CursorLockMode.Confined;                 // la freccia si vede solo quando serve a scegliere
-            Cursor.visible = m_puntatore && !Comandi.UsaPad;
+            Cursor.visible = (m_puntatore || Tocco.Attivo) && !Comandi.UsaPad;
         }
 
         // ------------------------------------------------------------------ le righe dei tasti

@@ -423,29 +423,31 @@ namespace Salento.Missions
 
         static float LargoInvito(KeyCode tasto, string testo, float corpo) => LargaTasto(Comandi.Nome(tasto), corpo * 1.15f) + corpo * 0.42f + LargaRiga(testo, corpo);
 
-        static void Invito(KeyCode tasto, string testo, float cx, float yc, float corpo, float largaZona = 0f)
+        static void Invito(KeyCode tasto, string testo, float cx, float yc, float corpo, float largaZona = 0f, bool tieni = false)
         {
             string nome = Comandi.Nome(tasto);
             float larga = LargoInvito(tasto, testo, corpo), x = cx - larga * 0.5f;
             // col tocco tutto l'invito è un pulsante. Più righe una sotto l'altra si toccano larghe uguali (largaZona): fra due zone
             // uguali che si accavallano Tocco dà il dito a quella col centro più vicino, e una riga corta non ne ruba a una lunga
             float lz = Mathf.Max(larga, largaZona);
-            Tocco.Zona(new Rect(cx - lz * 0.5f, yc - corpo * 0.75f, lz, corpo * 1.5f), tasto);
+            Tocco.Zona(new Rect(cx - lz * 0.5f, yc - corpo * 0.75f, lz, corpo * 1.5f), tasto, tieni);
             x += Tasto(nome, x, yc, corpo * 1.15f) + corpo * 0.42f;
             Riga(testo, x, yc + corpo * 0.36f, corpo, Color.white);
         }
 
         /// <summary>"[F] Sali su Fiet Pandora", in basso al centro: sopra i sottotitoli, se qualcuno parla.</summary>
-        public static void Invito(KeyCode tasto, string testo)
+        /// <param name="tieni">Il tasto va tenuto premuto (serve al tocco, vedi <see cref="Tocco.Zona"/>).</param>
+        public static void Invito(KeyCode tasto, string testo, bool tieni = false)
         {
             if (!Adesso || PlayerController.TelefonoAperto) return;      // col telefono in mano la croce del pad sceglie lì
-            Tocco.Invitato(tasto);      // anche se poi l'invito non trova posto: col tocco "sali" ha il suo pulsante
+            Tocco.Invitato(tasto);      // col tocco "sali" ha il suo pulsante sotto il pollice destro...
+            if (Tocco.Mostra && tasto == KeyCode.F) return;     // ...e la scritta non si disegna: toglierebbe il posto all'invito di un luogo lì accanto
             float u = U, corpo = 33f * u, larga = LargoInvito(tasto, testo, corpo), alto = 48f * u;
             float y = Screen.height - 190f * u - alto;
             float troppo = larga / Mathf.Min(Screen.width - 780f * u, LargoLibero(y, alto));        // fra il radar e il quadrante
             if (troppo > 1f) { corpo /= troppo; larga /= troppo; }
             var r = new Rect(Mezzo(larga, y, alto) - larga * 0.5f, y, larga, alto);
-            if (Posa(Posto.Salire, ref r, -1, Screen.height * 0.3f)) Invito(tasto, testo, r.center.x, r.center.y - 2f * u, corpo);
+            if (Posa(Posto.Salire, ref r, -1, Screen.height * 0.3f)) Invito(tasto, testo, r.center.x, r.center.y - 2f * u, corpo, 0f, tieni);
         }
 
         static readonly KeyCode[] s_unTasto = new KeyCode[1];
@@ -460,7 +462,8 @@ namespace Salento.Missions
         }
 
         /// <summary>Lo stesso, quando si può fare più di una cosa: una riga per tasto.</summary>
-        public static void InvitoLuogo(string titolo, Color colore, string sotto, KeyCode[] tasti, string[] azioni, int quante)
+        /// <param name="tieni">Il tasto che, in una delle righe, va tenuto premuto (serve al tocco).</param>
+        public static void InvitoLuogo(string titolo, Color colore, string sotto, KeyCode[] tasti, string[] azioni, int quante, KeyCode tieni = KeyCode.None)
         {
             if (!Adesso || PlayerController.TelefonoAperto) return;
             float u = U, posto = 700f * u, cx = Screen.width * 0.5f;
@@ -473,7 +476,8 @@ namespace Salento.Missions
             if (!Posa(Posto.Luogo, ref r, -1, Screen.height * 0.3f)) return;
             Riga(titolo, cx, r.y + 44f * u, corpo, colore, 0.5f, Mano.Penna);
             Paragrafo(sotto, cx, r.y + 56f * u, posto, 27f * u, Color.white, true);
-            for (int i = 0; i < quante; i++) Invito(tasti[i], azioni[i], cx, r.y + 60f * u + hs + (24f + 48f * i) * u, 30f * u, larga);
+            // più righe si toccano larghe uguali; una riga sola larga quanto la sua scritta, per non allargarsi sopra la leva
+            for (int i = 0; i < quante; i++) Invito(tasti[i], azioni[i], cx, r.y + 60f * u + hs + (24f + 48f * i) * u, 30f * u, quante > 1 ? larga : 0f, tieni != KeyCode.None && tasti[i] == tieni);
         }
 
         /// <summary>Una riga in alto, sotto l'obiettivo: avvisi del lavoro, del jet. Falso se per ora non c'è posto.</summary>
@@ -559,8 +563,11 @@ namespace Salento.Missions
         {
             if (!Adesso || string.IsNullOrEmpty(titolo)) return true;
             if (chi == Posto.Titolo && Preso(Posto.Cartello)) return false;         // un titolo alla volta: prima "Arrestato", poi "Missione fallita"
-            float u = U, W = Screen.width, cx = W * 0.5f, posto = LargoInMezzo - (Preso(Posto.Stelle) ? 60f * U : 0f);
-            posto = Mathf.Min(posto, LargoLibero(Screen.height * 0.37f, Screen.height * 0.2f));
+            // col tocco il titolo resta alto come sul PC (lo schermo ha le stesse righe, ma in più ci sono i pulsanti) e non più largo
+            // del posto fra i due blocchi in alto: così sta in mezzo senza toccare nessun pulsante, e non aspetta un posto che non arriva
+            float u = Tocco.Attivo ? Mathf.Min(U, Mathf.Clamp(Screen.height / 1080f, 0.5f, 2.4f)) : U;
+            float W = Screen.width, cx = W * 0.5f, posto = LargoInMezzo - (Preso(Posto.Stelle) ? 60f * U : 0f);
+            if (Tocco.Mostra && Preso(Posto.Stato)) posto = Mathf.Min(posto, Fino(Posto.Stato));
             bool frase = titolo.Length > 34, premio = !string.IsNullOrEmpty(sotto) && sotto[0] == '+' && sotto.Length < 12;      // una frase intera si legge meglio nel carattere dei sottotitoli
             float cap = 96f * u, penna = 58f * u, hSopra = 0f, hTitolo, larga, sub = Mathf.Min(posto, W * 0.6f);
             if (frase) { larga = Mathf.Min(posto, W * 0.62f); hTitolo = AltoParagrafo(titolo, larga, 46f * u); }
@@ -576,10 +583,15 @@ namespace Salento.Missions
                 }
                 hTitolo = cap * 1.4f;             // sopra ci stanno gli accenti, sotto la coda della Q
             }
-            float hSotto = string.IsNullOrEmpty(sotto) ? 0f : premio ? 66f * u : AltoParagrafo(sotto, sub, 34f * u) + 6f * u;
-            if (hSotto > 0f && !premio) larga = Mathf.Max(larga, Mathf.Min(sub, LargaRiga(sotto, 34f * u)));
+            float cs = 34f * u;      // la riga sotto: col tocco il titolo è più stretto, e una riga che va a capo per poco si stringe invece di salire sul mirino
+            if (Tocco.Mostra && !premio && !string.IsNullOrEmpty(sotto))
+            {
+                float l = LargaRiga(sotto, cs);
+                if (l > sub && l * 0.8f <= sub * 0.96f) cs *= sub * 0.96f / l;
+            }
+            float hSotto = string.IsNullOrEmpty(sotto) ? 0f : premio ? 66f * u : AltoParagrafo(sotto, sub, cs) + 6f * u;
+            if (hSotto > 0f && !premio) larga = Mathf.Max(larga, Mathf.Min(sub, LargaRiga(sotto, cs)));
 
-            cx = Mezzo(larga, Screen.height * 0.37f - cap * 1.2f - hSopra, hSopra + hTitolo + hSotto);
             var r = new Rect(cx - larga * 0.5f, Screen.height * 0.37f - cap * 1.2f - hSopra, larga, hSopra + hTitolo + hSotto);
             if (!Posa(chi, ref r, 1, 0f, Screen.height * 0.82f)) return false;
             Color Con(Color c) { c.a *= alfa; return c; }
@@ -595,7 +607,7 @@ namespace Salento.Missions
             if (frase) Paragrafo(titolo, cx, y, Mathf.Min(posto, W * 0.62f), 46f * u, Con(colore));
             else Scritta(titolo, cx, y - cap * 0.2f, cap, Con(colore), 0.5f);
             if (premio) Scritta(sotto, cx, y + 54f * u, 48f * u, Con(Verde), 0.5f);
-            else if (hSotto > 0f) Paragrafo(sotto, cx, y + 2f * u, sub, 34f * u, Con(sotto[0] == '+' ? Verde : Color.white), true);
+            else if (hSotto > 0f) Paragrafo(sotto, cx, y + 2f * u, sub, cs, Con(sotto[0] == '+' ? Verde : Color.white), true);
             return true;
         }
 

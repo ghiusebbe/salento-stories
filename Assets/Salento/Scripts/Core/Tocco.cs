@@ -10,11 +10,11 @@ namespace Salento.Core
     ///
     /// Il resto del gioco non sa niente del tocco: chiede a <see cref="Comandi"/> come sempre. Un pulsante sullo schermo
     /// "preme" un tasto (F, Spazio...) e Comandi lo vede come quello vero; leva, gas, sparo e mira hanno la loro voce qui.
-    /// Chi disegna un invito con un tasto ("F Sali su...") lo dichiara con <see cref="Zona"/> e l'invito si può toccare.
+    /// Chi disegna un invito con un tasto ("E Entra") lo dichiara con <see cref="Zona"/> e l'invito si può toccare.
     ///
     /// Più dita insieme: Unity dà ai menu (IMGUI, Input.mousePosition) solo il primo dito, quindi tutto quello che si
     /// tocca mentre si gioca passa da qui. Nei menu a tutto schermo si usa un dito solo e vale il clic di sempre.
-    /// Le misure sono in millimetri veri (da Screen.dpi), non in parti dello schermo: un pollice è grande uguale su tutti i telefoni.
+    /// Le misure sono in millimetri veri (da Screen.dpi), non in parti dello schermo; sui telefoni piccoli c'è un tetto (vedi <see cref="Mm"/>).
     /// Sul PC, con "Prova il livello Cellulare", il dito è il mouse: serve a guardare la disposizione, non a giocarci bene.
     /// </summary>
     [DefaultExecutionOrder(-900)]      // prima di chi legge i comandi in Update
@@ -34,7 +34,7 @@ namespace Salento.Core
         const int Colonne = 8, Righe = 3;
 
         enum Cosa { Tasto, Fuoco, Mira, Corri, Gas, Freno }
-        enum Ruolo { Libera, Pulsante, Zona, Leva, Visuale, Menu }
+        enum Ruolo { Libera, Pulsante, Zona, Attesa, Leva, Visuale, Menu }
         enum Modo { Fermo, Piedi, Auto, Barca, Jet, Scena }
 
         struct Pulsante
@@ -45,10 +45,10 @@ namespace Salento.Core
         class Presa
         {
             public int dito; public Ruolo ruolo; public int pulsante; public KeyCode tasto; public Cosa cosa;
-            public Vector2 inizio, qui, passo; public int visto, nato;
+            public Vector2 inizio, qui, passo; public int visto, nato; public float quando; public bool tieni;
         }
 
-        struct Invito { public Rect r; public KeyCode tasto; }
+        struct Invito { public Rect r; public KeyCode tasto; public bool tieni; }
 
         static readonly List<Pulsante> s_pulsanti = new List<Pulsante>(16);
         static readonly Presa[] s_prese = { new Presa(), new Presa(), new Presa(), new Presa(), new Presa(), new Presa() };
@@ -60,6 +60,7 @@ namespace Salento.Core
         static bool s_fuoco, s_mira, s_corri, s_mezzo;
         static int s_invitoSali = -10;      // il fotogramma dell'ultimo invito a salire
         static bool s_cambiati;             // i pulsanti di questo fotogramma non sono quelli di prima
+        static float s_fineScena = -10f;    // quando è finita l'ultima scena (tempo vero)
         static Rect s_destra;
 
         // ------------------------------------------------------------------ quello che legge Comandi
@@ -99,11 +100,12 @@ namespace Salento.Core
         /// che ci si posa preme quel tasto. Da chiamare ogni volta che lo si disegna, nel passaggio di Repaint.
         /// Solo per quello che un clic non fa già: se no l'azione parte due volte.
         /// </summary>
-        public static void Zona(Rect r, KeyCode tasto)
+        /// <param name="tieni">L'invito va tenuto premuto ("tieni premuto: compralo"): un dito fermo lo preme anche dove nasce la leva.</param>
+        public static void Zona(Rect r, KeyCode tasto, bool tieni = false)
         {
             if (!Attivo || tasto == KeyCode.None || Event.current == null || Event.current.type != EventType.Repaint) return;
             float aria = 2f * Mm;           // un invito è una riga di testo: attorno si prende un po' di più
-            s_zone.Add(new Invito { r = new Rect(r.x - aria, r.y - aria, r.width + 2f * aria, r.height + 2f * aria), tasto = tasto });
+            s_zone.Add(new Invito { r = new Rect(r.x - aria, r.y - aria, r.width + 2f * aria, r.height + 2f * aria), tasto = tasto, tieni = tieni });
         }
 
         /// <summary>
@@ -152,8 +154,9 @@ namespace Salento.Core
             {
                 float alto = Screen.height / 68f;
                 if (!Application.isMobilePlatform || Screen.dpi < 50f) return alto;
-                // su un telefono piccolo i pulsanti non devono mangiarsi lo schermo
-                return Mathf.Min(Screen.dpi / 25.4f, Screen.height / 55f);
+                // millimetri veri sugli schermi grandi; su un telefono più piccolo di 6,5 pollici (o che dice una densità più alta della vera)
+                // i pulsanti si fermano alla misura della prova sul PC: più grandi salirebbero dentro il blocco in alto a destra
+                return Mathf.Min(Screen.dpi / 25.4f, alto);
             }
         }
 
@@ -199,6 +202,14 @@ namespace Salento.Core
             for (int i = 0; i < s_prese.Length; i++)
             {
                 var p = s_prese[i];
+                if (p.ruolo == Ruolo.Attesa && p.tieni && Time.unscaledTime - p.quando >= ToccoBreve)
+                {
+                    // un invito da tenere premuto, sopra la leva: il dito rimasto fermo mezzo secondo lo preme adesso e lo tiene.
+                    // L'invito dev'essere ancora lì: se è sparito il dito non preme niente
+                    bool cè = false;
+                    for (int k = 0; k < s_zoneOra.Count && !cè; k++) cè = s_zoneOra[k].tieni && s_zoneOra[k].tasto == p.tasto && s_zoneOra[k].r.Contains(p.inizio);
+                    if (cè) { p.ruolo = Ruolo.Zona; s_premuti.Add(p.tasto); }
+                }
                 if (p.ruolo == Ruolo.Zona) Tieni(p.tasto);
                 else if (p.ruolo == Ruolo.Leva) leva = true;
                 else if (p.ruolo == Ruolo.Pulsante && p.pulsante < s_pulsanti.Count)
@@ -216,6 +227,12 @@ namespace Salento.Core
             if (s_leva.sqrMagnitude > 0.01f) s_levaFerma = Time.unscaledTime;
             else if (Time.unscaledTime - s_levaFerma > 0.6f) s_corri = false;
             if (s_modo != Modo.Piedi) { s_mira = false; s_corri = false; }
+            else if (s_mira)
+            {
+                // il pulsante della mira c'è solo con un'arma da fuoco e fuori dall'acqua: senza pulsante la mira non resta accesa
+                var io = Ped.Instance;
+                if (io == null || io.IsSwimming || !Weapons.IsFirearm(io.Weapon)) s_mira = false;
+            }
             if (s_corri) Tieni(KeyCode.LeftShift);
         }
 
@@ -284,8 +301,8 @@ namespace Salento.Core
             var io = Ped.Instance;
             Modo modo;
             if (io == null || io.IsDead || PlayerController.Seduto || SalentoGame.InArresto) modo = Modo.Fermo;
+            else if (PlayerController.UiOpen) modo = Modo.Fermo;          // anche la pausa aperta in mezzo a una scena: niente pulsanti sopra il menu
             else if (PlayerController.CutsceneActive) modo = Modo.Scena;
-            else if (PlayerController.UiOpen) modo = Modo.Fermo;
             else if (io.IsInPlane) modo = Modo.Jet;
             else if (io.IsInBoat) modo = Modo.Barca;
             else if (io.IsInVehicle) modo = Modo.Auto;
@@ -300,7 +317,19 @@ namespace Salento.Core
             if (firma != s_firma || modo != s_modo)
             {
                 s_cambiati = true;
-                if (modo != s_modo) { s_leva = Vector2.zero; for (int i = 0; i < s_prese.Length; i++) if (s_prese[i].ruolo == Ruolo.Leva || s_prese[i].ruolo == Ruolo.Visuale) s_prese[i].ruolo = Ruolo.Menu; }
+                if (modo != s_modo)
+                {
+                    if (s_modo == Modo.Scena) s_fineScena = Time.unscaledTime;
+                    s_leva = Vector2.zero;
+                    bool via = modo == Modo.Fermo || modo == Modo.Scena;      // menu o scena: le dita di prima non comandano più
+                    for (int i = 0; i < s_prese.Length; i++)
+                    {
+                        var p = s_prese[i];
+                        // fra piedi e mezzi la leva resta al suo dito e riparte da ferma: salendo in auto col pollice giù si sterza subito
+                        if (p.ruolo == Ruolo.Leva) { if (via) p.ruolo = Ruolo.Menu; else p.inizio = p.qui; }
+                        else if ((p.ruolo == Ruolo.Visuale || p.ruolo == Ruolo.Attesa) && via) p.ruolo = Ruolo.Menu;
+                    }
+                }
             }
             s_firma = firma;
             s_modo = modo;
@@ -346,12 +375,12 @@ namespace Salento.Core
             }
             int n = s_pulsanti.Count;
             s_destra = Attorno(0, n);
-            if (modo == Modo.Scena) return;
 
-            // --- in alto, accanto al radar: pausa e telefono
+            // --- in alto, accanto al radar: pausa e telefono. La pausa anche nelle scene: ha una pagina fatta apposta
             Radar(out Vector2 c, out float lato);
             float d = 9f, passo = (d + 1.5f) * Mm, x = c.x + lato * 0.5f + 1f * Mm + d * 0.5f * Mm, y = Cima + (1.5f + d * 0.5f) * Mm;
             Metti(new Vector2(x, y), d, Icona.Pausa, Cosa.Tasto, KeyCode.Pause);
+            if (modo == Modo.Scena) return;
             if (modo != Modo.Jet) Metti(new Vector2(x + passo, y), d, Icona.Telefono, Cosa.Tasto, KeyCode.T, PlayerController.TelefonoAperto);
 
             // --- sotto il radar, sul bordo: radio e visuale, solo su un mezzo
@@ -382,7 +411,7 @@ namespace Salento.Core
                     var t = Input.GetTouch(i);
                     var qui = new Vector2(t.position.x, Screen.height - t.position.y);
                     if (t.phase == TouchPhase.Began) Posa(t.fingerId, qui);
-                    else if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) { var p = Di(t.fingerId); if (p != null) p.ruolo = Ruolo.Libera; }
+                    else if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) Alza(Di(t.fingerId), t.phase == TouchPhase.Ended);
                     else Muovi(t.fingerId, qui);
                 }
             }
@@ -392,9 +421,30 @@ namespace Salento.Core
                 var qui = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
                 if (Input.GetMouseButtonDown(0)) Posa(0, qui);
                 else if (Input.GetMouseButton(0)) Muovi(0, qui);
+                else Alza(Di(0), true);
             }
             // un dito sparito senza dirlo (la finestra ha perso il fuoco) non resta giù per sempre
             for (int i = 0; i < s_prese.Length; i++) if (s_prese[i].ruolo != Ruolo.Libera && s_prese[i].visto != Time.frameCount) s_prese[i].ruolo = Ruolo.Libera;
+        }
+
+        /// <summary>Il dito si è alzato. Uno che aspettava su un invito sopra la leva (<see cref="Ruolo.Attesa"/>) lo preme adesso,
+        /// se è stato un tocco breve; un tocco annullato dal telefono (palmo, gesto di sistema) non preme niente.</summary>
+        static void Alza(Presa p, bool davvero)
+        {
+            if (p == null) return;
+            if (davvero && p.ruolo == Ruolo.Attesa && Time.unscaledTime - p.quando < ToccoBreve) s_premuti.Add(p.tasto);
+            p.ruolo = Ruolo.Libera;
+        }
+
+        const float ToccoBreve = 0.5f;      // secondi: oltre, un dito fermo su un invito sopra la leva non lo preme
+        const float FermoMm = 2.5f;         // di quanto si sposta un dito prima di valere come leva e non come tocco
+
+        /// <summary>Lì un dito che si posa fa nascere la leva (se non c'è già).</summary>
+        static bool DoveNasceLaLeva(Vector2 qui)
+        {
+            if (s_modo == Modo.Fermo || s_modo == Modo.Scena) return false;
+            for (int i = 0; i < s_prese.Length; i++) if (s_prese[i].ruolo == Ruolo.Leva || s_prese[i].ruolo == Ruolo.Attesa) return false;
+            return qui.x < Screen.width * 0.42f && qui.y > Screen.height * 0.32f;
         }
 
         static void Posa(int dito, Vector2 qui)
@@ -402,7 +452,7 @@ namespace Salento.Core
             Presa p = Di(dito);
             for (int i = 0; i < s_prese.Length && p == null; i++) if (s_prese[i].ruolo == Ruolo.Libera) p = s_prese[i];
             if (p == null) return;
-            p.dito = dito; p.inizio = p.qui = qui; p.passo = Vector2.zero; p.visto = p.nato = Time.frameCount; p.ruolo = Ruolo.Menu;
+            p.dito = dito; p.inizio = p.qui = qui; p.passo = Vector2.zero; p.visto = p.nato = Time.frameCount; p.quando = Time.unscaledTime; p.ruolo = Ruolo.Menu;
 
             // 1. un pulsante: vale anche un po' fuori dal bordo, e fra due vicini vince il centro più vicino
             int scelto = -1;
@@ -414,8 +464,11 @@ namespace Salento.Core
             }
             if (scelto >= 0)
             {
-                p.ruolo = Ruolo.Pulsante; p.pulsante = scelto;
                 var b = s_pulsanti[scelto];
+                // "avanti" delle scene sta dove poi stanno sparo e gas: chi tocca a raffica per saltare le battute non deve sparare
+                // a chi stava parlando appena la scena finisce. Per un attimo quel tocco non preme niente
+                if ((b.cosa == Cosa.Fuoco || b.cosa == Cosa.Gas) && Time.unscaledTime - s_fineScena < 0.4f) return;
+                p.ruolo = Ruolo.Pulsante; p.pulsante = scelto;
                 p.cosa = b.cosa; p.tasto = b.tasto;
                 if (b.cosa == Cosa.Tasto) s_premuti.Add(b.tasto);
                 else if (b.cosa == Cosa.Mira) s_mira = !s_mira;
@@ -439,7 +492,12 @@ namespace Salento.Core
             if (mia > zona) return;        // un pezzo che si tocca da sé (Mio), disegnato sopra: resta Ruolo.Menu
             if (zona >= 0)
             {
-                p.ruolo = Ruolo.Zona; p.tasto = s_zoneOra[zona].tasto;
+                p.tasto = s_zoneOra[zona].tasto; p.tieni = s_zoneOra[zona].tieni;
+                // Un invito può finire dove il pollice sinistro si posa per camminare o sterzare (schermi 16:9: non c'è altro posto).
+                // Lì il dito non preme subito: se si sposta è la leva, se si alza senza essersi mosso è un tocco sull'invito.
+                // Gli inviti da tenere premuti (tieni) li preme anche un dito rimasto fermo mezzo secondo: ci pensa Update
+                if (DoveNasceLaLeva(qui)) { p.ruolo = Ruolo.Attesa; return; }
+                p.ruolo = Ruolo.Zona;
                 s_premuti.Add(p.tasto);
                 return;
             }
@@ -468,6 +526,7 @@ namespace Salento.Core
             if (p == null) return;
             Vector2 prima = p.qui;
             p.qui = qui; p.passo = qui - prima; p.visto = Time.frameCount;
+            if (p.ruolo == Ruolo.Attesa && (qui - p.inizio).magnitude > FermoMm * Mm) { p.ruolo = Ruolo.Leva; s_leva = Vector2.zero; }
             if (p.ruolo == Ruolo.Leva)
             {
                 float corsa = LevaMm * Mm;

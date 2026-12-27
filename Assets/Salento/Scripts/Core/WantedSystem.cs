@@ -577,15 +577,17 @@ namespace Salento.Core
             // come seminarli, detto chiaro
             string come = ZonaMilitare.Allarme ? "Esci dalla base: oltre la rete non ti inseguono"
                 : Camuffato ? "Auto cambiata: ti riconoscono solo da vicino" : "Sparisci dalla vista, cambia auto o riverniciala";
-            float larga = Mathf.Max(Hud.LargaRiga(avviso, 24f * u), Hud.LargaRiga(come, 21f * u), 250f * u);
-            if (!Hud.Occupa(Hud.Posto.Stelle, new Rect(x1 - larga, HudTop + 10f * u, larga, 170f * u))) return;
+            // coi comandi a tocco le due righe salgono subito sotto le stelle e la seconda si stringe: più giù c'è il pulsante della mira o del freno a mano
+            bool tocco = Tocco.Mostra;
+            float larga = Mathf.Max(Hud.LargaRiga(avviso, 24f * u), tocco ? Mathf.Min(Hud.LargaRiga(come, 21f * u), 300f * u) : Hud.LargaRiga(come, 21f * u), 250f * u);
+            if (!Hud.Occupa(Hud.Posto.Stelle, new Rect(x1 - larga, HudTop + 10f * u, larga, (tocco ? 110f : 170f) * u))) return;
 
             // stelle: d'oro quando ti vedono, azzurre e lampeggianti mentre li stai seminando
             var accesa = !IsEscaping ? Hud.Tufo : Mathf.FloorToInt(Time.time * 4f) % 2 == 0 ? Hud.Azzurro : new Color(0.3f, 0.4f, 0.56f);
             for (int i = 0; i < 5; i++)
                 Hud.Scritta("★", x1 - (4 - i) * 50f * u, HudTop + 58f * u, 45f * u, i < Stars ? accesa : Hud.Spento, 1f);
-            Hud.Riga(avviso, x1, HudTop + 144f * u, 24f * u, IsEscaping ? Hud.Azzurro : new Color(1f, 0.59f, 0.51f), 1f);
-            Hud.Riga(come, x1, HudTop + 172f * u, 21f * u, Hud.Panna, 1f);
+            Hud.Riga(avviso, x1, HudTop + (tocco ? 86f : 144f) * u, 24f * u, IsEscaping ? Hud.Azzurro : new Color(1f, 0.59f, 0.51f), 1f);
+            Hud.Riga(come, x1, HudTop + (tocco ? 110f : 172f) * u, tocco ? 21f * u * Mathf.Min(1f, 300f * u / Mathf.Max(1f, Hud.LargaRiga(come, 21f * u))) : 21f * u, Hud.Panna, 1f);
         }
     }
 

@@ -91,11 +91,6 @@ def pannello(titolo, foto, modo):
         pulsante(im, 'Mira', *da_destra(14, 39), 12, scritta='mira')
         pulsante(im, 'Giu', *da_destra(51, 11), 10, scritta='giù')
         pulsante(im, 'Sali', *da_destra(50, 26), 11, scritta='sali')
-        # invito toccabile
-        f = font(41); t = 'Sali su Alfa Remo Giulietto'; w = d.textlength(t, font=f)
-        x0 = W / 2 - (w + 70) / 2; yy = H - 190 * U - 30
-        casella(im, 'Disco', x0 + 26, yy, 56, (13, 10, 8, 140)); casella(im, 'Anello', x0 + 26, yy, 56, (255, 245, 224, 204)); casella(im, 'Tocca', x0 + 26, yy, 56, (255, 247, 230, 255))
-        d.text((x0 + 70, yy - 26), t, font=f, fill=(255, 255, 255, 255), stroke_width=4, stroke_fill=(20, 14, 10, 255))
     else:
         pulsante(im, 'Gas', *da_destra(17, 19), 15, scritta='gas')
         pulsante(im, 'Freno', *da_destra(37, 13), 13, scritta='freno / retro')
