@@ -12,7 +12,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Mappa del Salento
 
 - Generata a runtime da `world.json`.
-- **Costa** vera da OpenStreetMap: circa 2.000 punti, allineata ai paesi di mare.
+- **Costa** vera da OpenStreetMap: circa 2.400 punti, allineata ai paesi di mare.
 - **Dove finisce la mappa** (sulla terra: a nord sopra Casalabate, a ovest oltre Torre Colimena) non ci sono montagne finte: la campagna continua, ma corrono uno dopo l'altro campi fotovoltaici recintati, muri a secco alti, muri di masseria e canali con le canne. La litoranea, poco sopra Casalabate, si ferma a un cantiere che non finisce mai; le due linee del treno per Brindisi e Manduria si vedono proseguire oltre la recinzione, ma lì c'è un tronchino. Chi passa lo stesso si ritrova sulla strada più vicina; in mare aperto la barca vira da sola.
 - **32 paesi**: Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto, Aradeo, Tuglie, Salice Salentino, Squinzano, San Pancrazio... con le marine di Frigole, San Foca, Santa Maria al Bagno e Santa Caterina, e Torre Colimena in fondo a nord-ovest.
 - **Superstrade** a doppia carreggiata (SS101 Lecce–Gallipoli, SS16 Lecce–Maglie–Otranto, SS274 Gallipoli–Leuca) con guard-rail, svincoli, cavalcavia e cartelli come quelli veri.
@@ -39,7 +39,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Paesi reali
 
 - Tutti i 32 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap.
-- Sagome degli edifici dal DBT Puglia e altezza vera casa per casa dalla Carta Tecnica Regionale (36.000 corpi di fabbrica misurati).
+- Sagome degli edifici dal DBT Puglia e altezza vera casa per casa dalla Carta Tecnica Regionale (41.000 corpi di fabbrica misurati).
 - Isolati veri tutti al loro posto, anche al bordo del paese.
 - Larghezza vera delle vie, marciapiedi rialzati con cordolo, alberi, arredi, aree verdi e muri di cinta in tufo al loro posto.
 - Squinzano, a nord di Lecce, è l'ultima fermata prima di Brindisi: la stazione col suo piazzale, il centro storico attorno a Piazza San Nicola, il viale largo di Piazza Vittoria e, oltre i binari, il Santuario dell'Annunziata. Via Diaz passa sotto la ferrovia, come nella realtà.
@@ -136,8 +136,11 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   della scogliera. Dalla finestra si vede il mare.
   Lungo la stessa sterrata, sul pianoro, c'è la **Torre dell'Orte**: un fortino quadrato, largo e basso, coi cespugli che pendono dai muri, la stalla addossata e il vecchio recinto.
 - Più a sud, fra Punta Palascia e Porto Badisco, una sterrata lascia la litoranea e finisce a pochi passi dalla **Torre Sant'Emiliano**: tonda, di pietra, squarciata in alto e scavata alla base, sul ciglio della rupe.
+- Sul ciglio della Serra, sopra la litoranea fra Castro e Tricase Porto, una sterrata e un sentiero arrivano alla **Torre del Sasso**: quadrata, mezza crollata, con la finestrella ad arco da cui si vede il cielo. Sul mucchio di pietre si sale a piedi.
+- Sotto la litoranea ionica, a ponente di Leuca, una sterrata a tornante scende fino a **Torre Vado**: tonda, intonacata, con le finestre ad arco e i merli, dentro un cortile col muro merlato e i fichi d'India.
+- Nella marina di Ugento una via si stacca dalla litoranea e passa accanto a **Torre Mozza**: tonda, consumata dal mare, con la cima rotta e l'edera addosso, in mezzo a un giardinetto col vialetto rosso.
 - A sud di Gallipoli, sulla sterrata di Punta Pizzo, c'è la **Torre del Pizzo**: tonda, bianca di calce e tutta scrostata, con la scala che le gira attorno e si può salire fino alla porta verde.
-- Fra Taviano e Racale una stradina sale a **Castelforte**, il castello abbandonato sulla collina: torre merlata, logge sulla pianura, scala di pietra e giardino selvatico. Si gira tutto attorno, dentro non si entra.
+- Fra Taviano e Racale una stradina sale a **Castelforte**, il castello abbandonato sulla collina: torre merlata, logge sulla pianura, scala di pietra e giardino selvatico. Poco più in là, nel cortile, spunta la **guglia gotica**: sottile, alta quasi 30 metri, con la loggetta, le garitte appese e le maioliche in cima. Si gira tutto attorno, dentro non si entra.
 - A sud di Otranto, da una sterrata della strada di Punta Palascia, si arriva alla **Cava di bauxite**: terra rossa scavata dalla pioggia e in fondo il laghetto verde fra le canne. Si scende dai viottoli e ci si nuota.
 - Fra Cutrofiano e Melpignano c'è la **Cava di pietra** delle missioni: gradoni di tufo segato su cui si sale a piedi, tre gallerie, la vecchia gru e i fusti che non dovrebbero esserci. Si entra dal cancello o dal passaggio laterale.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
@@ -177,18 +180,18 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Semafori
 
-- 65 incroci e attraversamenti con il semaforo in 15 paesi, nei punti veri (OpenStreetMap, controllati sulle foto aeree): verde a turno fra le due strade, giallo, linea d'arresto.
+- 70 incroci e attraversamenti con il semaforo in 16 paesi, nei punti veri (OpenStreetMap, controllati sulle foto aeree): verde a turno fra le due strade, giallo, linea d'arresto.
 - Le auto si fermano al rosso e fanno la coda.
 
 ### Locali
 
-- ~2.800 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
+- ~2.900 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
 - Bar, pizzerie, ristoranti, pub, gelaterie e panifici ci sono in tutti i paesi: 28 a Galatone, 138 a Nardò, 77 a Casarano. Anche gli altri negozi (alimentari, macellerie, tabacchi, parrucchieri, abbigliamento, ferramenta...): Tuglie ne ha 45 in tutto, Aradeo 82, Copertino 109. I nomi sono storpiati uno per uno (Dolce Vita → La Vita Amara, La Fenice → La Pernice).
 - A Galatina hanno un'insegna tutta loro 71 negozi, quasi tutte a forma di qualcosa: la matita della cartoleria, la tartaruga-valigia della pelletteria, la balla di paglia con l'ago, il sipario del teatro, le lettere infilate nello spiedo della rosticceria. Dieci sporgono dal muro.
-- Negli altri paesi hanno un'insegna tutta loro 392 locali, catene comprese: quelli vicini ai punti delle missioni a Lecce, Gallipoli, Otranto, Maglie e Nardò, e almeno due in ogni altro paese.
+- Negli altri paesi hanno un'insegna tutta loro 398 locali, catene comprese: quelli vicini ai punti delle missioni a Lecce, Gallipoli, Otranto, Maglie e Nardò, e almeno due in ogni altro paese.
 - Quasi nessuna è una targa: sono oggetti e scene con la battuta del nome. Un pesce spada di tre metri, la lisca con la corona di Pesce Fresco da Amletu, il bucato steso di Positano, le palle di Natale di Natare, un gozzo pieno di gelati, una scarpa, un pasticciotto, il cannocchiale di Lungimirante, il castello di Maniero, la bocca del forno col fuoco acceso, il filobus del Caffè Cittadino, l'hamburger nero di Buio Burger, la treccia de Le Bionde, il bolide con la caffettiera al volante, il bassotto lungo tre metri di Bau & Miao, il toro con la maschera da sub di Olè del Mar, le formiche che si portano via la pizza della Briciola.
 - Altre sono fatte con una tecnica loro: luminarie della festa, neon, mosaico, cartello a led mezzo spento (Elettrobuio), tabellone delle partenze, lavagna dei Digiuni dove resta solo l'acqua, prima pagina di giornale, lettere sole sul muro. Sette sporgono dalla facciata.
-- Le catene hanno lo stesso nome e la stessa insegna in tutti i paesi, come quelle vere: sono 72 marchi per 202 negozi. Conat City è una città fatta di barattoli e bottiglie, Vodafon un pappagallo al telefono, Tum un tamburo, Terraveccia un dinosauro, San Carlino un carlino con l'aureola. Quante sedi ha ogni catena, dove sono e quali insegne mancano è scritto in [INSEGNE.md](INSEGNE.md).
+- Le catene hanno lo stesso nome e la stessa insegna in tutti i paesi, come quelle vere: sono 72 marchi per 212 negozi. Conat City è una città fatta di barattoli e bottiglie, Vodafon un pappagallo al telefono, Tum un tamburo, Terraveccia un dinosauro, San Carlino un carlino con l'aureola. Quante sedi ha ogni catena, dove sono e quali insegne mancano è scritto in [INSEGNE.md](INSEGNE.md).
 - Alcune insegne e cartelloni sono fatti con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`).
 
 ### Vita in strada
@@ -244,7 +247,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - I dialoghi delle missioni sono scene come nei GTA: bande nere, la telecamera stacca su chi parla (campo largo, di spalle, primo piano) e si muove piano, i personaggi camminano, gesticolano, fumano, si girano e si picchiano mentre parlano; segnalini e minimappa spariscono.
 - "Il ritorno" è la prima missione scritta così.
 - Ogni battuta può avere un umore: chi parla punta il dito arrabbiato, abbassa la testa triste, si mette le mani nei capelli, si tira indietro sorpreso coi palmi aperti, ride, implora a mani giunte o alza le spalle.
-- Uccio e 18 personaggi della storia e delle secondarie (dal 23/12/2026 anche Don Totò, Mamma Nzina e la commissaria, dal 26/12/2026 donna Cesira, cummare Ndata e mesciu Chiccu, che prima avevano il corpo di un passante) hanno la faccia animata (da Microsoft Rocketbox): muovono le labbra sulle parole della battuta, sbattono le palpebre e cambiano espressione; i passanti che chiacchierano muovono la bocca.
+- Uccio e 20 personaggi della storia e delle secondarie (dal 23/12/2026 anche Don Totò, Mamma Nzina e la commissaria, dal 26/12/2026 donna Cesira, cummare Ndata e mesciu Chiccu, che prima avevano il corpo di un passante, e zia Filomena e za' Nunziata, che avevano la faccia di nonna Tetta) hanno la faccia animata (da Microsoft Rocketbox): muovono le labbra sulle parole della battuta, sbattono le palpebre e cambiano espressione; i passanti che chiacchierano muovono la bocca.
 - **Nonna Tetta, zia Filomena, za' Nunziata, donna Cesira, cummare Ndata e mesciu Chiccu** sono anziani per davvero, ognuno con una faccia sua; quando un anziano parla la bocca si apre e si vedono i denti.
 - Chi parla si riconosce da solo in tutte le missioni (dal nome o dal personaggio) e le note di recitazione del copione diventano gesti ed espressioni.
 - In auto le chiacchiere scorrono mentre guidi verso la meta, già segnata: se sbatti chi parla si zittisce e quando torni a guidare tranquillo ridice la battuta interrotta; se scendi la chiacchierata aspetta.
@@ -400,7 +403,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Modelli 3D
 
 - **Monumenti** fatti con script Blender da foto vere. Per esempio la Quercia Vallonea di Tricase, nel suo posto vero sulla strada per il mare; la Basilica di Santa Caterina, con facciata raddrizzata, affreschi e volte; il Castello di Gallipoli, col Rivellino in cui si entra dal ponte levatoio (dentro c'è il vecchio cinema all'aperto).
-- **Veicoli presi da Sketchfab** (cinquanta, CC-BY), modulari, nello stile che faranno tutti: `Modelli/veicoli_esterni.py`.
+- **Veicoli presi da Sketchfab** (49, CC-BY), modulari, nello stile che faranno tutti: `Modelli/veicoli_esterni.py`.
   - Gli sportelli davanti delle auto si aprono: sono tagliati sulla fessura vera di ogni auto, con spessore, pannello interno e cerniera (in su quelli della Lamborghina Diavulu).
   - Fra questi la Gazzella dei Carabinieri, la Pantera della Polizia, il taxi di Lecce e l'ambulanza del 118, con le livree dipinte con Nano Banana sulle viste del modello (`Tools/livree_viste.py`, `Tools/livree_ritaglia.py`).
   - Poi la Vespetta, otto fra moto e scooter e un quad (`Modelli/moto.py`: Ducatti, Moto Guzzo, Aprilla, Cagivo e la Vespetta della pizzeria col bauletto), il furgone della Pasticceria De Paolis, l'auto dei Vigili del Fuoco e il carro attrezzi.
