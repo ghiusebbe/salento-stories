@@ -157,6 +157,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Abbazia di Santa Maria di Cerrate (fra Squinzano e Casalabate) | `cerrate_abbazia` | `abbazia-cerrate` | 27/12/2026 |
 
 ## Fatti
 
