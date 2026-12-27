@@ -157,6 +157,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Galatina, Chiesa del Cuore Immacolato di Maria (con l'interno) | `galatina_cuore_immacolato` | `claude/vibrant-gates-u876tg` | 27/12/2026 |
 
 ## Fatti
 
