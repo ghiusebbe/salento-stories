@@ -135,15 +135,25 @@ namespace Salento.World
             return m;
         }
 
+        /// <summary>Quante righe di contrade coprono la mappa (per piantare la campagna un pezzo per fotogramma).</summary>
+        public int Righe => Mathf.Max(0, m_ncz - 2);
+
+        /// <summary>Tutti i campi di una riga di contrade (0 .. Righe - 1), nello stesso ordine di <see cref="Ognuno(System.Action{Campo, System.Func{Vector2, float}})"/>.</summary>
+        public void Riga(int indice, System.Action<Campo, System.Func<Vector2, float>> usa)
+        {
+            int cz = m_cz0 + 1 + indice;
+            if (cz <= m_cz0 || cz >= m_cz0 + m_ncz - 1) return;
+            for (int cx = m_cx0 + 1; cx < m_cx0 + m_ncx - 1; cx++)
+                Ognuno(cx, cz, usa);
+        }
+
         /// <summary>
         /// Tutti i campi, contrada per contrada. <paramref name="usa"/> riceve il campo e la funzione che dà la distanza
         /// di un punto dal confine della contrada (negativa = fuori): i campi sul confine sono tagliati di sbieco.
         /// </summary>
         public void Ognuno(System.Action<Campo, System.Func<Vector2, float>> usa)
         {
-            for (int cz = m_cz0 + 1; cz < m_cz0 + m_ncz - 1; cz++)
-            for (int cx = m_cx0 + 1; cx < m_cx0 + m_ncx - 1; cx++)
-                Ognuno(cx, cz, usa);
+            for (int r = 0; r < Righe; r++) Riga(r, usa);
         }
 
         /// <summary>I campi di una contrada sola.</summary>

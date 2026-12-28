@@ -50,10 +50,13 @@ namespace Salento.World
         Transform m_root;
         System.Random m_rng;
 
+        /// <summary>Vero quando Caricamento costruisce il mondo a passi su più fotogrammi, invece che tutto in Awake.</summary>
+        public static bool CostruzioneAPassi;
+
         void Awake()
         {
             Instance = this;
-            if (buildOnAwake)
+            if (buildOnAwake && !CostruzioneAPassi)
                 Build();
         }
 
@@ -343,21 +346,55 @@ namespace Salento.World
 
         // ------------------------------------------------------------------ costruzione
 
-        public void Build()
+        public void Build() => EseguiSubito(CostruisciPassi());
+
+        /// <summary>Esegue fino in fondo una catena di IEnumerator annidati in un colpo solo (per Build sincrono).</summary>
+        internal static void EseguiSubito(System.Collections.IEnumerator radice)
         {
-            if (IsBuilt) return;
+            var pila = new Stack<System.Collections.IEnumerator>();
+            pila.Push(radice);
+            while (pila.Count > 0)
+            {
+                var cima = pila.Peek();
+                if (!cima.MoveNext()) { pila.Pop(); continue; }
+                if (cima.Current is System.Collections.IEnumerator dentro) pila.Push(dentro);
+            }
+        }
+
+        /// <summary>
+        /// Costruisce tutta la mappa passo dopo passo. Con <paramref name="avanzamento"/> aggiorna scritta e percentuale (0..1)
+        /// e chiede una ridisegnata dello schermo prima di ogni fase lunga; senza, gira tutto di fila come prima.
+        /// </summary>
+        public System.Collections.IEnumerator CostruisciPassi(System.Action<string, float> avanzamento = null)
+        {
+            if (IsBuilt) yield break;
             Instance = this;
+            bool aPassi = avanzamento != null;
+            void Segna(string testo, float quota) => avanzamento?.Invoke(testo, quota);
+
             var sw = System.Diagnostics.Stopwatch.StartNew();
             var tempi = new System.Text.StringBuilder();
             void Lap(string fase) { tempi.Append($" {fase} {sw.Elapsed.TotalSeconds:0.0}s"); sw.Restart(); }
 
+            Segna("Lettura della mappa del Salento...", 0.01f);
+            if (aPassi) yield return NextFrame;
             Data = SalentoWorldData.LoadFromResources();
             float scale = mapScaleOverride > 0 ? mapScaleOverride : Data.mapScale;
             Projection = new GeoProjection(Data.origin.lat, Data.origin.lon, scale, Data.mapPush, Data.mapPushRadius);
             Materials = new SalentoMaterials();
             m_rng = new System.Random(seed);
             Confine.Traccia(Gym.Attiva ? null : Data, Projection);
-            if (Gym.Attiva) { BuildGym(); return; }
+            if (Gym.Attiva)
+            {
+                Segna("Costruzione delle stanze di prova...", 0.25f);
+                if (aPassi) yield return NextFrame;
+                BuildGym();
+                Segna("Stanze pronte", 1f);
+                yield break;
+            }
+
+            Segna("Caricamento del rilievo...", 0.03f);
+            if (aPassi) yield return NextFrame;
             Rilievo.Load();
 
             m_root = new GameObject("Salento").transform;
@@ -373,23 +410,42 @@ namespace Salento.World
                 m_townCenters[t.id] = Projection.ToWorld(t.lat, t.lon);
 
             // paesi importati da OpenStreetMap (vie e edifici veri, costa vera nei paesi di mare)
-            foreach (var t in Data.towns)
+            for (int i = 0; i < Data.towns.Count; i++)
             {
+                var t = Data.towns[i];
+                Segna($"Lettura dei paesi: {t.name} ({i + 1}/{Data.towns.Count})", 0.05f + 0.13f * (i + 1) / Mathf.Max(1, Data.towns.Count));
                 var ta = Resources.Load<TextAsset>("Salento/towns/" + t.id);
-                if (ta == null) continue;
-                var osm = JsonUtility.FromJson<OsmTownData>(ta.text);
-                if (osm.radius <= 0) osm.radius = t.radius;
-                m_osmTowns[t.id] = osm;
-                if (osm.maskSize > 0 && osm.maskRuns != null && osm.maskRuns.Count > 0)
-                    m_masks.Add(new TownLandMask(m_townCenters[t.id], osm));
+                if (ta != null)
+                {
+                    var osm = JsonUtility.FromJson<OsmTownData>(ta.text);
+                    if (osm.radius <= 0) osm.radius = t.radius;
+                    m_osmTowns[t.id] = osm;
+                    if (osm.maskSize > 0 && osm.maskRuns != null && osm.maskRuns.Count > 0)
+                        m_masks.Add(new TownLandMask(m_townCenters[t.id], osm));
+                }
+                if (aPassi) yield return null;
             }
 
             Lap("dati+OSM");
+            Segna("Posizionamento dei luoghi...", 0.19f);
+            if (aPassi) yield return NextFrame;
             ResolvePois();
             SpianaMonumenti();
+
+            Segna("Terreno e mare...", 0.21f);
+            if (aPassi) yield return NextFrame;
             BuildLandAndSea();
+
+            Segna("Coste dei paesi di mare...", 0.25f);
+            if (aPassi) yield return NextFrame;
             BuildTownLandPatches();
+
+            Segna("Scogliere e spiagge...", 0.28f);
+            if (aPassi) yield return NextFrame;
             BuildShore();
+
+            Segna("Strade e superstrade...", 0.31f);
+            if (aPassi) yield return NextFrame;
             BuildRoads();
             Confine.Dividi(this);
             Lap("terra+strade");
@@ -405,7 +461,32 @@ namespace Salento.World
                     var d = m_poiPositions[poi.id] - m_townCenters[poi.town]; d.y = 0f;
                     m_townExtent[poi.town] = Mathf.Max(m_townExtent[poi.town], d.magnitude + 40f);
                 }
-            if (Application.isPlaying)
+            if (aPassi && Application.isPlaying)
+            {
+                TryGetPoi(Data.startPoi, out var start, out _);
+                var vicini = new List<TownData>();
+                foreach (var t in Data.towns)
+                    if (!m_loadedTowns.ContainsKey(t.id) && DistanceToTownEdge(t, start) < LoadDistance)
+                        vicini.Add(t);
+                for (int ip = 0; ip < vicini.Count; ip++)
+                {
+                    var t = vicini[ip];
+                    OsmTownBuilder.Fase = "preparazione";
+                    if (m_jobTown != t) { RunJob(float.MaxValue); StartJob(t); }
+                    int fette = 0;
+                    while (m_jobTown != null)
+                    {
+                        string fase = string.IsNullOrEmpty(OsmTownBuilder.Fase) ? "preparazione" : OsmTownBuilder.Fase;
+                        float quotaPaese = 1f - 1f / (1f + fette * 0.14f);
+                        Segna($"{t.name} ({ip + 1}/{vicini.Count}): {fase}", 0.35f + 0.27f * (ip + quotaPaese) / vicini.Count);
+                        yield return NextFrame;
+                        RunJob(35f);
+                        fette++;
+                    }
+                    Segna($"{t.name} ({ip + 1}/{vicini.Count}): pronto", 0.35f + 0.27f * (ip + 1) / vicini.Count);
+                }
+            }
+            else if (Application.isPlaying)
             {
                 TryGetPoi(Data.startPoi, out var start, out _);
                 LoadTownsAround(start, LoadDistance);
@@ -414,23 +495,54 @@ namespace Salento.World
                 LoadTownsAround(Vector3.zero, 1e9f);   // anteprima nell'editor: tutto
             Lap("paesi");
 
+            var monumentiFuori = new List<PoiData>();
             foreach (var poi in Data.pois)
                 if (IsLandmark(poi) && (string.IsNullOrEmpty(poi.town) || !m_townExtent.ContainsKey(poi.town)))
-                    LandmarkBuilder.Build(this, poi, m_poiPositions[poi.id], m_poiRotations[poi.id], buildings, props, Materials);
+                    monumentiFuori.Add(poi);
+            for (int im = 0; im < monumentiFuori.Count; im++)
+            {
+                var poi = monumentiFuori[im];
+                string nome = !string.IsNullOrEmpty(poi.name) ? poi.name : poi.id;
+                Segna($"Monumenti e torri ({im + 1}/{monumentiFuori.Count}): {nome}", 0.62f + 0.08f * (im + 1) / Mathf.Max(1, monumentiFuori.Count));
+                if (aPassi) yield return null;
+                LandmarkBuilder.Build(this, poi, m_poiPositions[poi.id], m_poiRotations[poi.id], buildings, props, Materials);
+            }
 
             Lap("monumenti");
-            CountrysideGenerator.Build(this, buildings, props, Materials, m_rng, oliveGroves, deadOliveRatio);
+            yield return CountrysideGenerator.BuildSteps(this, buildings, props, Materials, m_rng, oliveGroves, deadOliveRatio,
+                aPassi ? (s, q) => Segna(s, 0.70f + 0.20f * Mathf.Clamp01(q)) : (System.Action<string, float>)null);
             Lap("campagna");
+
+            Segna("Cartelloni stradali...", 0.90f);
+            if (aPassi) yield return NextFrame;
             BillboardGenerator.Build(this, buildings, Materials);
 
-            buildings.Flush();
-            props.Flush();
+            if (aPassi)
+            {
+                Segna("Unione della geometria...", 0.92f);
+                yield return buildings.FlushSteps();
+                yield return props.FlushSteps();
+            }
+            else
+            {
+                buildings.Flush();
+                props.Flush();
+            }
             Lap("cartelloni+mesh");
-            MeshBatcher.BakePendingColliders();
+
+            Segna("Collisioni del mondo...", 0.95f);
+            if (aPassi)
+            {
+                yield return NextFrame;
+                yield return MeshBatcher.BakePendingCollidersSteps();
+            }
+            else
+                MeshBatcher.BakePendingColliders();
             Lap("collider");
 
             if (Application.isPlaying && Confine.Attivo) gameObject.AddComponent<Confine>().Init(this);      // reti e muri, attorno alla camera
             IsBuilt = true;
+            Segna("Mondo pronto", 1f);
             Debug.Log($"[Salento] Mappa '{Data.name}' generata: {Data.towns.Count} paesi, {Data.roads.Count} strade, {Data.pois.Count} luoghi, scala {scale}; tempi:{tempi}");
         }
 
@@ -495,6 +607,7 @@ namespace Salento.World
         System.Collections.IEnumerator TownSteps(TownData t, TownChunk chunk)
         {
             yield return TownGenerator.Build(this, t, m_townCenters[t.id], chunk.solid, chunk.deco, Materials, Hash(t.id));
+            OsmTownBuilder.Fase = "monumenti";
             foreach (var poi in Data.pois)
                 if (poi.town == t.id && IsLandmark(poi))
                 {
@@ -525,14 +638,23 @@ namespace Salento.World
             if (m_osmTowns.TryGetValue(t.id, out var osm))
                 foreach (var mask in m_masks)
                     if (mask.Di(osm) && mask.ConCosta)
+                    {
+                        OsmTownBuilder.Fase = "porto";
                         yield return Porti.Costruisci(t.id, chunk.root, osm, mask, m_townCenters[t.id], chunk.solid, Materials, OsmTownBuilder.Lib(Materials));
+                    }
             if (osm != null)
             {
                 var strati = Mura.Di(m_townCenters[t.id]);
-                if (strati.Count > 0) yield return Mura.Costruisci(strati, osm, m_townCenters[t.id], chunk.solid, Materials, chunk.nav, chunk.root, chunk.deco);
+                if (strati.Count > 0)
+                {
+                    OsmTownBuilder.Fase = "mura";
+                    yield return Mura.Costruisci(strati, osm, m_townCenters[t.id], chunk.solid, Materials, chunk.nav, chunk.root, chunk.deco);
+                }
             }
+            OsmTownBuilder.Fase = "geometria";
             yield return chunk.solid.FlushSteps();
             yield return chunk.deco.FlushSteps();
+            OsmTownBuilder.Fase = "collisioni";
             yield return MeshBatcher.BakePendingCollidersSteps();
         }
 

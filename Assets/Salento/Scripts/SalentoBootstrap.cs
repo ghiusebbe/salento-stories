@@ -29,72 +29,77 @@ namespace Salento
 
             var go = new GameObject("Salento Systems");
             SceneManager.MoveGameObjectToScene(go, scene);
-            // la costruzione del mondo blocca lo schermo per qualche secondo: prima si mette su il dipinto di caricamento
-            // (sul telefono, senza, dopo "Made with Unity" restava nero), poi si accendono i sistemi, nello stesso ordine di sempre
-            go.AddComponent<Caricamento>().Avvia(() => AvviaSistemi(go));
+            // Caricamento costruisce SalentoWorld a passi mostrando dipinto, barra e fase corrente, poi accende gli altri sistemi
+            go.AddComponent<Caricamento>().Avvia(go, AvviaSistemi);
+        }
+
+        static T Aggiungi<T>(GameObject go) where T : Component
+        {
+            Caricamento.SegnaPasso("Avvio: " + typeof(T).Name);
+            return go.AddComponent<T>();
         }
 
         static void AvviaSistemi(GameObject go)
         {
             if (Gym.Attiva) { AvviaGym(go); return; }
-            go.AddComponent<SalentoWorld>();
-            go.AddComponent<SalentoNavMesh>();
-            go.AddComponent<MissionManager>();
-            go.AddComponent<MissionHUD>();
-            go.AddComponent<SalentoActivities>();
-            go.AddComponent<TavoloBriscola>();
-            go.AddComponent<TavoloPatrunu>();
-            go.AddComponent<Sbornia>();
-            go.AddComponent<SalentoJobs>();
-            go.AddComponent<AutoSuCommissione>();
-            go.AddComponent<CavalloDiRitorno>();
-            go.AddComponent<TassistaAbusivo>();
-            go.AddComponent<GuerraParcheggi>();
-            go.AddComponent<SalentoRadio>();
-            go.AddComponent<SalentoAudio>();
-            go.AddComponent<SalentoChatter>();
-            go.AddComponent<WantedSystem>();
-            go.AddComponent<SalentoAtmosphere>();
-            go.AddComponent<Lampioni>();
-            go.AddComponent<Semafori>();
-            go.AddComponent<BoatManager>();
-            go.AddComponent<HangarAerei>();
-            go.AddComponent<ZonaMilitare>();
-            go.AddComponent<FuoriMappa>();
-            go.AddComponent<ParkedVehicles>();
-            go.AddComponent<TrafficManager>();
-            go.AddComponent<PedestrianManager>();
-            go.AddComponent<SalentoMinimap>();
-            go.AddComponent<SalentoGame>();
+            if (go.GetComponent<SalentoWorld>() == null) Aggiungi<SalentoWorld>(go);
+            Aggiungi<SalentoNavMesh>(go);
+            Aggiungi<MissionManager>(go);
+            Aggiungi<MissionHUD>(go);
+            Aggiungi<SalentoActivities>(go);
+            Aggiungi<TavoloBriscola>(go);
+            Aggiungi<TavoloPatrunu>(go);
+            Aggiungi<Sbornia>(go);
+            Aggiungi<SalentoJobs>(go);
+            Aggiungi<AutoSuCommissione>(go);
+            Aggiungi<CavalloDiRitorno>(go);
+            Aggiungi<TassistaAbusivo>(go);
+            Aggiungi<GuerraParcheggi>(go);
+            Aggiungi<SalentoRadio>(go);
+            Aggiungi<SalentoAudio>(go);
+            Aggiungi<SalentoChatter>(go);
+            Aggiungi<WantedSystem>(go);
+            Aggiungi<SalentoAtmosphere>(go);
+            Aggiungi<Lampioni>(go);
+            Aggiungi<Semafori>(go);
+            Aggiungi<BoatManager>(go);
+            Aggiungi<HangarAerei>(go);
+            Aggiungi<ZonaMilitare>(go);
+            Aggiungi<FuoriMappa>(go);
+            Aggiungi<ParkedVehicles>(go);
+            Aggiungi<TrafficManager>(go);
+            Aggiungi<PedestrianManager>(go);
+            Aggiungi<SalentoMinimap>(go);
+            Aggiungi<SalentoGame>(go);
         }
 
         /// <summary>Le stanze di prova (World/Gym.cs): gli stessi sistemi del Salento, senza lavori, barche e jet, e col sole fermo.</summary>
         static void AvviaGym(GameObject go)
         {
-            go.AddComponent<SalentoWorld>();
-            go.AddComponent<SalentoNavMesh>();
-            go.AddComponent<MissionManager>();
-            go.AddComponent<MissionHUD>();
-            go.AddComponent<SalentoActivities>();
-            go.AddComponent<Sbornia>();
-            go.AddComponent<SalentoRadio>();
-            go.AddComponent<SalentoAudio>();
-            go.AddComponent<SalentoChatter>();
-            go.AddComponent<WantedSystem>();
-            go.AddComponent<SalentoAtmosphere>().pauseCycle = true;
-            go.AddComponent<Lampioni>();
-            go.AddComponent<Semafori>();
-            go.AddComponent<ParkedVehicles>();
+            if (go.GetComponent<SalentoWorld>() == null) Aggiungi<SalentoWorld>(go);
+            Aggiungi<SalentoNavMesh>(go);
+            Aggiungi<MissionManager>(go);
+            Aggiungi<MissionHUD>(go);
+            Aggiungi<SalentoActivities>(go);
+            Aggiungi<Sbornia>(go);
+            Aggiungi<SalentoRadio>(go);
+            Aggiungi<SalentoAudio>(go);
+            Aggiungi<SalentoChatter>(go);
+            Aggiungi<WantedSystem>(go);
+            Aggiungi<SalentoAtmosphere>(go).pauseCycle = true;
+            Aggiungi<Lampioni>(go);
+            Aggiungi<Semafori>(go);
+            Aggiungi<ParkedVehicles>(go);
             // traffico e passanti li accende GymStanze quando si va nel paesino: nelle altre stanze starebbero fra i piedi
-            var traffico = go.AddComponent<TrafficManager>();
+            var traffico = Aggiungi<TrafficManager>(go);
             traffico.maxCars = 0;
             traffico.soloInPaese = true;
             traffico.spawnMin = 25f;
             traffico.spawnMax = 110f;
-            go.AddComponent<PedestrianManager>().maxPeds = 0;
-            go.AddComponent<SalentoMinimap>();
-            go.AddComponent<SalentoGame>();
-            go.AddComponent<GymStanze>();
+            Aggiungi<PedestrianManager>(go).maxPeds = 0;
+            Aggiungi<SalentoMinimap>(go);
+            Aggiungi<SalentoGame>(go);
+            Aggiungi<GymStanze>(go);
         }
     }
 

@@ -402,5 +402,10 @@ namespace Salento.World
         {
             foreach (var b in m_cells.Values) b.Flush();
         }
+
+        public System.Collections.IEnumerator FlushSteps()
+        {
+            foreach (var b in m_cells.Values) yield return b.FlushSteps();
+        }
     }
 }

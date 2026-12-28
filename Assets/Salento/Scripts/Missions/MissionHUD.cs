@@ -713,7 +713,8 @@ namespace Salento.Missions
         {
             if (m_logoDa < 0f)
             {
-                m_logoDa = Time.unscaledTime;
+                // se Caricamento ha già tenuto il logo sullo schermo mentre nasceva il mondo, riparte dallo stesso punto senza lampeggiare
+                m_logoDa = Time.unscaledTime - Salento.Caricamento.TempoLogo;
                 m_logoAvvio = Resources.Load<Texture2D>("Salento/Hud/logo_salento_stories");
                 // fondo: una delle schermate di caricamento dipinte (Hud/caricamento_1..3, prompt H22-H24), a caso;
                 // se non ce n'è nessuna, il marrone scuro
@@ -757,7 +758,7 @@ namespace Salento.Missions
         }
 
         /// <summary>Velatura sopra il dipinto: appena scura al centro (il logo si stacca), quasi nera ai bordi.</summary>
-        static Texture2D Velatura()
+        internal static Texture2D Velatura()
         {
             const int N = 64;
             var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
@@ -773,7 +774,7 @@ namespace Salento.Missions
         }
 
         /// <summary>Fondo della schermata d'apertura: marrone notte al centro che scurisce verso i bordi.</summary>
-        static Texture2D FondoScuro()
+        internal static Texture2D FondoScuro()
         {
             const int N = 64;
             var tex = new Texture2D(N, N, TextureFormat.RGB24, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };

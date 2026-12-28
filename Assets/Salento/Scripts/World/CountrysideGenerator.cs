@@ -9,7 +9,11 @@ namespace Salento.World
     public static class CountrysideGenerator
     {
         public static void Build(SalentoWorld world, MeshBatcher solid, MeshBatcher deco, SalentoMaterials m,
-            System.Random rng, int groves, float deadRatio)
+            System.Random rng, int groves, float deadRatio) =>
+            SalentoWorld.EseguiSubito(BuildSteps(world, solid, deco, m, rng, groves, deadRatio));
+
+        public static System.Collections.IEnumerator BuildSteps(SalentoWorld world, MeshBatcher solid, MeshBatcher deco, SalentoMaterials m,
+            System.Random rng, int groves, float deadRatio, System.Action<string, float> avanzamento = null)
         {
             System.Func<float> R = () => (float)rng.NextDouble();
 
@@ -23,8 +27,10 @@ namespace Salento.World
             var pajare = props.Variants("pajara_");
 
             // --- muretti a secco ai lati delle strade: solo nei tratti scelti da Tools/bordi_strade.py, il resto è aperto sui campi
-            foreach (var (line, lato, da, a) in world.Muretti)
+            int totMuretti = world.Muretti.Count;
+            for (int im = 0; im < totMuretti; im++)
             {
+                var (line, lato, da, a) = world.Muretti[im];
                 var stile = new Muretto.Stile(rng);
                 var sez = Superstrada.Tratto(line, da, a, 40f);
                 for (int i = 1; i < sez.Count; i++)
@@ -32,6 +38,11 @@ namespace Salento.World
                     Vector3 p = sez[i - 1].c + sez[i - 1].r * lato, q = sez[i].c + sez[i].r * lato, mid = (p + q) * 0.5f;
                     if (!world.IsOnLand(p) || !world.IsOnLand(q) || world.IsInsidePoiClearance(new Vector2(mid.x, mid.z))) continue;
                     Muretto.Tratto(cs.At(mid), props, m, p, q, rng, stile, i == 1, i == sez.Count - 1);
+                }
+                if ((im & 23) == 0)
+                {
+                    avanzamento?.Invoke("Campagna: muretti a secco", 0.12f * (im + 1) / Mathf.Max(1, totMuretti));
+                    yield return null;
                 }
             }
 
@@ -41,14 +52,17 @@ namespace Salento.World
             // --- con l'uso del suolo vero: uliveti e campi dove ci sono le colture, pini nelle pinete, lecci nella macchia
             if (Suolo.Caricato)
             {
-                int alberi = Pianta(world, m, props, healthy, deadOnes, pajare, cs, cd, rng, deadRatio, bounds);
+                int alberi = 0;
+                yield return PiantaPassi(world, m, props, healthy, deadOnes, pajare, cs, cd, rng, deadRatio, bounds, avanzamento, tot => alberi = tot);
                 Debug.Log($"[Salento] Campagna: {alberi} alberi dall'uso del suolo");
                 // erba, cespugli e sassi: solo attorno alla camera, in gioco
                 if (Application.isPlaying && world.GetComponent<DettagliCampagna>() == null)
                     world.gameObject.AddComponent<DettagliCampagna>().Init(world, m);
-                cs.Flush();
-                cd.Flush();
-                return;
+                avanzamento?.Invoke("Campagna: geometria dei muretti", 0.86f);
+                yield return cs.FlushSteps();
+                avanzamento?.Invoke("Campagna: chiome", 0.94f);
+                yield return cd.FlushSteps();
+                yield break;
             }
 
             // --- senza: uliveti sparsi vicino a strade e paesi (dove passa il giocatore), a file regolari
@@ -94,10 +108,15 @@ namespace Salento.World
                 }
 
                 placed++;
+                if ((placed & 15) == 0)
+                {
+                    avanzamento?.Invoke("Campagna: uliveti", 0.12f + 0.72f * placed / Mathf.Max(1, groves));
+                    yield return null;
+                }
             }
 
-            cs.Flush();
-            cd.Flush();
+            yield return cs.FlushSteps();
+            yield return cd.FlushSteps();
         }
 
         static Texture2D s_mappaCampi;
@@ -111,18 +130,23 @@ namespace Salento.World
         /// Passa allo shader del terreno la mappa dei campi.
         /// </summary>
         // ponytail: alberi fissi per tutta la mappa (64 byte l'uno); a zone attorno al giocatore se la RAM non basta
-        static int Pianta(SalentoWorld world, SalentoMaterials m, PropLibrary props, System.Collections.Generic.List<string> sani,
+        static System.Collections.IEnumerator PiantaPassi(SalentoWorld world, SalentoMaterials m, PropLibrary props, System.Collections.Generic.List<string> sani,
             System.Collections.Generic.List<string> secchi, System.Collections.Generic.List<string> pajare,
-            ChunkedBatcher cs, ChunkedBatcher cd, System.Random rng, float deadRatio, Bounds bounds)
+            ChunkedBatcher cs, ChunkedBatcher cd, System.Random rng, float deadRatio, Bounds bounds,
+            System.Action<string, float> avanzamento, System.Action<int> quanti)
         {
             const float Passo = 22f, Orlo = 5f;   // fra un albero e l'altro; dal confine
             System.Func<float> R = () => (float)rng.NextDouble();
             var pini = props.Variants("pino_");
             var lecci = props.Variants("leccio_");
+            avanzamento?.Invoke("Campagna: tracciatura dei campi", 0.14f);
+            yield return null;
             var campi = new Campi(bounds, p => world.DistanceToNearestRoad(p, out _, out var lungo) < 700f ? lungo : Vector2.zero);
-            int n = 0;
-            campi.Ognuno((campo, bordoContrada) =>
+            int n = 0, righe = campi.Righe;
+            for (int riga = 0; riga < righe; riga++)
             {
+                campi.Riga(riga, (campo, bordoContrada) =>
+                {
                 Vector2 c2 = campo.centro;
                 Vector3 c = new Vector3(c2.x, 0, c2.y);
                 float giro = Mathf.Sqrt(campo.mezzoU * campo.mezzoU + campo.mezzoV * campo.mezzoV);
@@ -203,7 +227,11 @@ namespace Salento.World
                         n++;
                     }
                 }
-            });
+                });
+                avanzamento?.Invoke($"Campagna: uliveti e pinete ({Mathf.RoundToInt(100f * (riga + 1) / Mathf.Max(1, righe))}%)",
+                    0.16f + 0.68f * (riga + 1) / Mathf.Max(1, righe));
+                yield return null;
+            }
             world.Campi = campi;
             s_mappaCampi = campi.Mappa();   // tenuta: Resources.UnloadUnusedAssets butta le texture che conosce solo lo shader
             Shader.SetGlobalTexture("_SalentoCampi", s_mappaCampi);
@@ -214,7 +242,7 @@ namespace Salento.World
             // vigne, orti, casolari, pali della luce: lo stesso
             if (Application.isPlaying && world.GetComponent<Colture>() == null)
                 world.gameObject.AddComponent<Colture>().Init(world, props, campi);
-            return n;
+            quanti?.Invoke(n);
         }
 
         public static void Olive(MeshBatcher deco, MeshBatcher solid, SalentoMaterials m, Vector3 p, float r01, bool dead)
