@@ -470,9 +470,10 @@ namespace Salento.Core
 
         static Transform Spawn(GameObject prefab, Transform parent)
         {
-            var t = Object.Instantiate(prefab, parent, false).transform;
+            var t = Object.Instantiate(prefab).transform;
             t.name = "Aspetto";
-            foreach (var c in t.GetComponentsInChildren<Collider>()) SalentoWorld.SafeDestroy(c);
+            foreach (var c in t.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+            t.SetParent(parent, false);
             return t;
         }
 
@@ -481,7 +482,8 @@ namespace Salento.Core
         static Transform Prim(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Material m)
         {
             var go = GameObject.CreatePrimitive(type);
-            Object.Destroy(go.GetComponent<Collider>());
+            var col = go.GetComponent<Collider>();
+            if (col != null) Object.DestroyImmediate(col);
             var t = go.transform;
             t.SetParent(parent, false);
             t.localPosition = pos;

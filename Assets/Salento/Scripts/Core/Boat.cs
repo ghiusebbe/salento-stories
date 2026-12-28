@@ -79,9 +79,10 @@ namespace Salento.Core
                 ? OsmTownBuilder.Lib(world.Materials).CreaOggetto(fast ? "barca_motoscafo_1" : "barca_gozzo_1", transform) : null;
             if (custom != null)
             {
-                m_visual = Instantiate(custom, transform, false).transform;
+                m_visual = Instantiate(custom).transform;
                 m_visual.name = "Scafo";
-                foreach (var c in m_visual.GetComponentsInChildren<Collider>()) SalentoWorld.SafeDestroy(c);
+                foreach (var c in m_visual.GetComponentsInChildren<Collider>(true)) DestroyImmediate(c);
+                m_visual.SetParent(transform, false);
             }
             else if (modello != null)
             {

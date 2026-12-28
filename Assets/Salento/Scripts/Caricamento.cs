@@ -36,6 +36,7 @@ namespace Salento
         float m_quota;
         float m_inizio, m_inizioUi, m_secondi = -1f, m_prontoDa = -1f;
         readonly List<string> m_errori = new List<string>();
+        readonly HashSet<string> m_visti = new HashSet<string>();
         int m_altriErrori;
         bool m_nascondiErrori;
         GUIStyle m_testo;
@@ -195,6 +196,13 @@ namespace Salento
 
         void Aggiungi(string riga)
         {
+            if (!m_visti.Add(riga)) return;
+            if (m_nascondiErrori)
+            {
+                m_errori.Clear();
+                m_altriErrori = 0;
+                m_nascondiErrori = false;
+            }
             if (m_errori.Count < MaxErrori) m_errori.Add(riga);
             else m_altriErrori++;
         }
@@ -234,6 +242,12 @@ namespace Salento
             float margine = H * 0.03f, larga = W - margine * 2f;
             float alta = Mathf.Min(m_testo.CalcHeight(new GUIContent(testo), larga - margine) + margine, H - margine * 2f);
             var r = new Rect(margine, margine, larga, alta);
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                var tocco = Input.GetTouch(i);
+                if (tocco.phase == TouchPhase.Began && r.Contains(new Vector2(tocco.position.x, H - tocco.position.y)))
+                    m_nascondiErrori = true;
+            }
             GUI.color = new Color(0.45f, 0.05f, 0.05f, 0.92f);
             GUI.DrawTexture(r, m_px);
             GUI.color = Color.white;

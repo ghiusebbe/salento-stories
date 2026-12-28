@@ -116,7 +116,8 @@ namespace Salento.Core
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad);                    // il Quad si vede dal lato -Z
             q.name = nome;
             var col = q.GetComponent<Collider>();
-            if (Application.isPlaying) Object.Destroy(col); else Object.DestroyImmediate(col);
+            // Destroy rimanda a fine fotogramma: SetParent qui sotto attaccherebbe il MeshCollider concavo del Quad al Rigidbody dell'auto
+            if (col != null) Object.DestroyImmediate(col);
             q.transform.SetPositionAndRotation(car.TransformPoint(pos),
                 car.rotation * Quaternion.LookRotation(-n, Vector3.ProjectOnPlane(Vector3.up, n)));
             q.transform.localScale = new Vector3(larg, larg * tex.height / Mathf.Max(1f, tex.width), 1f);
