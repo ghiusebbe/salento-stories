@@ -723,7 +723,9 @@ namespace Salento.Missions
                     var d = Resources.Load<Texture2D>("Salento/Hud/caricamento_" + i);
                     if (d != null) dipinti.Add(d);
                 }
-                m_dipinto = dipinti.Count > 0 ? dipinti[UnityEngine.Random.Range(0, dipinti.Count)] : null;
+                // lo stesso della schermata di caricamento (Caricamento.cs), se c'era: così non cambia sotto il logo
+                m_dipinto = Salento.Caricamento.DipintoScelto != null ? Salento.Caricamento.DipintoScelto
+                    : dipinti.Count > 0 ? dipinti[UnityEngine.Random.Range(0, dipinti.Count)] : null;
                 m_fondoLogo = m_dipinto != null ? Velatura() : FondoScuro();
             }
             if (m_logoAvvio == null) return false;

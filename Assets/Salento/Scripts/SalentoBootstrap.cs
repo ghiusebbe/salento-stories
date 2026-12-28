@@ -29,6 +29,13 @@ namespace Salento
 
             var go = new GameObject("Salento Systems");
             SceneManager.MoveGameObjectToScene(go, scene);
+            // la costruzione del mondo blocca lo schermo per qualche secondo: prima si mette su il dipinto di caricamento
+            // (sul telefono, senza, dopo "Made with Unity" restava nero), poi si accendono i sistemi, nello stesso ordine di sempre
+            go.AddComponent<Caricamento>().Avvia(() => AvviaSistemi(go));
+        }
+
+        static void AvviaSistemi(GameObject go)
+        {
             if (Gym.Attiva) { AvviaGym(go); return; }
             go.AddComponent<SalentoWorld>();
             go.AddComponent<SalentoNavMesh>();

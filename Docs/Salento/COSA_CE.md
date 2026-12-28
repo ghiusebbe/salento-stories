@@ -267,6 +267,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### HUD
 
 - All'avvio il logo del gioco compare sopra uno di tre dipinti, a caso: Apetta fra gli ulivi, festa in piazza, Pandora a Porto Selvaggio (`Resources/Salento/Hud/caricamento_1..3.jpg`).
+- Lo stesso dipinto, con la scritta "Si prepara il Salento...", resta fermo sullo schermo mentre il mondo si costruisce (`Scripts/Caricamento.cs`): prima, dopo "Made with Unity", lo schermo restava nero. Sul telefono, a mondo pronto, in basso a destra si legge per 10 secondi in quanti secondi è nato. Nel gioco costruito (telefono o PC), se c'è un errore nel codice compare in un riquadro rosso in alto: si fa uno screenshot e si manda; toccandolo sparisce.
 - Ogni paese ha un logo suo (e anche Porto Selvaggio e Santa Caterina), col materiale del posto: roccia e sale a Corsano, cartapesta ad Aradeo, mosaico stellato a Casarano. La prima volta che ci entri compare per 5 secondi in alto, sopra il personaggio; le volte dopo esce il nome scritto in basso a destra, anche in dialetto.
 - I loghi sono in `Resources/Salento/Loghi/<id>.png` (per aggiungerne uno basta un file con l'id del paese o del luogo). Sei li disegna `Tools/loghi_paesi.py`, gli altri sono fatti con l'IA.
 - Il gioco ha un carattere suo, [Salento Tufo](hud/carattere.jpg): le lettere del logo, scolpite nella pietra. Ci sono scritti ora, soldi, paesi e titoli delle missioni.
