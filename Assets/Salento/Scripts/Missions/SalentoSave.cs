@@ -12,8 +12,11 @@ namespace Salento.Missions
         /// <summary>La Gym ha un salvataggio suo: quello che si fa lì non tocca la partita vera.</summary>
         static string Key => Salento.World.Gym.Attiva ? "salento_gym_v1" : "salento_save_v1";
 
+        public const int SoldiProva = 500000;   // per provare tutto senza badare alle spese (era 50)
+        const string ChiaveSoldiProva = "salento_soldi_prova_v1";
+
         public List<string> completed = new List<string>();
-        public int money = 50;
+        public int money = SoldiProva;
 
         // attività, negozi e collezionabili
         public int betsPlaced;
@@ -189,10 +192,19 @@ namespace Salento.Missions
         public static SalentoSave Load()
         {
             var s = Leggi();
-            if (!Salento.World.Gym.Attiva) return s;
+            if (!Salento.World.Gym.Attiva)
+            {
+                if (PlayerPrefs.GetInt(ChiaveSoldiProva, 0) == 0)
+                {
+                    s.money = Mathf.Max(s.money, SoldiProva);
+                    PlayerPrefs.SetInt(ChiaveSoldiProva, 1);
+                    s.Store();
+                }
+                return s;
+            }
             // nella Gym le missioni finte si rifanno da capo a ogni avvio, e ci sono sempre soldi e tutte le armi
             s.completed.Clear();
-            s.money = Mathf.Max(s.money, 100000);
+            s.money = Mathf.Max(s.money, SoldiProva);
             foreach (int arma in Salento.Core.Weapons.Order) if (arma != 0 && !s.ownedWeapons.Contains(arma)) s.ownedWeapons.Add(arma);
             return s;
         }
@@ -219,6 +231,7 @@ namespace Salento.Missions
         public static void Reset()
         {
             PlayerPrefs.DeleteKey(Key);
+            PlayerPrefs.DeleteKey(ChiaveSoldiProva);
             PlayerPrefs.Save();
             if (MissionManager.Instance != null)
                 MissionManager.Instance.ReloadSave();
