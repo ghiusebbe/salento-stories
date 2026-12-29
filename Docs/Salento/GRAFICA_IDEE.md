@@ -13,10 +13,11 @@ Lista vista dall'utente il 29/12/2026 (cosa dire all'IA per migliorare un gioco)
 | Ciclo giorno/notte, lampioni | `SalentoAtmosphere.cs`, `World/Lampioni.cs` |
 | Particelle (fumo, scintille, fuochi, gocce) | `Core/Effetti.cs` |
 | **Bloom leggero** (29/12/2026, **non provato in Unity**) | `PsxPost.shader`, `bloom` in `PsxLook.cs` (0 lo spegne) |
+| **Polvere nell'aria** (29/12/2026, **non provata in Unity**) | `World/Polvere.cs`: di giorno e all'aperto, spenta di notte, al chiuso e col temporale; metà su telefono |
 
 ## Da fare, in ordine di resa
-1. **Polvere e pollini nell'aria** vicino al giocatore (poche particelle, di giorno).
-2. **Vento** su alberi, ulivi e bandiere.
+1. **Vento** su alberi, ulivi e bandiere. Non fatto: gli alberi sono fusi in pezzi unici (`MeshBatcher`) col materiale `Mondo.shader` in comune, quindi serve un materiale o un colore dei vertici che dica cosa può ondeggiare.
+2. ~~Polvere nell'aria~~ fatta.
 3. **Ombre finte (blob)** sotto personaggi e auto, per risparmiare ombre vere sul telefono.
 4. **Occlusione ambientale finta**: bordi scuri alla base dei muri nelle texture, niente AO a schermo.
 5. **Fasci di luce finti** (piani trasparenti) nelle chiese e all'alba. Mai volumetrico vero sul telefono.

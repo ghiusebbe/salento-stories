@@ -48,7 +48,7 @@ Il gioco non usa file di altri giochi: è partito da SanAndreasUnity e ora ha un
 
 ## Dopo
 
-- **Atmosfera**: polvere nell'aria, vento, ombre finte; lista in [GRAFICA_IDEE.md](GRAFICA_IDEE.md).
+- **Atmosfera**: vento, ombre finte; lista in [GRAFICA_IDEE.md](GRAFICA_IDEE.md).
 - **Voci**: il doppiaggio in dialetto. Il copione c'è ([COPIONE_DOPPIAGGIO.md](COPIONE_DOPPIAGGIO.md)), le registrazioni no.
 - **Musica e suoni**: brani per le radio, con licenza o composti apposta; motori, campane, mare e cicale veri al posto di quelli fatti dal gioco.
 - **Fluidità e memoria**, soprattutto a Lecce; poi i comandi a schermo per giocare dal cellulare, per ora rimandati.

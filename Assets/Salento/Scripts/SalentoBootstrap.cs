@@ -61,6 +61,7 @@ namespace Salento
             Aggiungi<WantedSystem>(go);
             Aggiungi<SalentoAtmosphere>(go);
             Aggiungi<Lampioni>(go);
+            Aggiungi<Polvere>(go);
             Aggiungi<Semafori>(go);
             Aggiungi<BoatManager>(go);
             Aggiungi<HangarAerei>(go);
@@ -88,6 +89,7 @@ namespace Salento
             Aggiungi<WantedSystem>(go);
             Aggiungi<SalentoAtmosphere>(go).pauseCycle = true;
             Aggiungi<Lampioni>(go);
+            Aggiungi<Polvere>(go);
             Aggiungi<Semafori>(go);
             Aggiungi<ParkedVehicles>(go);
             // traffico e passanti li accende GymStanze quando si va nel paesino: nelle altre stanze starebbero fra i piedi
