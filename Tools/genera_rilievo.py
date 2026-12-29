@@ -72,7 +72,8 @@ LARGO_RIVA = 20.0         # i primi metri dalla riva: in piano a quota 0 (spiagg
 PENDENZA_COSTA = 0.5      # poi la terra può salire al massimo così (scarpata delle coste alte)
 PENDENZA_MAX = 0.30       # pendenza massima del terreno lontano dalla costa
 PENDENZA_VERA = 0.90      # ... e dentro i paesi misurati, dove il pendio è quello vero (Via Falco a Santa Maria scendeva di 6 metri)
-ALTA_MAX = 26.0           # m: parete più alta a picco sul mare (il resto della salita è il pendio dietro)
+ALTA_MAX = 26.0           # m: parete più alta letta dal satellite (il resto della salita è il pendio dietro); fuori dai paesi la corregge riva_vera()
+RIVA_PIENA, RIVA_FINE = 45.0, 105.0      # m di gioco dalla riva: fin qui la terra è alta come quella vera alla stessa distanza dall'acqua, poi si torna alla mappa
 PENDENZA_STRADA = 0.10    # pendenza massima lungo le strade fra i paesi
 FASE = 2.2317817686       # m: a che punto dei 5 cade quello più a sud (così le quote sono rimaste quelle di prima del cambio). Vedi scogliere()
 RIDOSSO, QUOTA_MARINA = 32.0, 1.2   # m: una strada con una spiaggia a meno di RIDOSSO dal bordo lì passa a QUOTA_MARINA, non più in alto
@@ -232,7 +233,8 @@ def vicino_alla(linea, valori, x, z):
 def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
     """Quanto è alta la terra a picco sul mare, per ogni nodo vicino alla costa: 0 = riva bassa, se no la quota vera a una
     trentina di metri (veri) dall'acqua. Solo dove la riva è di roccia: mai su spiagge, banchine, porti e mura.
-    Restituisce anche i punti (x, z) delle spiagge fuori dai paesi, uno ogni 5 m di costa."""
+    Restituisce anche i punti (x, z) delle spiagge fuori dai paesi, uno ogni 5 m di costa, e tutta la costa fuori dai paesi per
+    riva_vera(): x, z, lat, lon, verso della terra (est, nord), sabbia (0 o 1), una riga per punto."""
     dati = open(os.path.join(RES, "suolo.bytes"), "rb").read()
     sx, sz, a0, b0, sc = struct.unpack("<iifff", dati[4:24])
     classe = np.frombuffer(dati[24:24 + sx * sz], np.uint8).reshape(sz, sx)
@@ -292,6 +294,11 @@ def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
             alt[~fuori] = 0
             for p in mare:
                 fuori &= zona.fuori(p, x - p["cx"], z - p["cz"]) > 0
+            for p in punte_vere(mondo, pro):          # qui la riva è a misura reale: il posto vero si conta dal luogo
+                d, _ = vicino_alla(p["riva"], np.zeros(len(p["riva"])), x, z)
+                la = np.where(d < 1.0, p["lat"] + (z - p["z"]) / M_LAT, la)
+                lo = np.where(d < 1.0, p["lon"] + (x - p["x"]) / (M_LON * cosl), lo)
+            stazioni = np.column_stack((x, z, la, lo, nx_, nz_, sabbia))[fuori]
             x, z, alt, sabbia = x[fuori], z[fuori], alt[fuori], sabbia[fuori]
             spiagge.append(np.column_stack((x[sabbia], z[sabbia])))
         elif not roccia:
@@ -326,7 +333,104 @@ def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
     alta[alta < 0.4] = 0.0
     km = lambda m: (s_h > m).sum() * 5.0 / 1000
     print(f"costa a picco: {km(3):.1f} km sopra i 3 m, {km(10):.1f} sopra i 10, {km(20):.1f} sopra i 20 (massimo {s_h.max():.0f} m)")
-    return alta, np.concatenate(spiagge)
+    return alta, np.concatenate(spiagge), stazioni
+
+
+def punte_vere(mondo, pro):
+    """Le punte di Tools/sorgenti/punte.json: posto vero, posto nel gioco e riva in coordinate di gioco."""
+    with open(os.path.join(QUI, "sorgenti", "punte.json"), encoding="utf-8") as f:
+        punte = json.load(f)["punte"]
+    for p in punte:
+        x, z = (float(v) for v in pro.gioco(p["lat"], p["lon"]))
+        yield {"lat": p["lat"], "lon": p["lon"], "x": x, "z": z, "riva": np.array(p["giro"], np.float64) + (x, z)}
+
+
+def riva_vera(h, mondo, pro, paesi, stazioni, d_terra, terra, riva, d_strada, q_strada, luogo, X, Z):
+    """La prima fascia di terra sul mare fuori dai paesi, alta come quella vera (Tools/costa_vera.py, Carta Tecnica 1:5.000).
+
+    La mappa è accorciata, le altezze no: guardando quant'è alta la terra nel punto vero corrispondente, a trenta metri dalla riva del
+    gioco c'era quella che dal vero sta a novanta. Qui invece conta la distanza dall'acqua in metri di gioco, come se la scala fosse vera,
+    e fra RIVA_PIENA e RIVA_FINE metri si torna al terreno di prima. Strade, luoghi, spiagge, porti e paesi restano dove stanno."""
+    import costa_vera
+    G, mare, lat0, lon0, mx = costa_vera.carica()
+    passo = costa_vera.PASSO
+    x, z, la, lo, vx, vz, sabbia = stazioni[::2].T
+
+    def leggi(metri):
+        r = (la + vz * metri / M_LAT - lat0) * M_LAT / passo - 0.5
+        c = (lo + vx * metri / mx - lon0) * mx / passo - 0.5
+        i, j = np.clip(np.round(r).astype(int), 0, G.shape[0] - 1), np.clip(np.round(c).astype(int), 0, G.shape[1] - 1)
+        return campiona(G, r, c), mare[i, j]
+
+    # la linea di costa del gioco è semplificata: la riva vera è il passaggio da mare a terra più vicino, di là o di qua
+    prova = np.arange(-200.0, 205.0, 5.0)
+    acqua = np.array([leggi(m)[1] for m in prova])
+    passa = acqua[:-4] & ~acqua[1:-3] & ~acqua[2:-2] & ~acqua[3:-1] & ~acqua[4:]      # terra vera, non uno scoglio
+    da = np.where(passa, np.abs(prova[1:-3, None]), 1e9)
+    buona = da.min(axis=0) < 125.0
+    da = prova[1:-3][da.argmin(axis=0)]
+    # la parete che fa Riva.cs sporge dalla linea di costa, di più dove è alta: l'orlo è la terra che dal vero sta a quella distanza dall'acqua
+    orlo = np.full(len(da), 8.0)
+    for _ in range(6):
+        orlo = 0.5 * orlo + 0.5 * np.minimum(5.0 + 0.3 * leggi(da + orlo)[0], 25.0)
+    metri = np.arange(0.0, RIVA_FINE + 10.0, 5.0)
+    profilo = np.array([leggi(da + orlo + m)[0] for m in metri]).T    # una riga per punto di costa
+
+    # quanto si può toccare ogni nodo
+    peso = (1.0 - smoothstep(RIVA_PIENA, RIVA_FINE, np.where(terra, d_terra, 0.0))) * smoothstep(32.0, 70.0, d_strada)
+    for p in paesi:
+        peso *= smoothstep(40.0, 100.0, zona.fuori(p, X - p["cx"], Z - p["cz"]))
+    fermi = [(p["riva"][:, 0], p["riva"][:, 1]) for p, q in zip(punte_vere(mondo, pro), json.load(open(os.path.join(
+        QUI, "sorgenti", "punte.json"), encoding="utf-8"))["punte"]) if "parete" in q]      # la parete scritta a mano resta quella
+    for a, b in fermi:
+        d = np.min([np.hypot(X - i, Z - j) for i, j in zip(a, b)], axis=0)
+        peso *= smoothstep(30.0, 90.0, d)
+    basse = [(i, j, 12.0) for i, j in stazioni[stazioni[:, 6] > 0][::4, :2]]
+    for poi in mondo["pois"]:
+        if poi.get("town"):
+            continue
+        a, b = luogo(poi)
+        r = max(float(poi.get("clearRadius") or 0), 20.0)
+        if poi.get("clearArea"):
+            r = max([r] + [math.hypot(*map(float, v.split(","))) for v in poi["clearArea"].split(";")])
+        peso *= smoothstep(r + 40.0, r + 90.0, np.hypot(X - a, Z - b))
+        if poi.get("landmark") == "porto":
+            basse.append((a, b, 45.0))
+    basse = np.array(basse)
+
+    riga, col = np.round((z - Z[0, 0]) / CELLA).astype(int), np.round((x - X[0, 0]) / CELLA).astype(int)
+    vicini = np.zeros(h.shape, bool)
+    for dr in range(-5, 6):
+        for dc in range(-5, 6):
+            i, j = np.clip(riga + dr, 0, h.shape[0] - 1), np.clip(col + dc, 0, h.shape[1] - 1)
+            vicini[i, j] |= terra[i, j] | (max(abs(dr), abs(dc)) < 3)        # in mare bastano i nodi delle celle sotto la riva
+    I, J = np.where(vicini & (peso > 0.0))
+    ordine = np.argsort(z)
+    z_ord, nuovo = z[ordine], h.copy()
+    for k in range(0, len(I), 256):                              # i nodi vanno in fila da sud a nord: bastano i punti di costa lì attorno
+        i, j = I[k:k + 256], J[k:k + 256]
+        qui = ordine[np.searchsorted(z_ord, Z[i[0], 0] - 150.0):np.searchsorted(z_ord, Z[i[-1], 0] + 150.0)]
+        d2 = (X[i, j][:, None] - x[qui]) ** 2 + (Z[i, j][:, None] - z[qui]) ** 2
+        w = np.exp(-(d2 - d2.min(axis=1, keepdims=True)) / (2 * 18.0 ** 2))
+        w /= w.sum(axis=1, keepdims=True)
+        t = np.where(terra[i, j], np.minimum(d_terra[i, j] / 5.0, len(metri) - 1.001), 0.0)
+        a = t.astype(int)
+        fidati = w @ buona[qui]                               # dove la riva vera non si trova resta il terreno di prima
+        riga_ = (w * buona[qui]) @ profilo[qui] / np.maximum(fidati, 1e-9)[:, None]
+        n = np.arange(len(i))
+        q = riga_[n, a] * (1 - (t - a)) + riga_[n, a + 1] * (t - a)
+        bordo = riva[i, j] | ~terra[i, j]
+        q = np.where(bordo, q * smoothstep(0.8, 2.2, q), q)      # sotto il metro è riva bassa, a quota 0
+        lontane = np.min(np.hypot(X[i, j][:, None] - basse[:, 0], Z[i, j][:, None] - basse[:, 1]) - basse[:, 2], axis=1)
+        q = np.minimum(q, np.maximum(h[i, j], np.maximum(0.0, lontane) / 1.2))      # accanto a spiagge e porti non si alza niente
+        # la litoranea corre più in basso che dal vero: la roccia davanti non le sale sopra come una gobba
+        q = np.minimum(q, np.maximum(h[i, j], q_strada[i, j] + 0.5 * np.maximum(0.0, d_strada[i, j] - 32.0)))
+        f = peso[i, j] * (1.0 - w @ sabbia[qui]) * fidati
+        nuovo[i, j] = h[i, j] * (1 - f) + q * f
+    d = np.abs(nuovo - h)
+    print(f"riva vera: {(d > 0.5).sum()} nodi spostati di più di mezzo metro, {((nuovo - h) > 5).sum()} alzati e {((h - nuovo) > 5).sum()} abbassati di "
+          f"più di 5; massimo in riva {nuovo[(riva | ~terra) & (peso > 0)].max():.0f} m")
+    return nuovo
 
 
 def riva_misurata(p, h, alta, X, Z):
@@ -724,7 +828,7 @@ def main():
 
     # --- costa e porti: verso la riva la terra scende a 0, o all'orlo della scogliera dove la costa vera è a picco
     prima_della_costa = h.copy()                             # il terreno misurato fino in riva: serve ai lungomare (terrapieni.py)
-    alta, spiagge = scogliere(mondo, pro, vero, paesi, costa, lambda la, lo: quota(dem_costa, la, lo), X, Z)
+    alta, spiagge, stazioni = scogliere(mondo, pro, vero, paesi, costa, lambda la, lo: quota(dem_costa, la, lo), X, Z)
     for p in paesi:
         if p["id"] in RIVA_MISURATA:
             alta = riva_misurata(p, h, alta, X, Z)
@@ -867,6 +971,8 @@ def main():
     for m in marine:                                         # la sabbia entra in acqua in discesa, non con un gradino alto come la strada
         d = np.min([np.hypot(X - a, Z - b) for a, b in m], axis=0)
         h[riva & (d < CELLA) & (d_min > 14.0)] = 0.0         # non sotto l'asfalto: lì il terreno resta in piano
+
+    h = riva_vera(h, mondo, pro, paesi, stazioni, d_terra, terra_n, riva, d_min if os.path.exists(strade) else np.full(h.shape, 1e9), q_strada, luogo, X, Z)
 
     # --- città chiuse da mura (Gallipoli e Otranto vecchie): due quote, dentro e fuori dal giro
     h = h.astype(np.float64)

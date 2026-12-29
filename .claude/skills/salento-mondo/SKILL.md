@@ -38,7 +38,9 @@ La mappa non è piatta: `Resources/Salento/rilievo.bytes` ha le quote vere (Cope
 a celle di 25 m. Lo genera `python3 Tools/genera_rilievo.py` (numpy + pillow; tessere in `Tools/dem_cache/`, non in git) e
 va **rilanciato** quando cambiano costa, paesi (posizione o raggio), luoghi con modello o monumento, porti o `strade.json`:
 il rilievo spiana il terreno sotto i modelli, lungo le strade fra i paesi e attorno ai porti. A riva scende a quota 0 su spiagge, porti e coste basse; dove la
-costa vera è di roccia e a picco resta alta fino all'orlo (`scogliere()`, massimo 26 m) e la parete la costruisce `Riva.cs`.
+costa vera è di roccia e a picco resta alta fino all'orlo (`scogliere()`, dal satellite, massimo 26 m) e la parete la costruisce `Riva.cs`.
+Fuori dai paesi la prima fascia (45 m pieni, sfumata fino a 105) la rifà `riva_vera()` con la Carta Tecnica (`Tools/ctr_cache/costa.npz`, scritto da `Tools/costa_vera.py`:
+va rilanciato se la costa arriva dove prima non c'era). Conta la distanza dall'acqua in metri di gioco, come se la scala fosse vera. Strade, luoghi, spiagge, porti e paesi non li tocca.
 Accanto alle strade fra i paesi il terreno sta alla quota della strada, anche in riva: dove una spiaggia è a meno di 32 m dall'asfalto è la strada
 a scendere a 1,2 m e a risalire (`RIDOSSO`, `QUOTA_MARINA`: succede a Tricase Porto), e lo script lo stampa ("scende alla spiaggia in ...").
 Le spiagge le stende `Spiagge.cs` sopra il terreno e sotto l'acqua: chi posa qualcosa vicino alla riva chiede `Spiagge.Leggi` (quota della
