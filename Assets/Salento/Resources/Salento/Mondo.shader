@@ -62,7 +62,7 @@ Shader "Salento/Mondo"
                 float att = saturate(1 - dist / raggio); att *= att;
                 float3 n = WorldNormalVector(IN, o.Normal);
                 float ndl = saturate((dot(n, d / dist) + 0.3) / 1.3);   // un filo di luce anche di sbieco
-                luce = L.r * att * ndl * dentro * _SalentoLampade * 1.6;
+                luce = L.r * att * ndl * dentro * _SalentoLampade * 2.2;
             }
             o.Emission = o.Albedo * _SalentoLuceColore.rgb * luce + _EmissionColor.rgb;
         }

@@ -14,6 +14,7 @@ Lista vista dall'utente il 29/12/2026 (cosa dire all'IA per migliorare un gioco)
 | Particelle (fumo, scintille, fuochi, gocce) | `Core/Effetti.cs` |
 | **Bloom leggero** (29/12/2026, **non provato in Unity**) | `PsxPost.shader`, `bloom` in `PsxLook.cs` (0 lo spegne) |
 | **Polvere nell'aria** (29/12/2026, **non provata in Unity**) | `World/Polvere.cs`: di giorno e all'aperto, spenta di notte, al chiuso e col temporale; metà su telefono |
+| **Notte più chiara** (29/12/2026, **non provata in Unity**, chiesta dall'utente: troppi punti al buio fra un lampione e l'altro) | luce dei lampioni da 13 a 16 m di raggio (`Lampioni.cs`) e forza da 1,6 a 2,2 negli shader `Mondo`, `Asfalto`, `Facciata`, `Palazzo`, `Terreno`; ambiente notturno (`SalentoAtmosphere.cs`) schiarito di circa un terzo |
 
 ## Da fare, in ordine di resa
 1. **Vento** su alberi, ulivi e bandiere. Non fatto: gli alberi sono fusi in pezzi unici (`MeshBatcher`) col materiale `Mondo.shader` in comune, quindi serve un materiale o un colore dei vertici che dica cosa può ondeggiare.
@@ -22,6 +23,9 @@ Lista vista dall'utente il 29/12/2026 (cosa dire all'IA per migliorare un gioco)
 4. **Occlusione ambientale finta**: bordi scuri alla base dei muri nelle texture, niente AO a schermo.
 5. **Fasci di luce finti** (piani trasparenti) nelle chiese e all'alba. Mai volumetrico vero sul telefono.
 6. Foschia più calda al tramonto; grana leggera (si nota poco, ultima).
+
+7. **Luce sull'asfalto**: un po' di lucido (speculare) sotto i lampioni e i fari. Chiesto il 29/12/2026, non fatto: serve provare in Unity quanto il filtro PS2 lo mostra.
+8. **Occlusione finta, prima prova** su una sola casa, con prima e dopo, prima di estenderla (chiesta il 29/12/2026).
 
 ## Scartate per lo stile PS2 e il telefono
 | Voce | Perché no |

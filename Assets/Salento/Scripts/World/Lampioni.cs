@@ -13,7 +13,7 @@ namespace Salento.World
     public class Lampioni : MonoBehaviour
     {
         static int Luci => Salento.Core.Cellulare.Lampioni;   // 6; sul telefono 3
-        const float RaggioLuce = 13f;     // fin dove arriva la luce di un lampione (muri di fronte e piani alti compresi)
+        const float RaggioLuce = 16f;     // fin dove arriva la luce di un lampione (muri di fronte e piani alti compresi)
         const int Mappa = 1024;           // pixel per lato della mappa di luce
         const float Metro = 0.5f;         // metri per pixel: la mappa copre 512 x 512 m intorno alla telecamera
         const float Altezza = 3.3f;       // centro del vetro in Props/lampione.json (3,12-3,51 m)

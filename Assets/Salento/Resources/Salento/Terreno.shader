@@ -317,7 +317,7 @@ Shader "Salento/Terreno"
                 float dist = length(d) + 1e-3;
                 float att = saturate(1 - dist / raggio); att *= att;
                 float ndl = saturate((dot(IN.worldNormal, d / dist) + 0.3) / 1.3);
-                luce = L.r * att * ndl * dentro * _SalentoLampade * 1.6;
+                luce = L.r * att * ndl * dentro * _SalentoLampade * 2.2;
             }
             o.Emission = o.Albedo * _SalentoLuceColore.rgb * luce;
         }

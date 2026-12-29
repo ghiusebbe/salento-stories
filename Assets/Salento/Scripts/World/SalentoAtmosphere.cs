@@ -220,9 +220,9 @@ namespace Salento.World
 
             // ambiente a tre toni: cielo dall'alto, orizzonte di lato, riflesso caldo della pietra leccese da sotto.
             // Di notte è scuro e blu, così le pozze dei lampioni si staccano.
-            Color cielo = Color.Lerp(new Color(0.14f, 0.18f, 0.32f), new Color(0.46f, 0.53f, 0.64f), day);
-            Color orizz = Color.Lerp(new Color(0.10f, 0.11f, 0.18f), new Color(0.42f, 0.39f, 0.35f), day);
-            Color terra = Color.Lerp(new Color(0.05f, 0.05f, 0.08f), new Color(0.34f, 0.27f, 0.19f), day);
+            Color cielo = Color.Lerp(new Color(0.20f, 0.25f, 0.40f), new Color(0.46f, 0.53f, 0.64f), day);
+            Color orizz = Color.Lerp(new Color(0.15f, 0.16f, 0.25f), new Color(0.42f, 0.39f, 0.35f), day);
+            Color terra = Color.Lerp(new Color(0.08f, 0.08f, 0.12f), new Color(0.34f, 0.27f, 0.19f), day);
             orizz = Color.Lerp(orizz, new Color(0.55f, 0.36f, 0.30f), dusk * 0.5f);
             cielo = Color.Lerp(cielo, new Color(0.54f, 0.40f, 0.38f), dusk * 0.5f);   // al tramonto si scalda anche il cielo, meno dell'orizzonte
             Color grigio = new Color(0.42f, 0.44f, 0.48f), tempesta = new Color(0.22f, 0.25f, 0.32f);

@@ -75,7 +75,7 @@ Shader "Salento/Palazzo"
                 float3 colore = a.z > 0.88 ? float3(0.62, 0.72, 0.84) : float3(1.0, 0.74, 0.40) * (0.75 + 0.5 * a.y);
                 finestra = tex2D(_Luci, IN.uv_MainTex).r * accesa * colore * (0.45 + c.rgb);
 
-                luce = L.r * att * ndl * dentro * _SalentoLampade * 1.6;
+                luce = L.r * att * ndl * dentro * _SalentoLampade * 2.2;
             }
             o.Emission = o.Albedo * _SalentoLuceColore.rgb * luce + _EmissionColor.rgb + finestra;
         }
