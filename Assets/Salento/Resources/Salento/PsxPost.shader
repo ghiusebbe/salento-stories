@@ -17,6 +17,7 @@ Shader "Hidden/Salento/PsxPost"
             float _Levels;    // livelli per canale (63 = 16 bit della PS2, 127 = appena visibile)
             float _Sbornia;   // quanto ha bevuto chi gioca, da 0 a 1 (Core/Sbornia.cs)
             // correzione colore impostata da SalentoAtmosphere: x contrasto, y saturazione, z spalla alte luci, w vignetta
+            float _Bloom;     // forza dell'alone sulle luci forti (sole, fari, lampioni): 0 = spento (Core/PsxLook.cs)
             float4 _SalentoGrade;
             float4 _SalentoTint;
             float4 _SalentoLift;
@@ -37,6 +38,18 @@ Shader "Hidden/Salento/PsxPost"
                     c = lerp(a, b, 0.42);
                 }
                 else c = tex2D(_MainTex, i.uv).rgb;
+                if (_Bloom > 0.001)
+                {
+                    // alone leggero: 8 campioni attorno al pixel, contano solo le luci sopra 0.75
+                    float2 r = 3.0 / _LowRes.xy;
+                    float3 b = 0;
+                    for (int k = 0; k < 8; k++)
+                    {
+                        float a = k * 0.7853982;
+                        b += max(tex2D(_MainTex, i.uv + float2(cos(a), sin(a)) * r * (1 + (k & 1))).rgb - 0.75, 0);
+                    }
+                    c += b * (_Bloom / 8.0);
+                }
                 if (_SalentoGrade.x > 0)
                 {
                     c = c * _SalentoTint.rgb + _SalentoLift.rgb * (1 - c);

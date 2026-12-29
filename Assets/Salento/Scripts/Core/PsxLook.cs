@@ -18,6 +18,9 @@ namespace Salento.Core
         [Tooltip("Livelli per canale: 63 = framebuffer a 16 bit della PS2, 127 = si nota appena")]
         public float levels = 127f;
 
+        [Tooltip("Alone sulle luci forti (sole, fari, lampioni): 0 = spento. Costa 8 letture per pixel, a 720 righe è poco")]
+        public float bloom = 0.35f;
+
         Material m_mat;
         Camera m_cam;
         RenderTexture m_low;
@@ -53,6 +56,7 @@ namespace Salento.Core
             {
                 m_mat.SetVector("_LowRes", new Vector4(m_low.width, m_low.height, 0f, 0f));
                 m_mat.SetFloat("_Levels", levels);
+                m_mat.SetFloat("_Bloom", bloom);
                 m_mat.SetFloat("_Sbornia", Sbornia.Vista);
                 Graphics.Blit(m_low, finita, m_mat);
             }
