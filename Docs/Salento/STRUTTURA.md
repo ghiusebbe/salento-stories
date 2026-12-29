@@ -43,7 +43,7 @@ Assets/Salento/
   Resources/Salento/Pubblicita/       ← cartelloni (generati da Tools/genera_pubblicita.py)
   Resources/Salento/Landmarks/        ← modelli 3D dei monumenti (<id del luogo>.prefab)
   Resources/Salento/Veicoli/, Personaggi/, Persone/ ← veicoli (Modelli/veicoli.py) e personaggi CC0/MIT
-  Icona/               ← icona dell'app: intera, e in due strati (sfondo e logo) per Android
+  Icona/               ← icona dell'app: il logo su fondo trasparente
   Scripts/Core/       personaggi, veicoli, barche, armi, polizia, IA, comandi, telecamera, stile PS2, livello Cellulare (Cellulare.cs), comandi a tocco (Tocco.cs)
   Scripts/World/      generatori: terra e mare, paesi, campagna, monumenti, arredi, traffico, pedoni, NavMesh
   Scripts/Missions/   gestore missioni, marcatori, HUD, minimappa, attività, radio, salvataggio
