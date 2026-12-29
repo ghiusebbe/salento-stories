@@ -233,6 +233,7 @@ Errori già fatti, da cercare apposta:
 | Rudere costruito come torre intera (o viceversa) | fiducia nella colonna "Rudere" della tabella senza aprire le foto | apri sempre le foto reali prima di scegliere la ricetta: su Torre Nasparo la tabella diceva "no", ma è un rudere cavo |
 | Ruderi tondi con strisce verticali e gradoni squadrati | pochi spicchi (`N_SEG` basso), fasce verticali troppo alte o toni distanti | usa `N_SEG >= 64`, fasce verticali da `~0.7-0.8 m` e tinte della pietra entro il 3-5% |
 | Lastroni di un camminamento curvo disallineati | `box()` dritti lungo gli assi invece di seguire il muretto | orienta ogni lastrone lungo la tangente della curva (`cos, -sin`) e tienili ravvicinati |
+| Torre antica e aggiunta moderna si confondono | intonaco storico e muratura recente con la stessa tinta | mantieni uno stacco leggero e fedele (es. torre crema calda, casermetta in conci più fredda/chiara) |
 
 **Giro di ritocchi dopo il primo render** (da ripetere finché le due viste chiave tornano):
 1. **Confronto veloce `bozza` dalle angolazioni delle foto** (es. ingresso + lato principale, poi fianco/retro): guarda prima *dove* qualcosa non torna (texture a macchie, pezzi finiti nel posto sbagliato, parti sparite).
