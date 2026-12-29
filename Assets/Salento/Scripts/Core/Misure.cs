@@ -85,7 +85,7 @@ namespace Salento.Core
             if (m_stile == null)
                 m_stile = new GUIStyle(GUI.skin.label) { fontSize = Application.isMobilePlatform ? Mathf.RoundToInt(28f * Missions.Hud.U) : 16, fontStyle = FontStyle.Bold };
             var misura = m_stile.CalcSize(new GUIContent(m_testo));
-            var r = new Rect(12, 8, misura.x, Mathf.Max(26f, misura.y));
+            var r = new Rect(Mathf.Max(12f, Screen.safeArea.xMin + 8f), Mathf.Max(8f, Screen.height - Screen.safeArea.yMax + 8f), misura.x, Mathf.Max(26f, misura.y));
             if (!Missions.Hud.Posa(Missions.Hud.Posto.Misure, ref r, 1)) return;
             GUI.color = Color.black; GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), m_testo, m_stile);
             GUI.color = Color.white; GUI.Label(r, m_testo, m_stile);

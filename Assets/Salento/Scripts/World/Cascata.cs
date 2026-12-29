@@ -50,7 +50,7 @@ namespace Salento.World
         public static void Crea(Vector3 p, Quaternion r, Transform parent, CascataData dati, SalentoMaterials m)
         {
             if (dati == null || string.IsNullOrEmpty(dati.acqua) || !Application.isPlaying) return;
-            var pezzi = OsmTownBuilder.Lib(m).Pezzi(dati.acqua);
+            var pezzi = OsmTownBuilder.Lib(m).Pezzi(dati.acqua, true);
             if (pezzi == null) return;
             var go = new GameObject("Cascata");
             go.transform.SetParent(parent, false);

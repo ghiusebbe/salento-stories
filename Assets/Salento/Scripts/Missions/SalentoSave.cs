@@ -13,7 +13,7 @@ namespace Salento.Missions
         static string Key => Salento.World.Gym.Attiva ? "salento_gym_v1" : "salento_save_v1";
 
         public const int SoldiProva = 500000;   // per provare tutto senza badare alle spese (era 50)
-        const string ChiaveSoldiProva = "salento_soldi_prova_v1";
+        const string ChiaveSoldiProva = "salento_soldi_prova_v1", ChiaveArmiProva = "salento_armi_prova_v1";
 
         public List<string> completed = new List<string>();
         public int money = SoldiProva;
@@ -194,12 +194,22 @@ namespace Salento.Missions
             var s = Leggi();
             if (!Salento.World.Gym.Attiva)
             {
+                bool salva = false;
                 if (PlayerPrefs.GetInt(ChiaveSoldiProva, 0) == 0)
                 {
                     s.money = Mathf.Max(s.money, SoldiProva);
                     PlayerPrefs.SetInt(ChiaveSoldiProva, 1);
-                    s.Store();
+                    salva = true;
                 }
+                // in partita dà tutte le armi per le prove (fuori dal Play no, così TempFirstMissionTest prova il salvataggio pulito)
+                if (Application.isPlaying && PlayerPrefs.GetInt(ChiaveArmiProva, 0) == 0)
+                {
+                    foreach (int arma in Weapons.Order)
+                        if (arma != 0 && !s.ownedWeapons.Contains(arma)) s.ownedWeapons.Add(arma);
+                    PlayerPrefs.SetInt(ChiaveArmiProva, 1);
+                    salva = true;
+                }
+                if (salva) s.Store();
                 return s;
             }
             // nella Gym le missioni finte si rifanno da capo a ogni avvio, e ci sono sempre soldi e tutte le armi
@@ -232,6 +242,7 @@ namespace Salento.Missions
         {
             PlayerPrefs.DeleteKey(Key);
             PlayerPrefs.DeleteKey(ChiaveSoldiProva);
+            PlayerPrefs.DeleteKey(ChiaveArmiProva);
             PlayerPrefs.Save();
             if (MissionManager.Instance != null)
                 MissionManager.Instance.ReloadSave();

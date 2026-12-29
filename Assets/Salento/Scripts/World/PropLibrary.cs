@@ -41,7 +41,7 @@ namespace Salento.World
         }
 
         /// <summary>Le parti dell'oggetto unite in una mesh per materiale (uv "a parete" se il modello non le ha).</summary>
-        static List<(Mesh, Material)> Merge(string name, List<Part> parts)
+        static List<(Mesh, Material)> Merge(string name, List<Part> parts, bool scaricaRam = true)
         {
             var list = new List<(Mesh, Material)>();
             var byMat = new Dictionary<Material, MeshBuilder>();
@@ -60,7 +60,7 @@ namespace Salento.World
             foreach (var kv in byMat)
             {
                 var mesh = kv.Value.ToMesh(name);
-                mesh.UploadMeshData(true);
+                if (scaricaRam) mesh.UploadMeshData(true);
                 list.Add((mesh, kv.Key));
             }
             return list;
@@ -136,11 +136,12 @@ namespace Salento.World
             return merged[0].Item1;
         }
 
-        /// <summary>Le mesh del modello, una per materiale: per chi lo disegna da sé (Colture). Null se non c'è.</summary>
-        public List<(Mesh mesh, Material mat)> Pezzi(string name)
+        /// <summary>Le mesh del modello, una per materiale: per chi lo disegna da sé (Colture, Cascata). Null se non c'è.</summary>
+        public List<(Mesh mesh, Material mat)> Pezzi(string name, bool leggibile = false)
         {
             if (!m_props.TryGetValue(name, out var parts)) return null;
-            if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
+            if (!m_merged.TryGetValue(name, out var merged) || (leggibile && !merged.TrueForAll(x => x.Item1 != null && x.Item1.isReadable)))
+                m_merged[name] = merged = Merge(name, parts, !leggibile);
             return merged;
         }
 

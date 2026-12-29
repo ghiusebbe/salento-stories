@@ -594,7 +594,9 @@ namespace Salento.Missions
         void DrawStato(MissionManager mm, Ped me, float W, float u, bool ui, bool conArma)
         {
             if (!Hud.Adesso) return;
-            float x1 = W - 40f * u, larga = 268f * u, x0 = x1 - larga, y = 34f * u, piede = y + 138f * u;
+            float x1 = Tocco.Attivo ? Mathf.Min(W - 40f * u, Screen.safeArea.xMax - 18f * u) : W - 40f * u;
+            float y = Tocco.Attivo ? Mathf.Max(34f * u, Screen.height - Screen.safeArea.yMax + 18f * u) : 34f * u;
+            float larga = 268f * u, x0 = x1 - larga, piede = y + 138f * u;
             WantedSystem.HudTop = piede;
             if (me != null && me.Weapon != m_armaVista) { if (m_armaVista >= 0) m_armaFino = Time.time + 2.5f; m_armaVista = me.Weapon; }
             int soldi = mm.Save.money;

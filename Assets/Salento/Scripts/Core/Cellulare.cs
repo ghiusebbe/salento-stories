@@ -52,6 +52,7 @@ namespace Salento.Core
             }
             if (telefono)
             {
+                Screen.fullScreen = true;
                 QualitySettings.vSyncCount = 0;
                 Application.targetFrameRate = Fotogrammi;
                 Screen.sleepTimeout = SleepTimeout.NeverSleep;   // guidando col pad non si tocca lo schermo: non deve spegnersi
