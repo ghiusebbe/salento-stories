@@ -238,6 +238,7 @@ Errori già fatti, da cercare apposta:
 | Rudere di muro in pietrame che sembra una "grotta" o un cumulo di sassi | `masso()` arrotondati impilati con vuoti in mezzo | fai un nucleo solido a scarpa e aggiungi conci piatti rettangolari in rilievo (`sp = 3–14 cm`) senza vuoti |
 | Rudere fatto dritto/rettangolare invece che tondo/curvo | non si è guardata la foto aerea (`controlla_aerea.py`) | lancia sempre `python3 Tools/controlla_aerea.py <scratch>/aerea --modelli <id>`: verifica subito se la pianta è circolare/ad arco e centrata al metro |
 | Rudere in malta e pietrame "a pixel" o con "cerotti bianchi" | gradini orizzontali piatti sulla cresta, texture `conci` sulla malta e tasselli chiari troppo netti | usa cresta continua inclinata tra `a0` e `a1` (`n_seg` alto + sassi spezzati in cima), `rumore()` sulla malta erosa e pietre irregolari rastremate in 2-3 toni vicini |
+| Finestra con cornice vuota (senza foro scuro visibile) | il piano scuro `BU` è stato arretrato dentro al muro pieno senza saltare il quad esterno | salta i quad della parete nel vano oppure posiziona `BU` appena davanti al filo del muro (`+0,04 m`) dentro stipiti più sporgenti (`+0,16 m`) |
 
 **Giro di ritocchi dopo il primo render** (da ripetere finché le due viste chiave tornano):
 1. **Confronto veloce `bozza` dalle angolazioni delle foto** (es. ingresso + lato principale, poi fianco/retro): guarda prima *dove* qualcosa non torna (texture a macchie, pezzi finiti nel posto sbagliato, parti sparite).
