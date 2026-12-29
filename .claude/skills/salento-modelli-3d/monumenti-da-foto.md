@@ -234,6 +234,9 @@ Errori già fatti, da cercare apposta:
 | Ruderi tondi con strisce verticali e gradoni squadrati | pochi spicchi (`N_SEG` basso), fasce verticali troppo alte o toni distanti | usa `N_SEG >= 64`, fasce verticali da `~0.7-0.8 m` e tinte della pietra entro il 3-5% |
 | Lastroni di un camminamento curvo disallineati | `box()` dritti lungo gli assi invece di seguire il muretto | orienta ogni lastrone lungo la tangente della curva (`cos, -sin`) e tienili ravvicinati |
 | Torre antica e aggiunta moderna si confondono | intonaco storico e muratura recente con la stessa tinta | mantieni uno stacco leggero e fedele (es. torre crema calda, casermetta in conci più fredda/chiara) |
+| Monticello erboso "a scacchiera", sospeso ai bordi o con sassi sepolti | materiali cambiati a caso per quadratino, bordi che non scendono a `z < 0` e formule di quota diverse | usa un solo materiale erboso continuo, smorza il bordo sotto zero e condividi un'unica `quota(x, d)` per terreno, rocce e cespugli |
+| Rudere di muro in pietrame che sembra una "grotta" o un cumulo di sassi | `masso()` arrotondati impilati con vuoti in mezzo | fai un nucleo solido a scarpa e aggiungi conci piatti rettangolari in rilievo (`sp = 3–14 cm`) senza vuoti |
+| Rudere fatto dritto/rettangolare invece che tondo/curvo | non si è guardata la foto aerea (`controlla_aerea.py`) | lancia sempre `python3 Tools/controlla_aerea.py <scratch>/aerea --modelli <id>`: verifica subito se la pianta è circolare/ad arco e centrata al metro |
 
 **Giro di ritocchi dopo il primo render** (da ripetere finché le due viste chiave tornano):
 1. **Confronto veloce `bozza` dalle angolazioni delle foto** (es. ingresso + lato principale, poi fianco/retro): guarda prima *dove* qualcosa non torna (texture a macchie, pezzi finiti nel posto sbagliato, parti sparite).
