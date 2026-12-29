@@ -108,8 +108,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
 
 **Torri costiere** (tabella con i punti in "Da fare")
-- ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace · Torre del Serpe · Torre dell'Orso · Torre dell'Orte · Torre del Pizzo · Torre Sant'Emiliano · Torre del Sasso · Torre Vado · Torre Mozza
-- ❌ Le altre 29 della costa fra Torre Specchiolla (Casalabate) e Torre delle Saline
+- ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace · Torre del Serpe · Torre dell'Orso · Torre dell'Orte · Torre del Pizzo · Torre Sant'Emiliano · Torre del Sasso · Torre Palane · Torre Nasparo (ruderi) · Torre Vado · Torre Mozza
+- ❌ Le altre 27 della costa fra Torre Specchiolla (Casalabate) e Torre delle Saline
 
 **Paesi nuovi** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`: per ora ci sono Squinzano, Frigole e San Pancrazio)
 - ❌ 22 per primi, 20 in più, 29 scelti nella seconda ricerca, 33 minori e 7 in più per San Pancrazio: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
@@ -162,6 +162,8 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Paese | Luogo | id | Stato | Note |
 |---|---|---|---|---|
+| Tiggiano | Torre Nasparo (ruderi) | `torrenasparo_torre` | scritto, da provare in gioco | nuova, 29/12/2026, modellata su tre foto Wikimedia Commons e Wikipedia (la tabella diceva "rudere: no", ma dalle foto è un rudere cavo): base troncoconica di 11 m, cordone torico, dime verticali, dente alto in conci dorati (~10,6 m), breccia a V invasa da vegetazione gialla e verde, muretto a secco curvo del belvedere con camminamento tangente di lastroni e scogliera calcarea; 7.250 triangoli (4.132 da lontano, collisioni 389); stimati parete interna e terreno interno (vedi `Tools/sorgenti/torrenasparo_torre/LEGGIMI.md`); non ancora vista in gioco |
+| Tricase (Marina Serra) | Torre Palane | `torrepalane_torre` | scritto, da provare in gioco | nuova, 29/12/2026, modellata con `Modelli/torri_cesareo.py` su cinque foto Wikimedia Commons e Wikipedia: base a scarpa in arenaria, cordone torico, fila fitta di beccatelli, sopraelevazione con grande caditoia sporgente e finestrella rettangolare, finestra ad arco a tutto sesto, finestrelle ribassate con inferriate leggibili, porta alla base, terrazzino con pilastrini e catene e scogliera continua sui fianchi; 10.890 triangoli (5.934 da lontano, collisioni 489); stimati fianco nord-est e cupoletta sul terrazzo (vedi `Tools/sorgenti/torrepalane_torre/LEGGIMI.md`); non ancora vista in gioco |
 | Galatina | Basilica di Santa Caterina d'Alessandria | `galatina_santa_caterina` | in gioco | con interno; facciata da foto (vecchia regola) |
 | Galatina | Chiesa Madre dei SS. Pietro e Paolo | `galatina_chiesa_madre` | in gioco | rifatta a dicembre 2026, tutta modellata; 147.172 triangoli; versione nuova non ancora vista in gioco; stimati navata, transetto e coro (vedi `Tools/sorgenti/galatina_chiesa_madre/LEGGIMI.md`) |
 | Galatina | Cappella di San Paolo | `galatina_cappella` | in gioco | rifatta a dicembre 2026: è una stanza di Palazzo Tondi-Vignola, quindi c'è il palazzo intero, con cappella, androne e corte del pozzo visitabili; 68.557 triangoli; versione nuova non ancora vista in gioco; stimati interno, corte e retro (vedi `Tools/sorgenti/galatina_cappella/LEGGIMI.md`) |
@@ -677,8 +679,8 @@ Con le tre torri a nord (Chianca di Lecce, Rinalda e Specchiolla, qui sotto) son
 
 L'utente le vuole **tutte**. Nella mappa ce ne stanno 52 ancora esistenti (50 in provincia di Lecce, 2 di Manduria):
 
-- **23 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca, Torre Uluzzo, Torre dell'Alto, Torre Inserraglio, Torre Sant'Isidoro, Torre Squillace, Torre del Serpe, Torre dell'Orso, Torre dell'Orte, Torre del Pizzo, Torre Sant'Emiliano, Torre del Sasso, Torre Vado, Torre Mozza.
-- **29 da fare**, nella tabella, in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Quelle col rilievo in scala nella tesi
+- **24 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca, Torre Uluzzo, Torre dell'Alto, Torre Inserraglio, Torre Sant'Isidoro, Torre Squillace, Torre del Serpe, Torre dell'Orso, Torre dell'Orte, Torre del Pizzo, Torre Sant'Emiliano, Torre del Sasso, Torre Palane, Torre Vado, Torre Mozza.
+- **28 da fare**, nella tabella, in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Quelle col rilievo in scala nella tesi
   di Loris Palese (Pizzo, Sant'Emiliano e Sasso) sono fatte: <https://webthesis.biblio.polito.it/15043/>. La tesi ha anche il rilievo del faro di Torre San Giovanni, già in gioco: utile se si rifà.
 
 Elenco e forma da [Wikivoyage](https://it.wikivoyage.org/wiki/Torri_costiere_del_Salento) e
@@ -703,8 +705,6 @@ Per una torre quadrata si parte da `Modelli/torri_cesareo.py`; se sta su una pun
 | Torre Diso | Castro | 39.997261, 18.417700 | sì | 80 m | appena fuori dal paese |
 | Torre Capo Lupo | Diso (Marittima) | 39.985664, 18.408314 | sì | 60 m | pianta tonda |
 | Torre di Andrano (Porto di Ripa) | Andrano | 39.964207, 18.404801 | sì | 140 m | pianta tonda |
-| Torre Palane | Tricase (Marina Serra) | 39.912750, 18.394212 | no | 90 m | pianta quadrata |
-| Torre Nasparo | Tiggiano | 39.901074, 18.391272 | no | 90 m |  |
 | Torre Specchia Grande | Corsano | 39.879577, 18.394869 | no | 370 m | pianta tonda |
 | Torre del Ricco | Corsano | 39.867460, 18.393826 | sì | 500 m |  |
 | Torre di Porto Novaglie | Gagliano del Capo | 39.859431, 18.391773 | sì | 500 m |  |

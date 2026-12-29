@@ -224,6 +224,20 @@ Errori già fatti, da cercare apposta:
 | Intonaco caduto "a leopardo" | chiazze tonde sparse | manca dal basso: fascia col bordo alto frastagliato (`risalita()` in `punta_palascia.py`), chiazze libere solo una o due |
 | Nastro (sentiero, strada) bucato dalla roccia sotto | quota presa dalla formula e non dai triangoli veri | interpola sugli stessi triangoli della rete, più 10-15 cm |
 | Pianta dell'ortofoto più larga di quella delle foto | ripresa inclinata su terreno in pendenza (torre che pende, cerchi ovali), oppure immagine chiesta in gradi e letta come quadrata | misura un cerchio vero o la lunghezza lungo il pendio: se è ovale, valgono le foto. In gradi l'altezza in pixel va moltiplicata per il rapporto fra i gradi |
+| Muri a conci "a mimetica" o a bande diagonali | tinte troppo lontane fra loro o `macchie()` con onde troppo regolari | tieni i toni dei conci vicini (3-8% di scarto) e usa variazione fine per singolo blocco, non onde larghe |
+| Rocce o cespugli davanti alla porta / sul terrazzino | coordinate locali scambiate con `kit.frame` (`d` vs `-Y`) | controlla sempre dove guarda la faccia 0 (`quattro()[0]` guarda verso `-Y`) e lascia libero il percorso d'ingresso |
+| Catene o tubi spariti o finiti altrove | punti già trasformati con `kit.P()` passati a `kit.tube()` (doppia trasformazione) | passa sempre coordinate locali non trasformate a `kit.tube()` |
+| Inferriate e portoni che sembrano "buchi neri" | ferro quasi nero incassato troppo in dentro davanti al fondo buio | porta il ferro (grigio antracite `~0.30`) appena più in fuori del fondo scuro e fai il legno del portone un po' più caldo con doghe/sbarre in rilievo |
+| Rocce alla base che sembrano "panetti" isolati | pochi massi scuri e staccati | incastra più massi di altezze e raggi diversi a formare una scogliera continua, in tinta calcarea chiara |
+| Cupoletta/torretta sul terrazzo non visibile da terra | appoggiata troppo in basso dietro il parapetto | confronta il profilo alto con la foto d'insieme e alza la quota finché sbuca della stessa misura |
+| Rudere costruito come torre intera (o viceversa) | fiducia nella colonna "Rudere" della tabella senza aprire le foto | apri sempre le foto reali prima di scegliere la ricetta: su Torre Nasparo la tabella diceva "no", ma è un rudere cavo |
+| Ruderi tondi con strisce verticali e gradoni squadrati | pochi spicchi (`N_SEG` basso), fasce verticali troppo alte o toni distanti | usa `N_SEG >= 64`, fasce verticali da `~0.7-0.8 m` e tinte della pietra entro il 3-5% |
+| Lastroni di un camminamento curvo disallineati | `box()` dritti lungo gli assi invece di seguire il muretto | orienta ogni lastrone lungo la tangente della curva (`cos, -sin`) e tienili ravvicinati |
+
+**Giro di ritocchi dopo il primo render** (da ripetere finché le due viste chiave tornano):
+1. **Confronto veloce `bozza` dalle angolazioni delle foto** (es. ingresso + lato principale, poi fianco/retro): guarda prima *dove* qualcosa non torna (texture a macchie, pezzi finiti nel posto sbagliato, parti sparite).
+2. **Elenca i difetti per impatto**: prima lettura dei muri/tinte, poi posizione degli ostacoli (rocce, pilastri, catene), poi leggibilità dei dettagli scuri (inferriate, portoni, ombre di caditoie e cornicioni), infine profilo alto (cupolette, parapetti).
+3. **Correggi in blocco, riesporta e ricontrolla le stesse identiche inquadrature** per verificare a colpo d'occhio che ogni ritocco si veda davvero.
 
 ## 5. Triangoli e telefono
 

@@ -92,3 +92,10 @@ e il Santuario di San Giuseppe di Copertino sono stati fatti due volte ciascuno,
   - monumenti veri: foto e modello dallo stesso punto, sovrapposti (`--foto`), anche di lato;
   - ossa entro budget; triangoli senza tetto da vicino ma leggeri da lontano (`monumenti-da-foto.md`, punto 5).
 - Mostra all'utente un'anteprima visiva chiara (artifact con figura intera + primo piano, o immagine composita).
+
+## Automiglioramento della skill
+
+Ogni volta che, facendo o ritoccando un modello, emerge un difetto ricorrente, un'accortezza tecnica o una regola generale che **non è ancora scritta** in questa cartella (`SKILL.md`, `luoghi.md`, `monumenti-da-foto.md`, `personaggi.md`, `veicoli-stile.md`), **aggiungila subito** nello stesso commit:
+- usa una riga corta e concreta: **cosa si vede di sbagliato → causa → rimedio pratico**;
+- scrivi solo regole riutilizzabili su altri modelli o torri (mai dettagli unici di un singolo luogo);
+- non duplicare o contraddire regole già presenti: se una regola vecchia si è rivelata imprecisa, aggiornala sul posto.
