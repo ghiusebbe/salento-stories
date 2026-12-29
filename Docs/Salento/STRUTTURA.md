@@ -56,7 +56,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
 ## Attrezzi in `Tools/`
 
 ```
-  semafori.py           mette i semafori agli incroci veri (da OpenStreetMap)
+  semafori.py           mette i semafori agli incroci veri (da OpenStreetMap); --aggiungi = quelli in più fra strade principali
   fondi_aerea.py        asfalto o pietra nelle vie del centro, dal colore della foto aerea (sorgenti/fondi_aerea.json): prima di viabilita.py
   viabilita.py          sensi unici, limiti, ZTL, svolte vietate, strisce e cartelli veri (rifà anche i semafori); --mappa disegna il paese
   correggi_vie.py       sposta i punti di vie che OSM dà storti e che finirebbero contro un muro vero, coi loro cartelli (sorgenti/vie.json): dopo viabilita.py

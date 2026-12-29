@@ -443,7 +443,19 @@ namespace Salento.World
         public Material Ferro => Get("ferro", C(70, 70, 75), 0.5f);
         public Material Zincato => Get("zincato", C(150, 154, 156), 0.3f);   // pali e retro dei cartelli stradali
         public Material Segnali => Get("segnali", Color.white, 0.1f, LoadTex("segnali"));
-        public Material SegnaliTerra => Get("segnali_terra", Color.white, 0.1f, LoadTex("segnali_terra"), 1f, true);
+        Material m_segnaliTerra;
+        /// <summary>STOP, frecce e simboli sull'asfalto: shader suo, perché senza il ritaglio diventerebbero riquadri bianchi.</summary>
+        public Material SegnaliTerra
+        {
+            get
+            {
+                if (m_segnaliTerra != null) return m_segnaliTerra;
+                var sh = Resources.Load<Shader>("Salento/Vernice");
+                m_segnaliTerra = sh != null ? new Material(sh) { name = "segnali_terra", mainTexture = LoadTex("segnali_terra") }
+                    : Get("segnali_terra", Color.white, 0.1f, LoadTex("segnali_terra"), 1f, true);
+                return m_segnaliTerra;
+            }
+        }
         /// <summary>Alfabeto delle targhe: nomi delle vie, direzioni, chilometri, orari (Segnaletica.Scritta).</summary>
         public Material Scritte => Get("segnali_scritte", Color.white, 0.1f, LoadTex("segnali_scritte"));
         public Material VerniceBlu => Get("vernice_blu", C(34, 92, 180), 0.2f);      // posti a pagamento

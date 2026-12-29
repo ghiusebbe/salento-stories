@@ -40,6 +40,8 @@ namespace Salento.EditorTools
         {
             // le carte dei paesi per la minimappa: 2048 sul PC; nel riquadro della minimappa di un telefono ne bastano la metà
             if (path.StartsWith(R + "Minimappa/")) return 1024;
+            // cartelli, targhe e scritte sull'asfalto: fogli pieni di caselle, a 512 una lettera resterebbe di 16 pixel
+            if (path.StartsWith(R + "Textures/segnali")) return 0;
             // muri, tetti, strade, facciate: 512 (le facciate alte 1024 diventano 256 x 512, come su PS2)
             if (path.StartsWith(R + "Textures/")) return 512;
             return 0;

@@ -3,6 +3,7 @@
 Semafori veri da OpenStreetMap -> "semafori" in towns/<paese>.json.
 
     python3 Tools/semafori.py [<paese>...]                    # senza paesi: tutti
+    python3 Tools/semafori.py --aggiungi [<paese>...]         # solo i semafori in più, sui dati che ci sono già (senza osm_cache)
     python3 Tools/semafori.py --controllo <cartella> [<paese>...]   # disegna gli incroci sulla foto aerea (pillow)
 
 Legge Tools/osm_cache/<paese>.osm (osm_download.py --town). OSM segna i semafori in due modi: sul nodo dell'incrocio,
@@ -11,6 +12,8 @@ semaforo per ogni braccio percorribile. Un attraversamento semaforico lontano da
   semafori: [{x, y, bracci: [x, y, dx, dy, larghezza, fase, ...]}]
   x, y = metri dal centro del paese; per ogni braccio: punto d'arresto sull'asse della via, verso di chi arriva,
   larghezza della via (negativa = senso unico), fase (0 = strada principale, 1 = le altre: hanno il verde a turno).
+Quelli veri sono pochi (chiesto dall'utente, 29/12/2026): aggiunti() ne mette altri agli incroci fra strade principali, segnati
+con "finto": 1. Quanti al massimo: METRI e MARINE.
 Di solito lo lancia Tools/viabilita.py, che prima mette i sensi unici: da una via in uscita non arriva nessuno, niente semaforo.
 """
 import json
@@ -190,6 +193,55 @@ def impianti(segnali, strisce, g, contro=frozenset()):
              "bracci": [round(v, 2) for b in bb for v in (*b["p"], *b["u"], b["w"], b["f"])]} for c, bb in fuori]
 
 
+METRI, DISTANTI = 45, 110      # un semaforo ogni tanti metri di raggio del paese, contando i veri; metri fra due impianti
+MARINE = {"castro", "frigole", "leuca", "otranto", "portocesareo", "sancataldo", "sanfoca", "santamaria", "torrecolimena", "torresangiovanni"}
+
+
+def aggiunti(d, giri, ferrovia=()):
+    """Semafori che nella realtà non ci sono: incroci con almeno tre bracci di strade principali, dai più grandi, lontani dagli
+    altri semafori, dalle rotatorie (giri) e dai passaggi a livello (ferrovia)."""
+    g, contro = rete(d["ways"]), contromano(d["ways"])
+    strisce = [p for s in d.get("segnali", []) if s["k"] == "strisce" for p in zip(s["p"][::5], s["p"][1::5])]
+    veri = [s for s in d.get("semafori", []) if not s.get("finto")]
+    posti = (4 if d["town"] in MARINE else round(d["radius"] / METRI)) - len(veri)
+    scelte = []
+    for v, arrivi in g.items():
+        grandi = [w for _, w in arrivi if prio(w["kind"]) >= 2]
+        if len(grandi) >= 3 and min(w["width"] for w in grandi) >= 5.5 and all(math.dist(v, q) > 45 for q in (*giri, *ferrovia)):
+            scelte.append((sum(prio(w["kind"]) * 10 + w["width"] for w in grandi) + 15 * (len(arrivi) > 3), v))
+    presi, fuori = [(s["x"], s["y"]) for s in veri], []
+    for _, v in sorted(scelte, reverse=True):
+        if len(fuori) >= posti:
+            break
+        if any(math.dist(v, q) < DISTANTI for q in presi):
+            continue
+        for s in impianti([(*v, False)], strisce, g, contro):
+            if len(s["bracci"]) >= 18 and len(set(s["bracci"][5::6])) == 2:      # almeno tre bracci, su due turni
+                fuori.append({**s, "finto": 1})
+                presi.append((s["x"], s["y"]))
+    return fuori
+
+
+def aggiungi(paese):
+    """Mette i semafori in più in un paese già fatto e toglie da quegli incroci stop e precedenze."""
+    d, _, _ = carica(paese)
+    punti = lambda *tipi: [p for s in d.get("segnali", []) if s["k"] in tipi for p in zip(s["p"][::5], s["p"][1::5])]
+    piu = aggiunti(d, punti("rotatoria"), punti("pl_tacche_1"))
+    d["semafori"] = [s for s in d.get("semafori", []) if not s.get("finto")] + piu
+    qui = [(s["x"], s["y"]) for s in piu] + [tuple(s["bracci"][i:i + 2]) for s in piu for i in range(0, len(s["bracci"]), 6)]
+    tolti = 0
+    for gruppo, tipi in ((d.get("segnali", []), ("stop", "precedenza")), (d.get("terra", []), ("triangolo",))):
+        for s in gruppo:
+            if s["k"] in tipi:
+                p = [s["p"][i:i + 5] for i in range(0, len(s["p"]), 5)]
+                tieni = [x for x in p if all(math.dist(x[:2], q) > 14 for q in qui)]
+                tolti += len(p) - len(tieni)
+                s["p"] = [v for x in tieni for v in x]
+        gruppo[:] = [s for s in gruppo if s["p"]]
+    json.dump(d, open(os.path.join(RES, "towns", paese + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"  {paese}: {len(d['semafori'])} semafori, {len(piu)} aggiunti; tolti {tolti} stop e precedenze")
+
+
 def carica(paese):
     d = json.load(open(os.path.join(RES, "towns", paese + ".json"), encoding="utf-8"))
     w = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
@@ -205,7 +257,7 @@ def elabora(paese):
     s = impianti(*segni(osm, lambda lon, lat: ((lon - d["centerLon"]) * 111320 * cos0, (lat - d["centerLat"]) * 110574)), rete(d["ways"]), contromano(d["ways"]))
     if not s and not d.get("semafori"):
         return
-    d["semafori"] = s
+    d["semafori"] = s + [x for x in d.get("semafori", []) if x.get("finto")]
     json.dump(d, open(os.path.join(RES, "towns", paese + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"  {paese}: {len(d['semafori'])} impianti, {sum(len(s['bracci']) // 6 for s in d['semafori'])} semafori")
 
@@ -267,4 +319,4 @@ if __name__ == "__main__":
     cart = argv[argv.index("--controllo") + 1] if "--controllo" in argv else None
     paesi = [a for a in argv if not a.startswith("--") and a != cart] or carica("galatina")[2]
     for t in paesi:
-        controllo(t, cart) if cart else elabora(t)
+        controllo(t, cart) if cart else aggiungi(t) if "--aggiungi" in argv else elabora(t)

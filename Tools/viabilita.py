@@ -418,6 +418,8 @@ def elabora(paese):
     fondi_vicini(d, [w.get("fondo") or a.get("fondo", 0) for w, a in zip(d["ways"], att)])
     d["semafori"] = sem.impianti(*sem.segni(osm, lambda lon, lat: ((lon - d["centerLon"]) * 111320 * cos0, (lat - d["centerLat"]) * 110574)),
                                  rete(d["ways"]), contromano(d["ways"]))
+    giri = [q for w, a in zip(d["ways"], att) if a.get("giro") for q in zip(w["points"][::2], w["points"][1::2])]
+    d["semafori"] += sem.aggiunti(d, giri, [p for t, p, _ in luoghi if t.get("railway") == "level_crossing" for p in p])
     segnali_minori.carica_paesi()
     d["segnali"], sv = segnaletica(d, att, nodi, svolte, luoghi)
     d["svolte"] = [round(v, 1) for v in sv]
