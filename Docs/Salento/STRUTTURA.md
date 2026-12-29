@@ -65,6 +65,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   rete_paesi.py         quale paese si raggiunge da ogni uscita e a quanti km veri: lo usano i cartelli di direzione
   guarda_segnali.py     disegna dall'alto la segnaletica di un punto qualsiasi, per controllarla
   genera_segnali.py     disegna i cartelli stradali, le scritte a terra, le lettere delle targhe e i cartelli d'inizio e fine paese
+  forme_terra.py        divide in triangoli frecce e scritte a terra (dal foglio segnali_terra.png), lo chiama genera_segnali.py
   validate_salento.py   controlla mappa, missioni, veicoli, personaggi e i dati delle attività
   controlla_dialetto.py controlla il dialetto delle battute: missioni, telefono, passanti e attività (tavoli di carte, tassista, parcheggi, cavallo di ritorno)
   controlla_dialoghi.py segnala le battute da rileggere (skill salento-dialoghi); controlla_storia.py mette in fila la storia (skill salento-storia)

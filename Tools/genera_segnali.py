@@ -13,7 +13,7 @@ Scrive in Assets/Salento/Resources/Salento/:
   Cartelli/paese_<id>.png     cartello di inizio centro abitato, e fine_<id>.png quello di fine, sbarrato
   segnali.json                segni:   casella, lato in metri, lati della sagoma (3, -3, 4, -4 = rombo, 8, 12 = tondo), l e h =
                                        parte della casella occupata in larghezza e in altezza (senza: tutta)
-                              terra:   casella, larghezza e lunghezza in metri sull'asfalto
+                              terra:   casella, larghezza e lunghezza in metri sull'asfalto, e la forma in triangoli (Tools/forme_terra.py)
                               lettere, passi: le lettere dell'alfabeto e la larghezza di ognuna in pixel
 Dove vanno messi lo decidono Tools/viabilita.py (paesi) e Tools/segnali_strade.py (fuori); li monta Scripts/World/Segnaletica.cs.
 """
@@ -25,6 +25,7 @@ import sys
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import forme_terra  # noqa: E402
 from genera_cartelli import RES, carattere  # noqa: E402
 
 L = 512                                       # si disegna a 512 e si rimpicciolisce a 128
@@ -817,6 +818,7 @@ def main():
         suolo.paste(im, (i % 8 * 256, i // 8 * 256))
         terra.append({"k": nome, "c": i, "l": largo, "h": lungo})
     suolo.save(os.path.join(RES, "Textures", "segnali_terra.png"), optimize=True)
+    forme_terra.aggiungi(terra, suolo)
     alfabeto, passi = scritte()
     alfabeto.save(os.path.join(RES, "Textures", "segnali_scritte.png"), optimize=True)
     for t in json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))["towns"]:

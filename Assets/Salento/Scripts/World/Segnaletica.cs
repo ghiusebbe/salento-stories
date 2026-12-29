@@ -31,7 +31,13 @@ namespace Salento.World
     /// </summary>
     public static class Segnaletica
     {
-        [Serializable] class Segno { public string k; public int c, f; public float m, l = 1f, h = 1f; }
+        [Serializable]
+        class Segno
+        {
+            public string k; public int c, f; public float m, l = 1f, h = 1f;
+            /// <summary>A terra (Tools/forme_terra.py): angoli da 0 a 1000 nella casella, triangoli, vernice gialla invece che bianca.</summary>
+            public int[] v, t; public bool giallo;
+        }
         [Serializable]
         class Elenco
         {
@@ -351,44 +357,48 @@ namespace Salento.World
             Rettangolo(mb, unico ? p : p + destra * (larga * 0.25f), verso, destra, unico ? larga - 0.6f : larga * 0.5f - 0.3f, spessa, Vernice);
         }
 
-        /// <summary>Disegni di segnali_terra.png e rettangoli di un colore (linee, zebrature, posti auto).</summary>
+        /// <summary>Frecce e scritte (forme di Tools/forme_terra.py) e rettangoli di un colore (linee, zebrature, posti auto).</summary>
         static System.Collections.IEnumerator Terra(List<OsmSegnale> terra, Vector3 centro, MeshBatcher props, SalentoMaterials mats, float y)
         {
             int fatti = 0;
             foreach (var tipo in terra)
             {
                 s_terra.TryGetValue(tipo.k, out var segno);
-                var mat = segno != null ? mats.SegnaliTerra : tipo.k == "giallo" ? mats.RigaGialla : tipo.k == "blu" ? mats.VerniceBlu : tipo.k == "nero" ? mats.VerniceNera : mats.Faro;
+                var mat = tipo.k == "giallo" ? mats.RigaGialla : tipo.k == "blu" ? mats.VerniceBlu : tipo.k == "nero" ? mats.VerniceNera : mats.Faro;
                 for (int i = 0; i + 4 < tipo.p.Count; i += 5)
                 {
                     if ((++fatti & 255) == 0) yield return null;
                     Versi(tipo.p[i + 2], out var verso, out var destra);
-                    var mb = props.Get(mat);
-                    int v = mb.uvs.Count;
-                    Rettangolo(mb, centro + new Vector3(tipo.p[i], 0f, tipo.p[i + 1]), verso, destra, tipo.p[i + 3], tipo.p[i + 4], y + (segno != null ? 0.002f : 0.001f));
-                    if (segno != null) Disegno(mb, v, segno.c);
+                    var c = centro + new Vector3(tipo.p[i], 0f, tipo.p[i + 1]);
+                    if (segno != null) Disegno(props, mats, segno, c, verso, destra, tipo.p[i + 3], tipo.p[i + 4], y + 0.002f);
+                    else Rettangolo(props.Get(mat), c, verso, destra, tipo.p[i + 3], tipo.p[i + 4], y + 0.001f);
                 }
             }
         }
 
-        /// <summary>Un disegno di segnali_terra.png in un punto qualsiasi, a y metri da terra.</summary>
+        /// <summary>Una freccia, una scritta o un simbolo in un punto qualsiasi, a y metri da terra.</summary>
         internal static void Simbolo(MeshBatcher props, SalentoMaterials mats, string nome, Vector3 p, float gradi, float y)
         {
             Carica();
             if (!s_terra.TryGetValue(nome, out var segno)) return;
             Versi(gradi, out var verso, out var destra);
-            var mb = props.Get(mats.SegnaliTerra);
-            int v = mb.uvs.Count;
-            Rettangolo(mb, p, verso, destra, segno.l, segno.h, y);
-            Disegno(mb, v, segno.c);
+            Disegno(props, mats, segno, p, verso, destra, segno.l, segno.h, y);
         }
 
-        /// <summary>Dà a un quadrato di Rettangolo la sua casella di segnali_terra.png (8 x 4).</summary>
-        static void Disegno(MeshBuilder mb, int v, int casella)
+        /// <summary>Un disegno a terra come forma piena, con la stessa vernice delle linee: con l'immagine ritagliata sul telefono
+        /// usciva un riquadro bianco (29/12/2026).</summary>
+        static void Disegno(MeshBatcher props, SalentoMaterials mats, Segno segno, Vector3 c, Vector3 verso, Vector3 destra, float largo, float lungo, float y)
         {
-            const float o = 0.004f;   // un filo dentro la casella, per non prendere il bordo di quella accanto
-            float u0 = casella % 8 / 8f + o, u1 = (casella % 8 + 1) / 8f - o, v0 = 1f - (casella / 8 + 1) / 4f + o, v1 = 1f - casella / 8 / 4f - o;
-            mb.uvs[v] = new Vector2(u0, v0); mb.uvs[v + 1] = new Vector2(u0, v1); mb.uvs[v + 2] = new Vector2(u1, v1); mb.uvs[v + 3] = new Vector2(u1, v0);
+            if (segno.v == null || segno.t == null) return;
+            var mb = props.Get(segno.giallo ? mats.RigaGialla : mats.Faro);
+            c.y = y;
+            int primo = mb.vertices.Count;
+            for (int i = 0; i + 1 < segno.v.Length; i += 2)
+            {
+                Vector3 p = c + destra * ((segno.v[i] * 0.001f - 0.5f) * largo) + verso * ((segno.v[i + 1] * 0.001f - 0.5f) * lungo);
+                mb.vertices.Add(p); mb.normals.Add(Vector3.up); mb.uvs.Add(new Vector2(p.x, p.z) * 0.1f);
+            }
+            foreach (int n in segno.t) mb.triangles.Add(primo + n);
         }
 
         static void ATerra(MeshBatcher props, SalentoMaterials mats, MeshBuilder bianco, Vector3 p, Vector3 verso, Vector3 destra, float larga, bool unico, bool stop)
@@ -399,10 +409,7 @@ namespace Salento.World
             {
                 Riga(bianco, p, verso, larga, unico, 0.5f);
                 if (corsia < 1.8f || !s_terra.TryGetValue("stop", out var scritta)) return;
-                var mb = props.Get(mats.SegnaliTerra);
-                int v = mb.uvs.Count;
-                Rettangolo(mb, c - verso * 2f, verso, destra, scritta.l, scritta.h, Vernice);
-                Disegno(mb, v, scritta.c);
+                Disegno(props, mats, scritta, c - verso * 2f, verso, destra, scritta.l, scritta.h, Vernice);
                 return;
             }
             int n = Mathf.Max(2, Mathf.FloorToInt(corsia / 0.75f));
