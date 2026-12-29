@@ -304,8 +304,7 @@ Per aggiungerne a un paese già fatto usa sempre `genera_negozi.py --senza-inseg
 
 `viabilita.py` mette nei dati del paese `ways[].senso/limite/ztl/sosta/fondo` (`fondo`: 1 = asfalto anche nel centro storico, 2 = pietra
 anche fuori; senza, il gioco lastrica le vie del centro), `segnali`, `svolte` e `semafori`; controlla il
-risultato con `--mappa <cartella>` e i semafori con `semafori.py --controllo <cartella>`. Oltre ai veri ce ne sono di aggiunti (`"finto": 1`,
-chiesto dall'utente): li mette `viabilita.py`, o `semafori.py --aggiungi` da solo; quanti al massimo: `METRI` e `MARINE` lì dentro. In gioco: `Segnaletica.cs` (cartelli
+risultato con `--mappa <cartella>` e i semafori con `semafori.py --controllo <cartella>`. In gioco: `Segnaletica.cs` (cartelli
 e vernice), `Semafori.cs`, `RoadNetwork.cs` (archi `contromano`, `cieca`). Un cartello nuovo si disegna in `genera_segnali.py`
 (poi va rilanciato `viabilita.py`, se cambia la misura di un segnale).
 

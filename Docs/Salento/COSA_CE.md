@@ -180,7 +180,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Semafori
 
-- 136 incroci e attraversamenti con il semaforo in 25 paesi: 70 nei punti veri (OpenStreetMap, controllati sulle foto aeree) e 66 aggiunti dove si incontrano le strade principali. Verde a turno fra le due strade, giallo, linea d'arresto.
+- 70 incroci e attraversamenti con il semaforo in 16 paesi, nei punti veri (OpenStreetMap, controllati sulle foto aeree): verde a turno fra le due strade, giallo, linea d'arresto.
 - Le auto si fermano al rosso e fanno la coda.
 
 ### Locali
