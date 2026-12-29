@@ -144,6 +144,8 @@ namespace Salento.Geo
         public float modelYaw;
         /// <summary>Attorno al modello il terreno è già quello misurato, coi suoi muri (il porto di Castro): non lo si spiana.</summary>
         public bool terrenoVero;
+        /// <summary>Il luogo sta davvero in mare (es. Torre Pali): ResolvePois non lo sposta sulla terraferma.</summary>
+        public bool inMare;
         /// <summary>Verso della facciata: 0 = sud, 90 = ovest, 180 = nord, 270 = est.</summary>
         public float heading;
         /// <summary>Alberi e arredi della libreria (Resources/Salento/Props) messi attorno al modello 3D:

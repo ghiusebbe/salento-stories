@@ -983,7 +983,7 @@ namespace Salento.World
                 var p2 = new Vector2(p.x, p.z);
                 bool onLand = IsOnLand(p);
                 var mask = MaskAt(p);
-                if (mask != null && (poi.landmark == "porto" || !onLand))
+                if (!poi.inMare && mask != null && (poi.landmark == "porto" || !onLand))
                 {
                     // Se il POI parte già in mare, riportalo prima sulla terraferma vicina!
                     if (!onLand) p = FindLandNear(p, mask);
@@ -997,7 +997,7 @@ namespace Salento.World
                         rot = Quaternion.LookRotation(dir);
                     }
                 }
-                else if (poi.landmark == "porto" || !onLand)
+                else if (!poi.inMare && (poi.landmark == "porto" || !onLand))
                 {
                     Vector2 edge = PolygonUtil.ClosestPointOnPolygonEdge(Coast2D, p2, out Vector2 inward);
                     if (poi.landmark == "porto")
