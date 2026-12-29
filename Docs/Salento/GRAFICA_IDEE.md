@@ -15,17 +15,17 @@ Lista vista dall'utente il 29/12/2026 (cosa dire all'IA per migliorare un gioco)
 | **Bloom leggero** (29/12/2026, **non provato in Unity**) | `PsxPost.shader`, `bloom` in `PsxLook.cs` (0 lo spegne) |
 | **Polvere nell'aria** (29/12/2026, **non provata in Unity**) | `World/Polvere.cs`: di giorno e all'aperto, spenta di notte, al chiuso e col temporale; metà su telefono |
 | **Notte più chiara** (29/12/2026, **non provata in Unity**, chiesta dall'utente: troppi punti al buio fra un lampione e l'altro) | luce dei lampioni da 13 a 16 m di raggio (`Lampioni.cs`) e forza da 1,6 a 2,2 negli shader `Mondo`, `Asfalto`, `Facciata`, `Palazzo`, `Terreno`; ambiente notturno (`SalentoAtmosphere.cs`) schiarito di circa un terzo |
+| **Occlusione ambientale finta** sulle facciate (29/12/2026, **non provata in Unity**) | `Tools/ao_facciate.py`: ombra in basso sul piano terra e sotto le cornici, scritta nelle 138 texture `facciata_*` (non nelle `_n`). Intensità = costanti in cima allo script. Dopo `genera_texture_citta.py` va rilanciato (le texture si rifanno da zero) |
 
 ## Da fare, in ordine di resa
 1. **Vento** su alberi, ulivi e bandiere. Non fatto: gli alberi sono fusi in pezzi unici (`MeshBatcher`) col materiale `Mondo.shader` in comune, quindi serve un materiale o un colore dei vertici che dica cosa può ondeggiare.
 2. ~~Polvere nell'aria~~ fatta.
 3. **Ombre finte (blob)** sotto personaggi e auto, per risparmiare ombre vere sul telefono.
-4. **Occlusione ambientale finta**: bordi scuri alla base dei muri nelle texture, niente AO a schermo.
+4. ~~Occlusione ambientale finta~~ fatta sulle facciate; restano muri di campagna, stradine e monumenti.
 5. **Fasci di luce finti** (piani trasparenti) nelle chiese e all'alba. Mai volumetrico vero sul telefono.
 6. Foschia più calda al tramonto; grana leggera (si nota poco, ultima).
 
 7. **Luce sull'asfalto**: un po' di lucido (speculare) sotto i lampioni e i fari. Chiesto il 29/12/2026, non fatto: serve provare in Unity quanto il filtro PS2 lo mostra.
-8. **Occlusione finta, prima prova** su una sola casa, con prima e dopo, prima di estenderla (chiesta il 29/12/2026).
 
 ## Scartate per lo stile PS2 e il telefono
 | Voce | Perché no |
