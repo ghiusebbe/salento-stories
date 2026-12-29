@@ -11,9 +11,14 @@ Rispondi in italiano, con parole semplici, e mostra anteprime quando c'è qualco
 | Codice di gioco (C#, namespace `Salento.*`) | `Assets/Salento/Scripts/` | `salento-unity` |
 | Mondo: paesi, strade, luoghi | `Assets/Salento/Resources/Salento/world.json`, `towns/` | `salento-mondo` |
 | Missioni e dialoghi (JSON) | `Assets/Salento/Resources/Salento/missions/` | `salento-missioni` |
+| Trama, svolte, archi dei personaggi, finale | `Docs/Salento/STORIA.md`, missioni principali | `salento-storia` |
+| Umanizzare dialoghi, ritmo, comicità | battute in missioni, radio, passanti | `salento-dialoghi` |
 | Dialetto salentino | battute nelle missioni, radio, passanti (`frasi_salento.json`) | `salento-dialetto` |
-| Modelli 3D (script Blender) | `Modelli/`, `Tools/`, esportati in `Assets/Salento/Modelli/` | `salento-modelli-3d`; monumenti ai caduti e statue anche `salento-monumenti-statue` |
+| Modelli 3D (script Blender) | `Modelli/`, `Tools/`, esportati in `Assets/Salento/Modelli/` | `salento-modelli-3d`; monumenti/statue anche `salento-monumenti-statue`; veicoli da disegni/foto anche `salento-veicolo-da-disegni` |
 | Insegne, stemmi delle marche, loghi | `Tools/stemmi.py`, `Tools/insegne_galatina.py`, `Tools/grafiche_ia/` | `salento-grafiche` |
+| Controlli dati, dialetto, compilazione C# e CI | `Tools/validate_salento.py`, `Tools/compila_csharp.py`, `.github/workflows/controlli.yml` | `salento-controlli-e-fix` |
+| Git parallelo, LFS selettivo, conflitti, PR | repo root, file condivisi | `salento-git-parallelo` |
+| Aggiornare la documentazione giusta | `Docs/Salento/` | `salento-aggiorna-doc` |
 | Documenti | `Docs/Salento/` (`STILE.md`, `STORIA.md`, `MISSIONI.md`, `MODELLI_ELENCO.md`...) | |
 
 Carica la skill del tema **prima** di toccare i file: contiene regole che dal codice non si vedono.
