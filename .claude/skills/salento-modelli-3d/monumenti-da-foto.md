@@ -242,6 +242,7 @@ Errori già fatti, da cercare apposta:
 | Vano largo su torre tonda tagliato a metà da un "pilastro" verticale | una fascia `a0..a1` singola è una corda dritta che entra dentro al cilindro curvo | suddividi ogni fascia di `BU` e cornice lungo l'arco con `step <= 4°` così segue la curvatura del tamburo |
 | Pietra della torre troppo fredda/grigia rispetto al vero | tinta scelta a memoria o da una sola foto in ombra | confronta la muratura su 3–4 foto reali prima di fissare `PO`/`PE`/`PI` (es. su Torre Sinfono il pietrame vero è ocra-rosato caldo, non grigio) |
 | Edera o siepe a "polpette" staccate / piante messe in fila | pochi `cespo()` distanziati e palme/alberi tutti uguali | sovrapponi molti `cespo()` fitti e continui aderenti alla parete (`+0,04 m`) o lungo il muretto, e varia altezze/posizioni di alberi e palme (inclusi quelli alti delle foto più recenti) |
+| Muro scarpato a "righe orizzontali" o conci "a griglia disegnata" | alternanza `PO`/`PE` per fascia orizzontale e `conci` con `fuga` troppo alta (`>= 0,02`) | usa un solo materiale continuo (`rumore`) sulle pareti scarpate vissute e `conci` con `fuga <= 0,006` solo sui corsi restaurati ben leggibili |
 
 **Giro di ritocchi dopo il primo render** (da ripetere finché le due viste chiave tornano):
 1. **Confronto veloce `bozza` dalle angolazioni delle foto** (es. ingresso + lato principale, poi fianco/retro): guarda prima *dove* qualcosa non torna (texture a macchie, pezzi finiti nel posto sbagliato, parti sparite).
