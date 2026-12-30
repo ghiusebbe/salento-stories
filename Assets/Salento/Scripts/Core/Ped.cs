@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -1015,7 +1015,7 @@ namespace Salento.Core
             else if (!aereo.ATerra || Mathf.Abs(aereo.Speed) > 12f)
             {
                 transform.position = aereo.transform.TransformPoint(0f, 4.5f, 1.7f);
-                m_vy = 15f + Mathf.Max(0f, aereo.Velocita.y);
+                m_vy = 7f + Mathf.Clamp(aereo.Velocita.y, 0f, 5f);
                 m_paracadute = true;
                 m_lanciato = true;
             }
@@ -1042,12 +1042,17 @@ namespace Salento.Core
         bool m_paracadute, m_lanciato;
         Transform m_vela;
 
-        /// <summary>Lanciato dal seggiolino: finita la salita si apre la vela e si scende piano.</summary>
+        /// <summary>Lanciato dal seggiolino e con la vela ancora chiusa: il pulsante a tocco di salto diventa "paracadute".</summary>
+        public bool VelaDaAprire => m_paracadute && m_vela == null;
+
+        /// <summary>Lanciato dal seggiolino: si cade libero finché non si preme Spazio (salto) e si apre la vela; per sicurezza si apre da sola a 80 m dal suolo.</summary>
         void Paracadute()
         {
-            if (m_vy > -3f) return;
             if (m_vela == null)
             {
+                if (m_vy > -3f) return;     // ancora in salita: niente vela
+                float dalSuolo = transform.position.y - Salento.World.Rilievo.Quota(transform.position);
+                if (!JumpRequested && dalSuolo > 80f) return;     // caduta libera, più veloce
                 var world = Salento.World.SalentoWorld.Instance;
                 var vela = world != null ? Salento.World.OsmTownBuilder.Lib(world.Materials).CreaOggetto("aer_paracadute", transform) : null;
                 m_vela = vela != null ? vela.Value.oggetto : new GameObject("Paracadute").transform;

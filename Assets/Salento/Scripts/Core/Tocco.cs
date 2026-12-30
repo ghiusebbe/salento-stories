@@ -313,7 +313,8 @@ namespace Salento.Core
             bool finestrino = modo == Modo.Auto && Weapons.CanDriveBy(io.Weapon) && !io.CurrentVehicle.ShowsDriver;
             bool sali = Time.frameCount - s_invitoSali <= 1;
             int firma = (int)modo | (mani ? 8 : 0) | (arma ? 16 : 0) | (finestrino ? 32 : 0) | (sali ? 64 : 0) | (io != null && io.IsSwimming ? 128 : 0)
-                | (modo == Modo.Jet && !io.CurrentPlane.ATerra ? 256 : 0) | (PlayerController.TelefonoAperto ? 512 : 0);
+                | (modo == Modo.Jet && !io.CurrentPlane.ATerra ? 256 : 0) | (PlayerController.TelefonoAperto ? 512 : 0)
+                | (io != null && io.VelaDaAprire ? 1024 : 0);
             if (firma != s_firma || modo != s_modo)
             {
                 s_cambiati = true;
@@ -349,7 +350,7 @@ namespace Salento.Core
                 {
                     bool nuota = io.IsSwimming;
                     if (!nuota) Metti(DaDestra(17f, 19f, 0f), 15f, arma ? Icona.Spara : Icona.Pugno, Cosa.Fuoco);
-                    Metti(DaDestra(36f, 12f, 0f), 12f, Icona.Salta, Cosa.Tasto, KeyCode.Space);
+                    Metti(DaDestra(36f, 12f, 0f), io.VelaDaAprire ? 14f : 12f, io.VelaDaAprire ? Icona.Paracadute : Icona.Salta, Cosa.Tasto, KeyCode.Space);
                     Metti(DaDestra(34f, 29f, 0f), 12f, Icona.Corri, Cosa.Corri, KeyCode.None, s_corri);
                     if (arma && !nuota) Metti(DaDestra(14f, 39f, 0f), 12f, Icona.Mira, Cosa.Mira, KeyCode.None, s_mira);
                     if (!nuota) Metti(DaDestra(51f, 11f, 0f), 10f, Icona.Giu, Cosa.Tasto, KeyCode.C, io.IsCrouching);
