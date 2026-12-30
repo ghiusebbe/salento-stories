@@ -157,6 +157,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Galatina — Cappella di San Paolo (interno da foto) | `galatina_cappella` | `prova-cellulare` | 30/12/2026 |
 
 ## Fatti
 
