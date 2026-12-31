@@ -54,8 +54,20 @@ namespace Salento.World
                 }
             }
 
+            // di notte e nella controra gira meno gente: quelle in più spariscono lontano da chi gioca
+            int quante = maxCars;
+            if (!soloInPaese && SalentoAtmosphere.Instance != null)
+                quante = Mathf.Min(maxCars, Mathf.Max(3, Mathf.RoundToInt(maxCars * Precedenze.Traffico(SalentoAtmosphere.Instance.Hours))));
+            for (int i = m_cars.Count - 1; i >= 0 && m_cars.Count > quante + 1; i--)
+                if (Vector3.Distance(m_cars[i].transform.position, focus) > 130f && !IsVisible(m_cars[i].transform.position))
+                {
+                    m_cars[i].DestroyCar();
+                    m_cars.RemoveAt(i);
+                    break;
+                }
+
             // nuove auto, una per volta, fuori dallo sguardo
-            if (m_cars.Count < maxCars + (Chiesto > 0 ? 1 : 0))
+            if (m_cars.Count < quante + (Chiesto > 0 ? 1 : 0))
                 TrySpawn(focus);
         }
 

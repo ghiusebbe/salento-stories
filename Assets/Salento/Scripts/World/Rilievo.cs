@@ -83,12 +83,13 @@ namespace Salento.World
             /// Cava = scavo con le pareti tagliate dritte nella pietra (Melpignano).
             /// Canale = scavo col fondo sotto il livello del mare, l'unico che scende sotto zero (Torre San Giovanni).
             /// Viadotto = strada alta sopra una valle, su travi e piloni di cemento (la tangenziale di Otranto): Viadotti.Impalcato.
+            /// Sottopasso = trincea fra due muri di cemento: la strada che passa sotto la ferrovia (Maglie) o il binario che passa sotto la strada (Galatone).
             /// Lungomare = la parte di una marina sopra il muro della riva (Santa Maria al Bagno): il suolo è quello del paese.</summary>
-            public const byte Pianoro = 0, Fossato = 1, Ponte = 2, Basamento = 3, Torre = 4, Passerella = 5, Strada = 6, Lungomare = 7, Cava = 8, Canale = 9, Viadotto = 10;
+            public const byte Pianoro = 0, Fossato = 1, Ponte = 2, Basamento = 3, Torre = 4, Passerella = 5, Strada = 6, Lungomare = 7, Cava = 8, Canale = 9, Viadotto = 10, Sottopasso = 11;
             public byte genere;
             public bool ponte => genere == Ponte || genere == Passerella || genere == Viadotto;
             /// <summary>Più basso del terreno attorno: il muro guarda dentro.</summary>
-            public bool scavo => genere == Fossato || genere == Cava || genere == Canale;
+            public bool scavo => genere == Fossato || genere == Cava || genere == Canale || genere == Sottopasso;
             public Vector2[] giro;
             /// <summary>Tipo del lato da giro[i] a giro[i+1]: muro, porta (niente muro: le due quote coincidono, o il muro è di un
             /// altro strato), varco (muro senza parapetto), arcata (fianco di un ponte), archi (muro sull'acqua con le arcate),

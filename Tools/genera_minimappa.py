@@ -43,6 +43,8 @@ import zona  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
 from costa_osm import semplifica  # noqa: E402
 import strade_nuove  # noqa: E402
+import archi_ferrovia
+import terrapieni  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -315,6 +317,15 @@ def main():
             im = Image.new("L", (int((max(q[0] for q in sagoma) - ax) / 2) + 6, int((max(q[1] for q in sagoma) - az) / 2) + 6))
             ImageDraw.Draw(im).polygon([((x - ax) / 2, (z - az) / 2) for x, z in sagoma], fill=255)
             ostacoli.append((ax, az, np.asarray(im) > 0, np.asarray(im) > 0))
+            continue
+        if p["id"] == "galatina_cementificio":                   # largo e storto: un cerchio si mangerebbe la rotatoria di Galatina est
+            x0, z0 = pois[p["id"]]
+            sagoma = [(x0 + x, z0 + z) for x, z in (map(float, v.split(",")) for v in p["clearArea"].split(";"))]
+            ax, az = min(q[0] for q in sagoma) - 30, min(q[1] for q in sagoma) - 30
+            im = Image.new("L", (int((max(q[0] for q in sagoma) - ax) / 2) + 16, int((max(q[1] for q in sagoma) - az) / 2) + 16))
+            ImageDraw.Draw(im).polygon([((x - ax) / 2, (z - az) / 2) for x, z in sagoma], fill=255)
+            im = np.asarray(im.filter(ImageFilter.MaxFilter(15))) > 0                    # 14 m attorno al recinto
+            ostacoli.append((ax, az, im, im))
             continue
         largo = max([p.get("clearRadius", 0)] + [math.hypot(*map(float, v.split(","))) for v in p.get("clearArea", "").split(";") if v])
         if largo >= 40 and (not p.get("town") or math.dist(pois[p["id"]], tc[p["town"]]) > towns[p["town"]]["radius"]):
@@ -930,6 +941,7 @@ def main():
             for wy in osm[t]["ways"]:
                 if wy["kind"] != "rail":
                     altre.append(([(tc[t][0] + x, tc[t][1] + z) for x, z in zip(wy["points"][::2], wy["points"][1::2])], None, t, wy))
+        trincee = terrapieni.sorgenti()
         PICCOLE = ("footway", "steps", "path", "track", "cycleway", "pedestrian", "service")
         GRANDI = ("trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "ferrovia", "full", "yes")
         conta = {}
@@ -978,6 +990,9 @@ def main():
                             tipo, sbarre = "livello", not piccola
                         if piccola and (tipo != "livello" or sen < 0.4):
                             continue                             # sottopassi pedonali: il vialetto non sale sui binari
+                        if any(terrapieni.dentro([*map(tuple, b["sinistra"]), *map(tuple, b["destra"][::-1])], x - tc[t][0], z - tc[t][1])
+                               for v_ in trincee.get(t, {}).get("sottopassi", []) for b in v_.get("ponti", [])):
+                            continue                             # Galatone: il binario passa sotto la via, in trincea (terrapieni.json)
                         if tipo == "strada_sopra":               # in mezzo alle case la via non ha posto per salire: si alza il binario
                             tipo = "strada_sotto"
                         nome = f"{t}, {wy['name'] or kind}"
@@ -1063,11 +1078,15 @@ def main():
     if solo is not None:                 # si ridisegnano solo quei riquadri, con le strade che il gioco ha già
         roads_out = json.load(open(os.path.join(RES, "strade.json"), encoding="utf-8"))["roads"]
     elif anteprima is None:
+        archi_ferrovia.calcola(roads_out)
         json.dump({"note": "Generato da Tools/genera_minimappa.py: curve delle strade extraurbane in coordinate di gioco.",
                    "roads": roads_out}, open(os.path.join(RES, "strade.json"), "w", encoding="utf-8"), separators=(",", ":"))
 
     if "--solo-strade" in sys.argv:      # per provare le curve senza ridisegnare i riquadri (un minuto o due)
         return
+
+    f = os.path.join(RES, "rotatorie.json")
+    rotatorie = json.load(open(f, encoding="utf-8"))["rotatorie"] if os.path.exists(f) else []
 
     # --- estensione della mappa
     xs = [p[0] for p in coast]
@@ -1249,6 +1268,10 @@ def main():
         pezzi.sort(key=lambda t: {"ferrovia": -1, "sterrata": 0, "statale": 2, "rampa": 3, "superstrada": 4}.get(t[3], 1))     # le statali sopra
         for piece, stile, width, kind in pezzi:          # prima tutti i bordi, poi i colori: gli incroci restano puliti
             d.line([px(*q_) for q_ in piece], fill=C.get(stile + "Orlo", C["ProvincialeOrlo"]), width=width + max(2, int(width * 0.5)), joint="curve")
+        for r in rotatorie:                              # Tools/rotatorie.py
+            (x, y), a = px(r["x"], r["z"]), r["raggio"] * k + max(1, 0.8 * k)
+            if a > 2:
+                d.ellipse((x - a, y - a, x + a, y + a), fill=C["ProvincialeOrlo"])
         for piece, stile, width, kind in pezzi:
             d.line([px(*q_) for q_ in piece], fill=C[stile], width=width, joint="curve")
             if kind == "ferrovia":                               # a tratti chiari e scuri, come sulle carte
@@ -1257,6 +1280,14 @@ def main():
                     d.line([px(*punto(piece, s + j)[0]) for j in (0, 15, 30, 45)], fill=C["BinarioChiaro"], width=max(1, width // 2))
             if kind == "superstrada" and width >= 6:
                 d.line([px(*q_) for q_ in piece], fill=C["Spartitraffico"], width=max(1, width // 6), joint="curve")
+        for r in rotatorie:
+            (x, y), a, b = px(r["x"], r["z"]), r["raggio"] * k, (r["raggio"] - 8) * k
+            if a > 2:
+                d.ellipse((x - a, y - a, x + a, y + a), fill=C["Provinciale"])
+                d.ellipse((x - b, y - b, x + b, y + b), fill=C["ProvincialeOrlo"])
+                b -= max(1, 0.8 * k)                          # l'isola è verde, col suo orlo come le strade
+                if b > 1:
+                    d.ellipse((x - b, y - b, x + b, y + b), fill=C["Parco"])
 
         return img
 

@@ -259,11 +259,15 @@ namespace Salento.EditorTools
                 for (int i = 1; i <= 3; i++)
                     net.nodes.Add(new RoadNetwork.Node { id = i, pos = Vector3.forward * i * 10f });
 
-                bool aLock = net.TryReserveIntersection(0, 100, 1, 10f);
-                bool bBlocked = !net.TryReserveIntersection(0, 200, 2, 11f);
-                bool aExpired = !net.TryReserveIntersection(0, 100, 1, 17f); // supera MaxReserveHold (6.5s) -> anti-deadlock!
-                bool bNowFree = net.TryReserveIntersection(0, 200, 2, 17.1f);
-                Check(aLock && bBlocked && aExpired && bNowFree, "RoadNetwork prenotazione incroci anti-deadlock");
+                // un incrocio a croce: 1 est, 2 nord, 3 ovest, 4 sud
+                net.nodes[1].pos = Vector3.right * 20f; net.nodes[2].pos = Vector3.forward * 20f; net.nodes[3].pos = Vector3.left * 20f;
+                net.nodes.Add(new RoadNetwork.Node { id = 4, pos = Vector3.back * 20f });
+                bool dritto = net.Passa(0, 100, 1, 3, 1, 10f), diFronte = net.Passa(0, 200, 3, 1, 1, 10f);
+                bool diTraverso = !net.Passa(0, 300, 4, 2, 1, 10f);
+                net.Lascia(0, 100); net.Lascia(0, 200);
+                bool poiPassa = net.Passa(0, 300, 4, 2, 1, 11f);
+                bool scade = !net.Passa(0, 300, 4, 2, 1, 21f);          // bloccato in mezzo da troppo: libera gli altri
+                Check(dritto && diFronte && diTraverso && poiPassa && scade, "RoadNetwork precedenze agli incroci");
             }
             catch (Exception e)
             {

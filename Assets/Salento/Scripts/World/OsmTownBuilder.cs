@@ -21,6 +21,10 @@ namespace Salento.World
         public int fondo;
         /// <summary>Metri di carreggiata presi dai posti auto dipinti lungo la via (Tools/segnali_minori.py): il traffico sta più al centro.</summary>
         public float stalli;
+        /// <summary>1 = è il contorno di una piazza, non una strada (Tools/piazze_anello.py): il traffico non ci gira attorno; 'attraversa' = i passaggi dritti
+        /// (x1, y1, x2, y2...) per le vie che finivano sul contorno.</summary>
+        public int piazza;
+        public List<float> attraversa = new List<float>();
         public List<float> points = new List<float>();
     }
 
@@ -140,6 +144,22 @@ namespace Salento.World
         public List<float> points = new List<float>();
     }
 
+    /// <summary>Un pezzo di strada dove non si passa: col cordolo attorno, oppure solo dipinto.</summary>
+    [Serializable]
+    public class OsmIsola
+    {
+        /// <summary>rotonda, spartitraffico, isola; zebra = una striscia bianca sull'asfalto, senza cordolo;
+        /// asfalto = quello che resta fra l'anello e una rotonda piccola</summary>
+        public string kind;
+        /// <summary>Solo per "asfalto": genere (o "basolato") e nome della via che gira attorno, per avere lo stesso fondo.</summary>
+        public string via, nome;
+        public List<float> points = new List<float>();
+        /// <summary>Il prato dentro il cordolo; vuoto = lastricata.</summary>
+        public List<float> erba = new List<float>();
+        /// <summary>Posti degli alberi: x, y.</summary>
+        public List<float> alberi = new List<float>();
+    }
+
     [Serializable]
     public class OsmTownData
     {
@@ -161,6 +181,8 @@ namespace Salento.World
         public List<OsmRampa> rampe = new List<OsmRampa>();
         /// <summary>I pezzi di via che passano sotto un viadotto (Tools/terrapieni.py): in "ways" lì c'è un buco, li stende Mura.cs.</summary>
         public List<OsmWay> sottovie = new List<OsmWay>();
+        /// <summary>Isole delle rotatorie, spartitraffico e isolette agli incroci (Tools/isole.py): OsmTownBuilder.Isole.cs.</summary>
+        public List<OsmIsola> isole = new List<OsmIsola>();
         /// <summary>Porte della città murata (Mura.cs).</summary>
         public List<OsmArco> archi = new List<OsmArco>();
         /// <summary>Blocchi di pietra accatastati accanto alle cave (Mura.cs).</summary>
@@ -300,6 +322,8 @@ namespace Salento.World
             yield return null;
             var carreggiate = new Carreggiate(tuttiPts, tutteVie);
             yield return null;
+            var isole = Isole(world, data, center, shift, buildings, props, mats);
+            yield return null;
             List<(Vector2 a, Vector2 b)> binari = null;
             for (int w = 0; w < data.ways.Count; w++)
             {
@@ -342,7 +366,7 @@ namespace Salento.World
                         StrisciaColBuco(world, historic ? mbBasolato : mbLastrico, pts, way.width + 2f * marc, 0.036f);
                         RaisedSidewalks(buildings.Get(historic ? mats.Basolato : mats.Lastrico), mbCordolo,
                             pts, way.width * 0.5f, marc, SidewalkGaps(pts, w, nodi, data.ways, marc, carreggiate),
-                            way.sosta != 0 && !historic ? (props.Get(mats.RigaGialla), props.Get(mats.VerniceNera)) : default, world);
+                            way.sosta != 0 && !historic ? (props.Get(mats.RigaGialla), props.Get(mats.VerniceNera)) : default, world, isole);
                     }
                 }
                 if (way.kind == "footway" && natura != null && natura.Attraversa(pts))
@@ -1901,6 +1925,13 @@ namespace Salento.World
             }
             bool NelVerde(Vector3 p) => natura != null && natura.Attorno(p);
 
+            // spartitraffico e rotatorie alberate: FreePoint lì direbbe di no, sono in mezzo alla carreggiata
+            foreach (var isola in data.isole)
+                foreach (var p in ToPoints(isola.alberi, center, shift))
+                {
+                    AddStreetTree(p + Vector3.up * 0.04f, 5f + Mathf.Abs(Mathf.RoundToInt(p.x * 3.7f + p.z * 5.1f)) % 10 * 0.13f);
+                    trees.Add(new Vector2(p.x, p.z));
+                }
             yield return PlaceRealObjects(world, data, center, shift, roadSegs, FreePoint, lamps, furniture, trees,
                 AddLamp, AddBench, AddTrashBin, AddStreetTree, props, solid, carreggiate, mats);
 
@@ -2984,7 +3015,8 @@ namespace Salento.World
         /// <summary>Marciapiedi rialzati con cordolo sui due lati della via, interrotti negli intervalli <paramref name="gaps"/>.
         /// Il piano ha UV in coordinate mondo, così i pezzi che si sovrappongono nelle curve non si notano.</summary>
         static void RaisedSidewalks(MeshBuilder top, MeshBuilder curb, List<Vector3> pts, float half, float marc, List<Vector2> gaps,
-            (MeshBuilder giallo, MeshBuilder nero) divieto = default, SalentoWorld world = null)
+            (MeshBuilder giallo, MeshBuilder nero) divieto = default, SalentoWorld world = null,
+            List<(Vector2 min, Vector2 max, List<Vector2> poly)> isole = null)
         {
             float s0 = 0f;
             for (int i = 0; i < pts.Count - 1; i++)
@@ -3013,18 +3045,19 @@ namespace Salento.World
                     float t = from;
                     foreach (var c in cuts)
                     {
-                        if (c.x > t) MarciapiedeSulSodo(world, top, curb, a, dir, t, c.x, half, marc, lato, divieto);
+                        if (c.x > t) MarciapiedeSulSodo(world, top, curb, a, dir, t, c.x, half, marc, lato, divieto, isole);
                         t = Mathf.Max(t, c.y);
                     }
-                    if (to > t) MarciapiedeSulSodo(world, top, curb, a, dir, t, to, half, marc, lato, divieto);
+                    if (to > t) MarciapiedeSulSodo(world, top, curb, a, dir, t, to, half, marc, lato, divieto, isole);
                 }
                 s0 += len;
             }
         }
 
-        /// <summary>SidewalkBox sui soli pezzi che non sporgono sopra uno scavo, guardati di metro in metro.</summary>
+        /// <summary>SidewalkBox sui soli pezzi che non sporgono sopra uno scavo o su un'isola spartitraffico, guardati di metro in metro.</summary>
         static void MarciapiedeSulSodo(SalentoWorld world, MeshBuilder top, MeshBuilder curb, Vector3 a, Vector3 dir, float t0, float t1,
-            float half, float marc, int lato, (MeshBuilder giallo, MeshBuilder nero) divieto)
+            float half, float marc, int lato, (MeshBuilder giallo, MeshBuilder nero) divieto,
+            List<(Vector2 min, Vector2 max, List<Vector2> poly)> isole)
         {
             Vector3 n = Vector3.Cross(Vector3.up, dir) * lato;
             bool Vuoto(float t)
@@ -3032,7 +3065,8 @@ namespace Salento.World
                 foreach (float k in new[] { half, half + marc * 0.5f, half + marc })
                 {
                     Vector3 p = a + dir * t + n * k;
-                    if (world.InScavo(new Vector2(p.x, p.z))) return true;
+                    var p2 = new Vector2(p.x, p.z);
+                    if (world.InScavo(p2) || isole != null && isole.Count > 0 && InsideAnyBuilding(p2, isole, 0f)) return true;
                 }
                 return false;
             }

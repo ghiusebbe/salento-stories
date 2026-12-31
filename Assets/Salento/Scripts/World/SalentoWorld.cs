@@ -1506,7 +1506,7 @@ namespace Salento.World
                     foreach (var l in ferrovia)
                     {
                         Roads2D.Add((road, l.linea.ConvertAll(p => new Vector2(p.x, p.z))));
-                        Ferrovia.Linea(batch, solido, OsmTownBuilder.Lib(Materials), Materials, l.linea, l.incroci, l.rialzi, Posto(l));
+                        Ferrovia.Linea(batch, solido, OsmTownBuilder.Lib(Materials), Materials, l.linea, l.incroci, l.archi, Posto(l));
                         for (int i = 0; i + 1 < l.rialzi.Count; i += 2) m_terrapieni.Add((l.linea, 9f, l.rialzi[i], l.rialzi[i + 1] + Ferrovia.Rampa));
                     }
                     continue;
@@ -1571,7 +1571,9 @@ namespace Salento.World
                         System.Func<Vector3, bool> salta = tipo == rampa ? null : SullIncrocio(tratto, vie);
                         bool stacca = tipo == rampa && asse != null;
                         if (stacca) salta = p => DistanzaDa(asse.linea, p) < road.width * 0.5f;
-                        else vernice.AddDashes(piece, 0f, 0.15f, 0.046f, 3f, 4.5f, salta);
+                        var incrocio = salta;
+                        salta = p => incrocio != null && incrocio(p) || Rotatorie.Dentro(p);
+                        if (!stacca) vernice.AddDashes(piece, 0f, 0.15f, 0.046f, 3f, 4.5f, salta);
                         for (int s = -1; s <= 1; s += 2)
                             vernice.AddDashes(piece, s * (tipo.width * 0.5f - 0.35f), 0.15f, 0.046f, stacca ? 3f : 1f, stacca ? 0.05f : 0f, salta);
                     }
@@ -1585,6 +1587,7 @@ namespace Salento.World
                 }
             }
             Superstrada.Cartelli(this, solido, Materials);
+            Rotatorie.Costruisci(this, batch, solido, Materials);
             var segnali = new MeshBatcher(m_root, "Dettagli", false, 400f);   // si disegnano solo da vicino, come quelli dei paesi
             Segnaletica.FraIPaesi(segnali, Materials);
             segnali.Flush();
@@ -1699,6 +1702,9 @@ namespace Salento.World
             /// <summary>Solo la ferrovia. Passaggi a livello, sette numeri l'uno: x, z, direzione della strada (x, z), larghezza, seno
             /// dell'angolo, tipo (2 = con le sbarre, 1 = croce, 0 = niente). Rialzi: coppie come i ponti, il binario passa sopra.</summary>
             public List<float> incroci = new List<float>(), rialzi = new List<float>();
+            /// <summary>Gli archi dei ponti dei rialzi (Tools/archi_ferrovia.py), tre numeri l'uno: centro, metà luce, metri di cui avanza
+            /// lungo il binario per ogni metro verso destra (la strada passa di sbieco).</summary>
+            public List<float> archi = new List<float>();
             [System.NonSerialized] public List<Vector3> linea;
         }
         [System.Serializable] class RoadGeoList { public List<RoadGeo> roads = new List<RoadGeo>(); }
@@ -1768,6 +1774,7 @@ namespace Salento.World
             foreach (var t in m_terrapieni)
                 tutte.Add((new RoadData { id = "terrapieno", width = t.larga }, Superstrada.Tratto(t.line, Mathf.Max(0f, t.s - t.mezza),
                     Mathf.Min(Superstrada.Lunga(t.line), t.s + t.mezza), 1e6f).ConvertAll(z => new Vector2(z.c.x, z.c.z))));
+            tutte.AddRange(Rotatorie.Ingombri());
             foreach (var (road, line) in tutte)
             {
                 m_roadMaxHalfWidth = Mathf.Max(m_roadMaxHalfWidth, road.width * 0.5f);

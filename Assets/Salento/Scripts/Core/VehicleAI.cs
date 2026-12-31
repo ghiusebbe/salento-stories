@@ -7,10 +7,10 @@ namespace Salento.Core
     /// <summary>
     /// IA modulare e riusabile per qualsiasi veicolo (traffico civile, fuga in panico, inseguimenti,
     /// pattuglie Carabinieri, gare e scorte):
-    /// - Sterzo Pure Pursuit con lookahead adattivo proiettato anche sul segmento successivo (curve fluide);
-    /// - Sensing multi-raggio (fronte + baffi laterali): car-following morbido, precedenza ai pedoni,
-    ///   aggiramento/sorpasso di auto parcheggiate o ostacoli fermi;
-    /// - Precedenze leggere agli incroci secondo priorità OSM (RoadNetwork), rosso ai semafori (Semafori), stop e precedenze (Segnaletica);
+    /// - La strada davanti (curve, incroci, precedenze, frecce) la tiene World/Itinerario.cs; qui ci sono occhi, sterzo e pedali;
+    /// - Sensing multi-raggio (fronte + baffi laterali): car-following morbido, precedenza ai pedoni anche sulle strisce,
+    ///   aggiramento di auto parcheggiate o ostacoli fermi, sorpasso dei lenti in superstrada, clacson a chi si pianta;
+    /// - Rosso ai semafori (Semafori), stop e triangoli (Segnaletica);
     /// - Sblocco automatico in retromarcia quando incastrata;
     /// - Personalità di guida randomizzabile (prudente, normale, frettoloso).
     /// </summary>
@@ -49,10 +49,8 @@ namespace Salento.Core
         Mode m_mode = Mode.Traffic;
         DriverProfile m_profile = DriverProfile.Default;
         RoadNetwork m_net;
-        int m_prev = -1, m_cur = -1, m_next = -1;
-        int m_reservedNode = -1;
-        float m_edgeSpeed = 8f, m_edgeWidth = 7f, m_lane = 1.75f;
-        int m_edgePriority = 1;
+        Itinerario m_via;        // la strada che ha davanti
+        float m_edgeWidth = 7f;
 
         Ped m_driver;
         Rigidbody m_rb;
@@ -73,12 +71,16 @@ namespace Salento.Core
         float m_laneShift;       // offset laterale per aggirare auto ferme/ostacoli
         float m_laneShiftTarget;
         float m_steerSmoothed;
-        bool m_rosso;            // in attesa a un semaforo (anche in coda): niente sorpassi né manovre
+        bool m_rosso;            // in attesa a un semaforo o a un incrocio: niente sorpassi né manovre
+        float m_guardaAlle;
+        bool m_estraneo;         // sta attraversando qualcuno che non è del traffico
+        float m_spazio = float.PositiveInfinity, m_davanti;   // l'auto davanti, vista al passo prima
+        bool m_inCoda;           // dietro a qualcuno che sta aspettando il suo turno
+        bool m_sorpassa;         // sulla corsia di sinistra per superare uno lento
+        float m_codaDa = -1f, m_fermaDa = -1f, m_strisceAlle, m_suonaAlle;
+        bool m_strisce; Vector3 m_strisciaDi; float m_strisciaDa = -1f;
         /// <summary>Più di così non corre, in m/s: chi porta l'auto a qualcuno non arriva come una volante.</summary>
         [System.NonSerialized] public float alMassimo = float.MaxValue;
-        Vector3 m_passata;       // linea di stop o precedenza già rispettata: si può passare
-        float m_attesaDa = -1f, m_guardaAlle;
-        bool m_libero;
         float m_shiftHoldUntil;  // tiene lo scarto laterale finché ha superato l'ostacolo
 
         enum Block { None, Pedestrian, Car, Static }
@@ -88,14 +90,25 @@ namespace Salento.Core
         readonly List<Vector3> m_chasePath = new List<Vector3>();
         float m_chasePathAt = -10f;
         int m_chaseCorner;
-        static readonly RaycastHit[] s_hits = new RaycastHit[12];
+        static readonly RaycastHit[] s_hits = new RaycastHit[32];
         static readonly Collider[] s_vicini = new Collider[64];
 
-        public static float LaneOffset(float roadWidth) => Mathf.Clamp(roadWidth * 0.25f, 1.2f, 3f);
+        public static float LaneOffset(float roadWidth) => Itinerario.Corsia(new RoadNetwork.Edge { width = roadWidth });
         /// <summary>Quanto sta a destra dell'asse: nelle vie a senso unico in mezzo, fra le auto parcheggiate.</summary>
-        public static float Corsia(in RoadNetwork.Edge e) => e.unico ? 0f : LaneOffset(e.width);
+        public static float Corsia(in RoadNetwork.Edge e) => Itinerario.Corsia(e);
+
+        /// <summary>Sta fermo o rallenta perché tocca ad altri (rosso, precedenza, coda): non è un'auto piantata da aggirare.</summary>
+        public bool Attende => enabled && m_mode == Mode.Traffic && (m_rosso || m_inCoda);
+
+        /// <summary>La freccia da accendere: -1 sinistra, 1 destra, 0 niente (la disegna Frecce).</summary>
+        public int Freccia { get; private set; }
+
+        /// <summary>Tutte quelle accese adesso (le guarda Frecce).</summary>
+        public static readonly List<VehicleAI> InGiro = new List<VehicleAI>();
 
         void Awake() => m_aiId = s_nextId++;
+        void OnEnable() => InGiro.Add(this);
+        void OnDisable() => InGiro.Remove(this);
 
         public void InitTraffic(RoadNetwork net, int from, int to, Ped driver, DriverProfile profile, int seed = 0)
         {
@@ -107,10 +120,15 @@ namespace Salento.Core
             m_rng = new System.Random(seed != 0 ? seed : m_aiId * 7919);
             BindVehicle();
 
-            m_prev = from;
-            m_cur = to;
-            ReadEdge();
-            m_next = m_net != null ? m_net.PickNextNode(m_prev, m_cur, m_rng) : -1;
+            Parti(from, to);
+        }
+
+        void Parti(int da, int a)
+        {
+            if (m_net == null) return;
+            m_via?.Lascia();
+            m_via = new Itinerario(m_net, m_aiId, m_rng);
+            m_via.Parti(da, a);
         }
 
         public void SetPursuit(Transform target, float aggression = 0.9f)
@@ -162,7 +180,6 @@ namespace Salento.Core
             Destroy(this);
         }
 
-        /// <summary>Torna a girare per le strade (fine inseguimento, o agente che rimonta in auto).</summary>
         /// <summary>Torna a girare nel traffico dall'arco più vicino. false = nessuna strada entro 300 m (campi, spiaggia, pista):
         /// in quel caso l'arco di prima non vale più e chi chiama deve fermare l'auto.</summary>
         public bool ResumeTraffic()
@@ -191,11 +208,8 @@ namespace Salento.Core
             }
             if (best < 0) return false;
             if (m_rng == null) m_rng = new System.Random(m_aiId * 7919);
-            m_prev = best;
-            m_cur = bestTo;
-            ReadEdge();
-            m_next = m_net.PickNextNode(m_prev, m_cur, m_rng);
-            return true;
+            Parti(best, bestTo);
+            return m_via.Valido;
         }
 
         public void DestroyCar()
@@ -218,25 +232,7 @@ namespace Salento.Core
             if (Vehicle != null) Vehicle.calma = false;
         }
 
-        void ReleaseReserved()
-        {
-            if (m_net != null && m_reservedNode >= 0)
-            {
-                m_net.ReleaseIntersection(m_reservedNode, m_aiId);
-                m_reservedNode = -1;
-            }
-        }
-
-        void ReadEdge()
-        {
-            if (m_net != null && m_net.TryGetEdge(m_prev, m_cur, out var e))
-            {
-                m_edgeSpeed = e.speed;
-                m_edgeWidth = e.width;
-                m_lane = Corsia(e);
-                m_edgePriority = e.priority;
-            }
-        }
+        void ReleaseReserved() => m_via?.Lascia();
 
         void SetInput(float acc, float steer, bool brake)
         {
@@ -296,6 +292,7 @@ namespace Salento.Core
             float targetSpeed;
             bool shouldYield = false;
             m_rosso = false;
+            Freccia = 0;
 
             if (m_mode == Mode.Pursuit && m_pursuitTarget != null)
             {
@@ -307,7 +304,7 @@ namespace Salento.Core
             }
             else
             {
-                if (m_net == null || m_prev < 0 || m_cur < 0) { SetInput(0f, 0f, true); return; }
+                if (m_via == null || !m_via.Valido) { SetInput(0f, 0f, true); return; }
                 targetPoint = ComputeRoadTarget(speed, out targetSpeed, out shouldYield);
             }
 
@@ -325,6 +322,7 @@ namespace Salento.Core
                 targetSpeed = 0f;
                 m_blockKind = Block.Static;
             }
+            if (m_mode == Mode.Traffic) Strisce(ref targetSpeed);
             Vector3 toTarget = targetPoint - transform.position;
             toTarget.y = 0;
 
@@ -333,10 +331,10 @@ namespace Salento.Core
             float rawSteer = Mathf.Clamp(angle / steerGain, -1f, 1f);
             m_steerSmoothed = Mathf.MoveTowards(m_steerSmoothed, rawSteer, Time.fixedDeltaTime * 4.5f);
 
-            // Rallenta in curva stretta
+            // Rallenta in curva stretta (nel traffico la velocità in curva la dà già l'itinerario: qui solo se è finita di traverso)
             float absAngle = Mathf.Abs(angle);
             if (absAngle > 45f) targetSpeed = Mathf.Min(targetSpeed, 5.5f);
-            else if (absAngle > 22f) targetSpeed *= Mathf.Lerp(1f, 0.52f, (absAngle - 22f) / 23f);
+            else if (absAngle > 22f && m_mode != Mode.Traffic) targetSpeed *= Mathf.Lerp(1f, 0.52f, (absAngle - 22f) / 23f);
 
             // 4) Sensing multi-raggio: pedoni, auto in coda (IDM), ostacoli fissi (sorpasso)
             ApplyObstacleSensing(fwd, speed, ref targetSpeed, shouldYield);
@@ -388,138 +386,90 @@ namespace Salento.Core
         Vector3 ComputeRoadTarget(float speed, out float targetSpeed, out bool shouldYield)
         {
             shouldYield = false;
-            Vector3 pos = transform.position; pos.y = 0;
-            Vector3 pFrom = m_net.nodes[m_prev].pos;
-            Vector3 pTo = m_net.nodes[m_cur].pos;
-            Vector3 seg = pTo - pFrom; seg.y = 0;
-            float segLen = seg.magnitude;
-            Vector3 segDir = segLen > 0.05f ? seg / segLen : transform.forward;
-            Vector3 right = Vector3.Cross(Vector3.up, segDir);
-
-            // Avanzamento progressivo lungo il segmento corrente
-            float along = Vector3.Dot(pos - pFrom, segDir);
-            float distToEnd = segLen - along;
-
-            float switchDist = Mathf.Clamp(3.8f + Mathf.Max(0f, speed) * 0.25f, 3.8f, 9f);
-            if (distToEnd < switchDist)
-            {
-                ReleaseReserved();
-                AdvanceRoadNode();
-                pFrom = m_net.nodes[m_prev].pos;
-                pTo = m_net.nodes[m_cur].pos;
-                seg = pTo - pFrom; seg.y = 0;
-                segLen = seg.magnitude;
-                segDir = segLen > 0.05f ? seg / segLen : transform.forward;
-                right = Vector3.Cross(Vector3.up, segDir);
-                along = Mathf.Max(0f, Vector3.Dot(pos - pFrom, segDir));
-                distToEnd = segLen - along;
-            }
-
-            // Velocità base del tratto + personalità (o fuga in panico)
+            Vector3 pos = transform.position;
+            float mezza = Vehicle.BodySize.z * 0.5f;
+            m_via.Avanza(pos, transform.forward, mezza);
+            m_edgeWidth = m_via.Via.width;
             bool panic = m_mode == Mode.PanicFlee;
-            targetSpeed = m_edgeSpeed * (panic ? 1.55f : m_profile.speedFactor);
-
-            // Anticipo curva al prossimo nodo (rallenta prima di svoltare!)
-            Vector3 nextDir = segDir;
-            if (m_next >= 0 && m_next < m_net.nodes.Count)
-            {
-                Vector3 ns = m_net.nodes[m_next].pos - pTo; ns.y = 0;
-                if (ns.sqrMagnitude > 0.05f) nextDir = ns.normalized;
-                float turnAngle = Vector3.Angle(segDir, nextDir);
-                float brakeZone = (12f + speed * 1.1f) * m_profile.caution;
-                if (turnAngle > 28f && distToEnd < brakeZone)
-                {
-                    float cornerSpeed = Mathf.Lerp(11f, 4.5f, Mathf.Clamp01((turnAngle - 28f) / 70f));
-                    if (panic) cornerSpeed *= 1.35f;
-                    targetSpeed = Mathf.Min(targetSpeed, cornerSpeed);
-                }
-            }
-
-            // Semaforo: si ferma un metro prima della linea, frenando dolcemente
-            if (!panic)
-            {
-                float linea = Semafori.Arresto(transform.position + transform.forward * (Vehicle.BodySize.z * 0.5f), transform.forward, speed);
-                if (linea < float.PositiveInfinity)
-                {
-                    m_rosso = shouldYield = true;
-                    targetSpeed = linea < 1.3f ? 0f : Mathf.Min(targetSpeed, Mathf.Sqrt(2f * 2.2f * (linea - 1f)));
-                    ReleaseReserved();   // l'incrocio resta a chi ha il verde
-                }
-                else if (StopOPrecedenza(speed, ref targetSpeed)) { m_rosso = shouldYield = true; ReleaseReserved(); }
-            }
-
-            // Precedenze leggere agli incroci (ignorate in PanicFlee)
-            var curNode = m_net.nodes[m_cur];
-            if (!panic && !m_rosso && curNode.IsIntersection && distToEnd < 13f && distToEnd > 2.5f)
-            {
-                if (m_net.TryReserveIntersection(m_cur, m_aiId, m_edgePriority, Time.time))
-                {
-                    m_reservedNode = m_cur;
-                }
-                else
-                {
-                    shouldYield = true;
-                    targetSpeed = distToEnd < 7f ? 0f : Mathf.Min(targetSpeed, 2.5f);
-                }
-            }
-
-            // Pure Pursuit lookahead: scorre sul segmento corrente e continua dolcemente sul segmento successivo
-            m_laneShift = Mathf.MoveTowards(m_laneShift, m_laneShiftTarget, Time.fixedDeltaTime * 2.4f);
-            // lo scarto non porta mai fuori dalla carreggiata (né oltre la corsia opposta)
-            float laneLimit = Mathf.Max(0.3f, m_edgeWidth * 0.5f - Vehicle.HalfWidth - 0.3f);
-            float lane = Mathf.Clamp(m_lane + m_laneShift, -laneLimit, laneLimit);
-            float lookAhead = Mathf.Clamp(5.5f + Mathf.Max(0f, speed) * 0.52f, 5.5f, 18f);
-
-            float targetAlong = along + lookAhead;
-            if (targetAlong <= segLen || m_next < 0 || m_next >= m_net.nodes.Count)
-            {
-                float clamped = Mathf.Clamp(targetAlong, 0f, segLen);
-                return pFrom + segDir * clamped + right * lane;
-            }
+            if (panic)
+                targetSpeed = m_via.Fuga();      // né semafori né precedenze
             else
             {
-                float overflow = targetAlong - segLen;
-                Vector3 nextRight = Vector3.Cross(Vector3.up, nextDir);
-                float nextLane = Mathf.Clamp((m_net.TryGetEdge(m_cur, m_next, out var dopo) ? Corsia(dopo) : m_lane) + m_laneShift * 0.5f, -laneLimit, laneLimit);
-                return pTo + nextDir * Mathf.Min(overflow, 12f) + nextRight * nextLane;
+                Vector3 muso = pos + transform.forward * mezza;
+                var o = new Itinerario.Vista
+                {
+                    ora = Time.time, velocita = speed, mezza = mezza, fattore = m_profile.speedFactor, spazio = m_spazio, davanti = m_davanti,
+                    rosso = Semafori.Arresto(muso, transform.forward, speed),
+                    linea = Segnaletica.Davanti(muso, transform.forward, out _, out bool stop)
+                };
+                o.stop = stop;
+                if (Time.time >= m_guardaAlle) { m_guardaAlle = Time.time + 0.25f; m_estraneo = PassaUnEstraneo(); }
+                o.estraneo = m_estraneo;
+                targetSpeed = m_via.Velocita(o);
+                m_rosso = m_via.Aspetta;
+                shouldYield = m_rosso && targetSpeed < 1.2f;
+                Freccia = m_sorpassa ? (m_laneShiftTarget < 0f ? -1 : 1) : m_via.Freccia(18f + speed * 2f);
             }
+
+            m_laneShift = Mathf.MoveTowards(m_laneShift, m_laneShiftTarget, Time.fixedDeltaTime * 2.4f);
+            if (m_sorpassa && m_laneShiftTarget == 0f && m_laneShift == 0f) m_sorpassa = false;
+            Vector3 p = m_via.Punto(pos, m_via.Sguardo(speed), m_laneShift, Vehicle.HalfWidth);
+            p.y = pos.y;
+            return p;
         }
 
-        /// <summary>Stop: ci si ferma davvero, poi si passa quando non arriva nessuno. Precedenza: si rallenta e ci si ferma solo se serve.
-        /// Vero finché deve aspettare.</summary>
-        bool StopOPrecedenza(float speed, ref float targetSpeed)
+        /// <summary>All'incrocio davanti sta arrivando di traverso qualcuno che non segue le regole del traffico: chi gioca, una pattuglia, chi scappa.</summary>
+        bool PassaUnEstraneo()
         {
-            float d = Segnaletica.Davanti(transform.position + transform.forward * (Vehicle.BodySize.z * 0.5f), transform.forward, out var linea, out bool stop);
-            if (d == float.PositiveInfinity) { m_passata = default; m_attesaDa = -1f; return false; }
-            if (linea == m_passata) return false;
-            targetSpeed = Mathf.Min(targetSpeed, Mathf.Max(stop ? 0f : 3.5f, Mathf.Sqrt(2f * 2.2f * Mathf.Max(0f, d - 1f))));
-            if (d > (stop ? 2f : 6f)) return false;
-            if (stop && d < 1.3f) targetSpeed = 0f;
-            if (stop && Mathf.Abs(speed) > 0.5f) return true;         // prima si ferma
-            if (m_attesaDa < 0f) { m_attesaDa = Time.time; m_guardaAlle = Time.time + (stop ? 0.8f : 0f); m_libero = false; }
-            if (Time.time >= m_guardaAlle) { m_guardaAlle = Time.time + 0.25f; m_libero = IncrocioLibero(); }
-            if (m_libero || Time.time - m_attesaDa > 9f) { m_passata = linea; m_attesaDa = -1f; return false; }   // dopo un po' ci si butta
-            targetSpeed = d < 1.3f ? 0f : Mathf.Min(targetSpeed, 2f);
-            return true;
-        }
-
-        /// <summary>Nessuno sta arrivando dalla strada che si incrocia.</summary>
-        bool IncrocioLibero()
-        {
-            Vector3 c = m_net.nodes[m_cur].pos, fwd = transform.forward;
-            if (Vector3.Distance(c, transform.position) > 20f) c = transform.position + fwd * 8f;
+            if (!m_via.Incrocio(40f, out Vector3 c)) return false;
+            c.y = transform.position.y;
+            Vector3 fwd = transform.forward;
             int n = Physics.OverlapSphereNonAlloc(c, 18f, s_vicini, Salento.World.Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 var rb = s_vicini[i].attachedRigidbody;
                 if (rb == null || rb == m_rb) continue;
+                if (rb.TryGetComponent<VehicleAI>(out var altro) && altro.enabled && altro.m_mode == Mode.Traffic) continue;   // con lui decide la rete
                 Vector3 v = rb.linearVelocity; v.y = 0f;
                 float mod = v.magnitude;
                 if (mod < 1.5f || Mathf.Abs(Vector3.Dot(v / mod, fwd)) > 0.7f) continue;   // ferma, o sulla mia stessa via
                 Vector3 verso = c - rb.position; verso.y = 0f;
-                if (verso.magnitude < 5f || Vector3.Dot(verso, v) > 0f) return false;
+                if (verso.magnitude < 5f || Vector3.Dot(verso, v) > 0f) return true;
             }
-            return true;
+            return false;
+        }
+
+        /// <summary>Qualcuno a piedi sulle strisce, o sul bordo che aspetta: ci si ferma prima. Dopo otto secondi si riparte (chi sta lì fermo chiacchiera).</summary>
+        void Strisce(ref float targetSpeed)
+        {
+            Vector3 muso = transform.position + transform.forward * (Vehicle.BodySize.z * 0.5f);
+            float d = Segnaletica.Strisce(muso, transform.forward, out var centro, out float mezza);
+            if (d == float.PositiveInfinity) { m_strisce = false; m_strisciaDa = -1f; return; }
+            if (centro != m_strisciaDi) { m_strisciaDi = centro; m_strisciaDa = -1f; m_strisceAlle = 0f; }
+            if (Time.time >= m_strisceAlle)
+            {
+                m_strisceAlle = Time.time + 0.2f;
+                m_strisce = false;
+                Vector3 avanti = transform.forward; avanti.y = 0f; avanti.Normalize();
+                for (int i = 0; i < Ped.All.Count && !m_strisce; i++)
+                {
+                    var p = Ped.All[i];
+                    if (p == null || p.IsDead || p.IsInCraft || p == m_driver) continue;
+                    Vector3 q = p.transform.position - centro; q.y = 0f;
+                    if (q.sqrMagnitude > 200f) continue;
+                    float lungo = Vector3.Dot(q, avanti), lato = Mathf.Abs(q.x * avanti.z - q.z * avanti.x);
+                    m_strisce = Mathf.Abs(lungo) < 2.2f && (lato < mezza || lato < mezza + 0.8f && p.Movement.sqrMagnitude > 0.01f
+                        && Vector3.Dot(p.Movement, -q) > 0.5f * q.magnitude * p.Movement.magnitude);
+                }
+            }
+            float linea = d - 2.5f;                       // le strisce sono lunghe tre metri: un metro prima
+            float v = m_rb != null ? m_rb.linearVelocity.magnitude : 0f;
+            if (!m_strisce || linea < -1.5f || linea < v * v / 14f - 1f) return;      // troppo tardi per frenare: chi attraversa lo vede il sensore
+            if (v < 0.5f && m_strisciaDa < 0f) m_strisciaDa = Time.time;
+            if (m_strisciaDa >= 0f && Time.time - m_strisciaDa > 8f) return;
+            targetSpeed = linea < 0.4f ? 0f : Mathf.Min(targetSpeed, Precedenze.Verso(0f, linea));
+            m_blockKind = Block.Pedestrian;
+            m_rosso = true;
         }
 
         Vector3 ComputePursuitTarget(out float targetSpeed)
@@ -650,23 +600,41 @@ namespace Salento.Core
         {
             bool panic = m_mode == Mode.PanicFlee;
             bool pursuit = m_mode == Mode.Pursuit && m_pursuitTarget != null;
+            bool traffico = m_mode == Mode.Traffic && m_via != null && m_via.Valido;
             if (m_rosso) m_blockedSince = -1f;   // l'attesa al rosso non conta come blocco
-            float lookDist = Mathf.Clamp((5.2f + Mathf.Max(0f, speed) * 1.35f) * m_profile.caution, 5.2f, 28f);
+            m_spazio = float.PositiveInfinity; m_davanti = 0f; m_inCoda = false;
+            float v0 = Mathf.Max(0f, speed);
+            float lookDist = traffico ? Mathf.Min(6f + v0 * 1.4f * m_profile.caution + v0 * v0 / 8f, 90f)
+                : Mathf.Clamp((5.2f + v0 * 1.35f) * m_profile.caution, 5.2f, 28f);
             // parte appena davanti al muso vero (bus e camion sono lunghi, non larghi)
             Vector3 origin = transform.position + Vector3.up * 0.9f + fwd * (Vehicle.BodySize.z * 0.5f + 0.55f);
             Quaternion rot = Quaternion.LookRotation(fwd);
 
             // Raggio centrale leggermente ruotato verso lo sterzo (segue la curva!), primo ostacolo che non sia se stessa
             Vector3 probeDir = Quaternion.Euler(0f, m_steerSmoothed * 14f, 0f) * fwd;
-            int n = Physics.BoxCastNonAlloc(origin, new Vector3(Vehicle.HalfWidth * 0.82f, 0.52f, 0.35f),
-                probeDir, s_hits, rot, lookDist, Salento.World.Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore);
-            bool hitCenter = false;
-            RaycastHit hit = default;
-            for (int i = 0; i < n; i++)
+            // nel traffico segue la corsia: un primo tratto fino a una quindicina di metri, poi un altro oltre la curva
+            float primo = lookDist;
+            Vector3 meta = default;
+            if (traffico)
             {
-                if (s_hits[i].collider.transform.root == transform.root || s_hits[i].distance <= 0f) continue;
-                if (s_hits[i].normal.y > 0.7f && s_hits[i].rigidbody == null) continue;   // la strada che sale (cavalcavia, dossi) non è un muro
-                if (!hitCenter || s_hits[i].distance < hit.distance) { hit = s_hits[i]; hitCenter = true; }
+                float mezza = Vehicle.BodySize.z * 0.5f + 0.55f;
+                primo = Mathf.Min(lookDist, 14f);
+                meta = m_via.Punto(transform.position, mezza + primo, m_laneShift, Vehicle.HalfWidth);
+                meta.y = Rilievo.Quota(meta.x, meta.z) + 0.9f;
+                if (Mathf.Abs(meta.y - origin.y) > 3f) meta.y = origin.y;       // su un ponte: il terreno è quello di sotto
+                Vector3 verso = meta - origin;
+                if (Vector3.Dot(verso, fwd) > 0.5f * verso.magnitude) { probeDir = verso.normalized; primo = verso.magnitude; }
+            }
+            bool hitCenter = Guarda(origin, probeDir, rot, primo, out RaycastHit hit);
+            if (!hitCenter && lookDist > primo + 3f)
+            {
+                Vector3 poi = m_via.Punto(transform.position, Vehicle.BodySize.z * 0.5f + 0.55f + lookDist, m_laneShift, Vehicle.HalfWidth);
+                poi.y = Rilievo.Quota(poi.x, poi.z) + 0.9f;
+                if (Mathf.Abs(poi.y - meta.y) > 6f) poi.y = meta.y;
+                Vector3 verso = poi - meta;
+                // da lontano contano solo auto e persone: i muri in fondo alla via li evita la strada
+                if (verso.sqrMagnitude > 1f && Guarda(meta, verso.normalized, Quaternion.LookRotation(verso), verso.magnitude, out hit) && hit.rigidbody != null)
+                { hit.distance += primo; hitCenter = true; }
             }
 
             // l'inseguitore non frena dietro al bersaglio: lo sperona
@@ -675,8 +643,8 @@ namespace Salento.Core
 
             if (!hitCenter)
             {
-                m_blockedSince = -1f;
-                if (Time.time > m_shiftHoldUntil) m_laneShiftTarget = 0f;
+                m_blockedSince = m_fermaDa = -1f;
+                Rientra();
                 return;
             }
 
@@ -686,7 +654,7 @@ namespace Salento.Core
             {
                 if (!panic)
                 {
-                    targetSpeed = hit.distance < 5f ? 0f : Mathf.Min(targetSpeed, hit.distance * 0.6f);
+                    targetSpeed = hit.distance < 3f ? 0f : Mathf.Min(targetSpeed, Precedenze.Verso(0f, hit.distance - 2.5f, 3.5f));
                     m_blockedSince = m_blockedSince < 0f ? Time.time : m_blockedSince;
                     m_blockKind = Block.Pedestrian;
                 }
@@ -702,7 +670,25 @@ namespace Salento.Core
                 // ferma davvero, non solo ferma nel mio senso di marcia: un'auto che attraversa non è un'auto parcheggiata da superare
                 bool otherStopped = otherCar.RigidBody == null || otherCar.RigidBody.linearVelocity.sqrMagnitude < 0.49f;
 
-                if (otherStopped && !alreadyYielding && m_edgeWidth >= 4.5f && hit.distance < 12f)
+                m_spazio = hit.distance; m_davanti = otherSpeed;
+                otherCar.TryGetComponent<VehicleAI>(out var altro);
+                // solo dietro a uno che va dalla mia parte, e non in eterno: se no due che si guardano si aspetterebbero a vicenda
+                bool coda = altro != null && altro.Attende && hit.distance < 12f && Vector3.Dot(altro.transform.forward, fwd) > 0.5f;
+                m_codaDa = !coda ? -1f : m_codaDa < 0f ? Time.time : m_codaDa;
+                m_inCoda = coda && Time.time - m_codaDa < 40f;
+                if (m_inCoda) m_blockedSince = -1f;
+                bool inCarreggiata = altro != null || otherCar.Driver != null;
+                m_fermaDa = !otherStopped || m_inCoda || !inCarreggiata || hit.distance > 9f ? -1f : m_fermaDa < 0f ? Time.time : m_fermaDa;
+                float ferma = m_fermaDa < 0f ? 0f : Time.time - m_fermaDa;
+                // uno col guidatore piantato in mezzo alla strada: prima gli si suona, poi gli si gira attorno
+                if (!panic && !pursuit && !m_rosso && ferma > 3.5f && Time.time > m_suonaAlle)
+                {
+                    m_suonaAlle = Time.time + 4f + (float)m_rng.NextDouble() * 5f;
+                    SalentoAudio.PlayHorn(transform.position);
+                }
+                if (traffico && !m_rosso && Sorpasso(otherCar, otherSpeed, hit.distance, targetSpeed, speed)) return;
+
+                if (otherStopped && !alreadyYielding && !m_rosso && !m_inCoda && (!inCarreggiata || panic || pursuit || ferma > 5f) && m_edgeWidth >= 4.5f && hit.distance < 12f)
                 {
                     // Verifica se la corsia sinistra (opposta) è libera per aggirare l'auto parcheggiata/ferma
                     Vector3 leftOrigin = origin - transform.right * (Vehicle.HalfWidth * 2.1f);
@@ -717,7 +703,8 @@ namespace Salento.Core
                 }
 
                 // Car-following morbido (adegua la velocità alla distanza dall'auto davanti)
-                float safeGap = 4.2f + Mathf.Max(0f, speed) * 0.55f * m_profile.caution;
+                if (traffico) targetSpeed = Mathf.Min(targetSpeed, Precedenze.InCoda(hit.distance, otherSpeed, speed, m_profile.caution));
+                float safeGap = traffico ? 0f : 4.2f + Mathf.Max(0f, speed) * 0.55f * m_profile.caution;
                 if (hit.distance < safeGap)
                 {
                     float ratio = Mathf.Clamp01((hit.distance - 2.6f) / Mathf.Max(1f, safeGap - 2.6f));
@@ -725,15 +712,15 @@ namespace Salento.Core
                     targetSpeed = Mathf.Min(targetSpeed, followSpeed);
                 }
 
-                if (m_blockedSince < 0f) m_blockedSince = Time.time;
+                if (m_blockedSince < 0f && !m_inCoda) m_blockedSince = Time.time;
                 // Anti-deadlock tra due auto dell'IA bloccate faccia a faccia
-                if (otherStopped && Time.time - m_blockedSince > 5f && otherCar.GetComponent<VehicleAI>() != null)
+                if (otherStopped && !m_inCoda && !m_rosso && Time.time - m_blockedSince > 6f && altro != null)
                 {
                     Shift(-2.0f);
                     targetSpeed = Mathf.Max(targetSpeed, 2.4f);
                 }
-                else if (!otherStopped && Time.time > m_shiftHoldUntil)
-                    m_laneShiftTarget = 0f;   // in coda dietro un'auto che si muove: resta nella sua corsia
+                else if (!otherStopped)
+                    Rientra();   // in coda dietro un'auto che si muove: resta nella sua corsia
                 return;
             }
 
@@ -757,15 +744,54 @@ namespace Salento.Core
             m_shiftHoldUntil = Time.time + 1.5f;   // finisce di superare l'ostacolo prima di rientrare
         }
 
-        void AdvanceRoadNode()
+        /// <summary>Il primo ostacolo lungo una direzione che non sia se stessa.</summary>
+        bool Guarda(Vector3 da, Vector3 verso, Quaternion rot, float metri, out RaycastHit hit)
         {
-            int next = m_next >= 0 && m_next < m_net.nodes.Count
-                ? m_next
-                : m_net.PickNextNode(m_prev, m_cur, m_rng);
-            m_prev = m_cur;
-            m_cur = next;
-            ReadEdge();
-            m_next = m_net.PickNextNode(m_prev, m_cur, m_rng);
+            hit = default;
+            bool trovato = false;
+            int n = Physics.BoxCastNonAlloc(da, new Vector3(Vehicle.HalfWidth * 0.82f, 0.52f, 0.35f), verso, s_hits, rot, metri,
+                Salento.World.Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                if (s_hits[i].collider.transform.root == transform.root || s_hits[i].distance <= 0f) continue;
+                if (s_hits[i].normal.y > 0.7f && s_hits[i].rigidbody == null) continue;   // la strada che sale (cavalcavia, dossi) non è un muro
+                if (!trovato || s_hits[i].distance < hit.distance) { hit = s_hits[i]; trovato = true; }
+            }
+            return trovato;
+        }
+
+        /// <summary>Superstrada: due corsie per verso. Chi trova uno lento passa a sinistra se da dietro non arriva nessuno.</summary>
+        bool Sorpasso(Car lui, float suaVelocita, float spazio, float voluta, float speed)
+        {
+            if (m_via.Via.speed < 24f || m_laneShiftTarget < 0f || suaVelocita < 4f || suaVelocita > voluta - 2.5f || spazio > 12f + speed * 1.6f) return false;
+            float corsia = m_edgeWidth * 0.5f;
+            if (!Libera(-corsia, -35f, 45f)) return false;
+            m_sorpassa = true;
+            Shift(-corsia);
+            return false;          // intanto resta dietro: accelera quando ha la strada libera
+        }
+
+        /// <summary>Nessuna auto di fianco, spostati di 'lato' metri (negativi a sinistra), da 'dietro' ad 'avanti'.</summary>
+        bool Libera(float lato, float dietro, float avanti)
+        {
+            Vector3 c = transform.position + transform.right * lato + transform.forward * ((dietro + avanti) * 0.5f) + Vector3.up * 0.9f;
+            int n = Physics.OverlapBoxNonAlloc(c, new Vector3(1.3f, 0.8f, (avanti - dietro) * 0.5f), s_vicini, transform.rotation,
+                Salento.World.Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var rb = s_vicini[i].attachedRigidbody;
+                if (rb != null && rb != m_rb && rb.TryGetComponent<Car>(out _)) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Torna nella sua corsia, quando quello che ha superato è dietro.</summary>
+        void Rientra()
+        {
+            if (m_laneShiftTarget == 0f || Time.time <= m_shiftHoldUntil) return;
+            float mezza = Vehicle.BodySize.z * 0.5f;
+            if (m_laneShift < -1f && !Libera(-m_laneShift, -mezza - (m_sorpassa ? 9f : 1.5f), mezza + 3f)) { m_shiftHoldUntil = Time.time + 0.3f; return; }
+            m_laneShiftTarget = 0f;
         }
     }
 }
