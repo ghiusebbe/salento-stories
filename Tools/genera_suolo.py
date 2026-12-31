@@ -62,7 +62,7 @@ CLASSI = [
 
 
 # boschi messi a mano: luogo di world.json, metri attorno. Prendono terra, incolto e macchia; mai campi, spiagge, scogli e paesi
-PINETE = [("portoselvaggio", 330.0)]
+PINETE = [("portoselvaggio", 330.0), ("santacesarea_torre", 170.0)]
 
 
 def pinete(mondo, pro, suolo, X, Z):
