@@ -143,12 +143,12 @@ namespace Salento.World
             if (pezzi == null) return;
             m_indice[nome] = m_forme.Count;
             foreach (var (_, mat) in pezzi) mat.enableInstancing = true;
-            m_forme.Add(new Forma { pezzi = pezzi, scatole = lib.Scatole(nome), distanza = distanza, ombre = ombre });
+            m_forme.Add(new Forma { pezzi = pezzi, scatole = nome == "palo_luce" ? null : lib.Scatole(nome), distanza = distanza, ombre = ombre });
         }
 
         public void Init(SalentoWorld world, PropLibrary lib, Campi campi)
         {
-            m_world = world; m_campi = campi;
+            m_world = world; m_campi = campi; s_inst = this;
             foreach (var (n, _, _) in s_neiCampi) Aggiungi(lib, n, n.StartsWith("casolare") || n == "specchia" ? 640f : 350f, true);
             foreach (var n in new[] { "serra", "pannelli_solari", "palo_luce" }) Aggiungi(lib, n, 560f, true);
             Aggiungi(lib, "filo_luce", 260f, false);
@@ -192,6 +192,7 @@ namespace Salento.World
                             var v = lp[quale]; v.dopo = p; lp[quale] = v;
                         }
                         l.Add((p, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, Vector3.zero));
+                        Abbattibili.Add(Abbattibili.Tipo.PaloLegno, new Vector3(p2.x, 0f, p2.y), 0.16f, 8f, 0.9f, 0.3f);
                         prima = p; cellaPrima = k; quale = l.Count - 1;
                     }
                     prossimo -= len;
@@ -200,6 +201,44 @@ namespace Salento.World
         }
 
         static Vector2Int CellaDi(Vector3 p) => new Vector2Int(Mathf.FloorToInt(p.x / Zona), Mathf.FloorToInt(p.z / Zona));
+
+        static Colture s_inst;
+        readonly HashSet<Vector3> m_caduti = new HashSet<Vector3>();      // pali per terra: loro e i loro fili non si disegnano
+
+        /// <summary>Un palo della luce cade (Abbattibili): spariscono lui e i due fili, e le sue mesh vanno a chi lo fa cadere.</summary>
+        public static void StaccaPalo(Vector3 piede, List<Abbattibili.Presa> prese)
+        {
+            if (s_inst == null || !s_inst.m_indice.TryGetValue("palo_luce", out int i)) return;
+            if (!s_inst.m_pali.TryGetValue(CellaDi(piede), out var pali)) return;
+            foreach (var (p, giro, _) in pali)
+            {
+                if ((p - piede).sqrMagnitude > 0.01f) continue;
+                foreach (var (mesh, mat) in s_inst.m_forme[i].pezzi)
+                    prese.Add(new Abbattibili.Presa { mesh = mesh, mat = mat, m = Matrix4x4.TRS(p, Quaternion.Euler(0f, giro, 0f), Vector3.one) });
+                s_inst.m_caduti.Add(p);
+                s_inst.RifaiPali(p);
+                return;
+            }
+        }
+
+        public static void RimettiPalo(Vector3 piede)
+        {
+            if (s_inst == null || s_inst.m_caduti.RemoveWhere(p => (p - piede).sqrMagnitude < 0.01f) == 0) return;
+            s_inst.RifaiPali(piede);
+        }
+
+        /// <summary>Rifà pali e fili delle zone vive che toccano questo palo (il filo che ci arriva parte dalla zona prima).</summary>
+        void RifaiPali(Vector3 palo)
+        {
+            foreach (var kv in m_celle)
+            {
+                if (!m_pali.TryGetValue(kv.Key, out var pali) || !pali.Exists(x => (x.p - palo).sqrMagnitude < 0.01f || (x.dopo - palo).sqrMagnitude < 0.01f)) continue;
+                foreach (var nome in new[] { "palo_luce", "filo_luce" })
+                    if (m_indice.TryGetValue(nome, out int i) && kv.Value.cose.TryGetValue(i, out var l)) l.Clear();
+                m_qui = kv.Value;
+                PaliDi(kv.Key);
+            }
+        }
 
         // ---- riempimento
 
@@ -295,17 +334,23 @@ namespace Salento.World
         static Vector3 Su(Vector2 p) => new Vector3(p.x, 0f, p.y);
         static float Giro(in Campi.Campo c) => Mathf.Sqrt(c.mezzoU * c.mezzoU + c.mezzoV * c.mezzoV);
 
+        void PaliDi(Vector2Int k)
+        {
+            if (!m_pali.TryGetValue(k, out var pali)) return;
+            foreach (var (p, giro, dopo) in pali)
+            {
+                if (m_caduti.Contains(p)) continue;
+                Metti("palo_luce", Matrix4x4.TRS(p, Quaternion.Euler(0f, giro, 0f), Vector3.one));
+                if (dopo == Vector3.zero || m_caduti.Contains(dopo)) continue;
+                Vector3 d = dopo - p;
+                Metti("filo_luce", Matrix4x4.TRS(p + Vector3.up * 7.9f, Quaternion.LookRotation(d), new Vector3(1f, 0.9f, d.magnitude)));
+            }
+        }
+
         /// <summary>Quello che si vede da lontano: casolari e simili, serre, pannelli, pali.</summary>
         void Grandi(Vector2Int k)
         {
-            if (m_pali.TryGetValue(k, out var pali))
-                foreach (var (p, giro, dopo) in pali)
-                {
-                    Metti("palo_luce", Matrix4x4.TRS(p, Quaternion.Euler(0f, giro, 0f), Vector3.one));
-                    if (dopo == Vector3.zero) continue;
-                    Vector3 d = dopo - p;
-                    Metti("filo_luce", Matrix4x4.TRS(p + Vector3.up * 7.9f, Quaternion.LookRotation(d), new Vector3(1f, 0.9f, d.magnitude)));
-                }
+            PaliDi(k);
             foreach (var o in Poderi(k))
             {
                 if (o.punto) Casa(o);
@@ -531,7 +576,7 @@ namespace Salento.World
             c.solido = null;
         }
 
-        void OnDestroy() { foreach (var c in m_celle.Values) ViaSolido(c); }
+        void OnDestroy() { if (s_inst == this) s_inst = null; foreach (var c in m_celle.Values) ViaSolido(c); }
 
         // ---- ogni fotogramma
 

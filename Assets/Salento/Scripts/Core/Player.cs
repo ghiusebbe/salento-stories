@@ -605,7 +605,8 @@ namespace Salento.Core
         {
             dist = maxDist;
             bool found = false;
-            int n = Physics.SphereCastNonAlloc(from, radius, dir, s_hits, maxDist, ~0, QueryTriggerInteraction.Ignore);
+            // un palo sottile fra la telecamera e l'auto non la fa balzare avanti
+            int n = Physics.SphereCastNonAlloc(from, radius, dir, s_hits, maxDist, Salento.World.Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 var root = s_hits[i].collider.transform.root;

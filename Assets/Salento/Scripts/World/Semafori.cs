@@ -20,6 +20,7 @@ namespace Salento.World
             public float mezza;           // mezza larghezza della via
             public float sfasa;           // secondi da togliere all'orologio (fase e incrocio)
             public Vector3 palo;          // piede del palo, alla quota vera
+            public bool rotto;            // il palo è per terra: luci spente (i turni dell'incrocio continuano)
         }
 
         static readonly Dictionary<string, List<Braccio>> s_paesi = new Dictionary<string, List<Braccio>>();
@@ -32,6 +33,20 @@ namespace Salento.World
             l.Add(new Braccio { stop = stop, verso = verso, mezza = larga * 0.5f, palo = Rilievo.Su(palo),
                 sfasa = fase * Ciclo * 0.5f + impianto * 11f });   // incroci diversi non scattano insieme
             s_cambiati = true;
+        }
+
+        /// <summary>Il semaforo col palo in questo punto è caduto, o è tornato in piedi.</summary>
+        public static void Rompi(Vector3 piede, bool rotto)
+        {
+            foreach (var l in s_paesi.Values)
+                for (int i = 0; i < l.Count; i++)
+                {
+                    var b = l[i];
+                    if ((b.palo - piede).sqrMagnitude > 0.04f) continue;
+                    b.rotto = rotto;
+                    l[i] = b;
+                    s_cambiati = true;
+                }
         }
 
         public static void Clear(string paese) { if (s_paesi.Remove(paese)) s_cambiati = true; }
@@ -114,6 +129,7 @@ namespace Salento.World
                 foreach (var b in l)
                 {
                     int luce = (int)m_stati[i++], o = m_v.Count;
+                    if (b.rotto) continue;
                     Vector3 p = b.palo + Vector3.up * Alte[luce] - b.verso * 0.2f;
                     for (int k = 0; k < 4; k++)
                     {
