@@ -257,6 +257,20 @@ namespace Salento.Geo
         public float largo = 0.35f;
         /// <summary>Fari sott'acqua, accesi di notte: "x,d,raggio dell'alone;...". Il primo fa anche luce sulla statua.</summary>
         public string fari;
+        /// <summary>Colore dei fari, "r,g,b" da 0 a 1. Vuoto = verde acqua.</summary>
+        public string coloreFari;
+        /// <summary>Dove sta la luce vera, "x,d,altezza,portata;...". Vuoto = una sul primo faro. In più d'una (massimo quattro) sono più leggere: si calcolano sui vertici.</summary>
+        public string luce;
+
+        // Fontane a più vasche (World/Fontana.Coppe.cs)
+        /// <summary>Acqua nelle coppe: "x,d,altezza,raggio;...".</summary>
+        public string specchi;
+        /// <summary>Getti ognuno con la sua misura: "x,d,altezza della bocca,quanto sale,raggio dove ricade;...". Sotto 1,2 m sono ciuffi di fili, sopra colonne.</summary>
+        public string zampilli;
+        /// <summary>Fili d'acqua che escono da una bocca: "x,d,altezza, x,d,altezza dove cade, quanto sale prima;...".</summary>
+        public string archi;
+        /// <summary>Acqua che trabocca in giro dall'orlo di una coppa: "x,d,altezza dell'orlo,raggio,altezza dove cade;...".</summary>
+        public string veli;
     }
 
     [Serializable]
