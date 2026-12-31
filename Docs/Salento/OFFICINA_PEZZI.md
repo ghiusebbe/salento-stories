@@ -72,6 +72,18 @@ La 410 ha già di serie il suo allestimento da rally: niente.
 
 Niente valigie, surf o bici: appoggiare una cosa sull'auto non è una modifica (deciso dall'utente).
 
+### Eleganti (forme pronte, in attesa dell'ok: non ancora in vendita)
+
+| Pezzo | Auto | Regola |
+|---|---|---|
+| Filetti cromati sui passaruota | 405, 421, 426, 445, 580 | seguono il bordo vero della lamiera |
+| Minigonne sottili col filo cromato | tutte e cinque | in tinta, sotto le porte: quello che sta sopra una porta resterebbe per aria quando si apre |
+| Doppio scarico | 405, 421, 445 | la 426 non ha la bocca di serie, la 580 ne ha già quattro |
+| Mascotte ad ala sul cofano | 405, 421, 426, 445 | dove il cofano è quasi in piano; non sulle supercar |
+| *Antenna tv a boomerang* | 405, 421, 445, 580 | baule di almeno 30 cm (sulla 426 toccherebbe il tergilunotto) |
+
+Niente tendine al lunotto: i vetri del gioco non sono trasparenti, non si vedrebbero.
+
 ### Come arrivano nel gioco
 
 1. `scegli`, poi `esporta`: un file per auto in `Resources/Salento/VeicoliPezzi/<id>.bytes` (formato in `Tools/pezzi_officina.py`) e il vetro dei fari.

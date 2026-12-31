@@ -51,6 +51,7 @@ HA_GIA_I_FARI = {"547"}               # quattro fari supplementari di serie
 SENZA_SPECCHIETTI = {"401"}           # tutte le altre d'epoca ne hanno già almeno uno sulla porta: sarebbero doppi
 
 
+ELEGANTI = {"405", "421", "426", "445", "580"}
 ANCHE_FUORISTRADA = {"407"}           # portellone, ma con le quattro ruote motrici
 
 
@@ -182,6 +183,8 @@ class Auto:
             return "fuoristrada"
         if self.forma() in ("famigliare", "monovolume"):
             return "famiglia"
+        if self.id in ELEGANTI:
+            return "elegante"
         return "epoca" if DATI[self.id].get("targa") == "nera" else None
 
     def accessori(self):
@@ -191,6 +194,10 @@ class Auto:
         if self.tema() == "famiglia":
             posti = (("doppio_scarico", posto_scarico), ("mancorrenti", posto_mancorrenti), ("portapacchi", sede_portapacchi),
                      ("paraspruzzi", posto_paraspruzzi), ("tendalino", posto_tendalino), ("trombe", posto_trombe))
+            return [nome for nome, posto in posti if posto(self)]
+        if self.tema() == "elegante":
+            posti = (("doppio_scarico", posto_scarico), ("archi_cromati", posto_parafanghi), ("minigonne", posto_minigonne),
+                     ("mascotte", posto_mascotte), ("boomerang", posto_boomerang))
             return [nome for nome, posto in posti if posto(self)]
         if self.tema() != "epoca":
             return []
@@ -948,7 +955,7 @@ def parafanghi(auto):
 
 def posto_scarico(auto):
     """La bocca dello scarico di serie: [(x, y, z, raggio)], una o due; None se l'auto ha già i suoi scarichi sportivi."""
-    if DATI[auto.id]["classe"] in ("sportiva", "supercar"):
+    if DATI[auto.id]["classe"] == "supercar" or (DATI[auto.id]["classe"] == "sportiva" and auto.tema() != "elegante"):
         return None
     trovati = []
     for nome in ("Scocca", "DettagliScocca"):
@@ -1378,7 +1385,137 @@ def trombe(auto):
     return p
 
 
-CATALOGO = {"mancorrenti": mancorrenti, "paraspruzzi": paraspruzzi, "tendalino": tendalino, "trombe": trombe,
+# ---- eleganti ---------------------------------------------------------------------------------------
+def archi_cromati(auto):
+    """Filetto cromato sul bordo dei passaruota."""
+    p = Pezzo("Mod_Opt_ArchiCromati")
+    lato = auto._albero(lambda n: n in ("Scocca", "ParaurtiAnt", "ParaurtiPost"))
+    for cy, cz, col in posto_parafanghi(auto):
+        g0, g1 = col[0][0], col[-1][0]
+        for s in (-1, 1):
+            anelli = []
+            # quanto la lamiera vera sta più in fuori della curva lisciata (spigoli del parafango, giunta del paraurti)
+            piu = []
+            for g, r, x, alto in col:
+                a = math.radians(g)
+                h = [(q.x - (x + (alto - x) * d / 0.062)) for d in (0.008, 0.016, 0.022)
+                     if (q := lato.ray_cast(Vector((3, cy + (r + d) * math.cos(a), cz + (r + d) * math.sin(a))), Vector((-1, 0, 0)))[0]) is not None]
+                piu.append(min(0.03, max([0.0] + h)))
+            piu = [max(piu[max(0, k - 1):k + 2]) for k in range(len(piu))]
+            piu = [sum(piu[max(0, k - 1):k + 2]) / len(piu[max(0, k - 1):k + 2]) for k in range(len(piu))]
+            for (g, r, x, alto), su in zip(col, piu):
+                x, alto = x + su, alto + su
+                a = math.radians(g)
+                capo = min(1, (g - g0) / 12 + 0.3, (g1 - g) / 12 + 0.3)
+                xa = lambda d: x + (alto - x) * d / 0.062
+                sez = [(r - 0.003, x - 0.010), (r - 0.003, x + 0.005 * capo), (r + 0.006, xa(0.006) + 0.010 * capo), (r + 0.016, xa(0.016) + 0.010 * capo),
+                       (r + 0.024, xa(0.024) + 0.004 * capo), (r + 0.024, xa(0.024) - 0.012 - su)]
+                anelli.append([(s * xx, cy + rr * math.cos(a), cz + rr * math.sin(a)) for rr, xx in sez])
+            p.loft(METALLO, anelli)
+    return p
+
+
+def posto_minigonne(auto):
+    """Il sottoporta fra le due ruote: [(y, z in alto, x in alto, z in basso, x in basso)]; resta sotto le porte, che si devono aprire."""
+    lato = auto._albero(lambda n: n == "Scocca")
+    porta = min(v.z for v in auto._punti("Porta0")) if "Porta0" in auto.pezzi else 0.34
+    r0, r2 = np.array(auto._punti("Ruota0")), np.array(auto._punti("Ruota2"))
+    y0, y1 = float(r0[:, 1].max()) + 0.085, float(r2[:, 1].min()) - 0.085
+    zt = porta - 0.012
+    posti = []
+    for k in range(13):
+        y = y0 + (y1 - y0) * k / 12
+        q = [h for j in range(12) if (h := lato.ray_cast(Vector((3, y, zt - 0.006 - 0.012 * j)), Vector((-1, 0, 0)))[0]) is not None and h.x > auto.larga * 0.36]
+        if len(q) < 3:
+            return None
+        posti.append((y, zt, q[0].x, q[-1].z, q[-1].x))
+    m = np.array(posti)
+    for c in (2, 3, 4):                          # liscia lungo l'auto
+        m[:, c] = np.polyval(np.polyfit(m[:, 0], m[:, c], 2), m[:, 0])
+    return [tuple(float(v) for v in r) for r in m]
+
+
+def minigonne(auto):
+    """Minigonne sottili in tinta, col filo cromato."""
+    p = Pezzo("Mod_Opt_MinigonneCromo")
+    posti = posto_minigonne(auto)
+    n = len(posti) - 1
+    for s in (-1, 1):
+        gonna, filo = [], []
+        for k, (y, zt, xt, zl, xl) in enumerate(posti):
+            capo = min(1, 0.35 + k * 0.5, 0.35 + (n - k) * 0.5)
+            xt = max(xt, xl)
+            zb = max(zl - 0.045, 0.125)
+            zm = zt - (zt - zb) * 0.45
+            sez = [(xt - 0.03, zt - 0.004), (xt + 0.006 * capo, zt - 0.004), (xt + 0.018 * capo, zt - 0.020), (xt + 0.032 * capo, zm), (xt + 0.040 * capo, zb + 0.012),
+                   (xt + 0.032 * capo, zb), (xt - 0.06, zb + 0.006)]
+            gonna.append([(s * x, y, z) for x, z in sez])
+            f = xt + 0.036 * capo
+            filo.append([(s * (f + a), y, zb + 0.030 + b) for a, b in ((-0.006, -0.008), (0.006, -0.007), (0.007, 0.0), (0.004, 0.008), (-0.006, 0.009))])
+        p.loft(VERNICE, gonna)
+        p.loft(METALLO, filo)
+    return p
+
+
+def posto_mascotte(auto):
+    if DATI[auto.id]["classe"] == "supercar":
+        return None
+    for k in range(40):                          # il primo punto del cofano quasi in piano, dietro la mascherina
+        y = auto.muso + 0.05 + k * 0.01
+        a, b = auto.quota(0.01, y), auto.quota(0.01, y + 0.06)
+        if a is not None and b is not None and 0 <= b - a < 0.02:
+            return y + 0.03, auto.quota(0.01, y + 0.03)
+    return None
+
+
+def mascotte(auto):
+    """Una piccola ala cromata in piedi sul cofano."""
+    p = Pezzo("Mod_Opt_Mascotte")
+    y, z = posto_mascotte(auto)
+    p.loft(METALLO, [[(0.017 * e * math.cos(k * math.tau / 14), y + 0.034 * e * math.sin(k * math.tau / 14), z + d) for k in range(14)]
+                     for e, d in ((1.0, -0.006), (1.0, 0.004), (0.72, 0.010), (0.35, 0.016), (0.28, 0.026))])
+    c0 = Vector((0, y - 0.030, z + 0.030))       # corpo a goccia, muso in avanti
+    p.tornito(METALLO, c0, (0, 1, 0.16), [(0.002, 0), (0.007, 0.006), (0.010, 0.018), (0.009, 0.036), (0.005, 0.058), (0.001, 0.074)], 12)
+    ala = [(-0.014, 0.034), (0.006, 0.050), (0.040, 0.070), (0.084, 0.084), (0.066, 0.068), (0.070, 0.062), (0.052, 0.054), (0.055, 0.048), (0.036, 0.042), (0.020, 0.034)]
+    for s in (-1, 1):                            # due ali all'indietro, col bordo a penne, appena aperte
+        x = lambda h: 0.004 + (h - 0.034) * 0.42
+        p.loft(METALLO, [[(s * (x(h) + d), y + a, z + h) for a, h in ala] for d in (0.0, 0.0045)])
+    return p
+
+
+def posto_boomerang(auto):
+    if not auto.baule or auto.baule[1] - auto.baule[0] < 0.30:        # corto: toccherebbe il tergilunotto
+        return None
+    y = auto.baule[0] + 0.13
+    return y, max(auto.quota(x, y + d) for x in (0.02, 0.06) for d in (0, 0.06))
+
+
+def boomerang(auto):
+    """Esagerato: l'antenna della tv a boomerang sul baule, da berlina presidenziale."""
+    p = Pezzo("Mod_Opt_Boomerang")
+    y, z = posto_boomerang(auto)
+    p.loft(NERO, [[(0.045 * e * math.cos(k * math.tau / 14), y + 0.03 + 0.065 * e * math.sin(k * math.tau / 14), z + d) for k in range(14)]
+                  for e, d in ((1.0, -0.010), (1.0, 0.005), (0.75, 0.014), (0.36, 0.022), (0.32, 0.075))])
+    zc, n = z + 0.082, 10
+    anelli = []
+    for k in range(-n, n + 1):
+        t = abs(k) / n
+        x = 0.34 * k / n
+        yc = y + 0.005 + 0.17 * (math.sqrt(t * t + 0.02) - math.sqrt(0.02))          # la punta guarda avanti
+        zz = zc + 0.022 * t * t
+        cor, sp = 0.075 * (1 - 0.45 * t), 0.017 * (1 - 0.45 * t)
+        anelli.append([(x, yc + a * cor, zz + b * sp) for a, b in ((0, 0), (0.12, 0.42), (0.35, 0.60), (0.70, 0.35), (1.0, 0.0), (0.70, -0.28), (0.35, -0.42), (0.12, -0.34))])
+    p.loft(NERO, anelli)
+    p.tubo(METALLO, [Vector(a[0]) + Vector((0, -0.001, 0)) for a in anelli], 0.0045)
+    for a in (anelli[0], anelli[-1]):
+        c = sum((Vector(q) for q in a), Vector()) / len(a)
+        s = 1 if c.x > 0 else -1
+        p.loft(METALLO, [[c + (Vector(q) - c) * e + Vector((s * d, 0, 0)) for q in a] for e, d in ((1.10, -0.012), (1.10, 0.004), (0.6, 0.014))])
+    return p
+
+
+CATALOGO = {"archi_cromati": archi_cromati, "minigonne": minigonne, "mascotte": mascotte, "boomerang": boomerang,
+            "mancorrenti": mancorrenti, "paraspruzzi": paraspruzzi, "tendalino": tendalino, "trombe": trombe,
             "paracolpi": paracolpi, "snorkel": snorkel, "cesto": cesto, "rollbar": rollbar, "fari_tetto": fari_tetto,
             "ala_enorme": ala_enorme, "spoiler_rally": spoiler_rally, "visiera": visiera, "labbro_baule": labbro_baule,
             "portapacchi": portapacchi, "fari_tondi": fari_tondi, "quattro_fari": quattro_fari,
