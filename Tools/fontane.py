@@ -67,14 +67,17 @@ def applica(paese, dati, sorgente=None):
     """cambia i dati del paese; rende le righe da stampare."""
     s, forme, note = sorgente or _leggi(SORGENTE), piante(), []
     mie = [v for v in s["fontane"] if v["paese"] == paese]
+    sole = [v["fontanella"] for v in mie if v.get("fontanella")]                 # la fontanina generica, ora rifatta col suo anello
     vecchi = [tuple(v["era"]) for v in mie if v.get("era")] + [(v["x"], v["y"]) for v in s["togli"] if v["paese"] == paese]
-    ogg = [o for o in dati.get("oggetti", []) if not (o["kind"] == "fontana" and (o.get("forma") or any(math.dist((o["x"], o["y"]), q) < 1.5 for q in vecchi)))]
+    ogg = [o for o in dati.get("oggetti", []) if not (o["kind"] == "albero" and o.get("forma")) and not (o["kind"] == "fontanella" and [o["x"], o["y"]] in sole)
+           and not (o["kind"] == "fontana" and (o.get("forma") or any(math.dist((o["x"], o["y"]), q) < 1.5 for q in vecchi)))]
     note += [f"fontana senza modello a {o['x']}, {o['y']}" for o in ogg if o["kind"] == "fontana"]
     for v in mie:
         giro = [(v["x"] + a, v["y"] + b) for a, b in forme[v["id"]]]
         via = [o for o in ogg if o["kind"] in VIA_DA_DENTRO and scarto((o["x"], o["y"]), giro) < 0.8]
         note += [f"{v['id']}: tolto {o['kind']} a {o['x'] - v['x']:.1f}, {o['y'] - v['y']:.1f}" for o in via]
         ogg = [o for o in ogg if o not in via] + [{"kind": "fontana", "x": v["x"], "y": v["y"], "forma": v["id"]}]
+        ogg += [{"kind": "albero", "x": round(v["x"] + a, 1), "y": round(v["y"] + b, 1), "forma": f, "largo": l, "alto": h} for f, a, b, l, h in v.get("alberi", [])]
     if mie or vecchi:
         dati["oggetti"] = ogg
     for c in [c for c in s["case"] if c["paese"] == paese]:

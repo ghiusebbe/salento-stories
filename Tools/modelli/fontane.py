@@ -11,7 +11,7 @@ mettono lo dice Tools/sorgenti/fontane/fontane.json; nei paesi le porta Tools/fo
     blender -b --python Tools/modelli/fontane.py -- fontana_nardo_diaz fontanina   # solo queste
     ... -- fontana_nardo_diaz --anteprima <cartella>                               # le disegna e basta, dall'alto e da terra, con l'acqua
     ... -- fontana_nardo_diaz --vista <file.png> 7,268,2,-2,20,900,1200            # dal punto di una foto: distanza dal centro, da che parte (gradi
-                                                                                   # da est), altezza degli occhi, quota guardata, lente, pixel; con `notte` in fondo, coi fari accesi
+                                                                                   # da est), altezza degli occhi, quota guardata, lente, pixel, campioni (24); con `notte` in fondo, coi fari accesi
 
 Scrive Resources/Salento/Props/<id>.json (il modello) e la voce in Resources/Salento/fontane.json (l'acqua, letta da World/Fontana.Paesi.cs).
 """
@@ -83,11 +83,22 @@ MAT = {
     "ferro_verde": (None, (32, 74, 62), (1, 1)),
     "ferro_nero": (None, (38, 38, 40), (1, 1)),
     "ringhiera_nera": ("props/fontane_ringhiera_nera", (255, 255, 255), (0.48, 0.82)),
+    "sbarre": ("props/fontane_sbarre", (255, 255, 255), (0.52, 0.78)),
+    "lastre_marmo": ("props/fontane_conci", (238, 231, 215), (1.372, 1.4)),
+    "bianca_calda": ("props/fontane_pietra", (245, 236, 220), (1.5, 1.5)),
+    "chianche": ("props/casc_lastre", (255, 250, 240), (2.3, 2.3)),
+    "cocci": ("props/fontane_cocci_gallipoli", (255, 255, 255), (10.0, 10.0)),
+    "acanto": ("props/fontane_acanto", (214, 202, 176), (1.061, 0.78)),
+    "basole": ("basolato", (255, 250, 238), (2.4, 2.4)),
+    "tegole": ("props/fontane_conci", (176, 160, 132), (0.42, 0.30)),
+    "giallo": ("props/fontane_pietra", (222, 182, 40), (1.5, 1.5)),
+    "nero": ("props/fontane_pietra", (52, 50, 48), (1.5, 1.5)),
+    "foglia": (None, (64, 98, 46), (1, 1)),
     "cono": (None, (176, 118, 58), (1, 1)),
     "acciaio": (None, (152, 149, 144), (1, 1)),
     "vetro_led": (None, (206, 176, 255), (1, 1)),
 }
-SENZA_URTI = ("bronzo", "ottone", "metallo", "cono", "ferro_nero", "acciaio", "vetro_led")                             # col nome "deco_" il gioco non ci fa collisioni: sono in mezzo all'acqua
+SENZA_URTI = ("bronzo", "ottone", "metallo", "cono", "ferro_nero", "acciaio", "vetro_led", "foglia")                          # col nome "deco_" il gioco non ci fa collisioni: sono in mezzo all'acqua
 P = {}          # materiale: vertici, facce, uv per angolo, lisce
 W = {}          # l'acqua della fontana in lavorazione
 
@@ -399,8 +410,8 @@ def sassi(zona, quanti, grande, caso, mat="roccia", z=0.0, schiaccia=0.6, fine=1
 
 # ------------------------------------------------------------------ acqua (x, d, z: d verso sud)
 
-def acqua(raggio, z, contorno=None):
-    W["raggio"], W["acqua"] = raggio, z
+def acqua(raggio, z, contorno=None, limpida=False):
+    W["raggio"], W["acqua"], W["limpida"] = raggio, z, limpida
     if contorno:
         W["specchio"] = [(x, -y) for x, y in contorno]
 
@@ -752,6 +763,30 @@ def fontana_copertino_castello():
 
 
 @fontana
+def fontana_copertino_piazza():
+    """i getti a terra di piazza Castello: sedici tombini tondi d'acciaio a filo del lastricato, quattro per quattro, ognuno con tre feritoie ad arco
+    e la bocca del getto; l'acqua resta un velo sulla pietra"""
+    for i in range(4):
+        for j in range(4):
+            x, y = gira([((i - 1.5) * 1.249, (j - 1.5) * -1.56)], 207.4)[0]
+            tornito("acciaio", x, y, [(0.128, -0.02), (0.128, 0.018), (0.124, 0.024)], 20, False)
+            for r in (.045, .068, .091):                                  # le feritoie: archi scuri da una parte sola
+                v = [gira([((r + d) * math.cos(math.radians(a)), (r + d) * math.sin(math.radians(a)))], 27.4)[0] for d in (.007, -.007) for a in range(110, 251, 28)]
+                facce("ferro_nero", [(x + a, y + b, .0255) for a, b in v], [(k, k + 1, 7 + k, 6 + k) for k in range(5)])
+            a, b = gira([(.045, 0)], 27.4)[0]
+            tornito("metallo", x + a, y + b, [(.034, .020), (.034, .030), (.026, .033)], 10, False)
+            zampillo(x + a, y + b, 0.033, 1.15 if 0 < i < 3 and 0 < j < 3 else 0.85, 0.22)
+            W["lampade"].append((x + a, -(y + b), 0.040, 0.16))
+    W["fondo"] = 0.04
+    velo_ = infittisci([(-2.6, -3.1), (2.6, -3.1), (2.6, 3.1), (-2.6, 3.1)], 9, 3)
+    r = random.Random(4)
+    acqua(2.6, 0.012, gira([(x * k, y * k) for x, y in velo_ for k in (r.uniform(.93, 1.05),)], 27.4), True)
+    for i in (-1, 1):
+        for j in (-1, 1):
+            faro(*gira([(i * 1.25, j * 1.55)], 27.4)[0], 1.5)
+
+
+@fontana
 def fontana_nardo_settembre():
     """la fontana della villa con la capasa: vaschetta tonda chiara, il dado di pietra di Apricena con sopra la giara di terracotta, un giro di
     corteccia e fiori e la ringhierina nera ad archetti"""
@@ -968,46 +1003,179 @@ def fontana_gallipoli_roma():
 
 @fontana
 def fontana_gallipoli_rotonda():
-    """fontana a tre giri in mezzo alla rotatoria: vasca larga, coppa grande e coppa piccola, attorno i fiori"""
-    f = Tondo(48)
-    profilo("pietra_bianca", f, [(5.45, -0.45), (5.45, 0.24), (5.30, 0.24), (5.30, 0.20)])
-    profilo("terra", f, [(5.30, 0.20), (4.2, 0.22)])
-    for k in range(18):
+    """la fontana di pietra della rotatoria, dalla foto di notte: vasca bassa di lastre lisce, due gradoni tondi, il tamburo scolpito a foglie
+    d'acanto e in cima un blocco a scalini. Acqua ferma, niente getti; attorno i fari a terra e il cordolo a blocchi gialli e neri"""
+    from genera_texture_fontane import onda_acanto
+    f = Tondo(54)
+    for k in range(27):                                                   # le altezze sono dalla cima dell'isola, 12 cm sopra la strada
+        a = 360 / 27 * k
+        anello("nero" if k % 2 else "giallo", f, [(4.68, -0.3), (4.68, 0.03), (4.65, 0.055), (4.40, 0.055), (4.38, 0.0)], a, a + 360 / 27, 0, False, k)
+    profilo("cemento", f, [(4.39, 0.035), (3.90, 0.035)])
+    profilo("bianca_piana", f, [(3.95, -0.4), (3.95, 0.07), (3.93, 0.08)])
+    for k in range(18):                                                   # lastre alte una spanna e mezza
         a = 20 * k
-        siepe(f, 4.55, 5.10, 0.42, a, a + 13, "fiori" if k % 2 else "siepe", k)
-    vasca(f, 4.3, 3.75, 0.66, "toro", "pietra", "fondo_scuro", zf=0.26, z0=0.1)
-    profilo("pietra", f, [(2.45, 0.24), (2.45, 0.60), (2.38, 0.64), (2.20, 0.64), (2.20, 0.24)])
-    coppa(1.50, 1.60, 0.26, "pietra", 0.34, 28)
-    g = Tondo(16)
-    coppa(0.62, 2.25, 1.35, "pietra", 0.13, 18, zoccolo=False)
-    tornito("pietra", 0, 0, [(0.06, 2.10), (0.05, 2.36), (0.11, 2.44), (0.03, 2.54)], 10)
-    acqua(3.75, 0.54)
-    velo(1.60, 1.50, 0.54)
-    velo(2.25, 0.62, 1.59)
-    zampillo(0, 0, 2.54, 0.5, 0.35)
-    for k in range(4):
-        faro(3.1 * math.cos(TAU * k / 4), 3.1 * math.sin(TAU * k / 4), 1.3)
+        anello("lastre_marmo", f, [(3.93, 0.06), (3.93, 0.425), (3.91, 0.44), (3.29, 0.44), (3.27, 0.425), (3.27, 0.10)], a, a + 20, 0, False, k)
+    piano("fondo_scuro", f(3.28), 0.10)
+    W["fondo"] = 0.10
+    for R, z0, z1 in ((2.76, 0.09, 0.75), (2.25, 0.74, 1.05)):            # i due gradoni, col toro sottile sull'orlo
+        profilo("pietra_piana", f, [(R - .05, z0), (R - .05, z1 - .10)])
+        profilo("pietra_piana", f, [(R - .05, z1 - .10), (R, z1 - .075), (R, z1 - .02), (R - .02, z1)], True)
+        profilo("pietra_piana", f, [(R - .02, z1), (R - .75, z1)])
+    profilo("pietra_piana", f, [(1.62, 1.04), (1.62, 1.16), (1.40, 1.16)])
+    n, zb, h = 9 * 14, 1.155, 0.785                                       # nove foglie: ogni punto sporge quanto la sua piega
+    file = []
+    for i in range(10):
+        t, giro = i / 9, []
+        for k in range(n):
+            piega, cavo = onda_acanto(k % 14 / 14 - 0.5, t)
+            q = 1.42 + 0.10 * float(piega) - 0.06 * float(cavo) + 0.05 * t ** 3
+            giro.append((q * math.cos(TAU * k / n), q * math.sin(TAU * k / n), zb + h * t))
+        file.append(giro)
+    primo = len(_pezzo("acanto")["uv"])
+    rete("acanto", file, True, True, True)
+    D = P["acanto"]                                                       # il disegno sta una volta sola in altezza, quanto è lunga la pelle mossa non conta
+    cima = max(v for q in D["uv"][primo:] for _, v in q)
+    D["uv"][primo:] = [tuple((u, 0.004 + 0.992 * v / cima) for u, v in q) for q in D["uv"][primo:]]
+    _fascia("pietra_piana", Tondo(n)(0.3), [(x, y) for x, y, _ in file[-1]], zb + h, zb + h)
+    for lato, z0, z1, entra in ((1.32, 1.94, 2.14, .05), (1.20, 2.14, 2.35, .06), (0.66, 2.35, 2.61, .10)):
+        blocco("pietra_piana", 0, 0, z0, lato, lato, z1 - z0, 0, entra)
+    for k in range(5):                                                    # cinque fari a terra: ognuno accende la sua chiazza sul muro
+        a = 72 * k + 18
+        x, y = 4.22 * math.cos(math.radians(a)), 4.22 * math.sin(math.radians(a))
+        faretto(x, y, 0.07, a + 180, 38, 0.05, 0.12, (x, y, 0.035))
+        W["fari"].append((x * 0.965, -y * 0.965, 0.50))
+        for j in range(9):
+            t = a + (j - 4) * 5
+            for i in range(5):
+                z = 0.075 + 0.35 * i / 4
+                W["acceso"].append((3.942 * math.cos(math.radians(t)), -3.942 * math.sin(math.radians(t)), z, t / 20, z / 1.4, math.exp(-((t - a) / 9) ** 2) * (0.95 - 0.12 * i)))
+        if k < 4:
+            W["luce"].append((x * 1.06, -y * 1.06, 0.30, 3.0))
+    W["accesoTex"], W["accesoFile"] = "props/fontane_conci", 9
+    W["coloreFari"] = (1.0, 0.93, 0.76)
+    acqua(3.27, 0.20)
+
+
+def _fascia(mat, dentro, fuori, zd, zf):
+    """striscia fra due contorni di uguale numero di punti, con la texture stesa in piano."""
+    n = len(dentro)
+    facce(mat, [(*p, zf) for p in fuori] + [(*p, zd) for p in dentro], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)])
+
+
+def _ringhiera(punti, z, alto=0.78, chiusa=False):
+    """ringhiera di sbarre dritte lungo una linea: ritaglio dai due lati, corrimano di ferro vero e un pomello a ogni montante."""
+    u = 0.0
+    if chiusa:
+        punti = punti + punti[:1]
+    for p, q in zip(punti, punti[1:]):
+        v = u + max(1, round(math.dist(p, q) / 0.13)) / 4
+        for a, b, ua, ub in ((p, q, u, v), (q, p, v, u)):
+            facce("sbarre", [(*a, z), (*b, z), (*b, z + alto), (*a, z + alto)], [(0, 1, 2, 3)], False, [(ua, 0), (ub, 0), (ub, 1), (ua, 1)])
+        u = v
+    tubo("ferro_nero", [(*q, z + alto - .015) for q in punti], 0.020, 5, not chiusa)
+    for x, y in punti[1:-1:2] if len(punti) > 6 else punti:
+        blocco("ferro_nero", x, y, z - 0.05, .032, .032, alto + 0.04)
+        palla("ferro_nero", x, y, z + alto + 0.025, .034, .034, .034)
+
+
+def _cicas(x, y, z, r, caso):
+    """palmetta bassa: un ciuffo di fronde ad arco."""
+    c = random.Random(caso)
+    palla("corteccia", x, y, z + 0.06, 0.14, 0.14, 0.16, caso, 0.1)
+    for k in range(16):
+        a, l = TAU * k / 16 + c.uniform(-.15, .15), r * c.uniform(.8, 1.1)
+        su = c.uniform(.55, .95)
+        riga = [(l * t, z + 0.18 + l * (su * 1.5 * t - (su + .55) * t * t), w) for t, w in ((0, .03), (.35, .10), (.7, .085), (1.0, .01))]
+        v = [(x + d * math.cos(a) - s * w * math.sin(a), y + d * math.sin(a) + s * w * math.cos(a), h) for d, h, w in riga for s in (-1, 1)]
+        g = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(3)]
+        facce("foglia", v, g + [q[::-1] for q in g])
 
 
 @fontana
 def fontana_gallipoli_carducci():
-    """vasca di nove metri a filo dello spiazzo rosa, acqua verde, quattro terrazzini tondi sul bordo"""
-    f = Tondo(48)
-    profilo("pietra_bianca", f, [(7.2, -0.45), (7.2, 0.14), (7.05, 0.14)])
-    profilo("lastre_rosa", f, [(7.05, 0.14), (4.75, 0.14)])
-    vasca(f, 4.80, 4.45, 0.52, "lastra", "pietra_bianca", "fondo_verde", zf=0.14, z0=0.05)
-    for a in (88, -6, 182, -88):
-        x, y = 4.75 * math.cos(math.radians(a)), 4.75 * math.sin(math.radians(a))
-        tornito("pietra_bianca", x, y, [(0.62, 0.05), (0.62, 0.50), (0.58, 0.56)], 18, False)
-        tornito("bianca_piana", x, y, [(0.30, 0.56), (0.24, 0.62), (0.20, 0.85), (0.34, 1.0), (0.36, 1.06)], 12)
-        palla("siepe", x, y, 1.20, 0.36, 0.36, 0.30, int(a), 0.12, 2)
-    for k in range(6):
-        a = TAU * k / 6
-        ugello(2.6 * math.cos(a), 2.6 * math.sin(a), 0.48, 0.025, 0.14)
-        zampillo(2.6 * math.cos(a), 2.6 * math.sin(a), 0.48, 0.7, 0.3)
-    ugello(0, 0, 0.5, 0.05, 0.14)
-    acqua(4.45, 0.38)
-    zampillo(0, 0, 0.5, 2.0, 0.6)
+    """la vasca di piazza Carducci, da due foto da terra: specchio tondo di dieci metri col fondo a cocci di ceramica (un mare di creature), orlo di
+    pietra consumata, quattro balconcini che entrano nell'acqua, ringhiera di ferro nero, sul balcone a nord un portichetto con due colonne
+    scanalate; un getto solo, alto quattro metri. Attorno le aiuole di terra rossa fra quattro vialetti (le palme le mette Tools/fontane.py)"""
+    zp, zo, zw, zf = 0.24, 0.27, 0.205, 0.09                              # lastricato, orlo, acqua, fondo
+    quarto = [(0.0, 4.33), (-0.28, 4.34), (-0.50, 4.40), (-0.70, 4.50), (-0.92, 4.62), (-0.95, 4.757)]     # mezzo balcone a nord, da destra a sinistra
+    mezzo = [(-x, y) for x, y in quarto[:0:-1]] + quarto
+    a0 = math.degrees(math.atan2(4.757, -0.95))
+    arco_ = [(4.85 * math.cos(math.radians(a0 + t)), 4.85 * math.sin(math.radians(a0 + t))) for t in [(270 - 2 * a0) * j / 13 for j in range(1, 13)]]
+    spicchio = mezzo + arco_
+    giro = [q for k in range(4) for q in gira(spicchio, 90 * k)]
+    f = Giro(giro)
+    acqua_, orlo = f(0), f(0.25)
+    facce("cocci", [(*p, zf) for p in acqua_], [tuple(range(len(acqua_)))], False, [(p[0] / 10 + .5, p[1] / 10 + .5) for p in acqua_])
+    W["fondo"] = zf
+    profilo("fondo_villa", f, [(0.0, zo - 0.05), (0.0, zf + .015), (-0.17, zf + .012)], False, False)            # la fascia turchese sotto l'orlo
+    profilo("pietra_piana", f, [(0.26, zp - .02), (0.25, zo - 0.012), (0.235, zo), (0.012, zo), (0.0, zo - 0.012), (0.0, zo - 0.06)], False, False)
+    largo = [(6.5 * x / math.hypot(x, y), 6.5 * y / math.hypot(x, y)) for x, y in giro]
+    _fascia("basole", orlo, largo, zp, zp)
+
+    for k in range(4):                                                    # nord, ovest, sud, est
+        def g(x, y):
+            return gira([(x, y)], 90 * k)[0]
+        for s in (-1, 1):                                                 # i due pilastrini all'ingresso del balcone
+            x, y = g(s * .77, 5.42)
+            blocco("pietra_piana", x, y, zp - 0.02, .37, .37, .66, 90 * k, 0.012)
+            blocco("pietra_piana", x, y, zp + .64, .35, .35, .035, 90 * k, 0.02)
+        _ringhiera([g(*q) for q in ((.70, 5.24), (.65, 4.88), (.22, 4.70), (-.22, 4.70), (-.65, 4.88), (-.70, 5.24))], zp + .02)
+        a1 = math.degrees(math.atan2(5.16, -0.96)) + 90 * k
+        _ringhiera([(5.22 * math.cos(math.radians(a1 + t)), 5.22 * math.sin(math.radians(a1 + t))) for t in [(180 - 2 * (a1 - 90 * k - 90) - 90) * j / 12 for j in range(13)]], zp + .02)
+        # vialetto: in piano fino a sei metri e mezzo, poi scende alla piazza
+        corsia = [(6.36, zp - .004), (9.85, 0.085), (11.0, -0.26)]
+        for (r0, z0), (r1, z1) in zip(corsia, corsia[1:]):
+            facce("basole", [(*g(-1.3, r1), z1), (*g(-1.3, r0), z0), (*g(1.3, r0), z0), (*g(1.3, r1), z1)], [(0, 1, 2, 3)])
+        for s in (-1, 1):
+            x, y = g(s * 1.36, 8.03)
+            blocco("pietra_piana", x, y, -0.4, .14, 3.30, 0.70, 90 * k)
+        # aiuola fra questo vialetto e il prossimo: erba ai bordi, in mezzo terra rossa; fuori il cordolo di pietra
+        n, righe = 9, ((6.48, .20, "prato"), (7.0, .24, "terra"), (9.1, .25, "prato"), (9.62, .22, None))
+
+        def punto(r, t):
+            m = math.degrees(math.asin(1.36 / r))
+            a = math.radians(90 + 90 * k + m + (90 - 2 * m) * t)
+            return r * math.cos(a), r * math.sin(a)
+        for (r0, z0, m), (r1, z1, _) in zip(righe, righe[1:]):
+            v = [(*punto(r1, j / n), z1) for j in range(n + 1)] + [(*punto(r0, j / n), z0) for j in range(n + 1)]
+            facce(m, v, [(j, j + 1, n + 2 + j, n + 1 + j) for j in range(n)])
+        file = [[(*punto(r, j / n), z) for j in range(n + 1)] for r, z in ((9.87, -.45), (9.87, .28), (9.85, .30), (9.62, .30), (9.60, .18))]
+        rete("pietra", file, False, True, False)
+        # piante basse
+        c = random.Random(70 + k)
+        for r, t in ((7.1, .16), (7.15, .84)):
+            _cicas(*punto(r, t), .22, c.uniform(.55, .7), 10 * k + int(t * 10))
+        x, y = punto(8.3, .38 if k % 2 else .62)
+        for j in range(4):
+            palla("siepe", x + c.uniform(-.28, .28), y + c.uniform(-.28, .28), .55 + .26 * j, .42 - .04 * j, .40 - .04 * j, .36, 100 * k + j, .16, 2)
+        for j in range(9):
+            a, h = c.uniform(0, TAU), c.uniform(.6, 1.6)
+            palla("rossi", x + .44 * math.cos(a), y + .44 * math.sin(a), h, .035, .035, .06, j, .1)
+
+    # il portichetto del balcone a nord
+    for s in (-1, 1):
+        x = s * .77
+        tornito("pietra_piana", x, 5.42, [(.170, .90), (.170, .945), (.152, .965), (.160, .985), (.140, 1.005)], 16, False, False)
+        fusto = Tondo(32, x, 5.42)
+        profilo("pietra_piana", lambda r, fusto=fusto, x=x: [(x + (a - x) * (1 if i % 2 else .90), 5.42 + (b - 5.42) * (1 if i % 2 else .90)) for i, (a, b) in enumerate(fusto(r))],
+                [(.140, 1.0), (.140, 1.6), (.122, 2.68)], False, False)
+        tornito("pietra_piana", x, 5.42, [(.122, 2.67), (.142, 2.69), (.142, 2.71), (.128, 2.72), (.165, 2.77), (.165, 2.785)], 16, False, False)
+        blocco("pietra_piana", x, 5.42, 2.78, .36, .36, .05)
+    t = Giro([(-.95, 5.26), (.95, 5.26), (.95, 5.58), (-.95, 5.58)])
+    piano("pietra_piana", t(0), 2.83, True)
+    profilo("pietra_piana", t, [(0, 2.83), (0, 2.94), (.018, 2.945), (.018, 3.04), (.04, 3.05), (.04, 3.07), (.015, 3.08), (.015, 3.18), (.05, 3.20), (.07, 3.24), (.13, 3.27), (.16, 3.31),
+                                (.19, 3.32), (.19, 3.37)], False, False)
+    profilo("tegole", t, [(.19, 3.37), (.235, 3.36), (.235, 3.395), (.10, 3.455), (-.14, 3.56)], False, False)
+    piano("tegole", t(-.14), 3.56)
+    for x, y in ((2.65, 5.95), (3.85, -4.75)):                            # le due panchine di pietra a cavallo dell'aiuola
+        a = math.degrees(math.atan2(y, x)) + 90
+        blocco("pietra_piana", x, y, .24 + .36, 1.95, .44, .10, a, .008)
+        for s in (-1, 1):
+            blocco("pietra_piana", x + s * .74 * math.cos(math.radians(a)), y + s * .74 * math.sin(math.radians(a)), .12, .24, .40, .49, a)
+    tornito("ottone", 0, 0, [(.045, zf), (.045, zf + .05), (.022, zf + .06), (.022, zf + .17), (.045, zf + .18), (.045, zf + .22), (.014, zf + .24), (.012, zf + .30)], 8, False)
+    acqua(4.85, zw, f(-0.004), True)
+    zampillo(0, 0, zf + .31, 3.9, 0.55)
+    W["pianta"] = [(9.87 * math.cos(TAU * k / 32), 9.87 * math.sin(TAU * k / 32)) for k in range(32)]
 
 
 @fontana
@@ -1166,6 +1334,28 @@ def fontana_leuca_scalinata():
     profilo("cemento", f, [(1.13, 0.05), (0.2, 0.05)])
     blocco("bianca_piana", 0, 0.04, -0.3, 0.62, 0.78, 0.48, 0, 0.03)
     fontanina_ghisa(0, 0.12, 0.18)
+
+
+@fontana
+def fontana_leuca_giardino():
+    """la fontanina dell'Acquedotto a terra, dentro un anello di blocchi di pietra bianca col dorso tondo, alti venti centimetri"""
+    r = random.Random(51)
+    n = 18
+    for k in range(n):
+        a, h = 360 / n * k, 0.20 + r.uniform(-.018, .018)
+        f = Tondo(360)
+        d = r.uniform(-.012, .012)
+        p = [[(x + r.uniform(-.006, .006), y + r.uniform(-.006, .006), z) for x, y in (f(R + d)[round(a + 1 + t * (360 / n - 2)) % 360] for t in (0, .5, 1))]
+             for R, z in ((1.37, -.35), (1.385, h * .45), (1.36, h * .80), (1.30, h * .97), (1.24, h), (1.185, h * .92), (1.155, h * .6), (1.155, -.35))]
+        m = "bianca_calda" if k % 5 in (1, 3) else "bianca_piana"
+        rete(m, p, False, True, True)
+        facce(m, [q[0] for q in p], [tuple(range(len(p)))])
+        facce(m, [q[-1] for q in p], [tuple(range(len(p)))[::-1]])
+    c = Tondo(36)
+    piano("chianche", c(1.18), 0.045)
+    _fascia("chianche", c(1.34), [(x * k, y * k) for x, y in c(2.35) for k in (r.uniform(.96, 1.05),)], 0.045, 0.03)
+    W["fondo"] = 0.045
+    fontanina_ghisa(0, 0, 0.045, 240)
 
 
 @fontana
@@ -1439,7 +1629,7 @@ def _involucro(punti):
 def costruisci(nome, scrivi=True):
     P.clear()
     W.clear()
-    W.update(raggio=0.0, acqua=0.0, specchio=[], specchi=[], zampilli=[], archi=[], veli=[], fari=[], lampade=[], acceso=[], altre=[])
+    W.update(raggio=0.0, acqua=0.0, specchio=[], specchi=[], zampilli=[], archi=[], veli=[], fari=[], lampade=[], acceso=[], luce=[], altre=[])
     nuova_scena()
     FONTANE[nome]()
     tri = 0
@@ -1456,7 +1646,7 @@ def costruisci(nome, scrivi=True):
             for li, t in zip(p.loop_indices, q):
                 uv[li].uv = t
             tri += len(q) - 2
-        if m.startswith("ringhiera"):
+        if m.startswith("ringhiera") or m == "sbarre":
             mt["cutout"] = 1
         me.materials.append(mt)
         ob = bpy.data.objects.new(m, me)
@@ -1477,6 +1667,8 @@ def costruisci(nome, scrivi=True):
     for c in ("specchio", "specchi", "zampilli", "archi", "veli", "fari", "lampade", "acceso"):
         if W[c]:
             principale[c] = testo(W[c])
+    if W.get("limpida"):
+        principale["limpida"] = True
     if W.get("coloreFari"):
         principale["coloreFari"] = testo([W["coloreFari"]])
     if W["acceso"]:
@@ -1493,6 +1685,7 @@ def anteprima(nome, voce, cartella, mezzo, vista=None, notte=False):
     """dall'alto (nord in su, `mezzo` metri per parte) e da terra, con l'acqua ferma a un istante; o solo da un punto scelto (`vista`)."""
     import anteprima_fontana
     from mathutils import Vector
+    from monumenti import _prop_libreria
     for m in bpy.data.materials:                                          # le texture, che all'esportazione non servono
         if not m.get("tex"):
             continue
@@ -1509,6 +1702,10 @@ def anteprima(nome, voce, cartella, mezzo, vista=None, notte=False):
             m.surface_render_method = "DITHERED"
     for a in (voce or {}).get("acqua", []):
         anteprima_fontana.acqua({"ugello": a["acqua"] + .05, "alto": .3, "largo": .3, **a}, notte)
+    for forma, x, y, largo, su in ALBERI.get(nome, []):
+        ob = bpy.data.objects.new("fontana_albero", bpy.data.meshes.get("anteprima_" + forma) or _prop_libreria(forma))
+        ob.location, ob.scale, ob.rotation_euler = (x, y, 0), (largo, largo, su), (0, 0, x * 7 + y)
+        bpy.context.scene.collection.objects.link(ob)
     sc = bpy.context.scene
     alto = max((o.matrix_world @ Vector(c)).z for o in sc.objects if o.type == "MESH" and not o.name.startswith("fontana_") for c in o.bound_box)
     raggio = voce["ingombro"] if voce else 0.5
@@ -1535,11 +1732,11 @@ def anteprima(nome, voce, cartella, mezzo, vista=None, notte=False):
     sc.collection.objects.link(cam)
     sc.camera = cam
     if vista:
-        lontano, lato, occhi, guarda, lente, w, h = vista
+        lontano, lato, occhi, guarda, lente, w, h, *campioni = vista
         cam.location = (lontano * math.cos(math.radians(lato)), lontano * math.sin(math.radians(lato)), occhi)
         cam.rotation_euler = (Vector((0, 0, guarda)) - cam.location).to_track_quat("-Z", "Y").to_euler()
         cam.data.lens = lente
-        sc.eevee.taa_render_samples = 24
+        sc.eevee.taa_render_samples = int(campioni[0]) if campioni else 24
         sc.render.resolution_x, sc.render.resolution_y, sc.render.filepath = int(w), int(h), cartella
         bpy.ops.render.render(write_still=True)
         return
@@ -1577,6 +1774,7 @@ if __name__ == "__main__":
         sys.exit("fontane che non ci sono: " + ", ".join(sbagliati))
     dati = json.load(open(SORGENTI, encoding="utf-8"))
     CONTORNI = {v["id"]: [tuple(q) for q in v["contorno"]] for v in dati["fontane"] if v.get("contorno")}
+    ALBERI = {v["id"]: v["alberi"] for v in dati["fontane"] if v.get("alberi")}
     MEZZO = {v["id"]: v.get("mezzo", 6) for v in dati["fontane"]}
     uscita = os.path.join(RES, "fontane.json")
     voci = {v["id"]: v for v in json.load(open(uscita, encoding="utf-8"))["fontane"]} if os.path.exists(uscita) else {}

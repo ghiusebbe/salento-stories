@@ -133,8 +133,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   modelli/leuca_cascata.py  cascata e scalinate di Leuca, senza Blender: modello, acqua, livelli del terreno e piante (l'acqua la muove World/Cascata.cs)
   modelli/livelli.py    attrezzi per i paesi su più livelli, senza Blender: gradini, muri a filari, parapetti e facce fra un livello e l'altro; li usano casarano_scalinate.py e ugento_muri.py
   fontane.py            mette nei paesi le fontane vere di sorgenti/fontane/fontane.json (con --controlla dice solo che cosa c'è attorno); lo usa dettagli_citta.py
-  modelli/fontane.py    (con Blender) le 41 fontane vere e la fontanina dell'Acquedotto: modelli in Props/ e acqua in fontane.json (le posa World/Fontana.Paesi.cs); statue in modelli/statue_fontana.py
-  genera_texture_fontane.py  pietre, tessere, mosaico, alghe, bronzo e ringhiere delle fontane
+  modelli/fontane.py    (con Blender) le 43 fontane vere e la fontanina dell'Acquedotto: modelli in Props/ e acqua in fontane.json (le posa World/Fontana.Paesi.cs); statue in modelli/statue_fontana.py
+  genera_texture_fontane.py  pietre, tessere, mosaici, foglie d'acanto, alghe, bronzo e ringhiere delle fontane
   modelli/arbusti.py    oleandri, lentischi e palme nane leggeri per aiuole e giardini, senza Blender
   modelli/confine.py    cantiere eterno, recinzioni e cartelli del confine della mappa, senza Blender (li posa World/Confine.cs lungo la linea `confine` di world.json)
   fbx_modello.py        rifà forme e colori di un modello dentro il suo FBX, senza Blender: nomi e prefab restano gli stessi

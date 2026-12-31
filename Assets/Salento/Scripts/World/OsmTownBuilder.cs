@@ -37,8 +37,11 @@ namespace Salento.World
         /// <summary>Solo "paraurti": da che parte finisce il binario, in gradi (0 = nord, 90 = est).</summary>
         public float verso;
         /// <summary>Solo "monumento" (Tools/monumenti.py, natura_paesi.py): caduti, statua, busto, stele, croce, colonna, obelisco, scultura, targa. Vuoto = stele.
-        /// "fontana" (Tools/fontane.py): il nome del suo modello, vedi Fontana.Paesi.cs. Vuoto = una fontana che non ha ancora il suo.</summary>
+        /// "fontana" (Tools/fontane.py): il nome del suo modello, vedi Fontana.Paesi.cs. Vuoto = una fontana che non ha ancora il suo.
+        /// "albero": il pezzo di Props da mettere proprio lì (le palme attorno a una fontana). Vuoto = un leccio o una palma a caso.</summary>
         public string forma;
+        /// <summary>Solo "albero" con la sua "forma": scala in larghezza e in altezza.</summary>
+        public float largo = 1f, alto = 1f;
     }
 
     /// <summary>Verde vero dentro il paese, a quadretti (Natura.cs): classe, quanti, classe, quanti... per righe da sud a nord.</summary>
@@ -2319,6 +2322,13 @@ namespace Salento.World
                 // una fontana vera va al suo posto anche in mezzo a una rotatoria, dove "libero" direbbe di no
                 // (sopra l'isola, che è rialzata: se no il suo lastricato spunta nella vasca)
                 if (o.kind == "fontana" && Fontana.Posa(o.forma, p + Vector3.up * AltezzaIsola(data, o.x, o.y), Lib(mats), solid, props, world.BuildParent, mats)) { furniture.Add(p2); continue; }
+                // e così gli alberi visti nelle foto, che stanno nelle aiuole della fontana
+                if (o.kind == "albero" && !string.IsNullOrEmpty(o.forma) && Lib(mats).Has(o.forma))
+                {
+                    Lib(mats).AddInstanced(o.forma, p, Mathf.Repeat(p.x * 73f + p.z * 31f, 360f), new Vector3(o.largo, o.alto, o.largo), 400f);
+                    trees.Add(p2);
+                    continue;
+                }
                 if (!free(p, 0.3f, 0f) || (o.kind != "monumento" && Natura.SuSentiero(data, o.x, o.y))) continue;
                 if (banchine.Exists(b => PolygonUtil.Contains(b, p2))) p += Vector3.up * Ferrovia.AltoMarciapiede;
                 switch (o.kind)

@@ -197,7 +197,7 @@ def acqua(f, notte=False):
     piatta = bpy.data.materials.new("fontana_acqua")                      # il pelo dell'acqua: qui lucido e basta, nel gioco ha le onde del mare
     piatta.use_nodes, piatta.surface_render_method = True, "BLENDED"
     b = piatta.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value, b.inputs["Alpha"].default_value = (0.10, 0.20, 0.17, 1), 0.08, 0.72
+    b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value, b.inputs["Alpha"].default_value = (0.10, 0.20, 0.17, 1), 0.08, 0.16 if f.get("limpida") else 0.72
     coppe, giro = voci(f, "specchi"), voci(f, "specchio")
     F = Forma()
     if len(giro) > 2:                                                     # di qualunque forma, anche a rene: una faccia sola
