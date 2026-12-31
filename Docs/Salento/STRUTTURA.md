@@ -115,7 +115,9 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   pista_guerra.py       la vecchia pista di San Pancrazio: con --foto legge le lastre dalle ortofoto (Tools/sorgenti/pista_guerra), senza argomenti scrive pista_guerra.json, le texture del cemento e la sagoma del luogo
   genera_gym.py         le stanze di prova (GYM.md): gym.json, gym_paesino.json, le texture a quadretti e la pianta per il radar
   anteprima_gym.py      le stesse stanze in 3D e le loro foto (Blender)
+  livree_nitide.py      livree di Gazzella, Pantera, ambulanza, taxi e Vigili del Fuoco ridisegnate a forme piene (poi Modelli/veicoli_esterni.py -- <id>)
   avieri_divisa.py      divisa mimetica degli avieri, ridipinta su quella dei carabinieri
+  pompieri_texture.py   tuta ed elmo dei Vigili del Fuoco (nero, e rosso per il caposquadra), ridipinti sul pompiere di Microsoft Rocketbox
   sposa_vestito.py      vestito bianco della sposa di Tuglie, ridipinto su quello di una passante
   banda_personaggi.py   musicisti della banda (bandista_01..04.fbx), dai carabinieri senza fondina, radio e pistola
   casarano_vestiti.py   divisa della banda e del capobanda, e i gilet dei due calzolai di Casarano

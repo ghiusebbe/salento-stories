@@ -12,7 +12,7 @@ namespace Salento.Core
     /// Prestazioni e misure dipendono dal tipo e dal modello in veicoli.json; supporta elaborazioni
     /// dell'Officina Don Mimmo, luci stop, fari notturni e fumo motore da danneggiamento.
     /// </summary>
-    public class Car : MonoBehaviour
+    public partial class Car : MonoBehaviour
     {
         public static readonly List<Car> All = new List<Car>();
 
@@ -76,8 +76,6 @@ namespace Salento.Core
         Light m_headlight;
         bool m_lightsOn;
         float m_accFumo, m_accFuoco;          // contatori degli sbuffi (Effetti)
-        float m_relittoDa = -1f;              // quando è esploso: il relitto brucia e fuma ancora per un po'
-        const float RelittoFiamme = 12f, RelittoFumo = 40f;
         readonly WheelCollider[] m_wheels = new WheelCollider[4];
         readonly Transform[] m_wheelVisuals = new Transform[4];
         readonly Quaternion[] m_wheelOffsets = new Quaternion[4]; // rotazione propria del modello della ruota
@@ -312,6 +310,7 @@ namespace Salento.Core
         void OnDestroy()
         {
             All.Remove(this);
+            Salento.World.Fuochi.Togli(this);
             Spinte.TogliCarrozzeria(m_body);
             Spinte.TogliCarrozzeria(m_paraurti);
         }
@@ -613,11 +612,11 @@ namespace Salento.Core
 
         /// <summary>
         /// Fumo e fuoco (Core/Effetti): sbuffi grigi dal cofano sotto il 40% di salute, sempre più fitti e scuri; fiamme e
-        /// fumo nero mentre brucia; dopo l'esplosione il relitto arde per qualche secondo e fuma a lungo, sempre meno.
+        /// fumo nero mentre brucia; dopo l'esplosione tocca al relitto (Car.Relitto.cs).
         /// </summary>
         void UpdateEffetti()
         {
-            bool relitto = IsWrecked && m_relittoDa > 0f && Time.time - m_relittoDa < RelittoFumo;
+            bool relitto = IsWrecked && m_nero > 0f;
             bool danneggiata = !IsWrecked && Health < MaxHealth * 0.40f;
             if (!relitto && !danneggiata && !IsBurning) return;
 
@@ -630,11 +629,7 @@ namespace Salento.Core
             }
             else if (relitto)
             {
-                float t = Time.time - m_relittoDa;
-                Vector3 centro = transform.TransformPoint(new Vector3(0f, m_bodySize.y * 0.45f, 0f));
-                if (t < RelittoFiamme)
-                    Effetti.Fiamme(centro, vel, 1f - t / RelittoFiamme, m_bodySize.x * 0.35f, ref m_accFuoco);
-                Effetti.FumoNero(centro + Vector3.up * 0.8f, vel, 1f - t / RelittoFumo, ref m_accFumo);
+                UpdateRelitto(vel);
             }
             else
             {
@@ -983,7 +978,7 @@ namespace Salento.Core
             bool wasWreck = IsWrecked;
             Wreck();
             if (m_parts != null && !wasWreck) m_parts.BlowOff();
-            m_relittoDa = Time.time;
+            Incendiato();
             // salta in aria anche il relitto
             RigidBody.AddForce(Vector3.up * RigidBody.mass * 6f, ForceMode.Impulse);
             RigidBody.AddTorque(Random.onUnitSphere * RigidBody.mass * 2f, ForceMode.Impulse);

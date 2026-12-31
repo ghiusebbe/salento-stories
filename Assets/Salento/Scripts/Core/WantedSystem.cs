@@ -600,12 +600,17 @@ namespace Salento.Core
     /// <summary>
     /// Lampeggiante sul tetto della Gazzella + sirena bitonale italiana 3D. Se il modello ha la barra vera
     /// (Mod_Lampeggiante con le calotte LenteSx e LenteDx, Modelli/veicoli_esterni.py) lampeggiano quelle, solo blu
-    /// come sulle auto dei carabinieri; altrimenti si mette una barra semplice blu/rossa.
+    /// come sulle auto dei carabinieri; altrimenti si mette una barra semplice blu/rossa. La usano anche ambulanze e
+    /// Vigili del Fuoco (World/MezzoSoccorso.cs), con la loro sirena.
     /// </summary>
     public class CarabinieriLightbar : MonoBehaviour
     {
         /// <summary>Inseguimento finito: luci e sirena spente anche con l'agente al volante.</summary>
         public bool Spenta;
+        /// <summary>Solo le luci, senza sirena: un'ambulanza che gira per strada, l'autopompa già sul posto. Chi la ruba la sirena la sente lo stesso.</summary>
+        public bool Muta;
+        /// <summary>Accesa anche senza nessuno al volante (i pompieri sono scesi a spegnere).</summary>
+        public bool Sempre;
         Light m_light;
         Renderer m_blueLens, m_redLens;
         bool m_soloBlu;
@@ -617,7 +622,7 @@ namespace Salento.Core
         static readonly Color RedOn = new Color(1f, 0.15f, 0.15f);
         static readonly Color Off = new Color(0.12f, 0.12f, 0.15f);
 
-        public void Attach()
+        public void Attach(string sirena = "siren")
         {
             m_car = GetComponent<Car>();
             Transform bar = null;
@@ -662,7 +667,7 @@ namespace Salento.Core
             m_light.intensity = 3.2f;
             m_light.shadows = LightShadows.None;
 
-            var sirenClip = SalentoAudio.GetClip("siren");
+            var sirenClip = SalentoAudio.GetClip(sirena);
             if (sirenClip != null)
             {
                 m_siren = lgo.AddComponent<AudioSource>();
@@ -673,7 +678,7 @@ namespace Salento.Core
                 m_siren.minDistance = 6f;
                 m_siren.maxDistance = 120f;
                 m_siren.volume = SalentoAudio.SirenVolume;
-                m_siren.Play();
+                if (!Muta) m_siren.Play();
             }
         }
 
@@ -683,13 +688,14 @@ namespace Salento.Core
             // chi la ruba la sirena la accende comunque
             bool rubata = m_car != null && m_car.Driver != null && m_car.Driver == Ped.Instance;
             bool active = m_car != null && !m_car.IsWrecked
-                && (rubata || (!Spenta && (m_car.Driver != null || (WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0))));
+                && (rubata || Sempre || (!Spenta && (m_car.Driver != null || (WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0))));
             if (m_light != null) m_light.enabled = active;
             if (m_siren != null)
             {
                 m_siren.volume = SalentoAudio.SirenVolume;
-                if (active && !m_siren.isPlaying) m_siren.Play();
-                else if (!active && m_siren.isPlaying) m_siren.Stop();
+                bool suona = active && (rubata || !Muta);
+                if (suona && !m_siren.isPlaying) m_siren.Play();
+                else if (!suona && m_siren.isPlaying) m_siren.Stop();
             }
             if (!active) return;
 

@@ -89,8 +89,9 @@
     { "model": 414, "marca": "Carabinieri", "modello": "Gazzella",         "ispirato_a": "Gazzella dei Carabinieri (utilitaria sportiva)", "peso": 0, "classe": "sportiva", "targa": "carabinieri" },
     { "model": 415, "marca": "Polizia",     "modello": "Pantera",          "ispirato_a": "Pantera della Polizia (berlina anni 2000)","peso": 0, "classe": "sportiva", "targa": "polizia" },
     { "model": 420, "marca": "Taxi",        "modello": "Lecce",            "ispirato_a": "Taxi bianco di Lecce (berlina ibrida)", "peso": 0,  "classe": "berlina" },
-    { "model": 416, "marca": "Ambulanza",   "modello": "118",              "ispirato_a": "Ambulanza 118 (furgone anni '80)", "peso": 0,  "tipo": "furgone", "classe": "furgone" },
-    { "model": 544, "marca": "Vigili del Fuoco", "modello": "Capo Squadra", "ispirato_a": "Auto dei Vigili del Fuoco (station wagon anni '80)", "peso": 0, "classe": "berlina", "targa": "vigili" },
+    { "model": 416, "marca": "Ambulanza",   "modello": "118",              "ispirato_a": "Ambulanza 118 (furgone anni '80)", "peso": 0, "soccorso": 4,  "tipo": "furgone", "classe": "furgone" },
+    { "model": 544, "marca": "Vigili del Fuoco", "modello": "Capo Squadra", "ispirato_a": "Auto dei Vigili del Fuoco (station wagon anni '80)", "peso": 0, "soccorso": 3, "equipaggio": [948], "classe": "berlina", "targa": "vigili" },
+    { "model": 573, "marca": "Vigili del Fuoco", "modello": "Autopompa", "ispirato_a": "Autopompa serbatoio dei Vigili del Fuoco (autocarro anni '90)", "peso": 0, "soccorso": 3, "equipaggio": [947, 948], "tipo": "camion", "classe": "camion", "mass": 7400, "torque": 9600, "seat": [-0.59, 1.60, 2.70], "targa": "vigili" },
     { "model": 525, "marca": "Soccorso", "modello": "Stradale", "ispirato_a": "Carro attrezzi (camion leggero anni '90)", "peso": 1, "tipo": "camion", "classe": "camion" }
   ]
 }

@@ -161,6 +161,19 @@ namespace Salento.World
         static float s_lastFight;
         float m_lastHealth;
 
+        /// <summary>Da adesso è un passante come gli altri (chi è stato tirato giù da un mezzo e non lo comanda più nessuno).</summary>
+        public static SalentoWalker Diventa(Ped p)
+        {
+            var w = p.GetComponent<SalentoWalker>();
+            if (w == null)
+            {
+                w = p.gameObject.AddComponent<SalentoWalker>();
+                w.Init(p, UnityEngine.Random.Range(1, int.MaxValue));
+            }
+            PedestrianManager.Adopt(w);
+            return w;
+        }
+
         public void Init(Ped ped, int seed)
         {
             m_ped = ped;

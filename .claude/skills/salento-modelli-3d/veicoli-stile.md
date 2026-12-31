@@ -35,10 +35,13 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
 - **Dopo ogni rifacimento, in Unity: menu `Salento > Veicoli: estrai le texture dai modelli`.** Unity non usa le immagini chiuse
   nell'FBX: senza questo passo in gioco spariscono livree, cerchi, griglie e targhe, anche se l'anteprima di Blender è perfetta.
   Le immagini finiscono in `Assets/Salento/Modelli/TextureVeicoli/<id>/`. Controlla con una foto **in gioco**.
+  La costruzione del gioco lo rifà da sola per i modelli mai estratti o rifatti dopo l'estrazione (`Editor/TextureVeicoli.cs`),
+  ma chi prova dall'editor senza costruire vede l'auto bianca finché non lancia il menu.
 - **Poi rifai la versione da lontano**: `blender -b --python Tools/veicoli_lontani.py -- <id>` (anche nel cloud, senza id fa solo
   quelli cambiati). Oltre i 40 m il gioco mostra quella (`Resources/Salento/VeicoliLontani/<id>.bytes`): se resta vecchia, da
   lontano si vede un'altra auto. `Tools/validate_salento.py` avvisa. Per guardarla accanto all'auto intera, a 40 m e con le
-  720 righe del gioco: `... veicoli_lontani.py -- anteprima <png> 40 <id>...`.
+  720 righe del gioco: `... veicoli_lontani.py -- anteprima <png> 40 <id>...`. Poi `python3 Tools/genera_gym.py`: la palestra posa i mezzi su quelle misure, e se
+  non lo rilanci il validatore dà errore su `gym.json`.
 - **Poi la targa e lo stemma**: `blender -b --python Tools/posa_targhe.py -- <id>` e poi `blender -b --python Tools/posa_stemmi.py`;
   guarda la foto con `... posa_targhe.py -- anteprima <png> <id>`. Le targhe le monta il gioco (`Core/Targhe.cs`, tipo nel campo `targa`
   di `veicoli.json`): quella del modello viene nascosta se è l'oggetto `Targhe` o un materiale `targa*`. Se invece è dipinta nella
@@ -117,7 +120,13 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   ritaglia e rimette a misura ogni vista (`Modelli/veicoli_esterni/dipinto_<id>_*.png`). Nel JSON:
   `"livrea": {"materiale": ..., "dipinto": "veicoli_esterni/dipinto_<id>", "retro": [rgb]}`: ogni faccia di
   carrozzeria prende i colori dalla vista verso cui guarda; muso e coda il colore pieno `retro`.
-  Fatti così: Gazzella 414, Pantera 415, ambulanza 416, taxi 420. Manda all'utente **un file solo**, non dodici.
+  Fatti così: Gazzella 414, Pantera 415, ambulanza 416, taxi 420, Vigili del Fuoco 544. Manda all'utente **un file solo**, non dodici.
+- **Scritte e righe sgranate** (l'utente l'ha visto sulla Gazzella, 31/12/2026) → il dipinto è a 200 px/m e lo script ne buttava via metà →
+  si ridisegna a forme piene **sopra** il dipinto, stesse posizioni e stesso carattere (non il nostro font): modello `Tools/livree_nitide.py`,
+  500 px/m, viste riempite del colore dell'auto anche fuori dalla sagoma. Una scritta vicina a muso o coda va tenuta dentro le facce
+  del fianco: quelle girate oltre 45 gradi prendono il colore pieno `retro` e la tagliano. Fatte tutte e cinque: 414, 415, 416, 420, 544.
+- **Macchie di colore sotto lampeggiante, insegna, specchietti, maniglie** → il dipinto è fatto su una foto del modello intero: i pezzi che sporgono
+  restano stampati anche sulla lamiera dietro → nel ridisegno si lasciano fuori; si guarda quali punti usa davvero la carrozzeria (le UV) prima di copiare.
 - `Modelli/veicoli.py` salta gli id che stanno in `veicoli_esterni.json`.
 - Crediti: `Modelli/veicoli_esterni/LEGGIMI.md` e `Docs/Salento/CREDITI.md` (CC-BY: il nome dell'autore va nei crediti).
 

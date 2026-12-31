@@ -78,7 +78,7 @@ segno = -1 if lato == "L" else 1
 clip = F.Clip(("Entra" if mossa == "Sale" else "Esci") + "_Auto" + ("" if lato == "L" else "_Destra"))
 # le stesse misure di SaleScende.Locale
 posto = np.array([segno * (abs(perno.x) + 0.55), 0, bordo - 0.13])
-scarto = np.array([segno * (max(0.25, 0.4 * largo) - (abs(perno.x) - 0.4)), min(0.7, max(-0.2, cima - 1.33)), min(0.1, max(-0.4, -perno.y - 0.78 - (bordo + 0.49)))])
+scarto = np.array([segno * (max(0.25, 0.4 * largo) - (abs(perno.x) - 0.4)), min(1.4, max(-0.2, cima - 1.33)), min(0.1, max(-0.4, -perno.y - 0.78 - (bordo + 0.49)))])
 foglio = np.zeros((L, L * len(tempi), 4), np.float32)
 if not png:
     os.makedirs(uscita, exist_ok=True)
