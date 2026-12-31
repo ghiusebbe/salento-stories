@@ -41,6 +41,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Manca: scelta diretta dell'arma, vibrazione. Le scritte delle missioni ("premi {E}") si adattano al pad dal 14/12/2026 (`Comandi.Testo`); da guardare se ne restano nei dialoghi.
 - [ ] **Touch**: comandi a schermo per il cellulare (rimandato: deciso il 13/12/2026, per ora non si fa)
 - [ ] **Gym**: stanze di prova per le meccaniche, in una mappa piccola separata dal Salento
+  - Su Android non si apriva (segnalato dall'utente il 31/12/2026): il riavvio era quello di Windows. Ora chiede ad Android di riaprire l'app (`Gym.RiavviaAndroid`). Compila; **da provare su un telefono**, andata e ritorno.
   - Chiesta dall'utente il 25/12/2026, che non ha ancora Unity. Piano, misure e foto in [GYM.md](GYM.md).
   - Tutte e tre le tappe (dodici stanze) scritte il 25/12/2026, stanze e codice: compila, **non provate in gioco**. Si apre dalla pausa. Che cosa guardare: [GYM.md](GYM.md#che-cosa-è-stato-provato).
   - [ ] Farsi costruire il gioco dal sito di Unity e provarla sul PC: progetto preparato il 25/12/2026, mai costruito. Passi in [PROVE_CLOUD.md](PROVE_CLOUD.md).
@@ -307,6 +308,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - Klarù (San Pancrazio) e i tappi di Racor non hanno fondo, dipende dal colore della casa;
     - la piccola scritta sotto il disco di Luna Nera: che si legga dalla strada.
     - a San Pancrazio Lettere e Caffè, Il Tempio e Lo Slargo hanno il muro basso (3,9-4,6 m): che non arrivino al tetto; La Brace del Corso di notte: che la luce fra le stecche non abbagli.
+  - Tredicesimo giro, 31/12/2026: altre 20 di San Pancrazio (`Tools/insegne_vere_giro13.py`), in tutto 48 su 91. **Non provate in gioco.** Da guardare:
+    - Cibo e Spirito, Dettagli, Lalò, Spagnulu e Alfabeto sono lettere sul muro senza fondo, dipende dal colore della casa;
+    - Alfabeto è alta quasi due metri, e Il Pellegrino e Dettagli hanno il muro basso (4-4,6 m): che non arrivino al tetto né alla porta;
+    - di notte Fuori Orario, Sempreverde e L'Alba: che le luci non abbaglino.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
