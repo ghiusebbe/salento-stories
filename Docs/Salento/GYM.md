@@ -14,6 +14,7 @@ Gli altri sono quasi tutti luoghi (Gallipoli, Leuca, Otranto, i monumenti): quel
 ## Come si usa
 
 **Per entrarci**: nel gioco, *Pausa* → **Gym: le stanze di prova**. Il gioco si chiude e si riapre lì; per uscire, *Pausa* → **Torna al Salento**.
+Sul **telefono** è la stessa voce della pausa, e il gioco si riapre da solo; se resta chiuso, tocca tu l'icona: riparte lì. Dentro, l'elenco delle stanze si apre toccando il **radar**.
 In Unity c'è anche il menu **Salento → Gym: prova le stanze**.
 
 | | Tastiera | Pad |

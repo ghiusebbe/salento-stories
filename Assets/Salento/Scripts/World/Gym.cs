@@ -30,12 +30,56 @@ namespace Salento.World
         {
 #if UNITY_EDITOR
             s_attiva = UnityEditor.SessionState.GetBool(ChiaveEditor, false);
+#elif UNITY_ANDROID
+            // vale per un avvio solo: se la Gym si blocca, riaprendo il gioco si è di nuovo nel Salento
+            try
+            {
+                s_attiva = System.IO.File.Exists(Biglietto);
+                if (s_attiva) System.IO.File.Delete(Biglietto);
+            }
+            catch (Exception e)
+            {
+                s_attiva = false;
+                Debug.LogError("[Gym] Non leggo il biglietto: " + e.Message);
+            }
 #else
             s_attiva = Array.IndexOf(Environment.GetCommandLineArgs(), Argomento) >= 0;
 #endif
             s_dati = null;
             s_oggetti.Clear();
         }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        /// <summary>Un'app non riceve argomenti come un .exe: "la prossima volta vai nella Gym" è questo file. Non sta in PlayerPrefs
+        /// perché il processo si chiude di colpo, e un file è di sicuro già scritto.</summary>
+        static string Biglietto => System.IO.Path.Combine(Application.persistentDataPath, "vai_nella_gym");
+
+        /// <summary>Chiede ad Android di riaprire il gioco da capo, poi chiude questo processo.</summary>
+        static void RiavviaAndroid(bool gym)
+        {
+            if (gym) System.IO.File.WriteAllText(Biglietto, "1");
+            else System.IO.File.Delete(Biglietto);
+            try
+            {
+                using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (var pacchetti = activity.Call<AndroidJavaObject>("getPackageManager"))
+                using (var apri = pacchetti.Call<AndroidJavaObject>("getLaunchIntentForPackage", activity.Call<string>("getPackageName")))
+                using (var nome = apri.Call<AndroidJavaObject>("getComponent"))
+                using (var intenti = new AndroidJavaClass("android.content.Intent"))
+                using (var riapri = intenti.CallStatic<AndroidJavaObject>("makeRestartActivityTask", nome))
+                    activity.Call("startActivity", riapri);
+            }
+            catch
+            {
+                System.IO.File.Delete(Biglietto);       // non si chiude niente: al prossimo avvio si resta dove si era
+                throw;
+            }
+            using (var java = new AndroidJavaClass("java.lang.Runtime"))
+            using (var processo = java.CallStatic<AndroidJavaObject>("getRuntime"))
+                processo.Call("exit", 0);
+        }
+#endif
 
         /// <summary>Chiude il gioco e lo riapre nella Gym (o nel Salento). Falso se non ci riesce: allora non si chiude niente.</summary>
         public static bool Riavvia(bool gym)
@@ -48,11 +92,16 @@ namespace Salento.World
 #else
             try
             {
+#if UNITY_ANDROID
+                RiavviaAndroid(gym);
+                return true;
+#else
                 string exe = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName;
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, gym ? Argomento : "")
                 {
                     UseShellExecute = false, WorkingDirectory = System.IO.Path.GetDirectoryName(exe),
                 });
+#endif
             }
             catch (Exception e)
             {
