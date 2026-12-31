@@ -41,8 +41,11 @@ namespace Salento.Missions
             new Category
             {
                 title = "Grafiche", kind = Kind.Disegni, yaw = 215f, pitch = 17f, dist = 1.25f, look = new Vector3(0f, 0.45f, 0f),
-                parts = new[] { ("numero", "Numero di gara", 80), ("scacchi", "Scacchi", 90), ("saetta", "Saetta", 110), ("onde", "Onde", 130),
-                    ("taranta", "Taranta sul cofano", 140), ("luminarie", "Luminarie della festa", 160), ("fiamme", "Fiamme", 200) }
+                parts = new[] { ("numero", "Numero di gara", 80), ("stella", "Stella", 80), ("scacchi", "Scacchi", 90), ("graffi", "Graffi", 90),
+                    ("settanta", "Righe anni '70", 100), ("saetta", "Saetta", 110), ("ragnatela", "Ragnatela", 110), ("sole", "Sole", 120), ("geco", "Geco", 120),
+                    ("onde", "Onde", 130), ("polpo", "Polpo", 130), ("taranta", "Taranta sul cofano", 140), ("ulivo", "Ramo d'ulivo", 140), ("tribale", "Tribale", 140),
+                    ("rosone", "Rosone barocco", 150), ("luminarie", "Luminarie della festa", 160), ("fichi", "Fichi d'India", 160), ("fiamme", "Fiamme", 200),
+                    ("mimetico", "Mimetico", 200) }
             },
             new Category { title = "Cerchi", kind = Kind.Wheels, yaw = 105f, pitch = 5f, dist = 0.62f, look = new Vector3(-0.5f, 0.22f, 0.30f) },
             new Category

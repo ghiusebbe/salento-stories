@@ -205,9 +205,9 @@ Stesso file, tabella `GRAFICHE`; le regole sono in `grafiche`. Hanno due strati:
 
 Una grafica nuova si vende così: `IN_VENDITA` in `verniciature.py`, `esporta`, e la riga col prezzo sotto "Grafiche" in `OfficinaModShop.cs`. Le tinte che si confondono col terzo colore il menu le esclude da solo (`Verniciatura.Confuso`).
 
-### Grafiche, secondo gruppo (disegni pronti, in attesa dell'ok: non ancora in vendita)
+### Grafiche, secondo gruppo (in gioco)
 
-| Grafica | Quante auto | Prezzo proposto | Quali |
+| Grafica | Quante auto | Prezzo | Quali |
 |---|---|---|---|
 | Stella | 5 | 80 | fuoristrada |
 | Graffi | 17 | 90 | moderne e supercar |

@@ -764,7 +764,8 @@ def scelti(auto):
 
 
 SUL_COFANO = ("taranta", "sole", "polpo", "rosone", "ragnatela")
-IN_VENDITA = ("numero", "scacchi", "saetta", "onde", "taranta", "luminarie", "fiamme")      # le grafiche approvate: solo queste vanno nel gioco
+IN_VENDITA = ("numero", "scacchi", "saetta", "onde", "taranta", "luminarie", "fiamme",
+              "stella", "graffi", "settanta", "ragnatela", "sole", "geco", "polpo", "ulivo", "tribale", "rosone", "fichi", "mimetico")      # le grafiche approvate: solo queste vanno nel gioco
 
 
 def grafiche(auto):
