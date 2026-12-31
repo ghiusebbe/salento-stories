@@ -38,6 +38,7 @@ namespace Salento.World
         VehicleAI m_guida;
         Ped m_primo, m_secondo;             // chi guida e tiene la lancia, e il caposquadra
         Pompiere m_uno, m_due;
+        SaleScende m_mossa;                 // il caposquadra che sta risalendo
         Lancia m_lancia;
         float m_vita;
 
@@ -47,7 +48,12 @@ namespace Salento.World
         {
             if (Time.time < m_prossimo) return;
             m_prossimo = Time.time + 0.25f;
-            if (m_stato != Stato.Attesa && !Regge()) { Interrotti(); return; }
+            if (m_stato != Stato.Attesa && !Regge())
+            {
+                if (m_mezzo != null && m_primo != null && m_primo.StaSalendo) return;      // è già sullo sportello: finisce di salire
+                Interrotti();
+                return;
+            }
             switch (m_stato)
             {
                 case Stato.Attesa: Aspetta(); break;
@@ -163,7 +169,6 @@ namespace Salento.World
                 m_uno.Vai(Accanto(-1f, -1.4f));
                 if (m_secondo != null)
                 {
-                    car.SwingDoor(false, 0.75f);
                     Passeggero.Scende(m_secondo);
                     m_due = Pompiere.Su(m_secondo);
                     m_due.Guarda = m_fuoco.Punto;
@@ -181,7 +186,7 @@ namespace Salento.World
             }
             var via = m_mezzo.GetComponent<TrafficDriver>();
             if (TrafficManager.InVista(car.transform.position)) Riparte();
-            else { Lascia(false); if (via != null) via.DestroyCar(); }
+            else { Lascia(); if (via != null) via.DestroyCar(); }
         }
 
         /// <summary>Un punto a terra accanto all'autopompa: lato -1 = sinistra, avanti in metri dal centro.</summary>
@@ -281,8 +286,8 @@ namespace Salento.World
             Attesi(false);
             if (m_lancia != null) m_lancia.Aperta = false;
             m_uno.Saldo = false;
-            m_uno.Vai(Accanto(-1f, m_mezzo.Car.Seat.z), 1.2f);
-            if (m_due != null) m_due.Vai(Accanto(1f, m_mezzo.Car.Seat.z), 1.2f);
+            m_uno.Vai(SaleScende.Posto(m_mezzo.Car, true), 1.2f);
+            if (m_due != null) m_due.Vai(SaleScende.Posto(m_mezzo.Car, false), 0.35f);
             Passa(Stato.Risale);
         }
 
@@ -291,20 +296,34 @@ namespace Salento.World
             var car = m_mezzo.Car;
             // la lancia la rimette a posto passando davanti alla serranda
             if (m_lancia != null && (m_uno.Arrivato || Vector3.Distance(m_primo.transform.position, car.transform.TransformPoint(s_bocca)) < 2.2f)) { Destroy(m_lancia); m_lancia = null; }
-            if (m_due != null && m_due.Arrivato && (Vicina(m_secondo) || Nascosti()))
+            // ognuno dal suo sportello, con la mossa vera; si parte quando sono dentro tutti e due
+            if (m_due != null && m_due.Arrivato)
             {
-                Destroy(m_due);
-                m_due = null;
-                car.SwingDoor(false, 0.9f);
-                Passeggero.Sale(m_secondo, car);
+                if (!Vicina(m_secondo) && !Nascosti()) m_due.Vai(SaleScende.Posto(car, false), 0.35f);
+                else
+                {
+                    Destroy(m_due);
+                    m_due = null;
+                    bool alPosto = SaleScende.Libero(car, false, m_secondo, out Vector3 posto) && (m_secondo.transform.position - posto).sqrMagnitude < 0.6f * 0.6f;
+                    if (alPosto) m_secondo.transform.rotation = Quaternion.Euler(0f, car.transform.eulerAngles.y, 0f);
+                    m_mossa = alPosto ? SaleScende.Sale(m_secondo, car, false, false) : null;
+                    if (m_mossa == null) Passeggero.Sale(m_secondo, car);
+                }
             }
-            if (!m_uno.Arrivato) return;
-            if (!Vicina(m_primo) && !Nascosti()) { m_uno.Vai(Accanto(-1f, car.Seat.z), 1.2f); return; }
-            if (m_due != null) { if (m_due.Arrivato) m_due.Vai(Accanto(1f, car.Seat.z), 1.2f); return; }        // si parte in due
-            Destroy(m_uno);
-            m_uno = null;
-            car.SwingDoor(true, 0.9f);
-            m_primo.EnterVehicle(car);
+            if (m_mossa != null && (m_mossa.Pronto || !m_mossa.Attivo)) { m_mossa = null; Passeggero.Sale(m_secondo, car); }
+            if (m_uno != null)
+            {
+                if (!m_uno.Arrivato) return;
+                bool vicino = Vicina(m_primo);
+                if (!vicino && !Nascosti()) { m_uno.Vai(SaleScende.Posto(car, true), 1.2f); return; }
+                Destroy(m_uno);
+                m_uno = null;
+                if (vicino) m_primo.EnterVehicleAnimated(car);
+                else m_primo.EnterVehicle(car);
+                return;
+            }
+            if (m_primo.StaSalendo || m_due != null || m_mossa != null) return;
+            if (m_primo.CurrentVehicle != car) m_primo.EnterVehicle(car);
             Riparte();
         }
 
@@ -318,7 +337,7 @@ namespace Salento.World
         void Riparte()
         {
             m_guida.ResumeTraffic();
-            Lascia(false);
+            Lascia();
             m_prossimo = Time.time + 15f;
         }
 
@@ -335,8 +354,9 @@ namespace Salento.World
         {
             Vector3 qui = m_mezzo != null ? m_mezzo.transform.position : transform.position;
             bool sparita = m_mezzo == null;     // il giocatore è andato lontano: via anche loro
-            Ped uno = m_uno != null ? m_primo : null, due = m_due != null ? m_secondo : null;
-            Lascia(true);
+            Ped uno = APiedi(m_primo), due = APiedi(m_secondo);
+            if (m_mossa != null) m_mossa.enabled = false;
+            Lascia();
             foreach (var p in new[] { uno, due })
             {
                 if (p == null || p.IsDead || p.IsInCraft) continue;
@@ -346,14 +366,16 @@ namespace Salento.World
             m_prossimo = Time.time + (sparita ? 5f : 60f);
         }
 
-        void Lascia(bool interrotti)
+        static Ped APiedi(Ped p) => p != null && p.transform.parent == null ? p : null;
+
+        void Lascia()
         {
             Attesi(false);
             if (m_lancia != null) Destroy(m_lancia);
             if (m_uno != null) Destroy(m_uno);
             if (m_due != null) Destroy(m_due);
             if (m_mezzo != null) { m_mezzo.Luci.Muta = true; m_mezzo.Luci.Sempre = false; }
-            m_lancia = null; m_uno = m_due = null; m_mezzo = null; m_guida = null; m_primo = m_secondo = null; m_fuoco = m_visto = null;
+            m_lancia = null; m_mossa = null; m_uno = m_due = null; m_mezzo = null; m_guida = null; m_primo = m_secondo = null; m_fuoco = m_visto = null;
             Passa(Stato.Attesa);
         }
     }
