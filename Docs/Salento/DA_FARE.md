@@ -23,6 +23,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Manca: nei vicoli dei paesi l'1-2% dei punti ha una casa a meno di 1,2 m dal centro della via (Lecce, Galatina, Soleto, Casarano).
 - [x] **Campagna solida**: tronchi, massi, muri e siepi fermano auto e persone
   - Fatto il 14/12/2026 (`DettagliCampagna`): collider creati solo attorno al giocatore (circa 280 per volta). Erba, sassi piccoli e cespugli si attraversano apposta.
+- [ ] **Pali che cadono, auto che le persone non spostano**: 31/12/2026, chiesto: "i pali e oggetti simili stradali, tipo piante sottili, devono collidere con la macchina e cadere, e i pedoni non possono spostare macchine con il corpo"
+  - Fatto dal cloud, **da provare in Unity**: `World/Abbattibili.cs` (chi cade, quanto regge, quanto pesa: la tabella `s_dati`), `Core/Spinte.cs` (la spinta delle persone sulle auto). Compila; i conti dell'urto e la caduta sono provati a parte, con PhysX fuori da Unity.
+  - Da guardare: camminare contro un'auto ferma (anche in salita) e contro una che parte piano; un lampione a 5 km/h (ferma l'auto) e a 40 (cade); un lampione di notte (si spegne); cartelli, paletti e pali di legno fuori paese; un semaforo; che il traffico non butti giù niente da solo e non si blocchi; che la telecamera non salti passando accanto ai pali.
+  - Restano fermi o si attraversano come prima: ulivi, pini e palme grosse, cartelloni, portali delle superstrade, tavolini dei bar, cose della spiaggia.
 - [ ] **Telecamera**: segue bene in curva, non entra nei muri dei vicoli stretti, si allarga in velocità
   - Fatto il 13/12/2026, a piedi: con le spalle al muro la telecamera finiva dentro il muro (15 prove su 112 nei vicoli di Galatina), ora 0 su 120. Se è a meno di 45 cm il personaggio sparisce.
   - Manca: la stessa prova in auto nei vicoli, alzare la visuale quando è schiacciata (la testa copre il centro dello schermo), giudicare a mano come segue in curva.
@@ -55,6 +59,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Rotonde e spartitraffico**: nelle strade quasi tutti quelli veri mancano (segnalato dall'utente il 31/12/2026)
   - Vanno messi dove sono nella realtà: le rotonde con l'isola in mezzo, gli spartitraffico fra le corsie. I sensi di marcia delle rotatorie vengono già da OpenStreetMap, ma questo non basta a vederle in strada.
 - [ ] **Fontane vere**: vanno messe quelle che esistono davvero, col loro aspetto e al loro posto (chiesto dall'utente il 31/12/2026)
+  - **In lavorazione** dal 31/12/2026 sul ramo `claude/blissful-carson-cz09t7`: non cominciarla da un'altra sessione.
+  - Fatta per prima la **Fontana di Piazza Mazzini a Lecce**, `lecce_fontana_mazzini` (31/12/2026, sessione cloud, **non provata in gioco**; il C# compila). Mancano tutte le altre e le fontanine dell'Acquedotto.
+    - Da guardare: nessun errore in Console; l'acqua sta sotto il livello della piazza e riempie i quattro lobi; i veli cadono dagli orli delle sei coppe; di notte i fari azzurri; si scavalca il muretto e si riesce a uscire dalla vasca; il prato copre il bordo dello scavo, senza buchi attorno; fotogrammi al secondo da vicino.
+    - Uguali a prima devono restare la Pupa di Galatina e il Monumento ai Caduti di Gallipoli: il codice dell'acqua è lo stesso.
 - [ ] **Altezze di terreni e palazzi**: vanno fatte corrette, come nella realtà (chiesto dall'utente il 31/12/2026)
 
 - [ ] **Combattimento**: mira assistita, coperture, nemici che si spostano e reagiscono (il codice di armi e nemici è molto corto: da verificare)
@@ -312,6 +320,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - Cibo e Spirito, Dettagli, Lalò, Spagnulu e Alfabeto sono lettere sul muro senza fondo, dipende dal colore della casa;
     - Alfabeto è alta quasi due metri, e Il Pellegrino e Dettagli hanno il muro basso (4-4,6 m): che non arrivino al tetto né alla porta;
     - di notte Fuori Orario, Sempreverde e L'Alba: che le luci non abbaglino.
+  - Quattordicesimo e quindicesimo giro, 31/12/2026: le ultime 42 (`Tools/insegne_vere_giro14.py`, `_giro15.py`): **San Pancrazio è finita, 91 su 91**. **Non provate in gioco.** Da guardare:
+    - il muro è basso (3,7-4,8 m) per Del Parco, Del Pieno, Da Miliu, Agritutto, Alma Moda, Piccinni, Lo Scrittore, Piccone, Rochiro, Terra Nostra e Sonietta: che non arrivino al tetto;
+    - Dafne Interni, Sonietta, Piccinni e Km 1 hanno scritte senza fondo, dipende dal colore della casa;
+    - di notte Sise, Luna Piena, Di Renzo ed Esperto: che le luci non abbaglino.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
