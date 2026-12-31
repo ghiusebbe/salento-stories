@@ -198,6 +198,7 @@ namespace Salento.Core
             m_cc = GetComponent<CharacterController>();
             m_path = new NavMeshPath();
             All.Add(this);
+            Spinte.Persona(m_cc);
         }
 
         void Start()
@@ -351,6 +352,7 @@ namespace Salento.Core
         void OnDestroy()
         {
             All.Remove(this);
+            Spinte.TogliPersona(m_cc);
             if (Instance == this) Instance = null;
         }
 

@@ -170,13 +170,18 @@ namespace Salento.World
 
         static bool Albero(string name) => name.StartsWith("ulivo_") || name.StartsWith("leccio_") || name.StartsWith("pino_") || name.StartsWith("palma_");
 
+        const float TroncoSottile = 0.22f;
+
         /// <summary>Il tronco dell'albero (la prima parte del modello) diventa solido quando il giocatore è vicino.</summary>
         static void Tronco(List<Part> parts, Vector3 pos, float scale)
         {
             Bounds b = PartBounds(parts[0]);
             float r = Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.z) * scale * 0.6f, 0.15f, 0.6f);
             // l'ulivo ha il ceppo alto 70 cm e poi i fusti: la capsula sale comunque oltre la testa, non si scavalca
-            DettagliCampagna.AddTronco(Rilievo.Su(pos), r, Mathf.Max(b.size.y, 2.8f) * scale);
+            float alto = Mathf.Max(b.size.y, 2.8f) * scale;
+            // lecci giovani e palme sottili un'auto li butta giù; pini, ulivi e palme grosse no
+            if (r <= TroncoSottile) Abbattibili.Add(Abbattibili.Tipo.Alberello, pos, r, alto, 0.3f, 0.3f);
+            else DettagliCampagna.AddTronco(Rilievo.Su(pos), r, alto);
         }
 
         /// <summary>Copia disegnata in instancing (una mesh per materiale), con scala anche non uniforme. Gli alberi hanno
@@ -276,7 +281,7 @@ namespace Salento.World
         /// <summary>Toglie tutte le copie di un proprietario (paese scaricato).</summary>
         public static void RemoveOwner(int owner)
         {
-            if (owner != 0) DettagliCampagna.TogliTronchi(owner);
+            if (owner != 0) { DettagliCampagna.TogliTronchi(owner); Abbattibili.Dimentica(owner); }
             if (s_inst == null || owner == 0) return;
             var via = new List<(Mesh, Material, Vector3Int, int, int)>();
             foreach (var kv in s_inst.m_batches)
@@ -313,6 +318,31 @@ namespace Salento.World
             b.m.Add(m);
             var wb = new Bounds(p, Vector3.one * (mesh.bounds.extents.magnitude + mesh.bounds.center.magnitude) * 2f * m.lossyScale.x);
             if (tile.hasBounds) tile.bounds.Encapsulate(wb); else { tile.bounds = wb; tile.hasBounds = true; }
+        }
+
+        /// <summary>Toglie dal mondo le copie posate dentro una cosa abbattuta e le dà a chi la fa cadere.</summary>
+        public static void Stacca(Abbattibili.Cosa cosa, List<Abbattibili.Presa> prese)
+        {
+            if (s_inst == null) return;
+            Vector3 p = cosa.piede;
+            float g = cosa.largo + cosa.fondo;
+            for (int k = 0; k < 2; k++)
+            {
+                float lato = k == 0 ? TileVicino : TileSize;
+                for (int x = Mathf.FloorToInt((p.x - g) / lato); x <= Mathf.FloorToInt((p.x + g) / lato); x++)
+                    for (int z = Mathf.FloorToInt((p.z - g) / lato); z <= Mathf.FloorToInt((p.z + g) / lato); z++)
+                    {
+                        if (!s_inst.m_tiles.TryGetValue(new Vector3Int(x, z, (int)lato), out var tile)) continue;
+                        foreach (var b in tile.batches)
+                            for (int i = b.m.Count - 1; i >= 0; i--)
+                            {
+                                var m = b.m[i];
+                                if (!cosa.Dentro(m.GetColumn(3))) continue;
+                                prese.Add(new Abbattibili.Presa { mesh = b.mesh, mat = b.mat, m = m, lista = b.m });
+                                b.m.RemoveAt(i);
+                            }
+                    }
+            }
         }
 
         void OnDestroy() { if (s_inst == this) s_inst = null; }
