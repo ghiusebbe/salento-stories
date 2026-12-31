@@ -157,6 +157,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Lecce: Fontana di Piazza Mazzini (Fontana della Vita) | `lecce_fontana_mazzini` | `claude/blissful-carson-cz09t7` | 31/12/2026 |
 | Tutti i paesi: fontane vere di piazze e ville, fontanina dell'Acquedotto | `fontana_*`, `fontanina_acquedotto` | `claude/blissful-carson-cz09t7` | 31/12/2026 |
 
 ## Fatti
