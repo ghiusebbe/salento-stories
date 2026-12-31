@@ -7,6 +7,7 @@ Progetto discusso il 31/12/2026. **Non è ancora fatto niente**: né modelli né
 - Tanti pezzi per tante auto, **senza modellarli auto per auto**.
 - Pezzi discreti fatti bene, più qualcuno esagerato (ispirazione: tuning giapponese e coreano).
 - Le modifiche valgono **solo per l'auto su cui le monti**: non per le altre, nemmeno dello stesso modello.
+- Vale anche per le **verniciature** (carrozzeria e cerchi): ogni auto tiene il suo colore.
 - **Non** tutte le auto possono avere tutto.
 - Per ora si monta tutto da Don Mimmo. Un'officina speciale è un'idea per il futuro.
 
