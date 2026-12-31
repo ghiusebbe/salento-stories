@@ -60,6 +60,18 @@ Un pezzo nuovo vuole la sua funzione in `CATALOGO` e la sua regola in `Auto.scel
 
 In *corsivo* quelli esagerati.
 
+### Altri pezzi, un tema per tipo di auto (proposta, da approvare)
+
+Con questi hanno qualcosa anche le 20 auto a cui il sarto oggi non dà niente (i 4 mezzi di servizio restano di serie).
+
+| Tema | Auto | Pezzi |
+|---|---|---|
+| D'epoca | 401, 403, 547, 467, 549, 585, 507 (e 402, 411, 541, 546, 566) | portapacchi cromato sul baule con la valigia, fari tondi supplementari, aletta sopra il parabrezza, *batteria di quattro fari da rally* |
+| Fuoristrada e pickup | 400, 423, 422, 543, 407, 410 | paracolpi a tubi, snorkel, portapacchi a cesto, roll-bar sul cassone, *barra di fari sul tetto* |
+| Familiari e monovolume | 404, 479, 424, 412, 429, 425 | barre e baule da tetto, tavola da surf o bici, deflettori ai finestrini, *altoparlanti sul tetto* |
+| Eleganti | 421, 426, 445, 580, 405 | cromature, tendine al lunotto, doppio scarico cromato, *ribassata larga alla giapponese* |
+| Per quasi tutte | tutte | scarico, paraspruzzi, fendinebbia, lamelle sul lunotto, *tubi alti da matti* |
+
 ## Verniciature
 
 Si fanno in officina e, come i pezzi, **si adattano da sole al modello**: una grafica si disegna una volta e il sarto
