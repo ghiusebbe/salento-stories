@@ -366,7 +366,7 @@ namespace Salento
             // all'avvio si riparte con in mano l'arma che si aveva (Gino solo con la mazza: non spara)
             if (riparti.HasValue) ped.Weapon = riparti.Value.arma;
             else if (!rinascita && save != null && save.equippedWeapon != 0 && save.HasWeapon(save.equippedWeapon)
-                && (save.playerModel != 7 || !Weapons.Get(save.equippedWeapon).IsFirearm))
+                && (save.playerModel != 7 || !Weapons.SiPunta(save.equippedWeapon)))
                 ped.Weapon = save.equippedWeapon;
             ped.gameObject.AddComponent<PlayerController>();
             Ped.Instance = ped;

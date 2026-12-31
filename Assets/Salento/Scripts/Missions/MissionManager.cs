@@ -395,9 +395,11 @@ namespace Salento.Missions
                         var w = Weapons.Get(s.weapon);
                         string how = Tocco.Mostra       // col tocco non ci sono tasti da nominare, e i pulsanti si vedono: resta da dire il disegno dell'arma in alto (corto: su due righe il titolo non trova posto)
                             ? "Tocca l'arma in alto per cambiarla"
+                            : w.DaLancio
+                            ? "[Click dx] Mira · [Click sx] Tira · [Q / 1-7] Cambia arma"
                             : w.IsFirearm
-                            ? "[Click dx] Mira · [Click sx] Spara · [Q / 1-6] Cambia arma"
-                            : "[Click sx] Colpisci · [Click dx] Mira · [Q / 1-6] Cambia arma";
+                            ? "[Click dx] Mira · [Click sx] Spara · [Q / 1-7] Cambia arma"
+                            : "[Click sx] Colpisci · [Click dx] Mira · [Q / 1-7] Cambia arma";
                         onBigMessage(w.name, how, "Arma nuova");
                     }
                     return null;

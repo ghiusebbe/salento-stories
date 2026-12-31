@@ -160,6 +160,8 @@ namespace Salento.Core
             Register("shotgun",  () => SynthShot(0.32f, 150f, 38f, 1.00f, 9f));
             Register("smg",      () => SynthShot(0.09f, 280f, 80f, 0.65f, 26f));
             Register("rifle",    () => SynthShot(0.28f, 180f, 45f, 0.95f, 11f));
+            Register("spoletta", () => SynthTone(0.06f, 3100f, 2500f, 0.30f));
+            Register("rimbalzo", () => SynthThud(0.07f, 430f, 190f, 0.55f));
             Register("cannone",  () => SynthShot(0.24f, 125f, 34f, 1.00f, 15f));
             Register("punch",    () => SynthThud(0.11f, 130f, 42f, 0.75f));
             Register("bat",      () => SynthThud(0.15f, 190f, 65f, 0.85f));
@@ -502,6 +504,12 @@ namespace Salento.Core
             Instance.Play3D("shotgun", pos, 1f, 0.42f);
             Instance.Play3D("crash", pos, 0.95f, 0.7f);
         }
+
+        /// <summary>La spoletta della granata che salta via.</summary>
+        public static void PlaySpoletta(Vector3 pos) => Instance?.Play3D("spoletta", pos, 0.5f, UnityEngine.Random.Range(0.95f, 1.05f));
+
+        /// <summary>La granata che batte per terra o contro un muro; forza in m/s.</summary>
+        public static void PlayRimbalzo(Vector3 pos, float forza) => Instance?.Play3D("rimbalzo", pos, Mathf.Clamp(forza / 14f, 0.12f, 0.8f), UnityEngine.Random.Range(0.9f, 1.15f));
 
         /// <summary>Colpo di cannone che scoppia: da lontano non si sente, e allora non occupa una voce.</summary>
         public static void PlayScoppietto(Vector3 pos)

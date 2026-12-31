@@ -43,7 +43,7 @@ In Unity c'è anche il menu **Salento → Gym: prova le stanze**.
 | | Stanza | Che cosa si prova | Misure, dal gioco di oggi |
 |---|---|---|---|
 | 1 | **Corpo** | camminare, saltare, scavalcare, accovacciarsi, cadere | muretti fino a 1,4 m; salto in lungo di circa 5,8 m; ci si fa male da circa 9 m |
-| 2 | **Poligono** | mira, rinculo, danno, sparo dal finestrino | sagome a 5, 24, 48, 65, 100 e 150 m: 24 è il limite della doppietta, 48 della mitraglietta, 65 della pistola, 150 del fucile |
+| 2 | **Poligono** | mira, rinculo, danno, sparo dal finestrino | sagome a 5, 24, 48, 65, 100 e 150 m: 24 è il limite della doppietta, 48 della mitraglietta, 65 della pistola, 150 del fucile; la granata arriva a una trentina di metri |
 | 3 | **Arena** | pugni, sparatorie, chi è a terra, da che parte arrivano i colpi | 1, 3 o 5 nemici, con la mazza o con le armi; muretti da 1 m per le coperture future |
 | 4 | **Guida** | spunto, freni, curve, salti, urti, fumo e polvere | da rifare uguali: sportiva 0-100 in 4,3 s, Cinquino in 6,3 s; da 50 all'ora ci si ferma in 7 m; muro spesso 50 cm preso a 155 all'ora |
 | 5 | **Menu e schermo** | negozi, officina, telefono, SalentoBet, pausa, ruote, missione fallita e compiuta | un totem per ogni pannello, col mouse, con la tastiera e col pad |

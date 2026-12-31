@@ -173,6 +173,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   pettorine.py          (con Blender) dipinge sui vestiti la pettorina dei parcheggiatori e la divisa del vigile
   stemmi_radio.py       i loghi delle stazioni radio, in smalto come gli stemmi delle marche (Resources/Salento/Hud)
   icone_armi.py         (con Blender) fotografa un modello d'arma per la sua icona
+  granata_icona.py      (con Blender) la granata, con le stesse misure di Core/Granata.Forma.cs che la costruisce nel gioco, per la sua icona e le anteprime
   genera_effetti.py     texture di fumo, fuoco, esplosione, lampo dello sparo, scintille e acqua delle fontane (Resources/Salento/Effetti)
   sagome_da_proiezioni.py  profili di una carrozzeria da un disegno in proiezione ortogonale (per Modelli/officina)
   genera_texture_suoli.py  strade, pavimenti, muretti a secco, tufo, pietra leccese, tetti e prato, con il rilievo

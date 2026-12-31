@@ -445,6 +445,8 @@ namespace Salento.EditorTools
             var cross = State(usm, "PugnoCross", Get("Punch_Cross", "Punch_Jab"));
             var hit = State(usm, "Colpito", Get("Hit_Chest", "Hit_Head"));
             var interact = State(usm, "Interagisci", Get("Interact", "PickUp_Table"));
+            var lancio = State(usm, "Lancio", Get("OverhandThrow", "Interact"));     // la granata: ci si entra dal codice (Ped.AlzaIlBraccio)
+            lancio.speed = 1.2f;
 
             // Vuoto <-> ArmaPronta <-> Mira
             var toArmed = Go(empty, armed, "Armed", true, 0.14f);
@@ -512,9 +514,10 @@ namespace Salento.EditorTools
             tInteract.AddCondition(AnimatorConditionMode.IfNot, 0, "InCar");
             tInteract.AddCondition(AnimatorConditionMode.IfNot, 0, "Dead");
             ExitTo(interact, empty, 0.85f, 0.12f);
+            ExitTo(lancio, empty, 0.62f, 0.2f);
 
             // In auto o morto: UpperBody torna sempre a Vuoto
-            foreach (var st in new[] { shoot, jab, cross, hit, interact })
+            foreach (var st in new[] { shoot, jab, cross, hit, interact, lancio })
             {
                 Go(st, empty, "Dead", true, 0.06f);
                 Go(st, empty, "InCar", true, 0.06f);

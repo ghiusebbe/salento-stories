@@ -76,13 +76,16 @@ namespace Salento.Missions
             else if (scelta != null) Vai(scelta);
         }
 
+        // la granata i nemici non la sanno tirare
+        static readonly int[] s_armiNemici = System.Array.FindAll(Weapons.Order, id => !Weapons.Get(id).DaLancio);
+
         void PaginaNemici()
         {
             var r = Menu.Apri("gym nemici", 0, m_quanti == 1 ? "Un nemico" : m_quanti + " nemici", "Con che cosa in mano?", 760f, 700f, int.MinValue);
-            Menu.Elenco(r, Weapons.Order.Length, 70f);
+            Menu.Elenco(r, s_armiNemici.Length, 70f);
             int arma = -1;
-            for (int i = 0; i < Weapons.Order.Length; i++)
-                if (Menu.Voce(i, Weapons.Get(Weapons.Order[i]).name, null, null, Hud.Panna)) arma = Weapons.Order[i];
+            for (int i = 0; i < s_armiNemici.Length; i++)
+                if (Menu.Voce(i, Weapons.Get(s_armiNemici[i]).name, null, null, Hud.Panna)) arma = s_armiNemici[i];
             Menu.ComandoScegli();
             Menu.ComandoConferma("Chiamali");
             if (Menu.Comando(KeyCode.Escape, "Chiudi")) m_pagina = Pagina.Niente;

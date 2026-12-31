@@ -362,8 +362,8 @@ def pezzi():
 # ---------------------------------------------------------------- armi
 
 FOTO = os.path.join(QUI, "sorgenti", "hud", "armi")
-ARMI = {0: "pugno", 336: "mazza", 346: "pistola", 350: "doppietta", 352: "mitraglietta", 357: "fucile"}
-GRADI = {336: 38, 346: 10, 350: 24, 352: 8, 357: 28}
+ARMI = {0: "pugno", 336: "mazza", 346: "pistola", 350: "doppietta", 352: "mitraglietta", 357: "fucile", 342: "granata"}
+GRADI = {336: 38, 346: 10, 350: 24, 352: 8, 357: 28, 342: -16}
 
 
 def pugno(foto):

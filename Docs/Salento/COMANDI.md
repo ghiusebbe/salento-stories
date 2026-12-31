@@ -8,8 +8,8 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i ta
 |---|---|---|
 | **WASD** / **Shift** | Cammina / corri | Gas, freno/retro, sterzo |
 | **Mouse** | Gira la telecamera (clic per catturare il mouse; pausa e menu lo liberano) | |
-| **Tasto sinistro** / **destro** | Spara (senza arma: pugno) / mira | |
-| **Q**, **1–6** | Cambia arma. **Q** tenuto: ruota delle armi | Lo stesso |
+| **Tasto sinistro** / **destro** | Spara (senza arma: pugno; con la granata: tira) / mira (con la granata: fa vedere dove cade) | |
+| **Q**, **1–7** | Cambia arma. **Q** tenuto: ruota delle armi | Lo stesso |
 | In auto: **destro** + **sinistro** | Spara dal finestrino (solo pistola e mitraglietta): tieni il destro, gira la telecamera verso il bersaglio e spara | |
 | **Spazio** | Salta; salta la battuta di dialogo. Dopo il seggiolino del jet: apre il paracadute (da solo a 80 m dal suolo) | Freno a mano / derapata |
 | **C** | Accovacciati | Guarda indietro (tenuto) |
@@ -62,7 +62,7 @@ Sul PC si vedono con **Salento > Prova il livello Cellulare sul PC**: lì il mou
 |---|---|
 | **Pollice sinistro**, in basso a sinistra | La leva: nasce dove posi il pollice. A piedi cammini, su auto e barca sterzi, sul jet è la cloche |
 | **Trascinare** sul resto dello schermo | Gira la visuale (quanto in fretta: *Opzioni > Dito*) |
-| **Pulsanti a destra, a piedi** | Spara o colpisci (tenuto) · salta (dopo il seggiolino diventa il paracadute) · corri (resta acceso finché ti muovi) · mira (si accende e si spegne; solo con un'arma da fuoco) · accovacciati · sali, quando sei vicino a un mezzo |
+| **Pulsanti a destra, a piedi** | Spara o colpisci (tenuto) · salta (dopo il seggiolino diventa il paracadute) · corri (resta acceso finché ti muovi) · mira (si accende e si spegne; solo con un'arma da fuoco o la granata) · accovacciati · sali, quando sei vicino a un mezzo |
 | **Pulsanti a destra, su un mezzo** | Gas · freno e retromarcia · scendi (in volo: paracadute) · freno a mano · clacson · spara dal finestrino con pistola o mitraglietta (tenuto: compare il mirino). Sul jet: il cannone |
 | **In alto, accanto al radar** | Pausa (anche nelle scene) · telefono |
 | **Sotto il radar, su un mezzo** | Cambia visuale · radio: un tocco = stazione dopo, tenuto = ruota |

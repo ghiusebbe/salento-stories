@@ -10,6 +10,7 @@ La disegna `Scripts/Missions/Hud.cs`. Icone e caratteri di testo presi da raccol
 | `arma_350.png` | foto del modello [Sawed-Off Dirty / Double Barrel](https://sketchfab.com/3d-models/907aa49d5ae94bfc952d37f686f26ad1) di HenRi | CC BY 4.0 |
 | `arma_352.png` | foto del modello [Low-Poly Mini Uzi](https://sketchfab.com/3d-models/low-poly-mini-uzi-4b585cdf292d4f0798ce40f0d5ff2507) di TastyTony, senza calcio | CC BY 4.0 |
 | `arma_357.png` | foto del modello [Hunting Rifle](https://sketchfab.com/3d-models/5df7cc598b134b1cb19d41669df05c4b) di Charlie Tinley | CC BY 4.0 |
+| `arma_342.png` | la granata del gioco, con gli spigoli smussati (`Tools/granata_icona.py`) | del progetto |
 | `SalentoTufo.ttf` | il carattere del gioco, disegnato da `Tools/genera_carattere.py` sulle proporzioni delle lettere del logo | del progetto |
 | `scritte.png`, `scritte.json` | le stesse lettere col rilievo del tufo (metà sopra il contorno, metà sotto la lettera in grigio da tingere) e le loro misure, da `Tools/genera_hud.py scritte` | del progetto |
 | `tamburello.png` | l'anello del tamburello del logo, ricomposto da `Tools/genera_hud.py tamburello`: cornice del radar | del progetto |

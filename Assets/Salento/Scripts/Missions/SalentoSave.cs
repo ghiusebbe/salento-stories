@@ -13,7 +13,7 @@ namespace Salento.Missions
         static string Key => Salento.World.Gym.Attiva ? "salento_gym_v1" : "salento_save_v1";
 
         public const int SoldiProva = 500000;   // per provare tutto senza badare alle spese (era 50)
-        const string ChiaveSoldiProva = "salento_soldi_prova_v1", ChiaveArmiProva = "salento_armi_prova_v1";
+        const string ChiaveSoldiProva = "salento_soldi_prova_v1", ChiaveArmiProva = "salento_armi_prova_v2";
 
         public List<string> completed = new List<string>();
         public int money = SoldiProva;
@@ -174,7 +174,7 @@ namespace Salento.Missions
                     PlayerPrefs.SetInt(ChiaveSoldiProva, 1);
                     salva = true;
                 }
-                // in partita dà tutte le armi per le prove (fuori dal Play no, così TempFirstMissionTest prova il salvataggio pulito)
+                // in partita dà tutte le armi per le prove, una volta; con un'arma nuova si cambia il numero della chiave, e la riceve anche chi ha già una partita (fuori dal Play no, così TempFirstMissionTest prova il salvataggio pulito)
                 if (Application.isPlaying && PlayerPrefs.GetInt(ChiaveArmiProva, 0) == 0)
                 {
                     foreach (int arma in Weapons.Order)

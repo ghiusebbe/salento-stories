@@ -988,8 +988,15 @@ namespace Salento.Core
         /// <summary>Lo scoppio di un mezzo (auto o aereo): fuoco, botto, lampo e danni a quello che c'è intorno, di cui risponde 'colpevole'.</summary>
         public static void Scoppio(Vector3 c, float radius, Ped colpevole, Component mezzo)
         {
+            Botto(c, colpevole);
+            Onda(c, radius, 140f, 700f, 150f, 7f, colpevole, mezzo, out _);   // reazione a catena
+        }
+
+        /// <summary>Quello che si vede e si sente di uno scoppio, senza i danni. 'quanto': 1 = un'auto.</summary>
+        public static void Botto(Vector3 c, Ped colpevole, float quanto = 1f)
+        {
             SalentoAudio.PlayExplosion(c);
-            Effetti.Esplosione(c);
+            Effetti.Esplosione(c, quanto);
             SalentoChatter.NotifyGunshot(c, colpevole);   // i passanti scappano
 
             // lampo
@@ -997,18 +1004,17 @@ namespace Salento.Core
             flash.transform.position = c + Vector3.up;
             flash.type = LightType.Point;
             flash.color = new Color(1f, 0.6f, 0.2f);
-            flash.range = 18f;
+            flash.range = 18f * quanto;
             flash.intensity = 6f;
             Destroy(flash.gameObject, 0.35f);
-
-            Onda(c, radius, 140f, 700f, 150f, 7f, colpevole, mezzo, out _);   // reazione a catena
         }
 
         /// <summary>
         /// Danno ad area a persone e mezzi (una volta sola ciascuno), pieno al centro e zero al bordo, attribuito a 'colpevole'.
-        /// 'spinta' in m/s; 'escluso' è il mezzo che scoppia o che spara, con chi c'è sopra. True se ha preso qualcuno o qualcosa.
+        /// 'spinta' in m/s; 'escluso' è il mezzo che scoppia o che spara, con chi c'è sopra. True se ha preso qualcuno o qualcosa (il colpevole non conta).
+        /// 'ripari' (la granata): dietro un muro o un'auto arriva un quinto del danno, e chi è preso in pieno e non muore finisce a terra.
         /// </summary>
-        public static bool Onda(Vector3 c, float radius, float persone, float mezzi, float aerei, float spinta, Ped colpevole, Component escluso, out bool ucciso)
+        public static bool Onda(Vector3 c, float radius, float persone, float mezzi, float aerei, float spinta, Ped colpevole, Component escluso, out bool ucciso, bool ripari = false)
         {
             bool preso = false;
             ucciso = false;
@@ -1022,9 +1028,15 @@ namespace Salento.Core
                 if (ped != null && ped.transform.root != escluso.transform && s_blasted.Add(ped))
                 {
                     if (ped.IsDead) continue;
-                    ped.Damage(persone * Vicinanza(col, c, radius), colpevole, c);
-                    preso = true;
-                    ucciso |= ped.IsDead;
+                    float forte = Vicinanza(col, c, radius);
+                    bool coperto = ripari && Coperto(ped, c);
+                    ped.Damage(persone * forte * (coperto ? 0.2f : 1f), colpevole, c);
+                    if (ped != colpevole) { preso = true; ucciso |= ped.IsDead; }
+                    if (ripari && !coperto && !ped.IsDead && !ped.IsInCraft && forte > 0.3f)
+                    {
+                        ped.Spingi(ped.transform.position - c, 2.4f * forte, 0.25f);
+                        ped.Abbatti();
+                    }
                     continue;
                 }
                 var car = col.GetComponentInParent<Car>();
@@ -1053,6 +1065,11 @@ namespace Salento.Core
             s_blasted.Clear();
             return preso;
         }
+
+        /// <summary>Fra lo scoppio e il busto c'è un muro o un'auto? Le altre persone non riparano.</summary>
+        static bool Coperto(Ped ped, Vector3 c) =>
+            Physics.Linecast(c, ped.transform.position + Vector3.up * ped.AltezzaMira, out var h, Salento.World.Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore)
+            && h.collider.GetComponentInParent<Ped>() == null;
 
         /// <summary>1 al centro dello scoppio, 0 al bordo. ClosestPoint vale solo per le forme semplici: per le altre (ruote, mesh) basta l'ingombro.</summary>
         static float Vicinanza(Collider col, Vector3 c, float radius)
