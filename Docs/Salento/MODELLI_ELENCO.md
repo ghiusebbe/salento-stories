@@ -157,6 +157,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Santa Cesarea Terme — Torre Specchia di Guardia | `specchiaguardia_torre` | `claude/serene-curie-ozkdaw` | 31/12/2026 |
 
 ## Fatti
 
