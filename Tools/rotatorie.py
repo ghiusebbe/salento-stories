@@ -8,8 +8,10 @@ Rotatorie fra un paese e l'altro -> Resources/Salento/rotatorie.json (coordinate
 
 Dopo, nell'ordine: bordi_strade.py, segnali_strade.py, genera_minimappa.py.
 
-Quali incroci lo sono lo dice sorgenti/rotatorie.json: [{x, z: l'incrocio in strade.json (basta entro 30 m), diametro: metri da bordo a
-bordo dell'asfalto, vera: dove sta quella vera}]. Le strade in strade.json non cambiano, passano ancora per il centro: è il gioco che le
+Quali sono lo dice sorgenti/rotatorie.json, solo quelle che esistono davvero: [{vera: [lat, lon], diametro: metri da bordo a bordo
+dell'asfalto, bracci: gradi veri delle vie che ci arrivano (0 = est, 90 = nord), e dove metterla: strada = id della strada su cui sta (il
+punto più vicino a quello vero, lontano da ponti, binari, paesi e altri incroci) oppure x, z = un incrocio di strade.json}]. I bracci
+veri che nel gioco non sono strade diventano imbocchi di una stradina sterrata che finisce nei campi. Le strade in strade.json non cambiano, passano ancora per il centro: è il gioco che le
 interrompe a "taglio" metri e ci mette questo. Dentro i paesi le rotatorie sono un'altra cosa (isole.py).
 
   x, z, raggio         centro e raggio dell'asfalto
@@ -19,7 +21,8 @@ interrompe a "taglio" metri e ci mette questo. Dentro i paesi le rotatorie sono 
   isole                come in isole.py: la rotonda in mezzo (con la corona di pietra) e uno spartitraffico per braccio
   anello               punti della mezzeria, in senso antiorario come gira il traffico
   bracci               [{strada, tipo, larga, x, z: dove la strada si ferma, entra: [x, z, ...] fino all'anello, esce: [x, z, ...] dall'anello}]
-                       entra ed esce sono spostate a sinistra della corsia di quanto il traffico tiene la destra; nelle rampe c'è solo una delle due
+                       entra ed esce sono spostate a sinistra della corsia di quanto il traffico tiene la destra; nelle rampe c'è solo una delle due.
+                       tipo "cieca" = la stradina: niente traffico, x, z è dove finisce l'asfalto e "sterrata" arriva fin nei campi
 """
 import json
 import math
@@ -39,6 +42,7 @@ MEZZA_ISOLA = 2.1       # m dall'asse al cordolo dello spartitraffico, verso l'a
 LUNGA_ISOLA = 15.0      # m di spartitraffico
 SVASO = 7.0             # m oltre lo spartitraffico, dove la strada torna larga come prima
 DIAMETRO = 42.0
+CIECA, STERRATA = 5.5, 45.0    # stradine: m di larghezza e di terra battuta oltre l'asfalto
 STACCO = 48.0           # gradi: due bracci più vicini si pestano i piedi
 
 piatti = lambda v: [round(c, 2) for q in v for c in q]
@@ -97,7 +101,7 @@ def isola(p, kind, bordo):
     return o
 
 
-def rotatoria(P, c, voci, diametro):
+def rotatoria(P, c, voci, diametro, veri=(), libero=lambda a, b: True):
     """(voce di rotatorie.json, avvisi)"""
     R, avvisi = diametro / 2, []
     Rc, Ri = R - ANELLO / 2, R - ANELLO
@@ -118,12 +122,23 @@ def rotatoria(P, c, voci, diametro):
             for k in range(0, len(r.get("ponti") or []), 2):
                 meta, luce = r["ponti"][k:k + 2]
                 salita = min(100.0, min(meta, s[-1] - meta) - luce - 2)
-                libero = abs(s[j] - meta) - luce - salita
-                if libero < taglio and (meta > s[j]) == (passo > 0):
-                    avvisi.append(f"{r['id']}: la salita del ponte comincia a {libero:.0f} m dal centro")
+                spazio = abs(s[j] - meta) - luce - salita
+                if spazio < taglio and (meta > s[j]) == (passo > 0):
+                    avvisi.append(f"{r['id']}: la salita del ponte comincia a {spazio:.0f} m dal centro")
             q = lungo(l, R)
             b["g"] = math.atan2(q[1] - c[1], q[0] - c[0])
             bracci.append(b)
+    for g in veri:                                             # le vie vere che nel gioco non ci sono
+        prove = []
+        for scarto in range(0, 46, 5):
+            for g2 in (math.radians(g + scarto), math.radians(g - scarto)):
+                if all(abs((g2 - b["g"] + math.pi) % (2 * math.pi) - math.pi) > math.radians(55) for b in bracci):
+                    prove.append(g2)
+        for g2 in prove:
+            q = [(c[0] + math.cos(g2) * m, c[1] + math.sin(g2) * m) for m in (R + 4, taglio, taglio + STERRATA)]
+            if libero(q[0], q[2]):
+                bracci.append({"r": {"id": "", "tipo": "cieca"}, "l": [c, q[1]], "w": CIECA, "rampa": False, "fuori": True, "g": g2, "fine": q[2]})
+                break
     bracci.sort(key=lambda b: b["g"])
     for a, b in zip(bracci, bracci[1:] + bracci[:1]):
         d = math.degrees((b["g"] - a["g"]) % (2 * math.pi))
@@ -138,6 +153,11 @@ def rotatoria(P, c, voci, diametro):
         l, w = b["l"], b["w"]
         L = sum(math.dist(a, q) for a, q in zip(l, l[1:]))
         lane = min(3.0, max(1.2, w * 0.25))                    # VehicleAI.LaneOffset
+        if "fine" in b:
+            pezzi.append(LineString(l).buffer(CIECA / 2, cap_style=2))
+            q = lungo(l, L)
+            fuori.append({"strada": "", "tipo": "cieca", "larga": CIECA, "x": round(q[0], 2), "z": round(q[1], 2), "sterrata": piatti([q, b["fine"]])})
+            continue
         if b["rampa"]:
             pezzi.append(LineString(l).buffer(w / 2, cap_style=2))
             meta = [lungo(l, L), lungo(l, L - 10), lungo(l, R + 1)]
@@ -190,6 +210,42 @@ def pendenza(q, c, R):
     return max(abs(h[i] - h[i + 8]) for i in range(8)) / (2 * R) * 100, max(h) - min(h)
 
 
+def sulla_strada(P, M, X, d, D, fatte):
+    """Il punto della strada più vicino a quello vero dove la rotatoria ci sta: (centro, voci come in incroci(), metri dal punto vero)."""
+    vero = tuple(map(float, P.pro.gioco(*d["vera"])))
+    taglio = D / 2 + LUNGA_ISOLA + SVASO
+    binari = [LineString(list(zip(r["points"][::2], r["points"][1::2]))) for r in P.strade if P.genere[r["id"]] == "ferrovia"]
+    altre = [(r, LineString(p)) for r, p in P.pezzi]
+    prove = []
+    for r, p in P.pezzi:
+        if r["id"] == d["strada"] and not r.get("tipo"):
+            l = LineString(p)
+            prove += [(math.dist(l.interpolate(s).coords[0], vero), s, r, p, l) for s in range(int(taglio) + 25, int(l.length - taglio) - 25, 5)]
+    for m, s, r, p, l in sorted(prove, key=lambda t: t[:2]):
+        c = l.interpolate(s)
+        q = (c.x, c.y)
+        if m > 900:
+            break
+        if P.paese_di(q, taglio + 5) or not M.libero(*q) or any(b.distance(c) < D / 2 + 12 for b in binari):
+            continue
+        if any(math.dist(q, x) < taglio + 45 for x in X) or any(math.dist(q, f[:2]) < taglio + f[2] + 40 for f in fatte):
+            continue
+        if any(k is not r and a.distance(c) < taglio for k, a in altre):
+            continue
+        k = r.get("ponti") or []
+        if any(abs(k[i] - s) < k[i + 1] + 102 + taglio for i in range(0, len(k), 2)):
+            continue
+        if not all(M.terra(q[0] + math.cos(g) * (D / 2 + 6), q[1] + math.sin(g) * (D / 2 + 6)) for g in range(7)) or pendenza(M.q, q, D / 2)[0] > 6:
+            continue
+        fatti = 0.0
+        for j in range(1, len(p)):
+            fatti += math.dist(p[j - 1], p[j])
+            if fatti >= s:
+                break
+        return q, [(r, p[:j] + [q] + p[j:], j)], m
+    return None, None, None
+
+
 def main():
     P = Paesi()
     X = incroci(P)
@@ -203,12 +259,32 @@ def main():
             print(f"{c[0]:8.0f} {c[1]:8.0f}  {pendenza(q, c, 21)[0]:4.1f}%  {' × '.join(sorted({r['id'] for r, _, _ in voci}))}   {'; '.join(a) or 'ci sta'}")
         return
     fuori = []
+    from bordi_strade import Mondo
+    M = Mondo()
     for d in json.load(open(os.path.join(QUI, "sorgenti", "rotatorie.json"), encoding="utf-8"))["rotatorie"]:
-        c = min(X, key=lambda q: math.dist(q, (d["x"], d["z"])))
-        if math.dist(c, (d["x"], d["z"])) > 30:
-            print(f"ATTENZIONE: nessun incrocio vicino a {d['x']}, {d['z']}")
-            continue
-        o, avvisi = rotatoria(P, c, X[c], d.get("diametro", DIAMETRO))
+        D = d.get("diametro", DIAMETRO)
+        if "strada" in d:
+            c, voci, m = sulla_strada(P, M, X, d, D, [(o["x"], o["z"], o["taglio"]) for o in fuori])
+            if c is None:
+                print(f"ATTENZIONE: {d['vera']}: non ci sta su {d['strada']}")
+                continue
+            print(f"{d['strada']:22s} {D:3.0f} m a {c[0]:.0f}, {c[1]:.0f}: {m:.0f} m dal punto vero, pendenza {pendenza(M.q, c, D / 2)[0]:.1f}%")
+        else:
+            c = min(X, key=lambda q: math.dist(q, (d["x"], d["z"])))
+            voci = X[c]
+            if math.dist(c, (d["x"], d["z"])) > 30:
+                print(f"ATTENZIONE: nessun incrocio vicino a {d['x']}, {d['z']}")
+                continue
+            print(f"incrocio {c[0]:.0f}, {c[1]:.0f}, {D:.0f} m: pendenza {pendenza(M.q, c, D / 2)[0]:.1f}%")
+
+        def libero(a, b):
+            """La stradina sta in campagna: niente mare, luoghi, paesi e altre strade."""
+            for t in range(9):
+                p = (a[0] + (b[0] - a[0]) * t / 8, a[1] + (b[1] - a[1]) * t / 8)
+                if not M.libero(*p) or not M.terra(*p) or P.paese_di(p, 15) or (t > 2 and M.altra_strada(*p, -1, 14)):
+                    return False
+            return True
+        o, avvisi = rotatoria(P, c, voci, D, d.get("bracci", ()), libero)
         for a in avvisi:
             print(f"ATTENZIONE: {c[0]:.0f}, {c[1]:.0f}: {a}")
         fuori.append(o)

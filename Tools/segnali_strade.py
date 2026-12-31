@@ -177,6 +177,10 @@ def rotatoria(X, r, strade):
             linea(coppie(i["points"]), -0.25, salta=lambda q: dal_centro(q) < R + 0.7)
     for b in r["bracci"]:
         q = (b["x"], b["z"])
+        if b["tipo"] == "cieca":
+            u = ((q[0] - c[0]) / dal_centro(q), (q[1] - c[1]) / dal_centro(q))
+            X.esatti((c[0] + u[0] * (R + 7) + u[1] * 4.2, c[1] + u[1] * (R + 7) - u[0] * 4.2), u, ["senza_uscita"], 1.8)
+            continue
         L = dal_centro(q)
         u = ((c[0] - q[0]) / L, (c[1] - q[1]) / L)                  # verso di chi arriva
         d = (u[1], -u[0])                                           # la sua destra
@@ -254,7 +258,12 @@ def main():
     normali = [s for s in strade if s.genere != "rampa"]
     giri = []                                                  # le rotatorie: (voce, [(strada, metri del centro)])
     for r in P.rotatorie:
-        qui = [(st, st.s[j]) for st in strade for j, p in enumerate(st.p) if math.dist(p, (r["x"], r["z"])) < 0.05]
+        qui = []                                               # a un incrocio, o lungo una strada sola
+        for st in strade:
+            c = (r["x"], r["z"])
+            j = min(range(len(st.p) - 1), key=lambda j: distanza(c, st.p[j], st.p[j + 1]))
+            if distanza(c, st.p[j], st.p[j + 1]) < 0.1:
+                qui.append((st, st.s[j] + math.dist(st.p[j], c)))
         for st, s in qui:
             st.tagli.append((s, r["taglio"] + 1))
         giri.append((r, qui))
@@ -316,9 +325,9 @@ def main():
                 X.cartello(st, s - senso * (r["taglio"] + 125), senso, ["limite_50"])
                 X.continua(st, *sorted((s - senso * (r["taglio"] + 1), s - senso * (r["taglio"] + 45))))
         direzioni([(st, s, v) for st, s in qui if st.genere != "rampa" for v in (1, -1)], r["taglio"] + 28)
-    tonde = {(id(st), s) for _, qui in giri for st, s in qui}
+    tonda = lambda st, s: any(st is a and abs(s - b) < 1 for _, qui in giri for a, b in qui)
     for m, sm, g, sg in bivi:
-        if (id(m), sm) in tonde:
+        if tonda(m, sm):
             continue
         X.occupato.setdefault(id(m), [])
         for senso in arrivi(m, sm):
