@@ -2,7 +2,7 @@
 
 Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.
 
-**896 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
+**940 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
 va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.
 
 ![Tutte le insegne disegnate](anteprime/insegne.jpg)
@@ -20,26 +20,26 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Copertino | 32 | 109 |
 | Casarano | 31 | 158 |
 | Otranto | 30 | 158 |
+| Soleto | 30 | 30 |
 | Gallipoli | 24 | 103 |
 | Aradeo | 22 | 82 |
 | Cutrofiano | 21 | 84 |
 | Tuglie | 19 | 45 |
 | Corigliano d'Otranto | 19 | 41 |
 | Galatone | 18 | 84 |
+| Melpignano | 18 | 18 |
+| Sogliano Cavour | 16 | 16 |
+| San Cataldo | 16 | 16 |
 | Porto Cesareo | 15 | 33 |
 | Ugento | 14 | 69 |
 | Torre San Giovanni | 14 | 59 |
 | Santa Maria di Leuca | 14 | 34 |
-| Soleto | 13 | 30 |
 | San Foca | 12 | 51 |
-| Melpignano | 10 | 18 |
 | Frigole | 10 | 10 |
 | Castro | 9 | 48 |
 | Corsano | 9 | 29 |
-| San Cataldo | 9 | 16 |
+| Torre Colimena | 9 | 9 |
 | Santa Maria al Bagno | 8 | 49 |
-| Sogliano Cavour | 8 | 16 |
-| Torre Colimena | 5 | 9 |
 | Noha | 3 | 3 |
 
 ## Già fatte
@@ -66,6 +66,8 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 **Otranto** (14): Abbigliamento Positano, Bar Aqua, Bar La Cambusa, Bar Maniero, Enoteca Radici del Salentu, Gelateria Crema & Cioccolato, Panificio Natare Pasticceria, Profumeria Alomisia, Regali Art Creative, Restaurant Alla Risacca, Ristorante Agli Angeli Ribelli, Ristorante Arbor Vitae, Ristorante Icon, Ristorante La Duchessa (sporge dal muro).
 
+**Soleto** (29): Abbigliamento Atelier Lucciola, Alimentari La Putea dei Sapori, Bar Gighi, Bar Il Rococò, Bar Subtotal Coffee, Barbiere Maniglia, Caffetteria Orsetti, Caffè Clack, Caffè Pipol Is Mi, Elettronica Punto e Allarme, Estetica Benesserino, Estetica Schin, Fiori Arte Informe, Giocattoli Shh!, Macelleria Da Betta, Macelleria La Cicceria, Market Pietro Regalato, Osteria Cibarius, Ottica Luc, Panificio Speedy Pinsa, Parrucchiere Amadì, Pasticceria Sinon, Pizzeria Il Cetriolino, Pizzeria Lo Spigolo, Pizzeria Tozzetti, Profumeria Biuti Point, Ristorante Bevibè, Ristorante Roast Mitt, Tabacchi Il Barbarossa (sporge dal muro).
+
 **Gallipoli** (21): Bar Blanc Cafe & Living Bottega, Bar Cannedo, Caffè Gran Caffè Dello Sport, Caffè Il Girone dei Golosi, Caffè Porta Terra, Caffè Pozzo Greco, Pasticceria Antico Ingrosso Pasticceria Bar, Pescheria Da Erio, Pescheria Scanijadu, Regali La Perla, Regali Largo Castello, Ristorante Aperitivi di Frutti di Mare, Ristorante Il Cortile D'Angiò, Ristorante La Lampara (sporge dal muro), Ristorante La Navicella, Ristorante La Paranza, Ristorante La Penisola, Ristorante Mela, Ristorante Pesce Fresco da Amletu, Ristorante Seno del Canneto, Trattoria Pizzeria La Briciola.
 
 **Aradeo** (18): Bar Anno Uno, Bar Santa Pazienza, Caffè Palmeto, Cicli e Ricicli, Elettronica Digita Tu, Elettronica Il Muro, Elettronica Telecomando, Frutta Lu Ficurinniu, Ottica Lungimirante, Panificio Arcivescovo, Panificio La Puccia Carda, Parrucchiera La Permanente, Parrucchiere Brrr Cool, Pescheria Fisc Market, Profumeria L'Immaginario, Profumeria Micio's, Tabacchi Fumu Persu, Tabacchi La Miccia.
@@ -78,6 +80,12 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 **Galatone** (15): Arredamento Min Design, Barbiere The Barber's Pollo, Caffè Moka Moka Moka, Cartoleria Cartuccia, Cartoleria La Graffetta, Ferramenta La Brugola, Fiori Meglio Fiori, Materassi Sogni D'Ottone, Ottica Nicolino, Parrucchiere Classe 83, Parrucchiere Doremì, Ristorante Il Morso, Salumeria Polo Nord, Sartoria Ago Senza Filo, Supermercato Primissimo.
 
+**Melpignano** (17): Bar Central Bar, Bar Light Lounge Bar, Bar Plaza Cafè, Birreria Ghirigoro 7.0, Caffè Del Palco, Caffè El Dorato, Cartoleria Tucson, Ferramenta Salvadore Santo, Fiori Temporale, Macelleria Leonaldo e Figlio (sporge dal muro), Ottica Gaetanino, Panificio Fior di Mollica, Parrucchiere Fabio Er, Ristorante Kalò Kalò, Ristorante Portici di San Giorgio, Ristorante Sfizio, Ristorante Taverna Merpigos.
+
+**Sogliano Cavour** (15): Abbigliamento Bilbo, Bar Biblios Cafè, Bar Geltrude Gruv, Bar Il Due di Coppe, Bazar Domus Argentea, Bistrot Stella Cadente, Caffè Cristallo, Caffè Mimosa Cafe, Elettronica Elettrobuio, Estetica Tramonto, Fiori Annarosa, Lavanderia Il Delfino, Macelleria Da Simoncino, Pizzeria Da Nicora, Tabacchi Il Cerino.
+
+**San Cataldo** (16): Bar Ivonne, Bar Ma Cosa?, Bar Pasticceria Ibone, Caffè Lido Turlisi, Macelleria Tarandini, Pasticceria Plebea, Pizzeria Cu La Paletta, Pizzeria Il Pescatorino, Pub Alibi di Ferro, Ristorante Il Lastrico Solare, Ristorante La Filiale al Mare, Ristorante La Ricciara, Ristorante Lido Jork, Ristorante Mare Calmo, Ristorante Porto Traiano, Trattoria Da Tizio e Caio.
+
 **Porto Cesareo** (12): Animali Bau & Miao, Bar Box e Gomme, Bar Paradiso Beach, Estetica Claudietta, Formaggi La Formaggina, Lavanderia Sisters Wash, Panificio Il Forno Spento, Paninoteca Classicone, Pesca e sport Niente Pesca, Pesca e sport Sott'Acqua, Ristorante Rooftop, Supermercato Di Megrio.
 
 **Ugento** (12): Abbigliamento Piuma D'Oca, Caffè Coffee Spid, Elettronica Ai Vision, Merceria Sciarmàn, Ottica Otto Decimi, Parrucchiere Patti Chiari, Pelletteria Pelle D'Oca, Pub The Phonogram Circolo, Ristorante Il Viandante Stanco, Ristorante L'Arte del Mangiare... in Cattedrale, Ristorante La Lucertola, Tabacchi Numero 3.
@@ -86,11 +94,7 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 **Santa Maria di Leuca** (13): Bar Marù, Caffè De Finibus Terrae, Fiori Da Totino, Market Foresta Nera, Parrucchiere La Gorgone, Ristorante Bruttosalento, Ristorante Capolinea, Ristorante Federe, Ristorante Gnam, Ristorante Pasta Eleuca, Rosticceria Mercato 25re, Souvenir Alta Marea, Supermercato Muretto.
 
-**Soleto** (12): Caffè Clack, Caffè Pipol Is Mi, Elettronica Punto e Allarme, Estetica Benesserino, Estetica Schin, Ottica Luc, Panificio Speedy Pinsa, Pizzeria Il Cetriolino, Pizzeria Lo Spigolo, Profumeria Biuti Point, Ristorante Bevibè, Tabacchi Il Barbarossa (sporge dal muro).
-
 **San Foca** (12): Abbigliamento Stop, Alimentari Lu Capasieddhu, Edicola Da Rida, Gelateria Panna e Braccioli, Macelleria Carni Fresche e Crude, Pescheria Lu Pesce Spada, Pub Birrette, Ristorante L'Approdo, Ristorante La Lanterna, Ristorante Le Bionde, Rosticceria Tu Mancia, Trattoria Cuncetta.
-
-**Melpignano** (9): Caffè Del Palco, Cartoleria Tucson, Fiori Temporale, Macelleria Leonaldo e Figlio (sporge dal muro), Ottica Gaetanino, Parrucchiere Fabio Er, Ristorante Kalò Kalò, Ristorante Portici di San Giorgio, Ristorante Sfizio.
 
 **Frigole** (10): Alimentari Vecchi Sapori della Bonifica, Bar Caffè Tramonto, Caffè Uno Caffè, Edicola Non Solo Giornali, Friggitoria Fratelli Lupelli, Macelleria Braceria de Sandris, Pizzeria Zio Perdi, Pub Brasserie Racor, Ristorante Da Ronzinu, Ristorante Tizzoni e Abbracci.
 
@@ -98,13 +102,9 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 **Corsano** (8): Bar Interregionale, Caffè Del Viale, Elettronica Hi Tech, Elettronica Illogic, Fiori Petalo, Parrucchiere Coiffeuse Manuela, Parrucchiere Quarta Dimensione, Pizzeria Il Brigantino.
 
-**San Cataldo** (9): Bar Ivonne, Caffè Lido Turlisi, Macelleria Tarandini, Pizzeria Cu La Paletta, Pub Alibi di Ferro, Ristorante La Filiale al Mare, Ristorante La Ricciara, Ristorante Mare Calmo, Ristorante Porto Traiano.
+**Torre Colimena** (9): Bar Acca Muta, Bar Principe Sole, Bar Summer Light, Formaggi Casa della Crosta, Ristorante Da Luciu, Ristorante Fanuri, Ristorante La Scogliera, Ristorante Molo63, Ristorante Sài.
 
 **Santa Maria al Bagno** (8): Bar Olè del Mar, Caffè La Caffetteria, Edicola Mare e Carta, Gelateria Il Porticciuolo, Gelateria Invidia, Market Strisce, Ristorante Dafni Senza Cloe, Rosticceria Fritto Misto.
-
-**Sogliano Cavour** (7): Bar Geltrude Gruv, Bar Il Due di Coppe, Caffè Cristallo, Caffè Mimosa Cafe, Elettronica Elettrobuio, Fiori Annarosa, Lavanderia Il Delfino.
-
-**Torre Colimena** (5): Bar Acca Muta, Bar Summer Light, Formaggi Casa della Crosta, Ristorante Fanuri, Ristorante Molo63.
 
 **Noha** (3): Bar Cornice, Panificio Filone Vittorio, Ristorante Vossignoria.
 
@@ -215,12 +215,7 @@ che non ce l'hanno, dal più vicino a una missione o a un monumento.
 - **Ugento**: Ristorante Barone, Tabacchi Peluche, Gelateria Il Meteorite, Rosticceria Padellamalma, Profumeria Meri, Ferramenta La Bombola
 - **Torre San Giovanni**: Ristorante Lu Pescatore, Ristorante Friggitoria del Molo, Parrucchiere Branchia, Bar Jonio, Ristorante Il Patto, Abbigliamento Gigi Poi
 - **Santa Maria di Leuca**: Enoteca Vineria Lenna, Abbigliamento Gi Erre Esse, Ristorante Santa Marina, Ristorante Vesamò, Ristorante Capitan Nemmeno, Lavanderia Cortile di Leuca
-- **Soleto**: Pasticceria Sinon, Osteria Cibarius, Bar Il Rococò, Pizzeria Tozzetti, Parrucchiere Amadì, Abbigliamento Atelier Lucciola
 - **San Foca**: Ristorante Boulangerie, Panificio Bontà del Salento, Panificio La Forneria Delle Baguette, Pescheria La Triglia Allegra, Supermercato La Putea del Fornaio, Ristorante Gringo
-- **Melpignano**: Bar Plaza Cafè, Bar Central Bar, Ristorante Taverna Merpigos, Bar Light Lounge Bar, Birreria Ghirigoro 7.0, Ferramenta Salvadore Santo
 - **Castro**: Rosticceria 366, Enoteca Crosta, Bar La Chianchetta, Caffè Caffetterie Mardinucci, Caffè Plaza Cafe, Rosticceria Lo Scoglio del Sole
 - **Corsano**: Paninoteca Mecciccio's, Estetica Biuti & Stail, Regali Arte Regalata, Bar Marcellino, Panificio Il Biscottone, Estetica Luisella
-- **San Cataldo**: Bar Pasticceria Ibone, Pizzeria Il Pescatorino, Pasticceria Plebea, Trattoria Da Tizio e Caio, Bar Ma Cosa?, Ristorante Lido Jork
 - **Santa Maria al Bagno**: Ristorante Larillò, Ristorante Santa Feliciona, Ristorante Pinsa Cri, Caffè Not Only Vino, Gelateria Desideria, Bar Holiday's
-- **Sogliano Cavour**: Abbigliamento Bilbo, Bar Biblios Cafè, Pizzeria Da Nicora, Estetica Tramonto, Bistrot Stella Cadente, Macelleria Da Simoncino
-- **Torre Colimena**: Ristorante Da Luciu, Ristorante La Scogliera, Ristorante Sài, Bar Principe Sole
