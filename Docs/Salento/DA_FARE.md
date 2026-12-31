@@ -54,6 +54,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Rotonde e spartitraffico**: nelle strade quasi tutti quelli veri mancano (segnalato dall'utente il 31/12/2026)
   - Vanno messi dove sono nella realtà: le rotonde con l'isola in mezzo, gli spartitraffico fra le corsie. I sensi di marcia delle rotatorie vengono già da OpenStreetMap, ma questo non basta a vederle in strada.
 - [ ] **Fontane vere**: vanno messe quelle che esistono davvero, col loro aspetto e al loro posto (chiesto dall'utente il 31/12/2026)
+  - **In lavorazione** dal 31/12/2026 sul ramo `claude/blissful-carson-cz09t7`: non cominciarla da un'altra sessione.
 - [ ] **Altezze di terreni e palazzi**: vanno fatte corrette, come nella realtà (chiesto dall'utente il 31/12/2026)
 
 - [ ] **Combattimento**: mira assistita, coperture, nemici che si spostano e reagiscono (il codice di armi e nemici è molto corto: da verificare)
