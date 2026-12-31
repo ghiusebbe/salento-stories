@@ -180,11 +180,17 @@ class Auto:
             return None
         if self.forma() in ("cassone", "fuoristrada") or self.id in ANCHE_FUORISTRADA:
             return "fuoristrada"
+        if self.forma() in ("famigliare", "monovolume"):
+            return "famiglia"
         return "epoca" if DATI[self.id].get("targa") == "nera" else None
 
     def accessori(self):
         if self.tema() == "fuoristrada":
             posti = (("paracolpi", posto_paracolpi), ("snorkel", posto_snorkel), ("cesto", posto_cesto), ("rollbar", posto_rollbar), ("fari_tetto", posto_fari_tetto))
+            return [nome for nome, posto in posti if posto(self)]
+        if self.tema() == "famiglia":
+            posti = (("doppio_scarico", posto_scarico), ("mancorrenti", posto_mancorrenti), ("portapacchi", sede_portapacchi),
+                     ("paraspruzzi", posto_paraspruzzi), ("tendalino", posto_tendalino), ("trombe", posto_trombe))
             return [nome for nome, posto in posti if posto(self)]
         if self.tema() != "epoca":
             return []
@@ -1251,7 +1257,129 @@ def fari_tetto(auto):
     return p
 
 
-CATALOGO = {"paracolpi": paracolpi, "snorkel": snorkel, "cesto": cesto, "rollbar": rollbar, "fari_tetto": fari_tetto,
+# ---- familiari e monovolume -------------------------------------------------------------------------
+HA_GIA_LE_BARRE = {"404"}
+
+
+def posto_mancorrenti(auto):
+    """(x, y0, y1): dove il tetto comincia a curvare verso il fianco."""
+    if auto.id in HA_GIA_LE_BARRE:
+        return None
+    a, b = campo_tetto(auto)
+    a, b = a + 0.12, b - 0.08
+    x = auto.larga / 2
+    ys = [a + (b - a) * k / 6 for k in range(7)]
+    while x > 0.35 and any((z := dall_alto(auto, x, y)) is None or z < dall_alto(auto, 0.05, y) - 0.055 for y in ys):
+        x -= 0.01
+    return (x, a, b) if x > 0.35 and b - a > 1.0 else None
+
+
+def mancorrenti(auto):
+    """Barre lunghe sul tetto, una per lato."""
+    p = Pezzo("Mod_Opt_Mancorrenti")
+    x, y0, y1 = posto_mancorrenti(auto)
+    n = 10
+    for s in (-1, 1):
+        ys = [y0 + 0.10 + (y1 - y0 - 0.20) * k / n for k in range(n + 1)]
+        linea = [(s * x, y0, dall_alto(auto, x, y0) + 0.004)] + [(s * x, y, dall_alto(auto, x, y) + 0.048) for y in ys] + [(s * x, y1, dall_alto(auto, x, y1) + 0.004)]
+        p.tubo(METALLO, raccorda(linea, 0.05, 3), 0.013, n=8)
+        for t in (0.0, 0.36, 0.68, 1.0):
+            y = y0 + (y1 - y0) * t
+            z = dall_alto(auto, x, y)
+            lungo = 0.05
+            p.loft(NERO, [[(s * x + a * e, y + b * e, z + d) for a, b in ((-0.018, -lungo), (0.018, -lungo), (0.018, lungo), (-0.018, lungo))]
+                          for e, d in ((1, -0.012), (1, 0.006), (0.7, 0.016 if t in (0, 1) else 0.048))])
+    return p
+
+
+def posto_paraspruzzi(auto):
+    """Per ogni ruota (x interno, x esterno, y, z dove tocca la carrozzeria)."""
+    posti = []
+    for k in range(4):
+        r = np.array(auto._punti(f"Ruota{k}"))
+        lo, hi = r.min(axis=0), r.max(axis=0)
+        x0, x1 = float(lo[0]), float(hi[0])
+        for d in (0.045, 0.06, 0.08, 0.10, 0.13):
+            y = float(hi[1]) + d
+            su = [auto.muso_intero.ray_cast(Vector((x0 + (x1 - x0) * t, y, 0.05)), Vector((0, 0, 1)))[0] for t in (0.35, 0.6, 0.85)]
+            if all(q is not None and 0.16 < q.z < 0.42 for q in su):
+                posti.append((x0, x1, y, max(q.z for q in su)))
+                break
+    dietro = [q for q in posti if q[2] > 0]
+    return posti if len(dietro) == 2 else None
+
+
+def paraspruzzi(auto):
+    """Paraspruzzi di gomma dietro le ruote, col filetto cromato in fondo."""
+    p = Pezzo("Mod_Opt_Paraspruzzi")
+    for x0, x1, y, z in posto_paraspruzzi(auto):
+        zb = 0.10
+        p.loft(NERO, [[(a, y + d + (z - zz) * 0.12, zz) for a, d in ((x0, 0), (x1, 0), (x1, 0.008), (x0, 0.008))] for zz in (z + 0.015, (z + zb) / 2, zb)])
+        yb = y + (z - zb - 0.02) * 0.12
+        p.loft(METALLO, [[(x, yb + d, zb + e) for d, e in ((-0.003, 0.012), (0.012, 0.012), (0.012, 0.030), (-0.003, 0.030))] for x in (x0 + 0.008, x1 - 0.008)])
+    return p
+
+
+def posto_tendalino(auto):
+    """Solo sul furgone da vacanza: il fianco destro è alto e dritto."""
+    if auto.id != "425":
+        return None
+    a, b = campo_tetto(auto)
+    return a + 0.35, b - 0.25
+
+
+def tendalino(auto):
+    """Tendalino arrotolato nel suo cassonetto, lungo il bordo destro del tetto."""
+    p = Pezzo("Mod_Opt_Tendalino")
+    y0, y1 = posto_tendalino(auto)
+    z = 1.70
+    x = min(q for k in range(9) for dz in (-0.05, 0, 0.05) if (q := di_lato(auto, y0 + (y1 - y0) * k / 8, z + dz)) is not None) - 0.012
+    sez = [(0.0, -0.05), (0.0, 0.05), (-0.03, 0.062), (-0.075, 0.050), (-0.098, 0.015), (-0.098, -0.020), (-0.080, -0.050), (-0.03, -0.058)]
+    p.loft(METALLO, [[(x + a, y, z + b) for a, b in sez] for y in (y0, y1)])
+    for y, d in ((y0, -1), (y1, 1)):
+        p.loft(NERO, [[(x - 0.045 + (a + 0.045) * e, y + d * g, z + b * e) for a, b in sez] for g, e in ((-0.012, 1.07), (0.014, 1.07), (0.022, 0.94))])
+    p.tubo(NERO, [(x - 0.092, y0 + 0.02, z - 0.034), (x - 0.092, y1 - 0.02, z - 0.034)], 0.007)
+    for t in (0.12, 0.5, 0.88):                  # staffe sulla lamiera
+        y = y0 + (y1 - y0) * t
+        p.loft(NERO, [[(x + a, y + e, z + b) for a, b in ((-0.05, 0.060), (-0.05, 0.068), (0.004, 0.075), (0.06, 0.075), (0.06, 0.03), (0.004, 0.03), (0.0, 0.052))] for e in (-0.025, 0.025)])
+    return p
+
+
+def posto_trombe(auto):
+    a, b = campo_tetto(auto)
+    return a + 0.30 if b - a > 1.0 else None
+
+
+def trombe(auto):
+    """Esagerato: due altoparlanti a tromba sul tetto, da arrotino o da campagna elettorale."""
+    p = Pezzo("Mod_Opt_Trombe")
+    y = posto_trombe(auto)
+    zt = max(dall_alto(auto, x, y) for x in (0.02, 0.15, 0.30))
+    zb = zt + 0.045
+    xw = 0.42
+    while xw > 0.3 and dall_alto(auto, xw, y) < zt - 0.06:
+        xw -= 0.01
+    p.tubo(NERO, [(-xw, y, zb), (xw, y, zb)], 0.014, n=8)
+    for s in (-1, 1):
+        q = dall_alto(auto, xw * 0.92, y)
+        p.tubo(NERO, [(s * xw * 0.92, y, zb), (s * xw * 0.92, y, q)], 0.013)
+        p.loft(NERO, [[(s * xw * 0.92 + a * e, y + b * e, q + d) for a, b in ((-0.03, -0.035), (0.03, -0.035), (0.03, 0.035), (-0.03, 0.035))]
+                      for e, d in ((1, -0.012), (1, 0.008), (0.7, 0.016))])
+        r = 0.115
+        c0 = Vector((s * 0.21, y - 0.13, zb + r + 0.035))
+        asse = Vector((s * 0.20, -1, 0)).normalized()                      # guardano avanti, un po' aperte
+        # un profilo solo, da dentro a fuori: la bocca resta aperta
+        p.tornito(METALLO, c0, -asse, [(r * 0.10, 0.125), (r * 0.36, 0.12), (r * 0.48, 0.092), (r * 0.70, 0.045), (r * 0.94, 0.006), (r, 0.0), (r * 1.02, 0.007),
+                                       (r * 0.80, 0.050), (r * 0.57, 0.10), (r * 0.44, 0.155), (r * 0.36, 0.20)], 20)
+        p.tornito(NERO, c0, -asse, [(r * 0.34, 0.124), (r * 0.34, 0.090), (r * 0.26, 0.066), (r * 0.08, 0.058)], 14)
+        p.tornito(NERO, c0, -asse, [(r * 0.40, 0.185), (r * 0.52, 0.195), (r * 0.52, 0.255), (r * 0.42, 0.27)], 16)
+        m = c0 - asse * 0.13
+        p.tubo(NERO, [(m.x, m.y, m.z - r * 0.42), (m.x, y, zb)], 0.014)
+    return p
+
+
+CATALOGO = {"mancorrenti": mancorrenti, "paraspruzzi": paraspruzzi, "tendalino": tendalino, "trombe": trombe,
+            "paracolpi": paracolpi, "snorkel": snorkel, "cesto": cesto, "rollbar": rollbar, "fari_tetto": fari_tetto,
             "ala_enorme": ala_enorme, "spoiler_rally": spoiler_rally, "visiera": visiera, "labbro_baule": labbro_baule,
             "portapacchi": portapacchi, "fari_tondi": fari_tondi, "quattro_fari": quattro_fari,
             "aletta": aletta, "lamelle": lamelle, "specchietti": specchietti, "parafanghi": parafanghi, "doppio_scarico": doppio_scarico}
@@ -1264,7 +1392,7 @@ def zona(auto, nome):
         return "coda"
     if nome in ("fari_tondi", "quattro_fari"):
         return "muso"
-    if nome == "cesto":
+    if nome in ("cesto", "mancorrenti"):
         return "tetto"
     if nome == "portapacchi":
         return "coda" if auto.baule and sede_portapacchi(auto)[1] >= auto.baule[0] else "tetto"

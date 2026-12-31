@@ -59,6 +59,19 @@ montano uno al posto dell'altro) e la sua riga in `OfficinaModShop.cs` (prezzo, 
 
 La 410 ha già di serie il suo allestimento da rally: niente.
 
+### Familiari e monovolume (forme pronte, in attesa dell'ok: non ancora in vendita)
+
+| Pezzo | Auto | Regola |
+|---|---|---|
+| Barre sul tetto (`mancorrenti`) | 412, 424, 425, 429, 479 | dove il tetto comincia a curvare; la 404 le ha di serie. Al posto del portapacchi |
+| Portapacchi cromato | tutte e sei | lo stesso delle auto d'epoca |
+| Paraspruzzi | 404, 424, 425, 479 | dietro le ruote, se lì sotto c'è lamiera |
+| Doppio scarico | 412, 424, 429, 479 | sulla bocca di serie |
+| Tendalino | 425 | cassonetto arrotolato sul fianco destro |
+| *Trombe sul tetto* | tutte e sei | due altoparlanti da arrotino; stanno insieme al portapacchi |
+
+Niente valigie, surf o bici: appoggiare una cosa sull'auto non è una modifica (deciso dall'utente).
+
 ### Come arrivano nel gioco
 
 1. `scegli`, poi `esporta`: un file per auto in `Resources/Salento/VeicoliPezzi/<id>.bytes` (formato in `Tools/pezzi_officina.py`) e il vetro dei fari.
