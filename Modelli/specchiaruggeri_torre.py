@@ -29,10 +29,11 @@ ID = "specchiaruggeri_torre"
 SEME = 1566
 PIETRA = (0.84, 0.74, 0.59)
 m = tc.materiali("tspr_", {
-    **{n: PIETRA for n in ("PO", "PN", "PC", "PR", "MO", "SC", "CI", "SE", "BI")},
+    **{n: PIETRA for n in ("PO", "PN", "PC", "PR", "MO", "SC", "CI", "BI")},
     "PE": (0.80, 0.63, 0.45),           # intonaco ocra
     "PI": (0.90, 0.84, 0.74),           # calce
-    "SL": (0.60, 0.54, 0.42), "LA": (0.66, 0.61, 0.52), "BU": (0.07, 0.06, 0.055), "LE": (0.50, 0.37, 0.25), "FE": (0.27, 0.19, 0.14),
+    "SE": (0.88, 0.84, 0.76),           # la targa e la lastra appoggiata al muro
+    "SL": (0.60, 0.54, 0.42), "LA": (0.66, 0.61, 0.52), "BU": (0.07, 0.06, 0.055), "LE": (0.62, 0.48, 0.34), "FE": (0.27, 0.19, 0.14),
     "VI": (0.20, 0.31, 0.12), "VF": (0.34, 0.47, 0.18), "RO": (0.74, 0.68, 0.56), "CE": (0.62, 0.59, 0.53),
 })
 kit.COLORS[m.PO] = tuple(c * 0.88 for c in PIETRA)       # il fondo delle fughe: la stessa pietra, più in ombra
@@ -146,7 +147,8 @@ def conci(l, corso=0.27, lungo=(0.42, 0.72), storto=0.012, rosi=0.1, pietrame=No
         cima = max(l.z1(l.u0(z)), l.z1(umax), l.z1(l.u1(z)))
         if z > cima - 0.05:
             break
-        z1 = z + corso if cima - z - corso > 0.12 else cima
+        alt = corso * caso.uniform(0.86, 1.16)
+        z1 = z + alt if cima - z - alt > 0.12 else cima
         zm = (z + z1) / 2
         u, h = l.u0(zm), l.u1(zm)
         primo = True
@@ -173,6 +175,8 @@ def conci(l, corso=0.27, lungo=(0.42, 0.72), storto=0.012, rosi=0.1, pietrame=No
                         o -= caso.uniform(0.02, 0.06)
                     sx, dx = a <= l.u0(zm) + 1e-6 and l.spigolo[0], b >= l.u1(zm) - 1e-6 and l.spigolo[1]
                     fuga = 0.014 * (1.5 if piccole else 1.0)
+                    if caso.random() < 0.35:                # il concio mangiato: spigoli tondi e faccia storta
+                        fuga, sp = fuga * caso.uniform(1.6, 2.8), sp * 1.8
                     v = []
                     for oo, f, g in ((INDIETRO - 0.03, 0.0, 0.0), (o, fuga, storto * sp * 0.6)):
                         for su, sz in ((0, 0), (1, 0), (1, 1), (0, 1)):
@@ -183,13 +187,15 @@ def conci(l, corso=0.27, lungo=(0.42, 0.72), storto=0.012, rosi=0.1, pietrame=No
                                 x = l.u1(y) + oo
                             else:
                                 x = (b - f * 1.5 if su else a + f * 1.5) + caso.uniform(-g, g)
-                            v.append(l.p(x, y, oo))
+                            fermo = c <= l.z0 or e >= alto - 0.02
+                            y += 0.0 if fermo else 0.022 * onda(x / 0.8, y * 2.3, l.seme)      # i corsi non sono tirati col filo
+                            v.append(l.p(x, y, oo + (caso.uniform(-g, g) if oo > INDIETRO else 0.0)))
                     kit.add(m.POn, v, [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
             u, primo = fine, False
         z = z1
 
 
-def intonaco(l, mat, campo, passo=0.17, o=0.02):
+def intonaco(l, mat, campo, passo=0.145, o=0.02):
     """l'intonaco rimasto: dove campo(u, z) > 0, con l'orlo rotto che segue la macchia e un paio di centimetri di spessore."""
     zc = lambda s: l.z1(l.u0(l.z0) + (l.u1(l.z0) - l.u0(l.z0)) * s)
     nz, nu = max(2, round((l.z1(0) - l.z0) / passo)), max(2, round((l.u1(l.z0) - l.u0(l.z0)) / passo))
@@ -263,6 +269,24 @@ def vano(l, v, prof, mat=None, fondo_mat=None):
     l.pezzo(fondo_mat or m.BU, a - 0.02, b + 0.02, c - 0.02, e + 0.02, -prof - 0.05, -prof)
 
 
+def rosicchia(l, v, orlo, seme, dentro=(-0.24, -0.02)):
+    """attorno al vano v = (u0, u1, z0, z1), largo più della luce vera di `orlo`, le pietre mangiate: una per corso, ognuna alla sua profondità."""
+    caso, (a, b, c, e) = random.Random(seme), v
+    z = c
+    while z < e - 0.03:
+        z1 = e if e - z < 0.3 else z + caso.uniform(0.17, 0.27)
+        for s in (0, 1):
+            w = orlo * caso.uniform(0.55, 1.25)
+            l.pezzo(m.CI, *((a - 0.02, a + w) if s == 0 else (b - w, b + 0.02)), z + 0.006, z1 - 0.006, -0.4, caso.uniform(*dentro))
+        z = z1
+    u = a
+    while u < b - 0.03:
+        u1 = b if b - u < 0.4 else u + caso.uniform(0.25, 0.4)
+        l.pezzo(m.CI, u + 0.005, u1 - 0.005, e - orlo * caso.uniform(0.5, 1.1), e + 0.02, -0.4, caso.uniform(*dentro))
+        l.pezzo(m.CI, u + 0.005, u1 - 0.005, c - 0.02, c + orlo * caso.uniform(0.3, 0.9), -0.4, caso.uniform(*dentro))
+        u = u1
+
+
 def grata(l, v, o, nu, nz, r=0.012):
     a, b, c, e = v
     for i in range(nu):
@@ -285,14 +309,15 @@ def onda(u, z, seme):
 def campo(seme, base):
     """dove resta l'intonaco: macchie larghe, poi strappi sempre più piccoli, allungati lungo i corsi. base alza o abbassa quanto ne resta."""
     b = base if callable(base) else (lambda u, z: base)
-    return lambda u, z: b(u, z) + 0.45 * onda(u / 1.9, z / 1.3, seme) + 0.45 * onda(u / 0.8, z / 0.5, seme + 9) + 0.55 * onda(u / 0.42, z / 0.27, seme + 17)
+    return lambda u, z: b(u, z) + 0.45 * onda(u / 1.9, z / 1.3, seme) + 0.45 * onda(u / 0.8, z / 0.5, seme + 9) + 0.5 * onda(u / 0.42, z / 0.27, seme + 17) + 0.4 * onda(u / 0.21, z / 0.13, seme + 31)
 
 
 # ---- le pareti ----------------------------------------------------------------------------------------------------------------
 FIN_ALTA, FIN_BASSA, PORTA = (2.0, 2.78, 5.2, 6.72), (-3.1, -2.2, 1.25, 2.5), (1.95, 3.0, -0.47, 1.75)
 FIN_FIANCO, FIN_FIANCO2 = (-5.05, -4.6, 5.7, 6.2), (-3.1, -2.5, 2.95, 3.7)
 ARCO = (2.42, 3.25, 4.77, 6.68)
-FERITOIA, BUCO = (-5.25, -4.75, 5.2, 5.43), (-5.5, -4.93, 1.26, 2.1)
+FERITOIA, BUCO = (-5.25, -4.75, 5.2, 5.43), (-5.6, -4.83, 1.18, 2.2)
+CAVO = (-3.36, -1.96, 1.06, 2.74)           # quanto è mangiato il muro attorno alla finestra bassa
 
 
 def pareti():
@@ -314,14 +339,14 @@ def pareti():
         intonaco(l, m.PE, pelle)
 
     # casa: fronte in basso e in alto, fianchi
-    ba = Lato(5, lambda u, z, o: (u, z, HF + o), AX0, lambda z: casa_x(HF, 0), FONDO, HS, (FIN_BASSA, PORTA))
+    ba = Lato(5, lambda u, z, o: (u, z, HF + o), AX0, lambda z: casa_x(HF, 0), FONDO, HS, (CAVO, PORTA))
     al = Lato(6, lambda u, z, o: (u, z, HU + o), HX0, lambda z: casa_x(HU, 9), HS, HH, (FIN_ALTA,))
     ff = Lato(7, lambda u, z, o: (casa_x(-u, z) + o, z, -u), lambda z: -HF if z < HS else -HU, -1.2, FONDO, HH, (FIN_FIANCO, FIN_FIANCO2), (True, False))
     al.largo = 0.02
     fi = Lato(8, lambda u, z, o: (HX0 - o, z, u), 1.5, HU, 4.0, HH, (), (False, True))
-    p_ba = campo(6.3, lambda u, z: -1.5 if u < -1.35 else 1.05 * fascia(z, 1.0, 4.8) - 0.35)
+    p_ba = campo(6.3, lambda u, z: -1.5 if u < -1.35 else 1.15 * fascia(z + 0.55 * onda(u / 1.3, 2.0, 12) + 0.3 * onda(u / 0.45, 5.0, 13), 1.1, 5.2) - 0.32)
     p_al = campo(7.7, 0.85)
-    p_ocra = campo(8.9, lambda u, z: 0.1 if u < 0.6 and z > 6.2 else -0.75)
+    p_ocra = campo(8.9, lambda u, z: -0.75 + 0.95 * min(1.0, max(0.0, (z - 6.6 - 0.5 * (u - HX0)) / 1.6)))
     p_ff = campo(9.1, 0.62)
     p_fi = campo(3.3, 0.68)
     for l, pelle, mat in ((ba, p_ba, m.PE), (al, p_al, m.PI), (ff, p_ff, m.PE), (fi, p_fi, m.PE)):
@@ -329,7 +354,7 @@ def pareti():
         conci(l, 0.27, (0.45, 0.75), 0.009, 0.08, None, pelle)
         intonaco(l, mat, pelle)
     intonaco(al, m.PE, p_ocra, o=0.03)
-    intonaco(ff, m.PI, campo(5.7, lambda u, z: -1.15 + (1.15 if 7.2 < z < 8.3 and -4.6 < u < -2.6 else 0.0)), o=0.03)
+    intonaco(ff, m.PI, campo(5.7, lambda u, z: 0.75 - 1.5 * math.hypot((u + 3.55) / 1.7, (z - 7.65) / 0.95)), o=0.03)
 
     # corpo basso: sopra il marcapiano e il fianco; torretta; muro della scala
     cima = lambda d: 4.43 + 0.39 * (d - 4.25) / 3.25
@@ -351,11 +376,11 @@ def pareti():
         intonaco(l, m.PE, p)
 
     # ---- aperture
-    vano(ba, FIN_BASSA, 0.45)
-    grata(ba, FIN_BASSA, -0.16, 6, 8)
-    for q in ((-3.3, -3.1, 1.2, 2.6), (-2.2, -2.02, 1.2, 2.6), (-3.3, -2.02, 2.5, 2.68)):     # la cornice consumata
-        ba.pezzo(m.CI, *q, -0.2, 0.035)
-    ba.pezzo(m.CI, -3.1, -2.25, 1.13, 1.26, -0.3, 0.02)
+    vano(ba, CAVO, 0.45)
+    grata(ba, FIN_BASSA, -0.3, 6, 8)
+    rosicchia(ba, CAVO, 0.22, SEME + 61)
+    ba.pezzo(m.CI, -3.3, -2.02, 1.07, 1.3, -0.43, -0.22)
+    ba.pezzo(m.SE, -3.05, -2.3, 1.27, 1.42, -0.43, -0.2)                                     # la soglia rifatta, chiara
     vano(ba, PORTA, 0.5)
     a, b, c, e = PORTA
     for q in ((a, a + 0.05, c, e), (b - 0.05, b, c, e), (a, b, e - 0.05, e), (a, b, c, c + 0.05)):
@@ -366,10 +391,12 @@ def pareti():
     arco = [((a + b) / 2 + 0.45 * math.cos(math.pi * i / 10), e + 0.14 + 0.52 * math.sin(math.pi * i / 10)) for i in range(11)]
     v = [ba.p(u, z, o) for o in (-0.02, 0.028) for u, z in arco]
     kit.add(m.BI, v, [list(range(11))[::-1], list(range(11, 22))] + [[i, (i + 1) % 11, 11 + (i + 1) % 11, 11 + i] for i in range(11)])
-    ba.pezzo(m.BI, 0.44, 0.76, 1.3, 1.85, 0.0, 0.04)                                         # la targa
+    ba.pezzo(m.SE, 0.44, 0.78, 1.3, 1.87, 0.0, 0.05)                                         # la targa
+    v = [ba.p(u, z, o) for u in (4.3, 4.82) for z, o in ((-0.7, 0.3), (-0.7, 0.36), (0.5, 0.09), (0.5, 0.03))]
+    kit.add(m.SE, v, [[0, 1, 2, 3], [7, 6, 5, 4]] + [[i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i] for i in range(4)])   # la lastra appoggiata all'angolo
     vano(al, FIN_ALTA, 0.4)
     al.pezzo(m.CI, 1.88, 2.95, 5.05, 5.2, -0.3, 0.1)
-    al.pezzo(m.LE, 2.02, 2.76, 5.22, 6.7, -0.36, -0.3)
+    al.pezzo(m.FE, 2.02, 2.76, 5.22, 6.7, -0.36, -0.3)
     vano(ff, FIN_FIANCO, 0.35)
     a, b, c, e = FIN_FIANCO
     for q in ((a - 0.2, a, c - 0.03, e + 0.03), (b, b + 0.2, c - 0.03, e + 0.03), (a - 0.1, b + 0.1, e, e + 0.2), (a - 0.1, b + 0.1, c - 0.22, c)):
@@ -378,6 +405,7 @@ def pareti():
     grata(ff, FIN_FIANCO2, -0.1, 5, 6)
     vano(l1, FERITOIA, 0.4)
     vano(l1, BUCO, 0.45)
+    rosicchia(l1, BUCO, 0.11, SEME + 62, (-0.12, 0.015))
     # finestra ad arco: il vano è quadrato, l'arco lo chiudono le due orecchie di pietra
     vano(se, ARCO, 0.75)
     a, b, c, e = ARCO
@@ -388,7 +416,7 @@ def pareti():
         n = len(giro)
         v = [se.p(u, z, o) for o in (-0.7, 0.0) for u, z in giro]
         kit.add(m.POn, v, [list(range(n))[::-1], list(range(n, 2 * n))] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)])
-    for q in ((b - 0.14, b, c, e - 0.32), (a, b, e - 0.44, e - 0.34)):   # il telaio di pietra in fondo
+    for q in ((b - 0.08, b, c, e - 0.32), (a, b, e - 0.44, e - 0.34)):   # il telaio di pietra in fondo
         se.pezzo(m.CI, *q, -0.72, -0.6)
 
     # marcapiano, copertine, doccione
@@ -435,8 +463,11 @@ def tetti():
     # la vasca addossata al fianco, col dorso smussato
     x = casa_x(6.1, 0) - 0.1
     prof = ((x, FONDO), (x + 0.72, FONDO), (x + 0.72, 1.25), (x + 0.45, 1.72), (x, 1.78))
-    q = [P(a, z, d) for d in (5.45, 6.75) for a, z in prof]
+    q = [P(a, z, d) for d in (5.5, 6.7) for a, z in prof]
     kit.add(m.CI, q, [[4, 3, 2, 1, 0], [5, 6, 7, 8, 9]] + [[i, (i + 1) % 5, 5 + (i + 1) % 5, 5 + i] for i in range(5)])
+    prof = ((x, 1.7), (x + 0.42, 1.64), (x + 0.79, 1.16), (x + 0.84, 1.22), (x + 0.47, 1.76), (x, 1.84))      # il dorso, che sporge
+    q = [P(a, z, d) for d in (5.43, 6.77) for a, z in prof]
+    kit.add(m.CI, q, [[5, 4, 3, 2, 1, 0], [6, 7, 8, 9, 10, 11]] + [[i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i] for i in range(6)])
 
 
 # la pedana davanti all'ingresso (foto aerea 2023): fronte e risvolto a nord-ovest
@@ -454,11 +485,14 @@ def intorno():
     for n, (x0, d0, x1, d1) in enumerate(PEDANA):
         z = ZP - 0.012 * n
         kit.box(m.FE, x0, x1, -0.6, z - 0.035, d0, d1)                                        # il bordo di lamiera arrugginita
-        passo, x = 0.42, x0
-        while x < x1 - 0.02:                                                                  # tavole, a gruppi di tre
-            b = min(x1, x + passo)
-            kit.box(m.LE, x + 0.004, b - 0.004, z - 0.05, z + caso.uniform(-0.003, 0.003), d0 - 0.02, d1 + 0.02)
-            x = b
+        d = d0
+        while d < d1 - 0.02:                                                                  # tavole lungo la facciata, a gruppi di tre, giuntate
+            e, x = min(d1, d + 0.42), x0 - caso.uniform(0.0, 3.0)
+            while x < x1 - 0.02:
+                f = x + 4.0
+                kit.box(m.LE, max(x0, x) - (0.02 if x <= x0 else -0.004), min(x1, f) + (0.02 if f >= x1 else -0.004), z - 0.05, z + caso.uniform(-0.006, 0.006), d + 0.005, e - 0.005)
+                x = f
+            d = e
     kit.box(m.CI, 1.6, 3.4, -0.3, ZP + 0.0, HF, 8.36)                                          # il passaggio alla porta
     fuori = lambda x, d, r: not any(a - r < x < c + r and b - r < d < e + r for a, b, c, e in PEDANA)
     # il fico e i capperi contro il fianco sud-est
@@ -468,9 +502,14 @@ def intorno():
         x, r = 5.15 + caso.uniform(0.2, 1.5), caso.uniform(0.55, 0.9)
         alto = h * caso.uniform(0.75, 1.05) * (1.0 if x < 5.9 else 0.7)
         tc.cespo(m, x, d, r, alto, SEME + 90 + i, foglie=70, z0=quota(x, d) - 0.05)
-    for z, r in ((7.9, 0.2), (7.0, 0.24), (5.6, 0.16), (4.3, 0.26), (3.2, 0.2)):
-        x, d = TX1 + t(z), TD1 + t(z) + 0.05
-        tc.cespo(m, x - 0.03, d, r, r * 1.6, SEME + int(z * 10), foglie=22, z0=z + ZG)
+    for i in range(9):                                      # le chiome basse davanti alla vasca
+        x, d = 5.15 + caso.uniform(0.95, 1.5), caso.uniform(3.6, 7.1)
+        tc.cespo(m, x, d, caso.uniform(0.45, 0.65), caso.uniform(0.7, 1.15), SEME + 140 + i, foglie=70, z0=quota(x, d) - 0.05)
+    for i in range(34):                                     # i capperi nello spigolo fra casa e torre: ciuffi piccoli, a gruppi, che pendono
+        z = caso.choice((8.0, 7.6, 6.9, 5.5, 5.0, 3.6, 3.0)) + caso.uniform(-0.3, 0.3)
+        r = caso.uniform(0.07, 0.2)
+        x, d = TX1 + t(z) - 0.02 + caso.uniform(-0.05, 0.12), TD1 + t(z) + caso.uniform(-0.28, 0.16)
+        tc.cespo(m, x, d, r, r * caso.uniform(1.4, 3.0), SEME + 200 + i, foglie=14, z0=z + ZG)
     for i in range(130):
         k = caso.randrange(4)
         s, f = caso.uniform(-0.5, 1.5), caso.uniform(0.1, 2.0)
@@ -525,7 +564,7 @@ def scrostata(nome, seme, quanto, n=256):
 def texture():
     rumore = lambda v, r=0.006: ("rumore", 128, v, r)
     img = scultura.pietre_texture("tspr_", SEME, {
-        m.LA: rumore(0.18, 0.03), m.BU: rumore(0.05, 0.0), m.FE: rumore(0.2, 0.0),
+        m.LA: rumore(0.18, 0.03), m.SE: rumore(0.07, 0.01), m.BU: rumore(0.05, 0.0), m.FE: rumore(0.2, 0.0),
         m.LE: ("conci", 128, 8, 1, 0.10, 0.6, 0.05), m.CE: rumore(0.12, 0.01), m.VI: rumore(0.20, 0.05), m.VF: rumore(0.18, 0.0), m.RO: rumore(0.12, 0.03)})
     img.update({mat: bucherellata(mat, SEME + n, prefisso="tspr_") for n, mat in enumerate((m.CI, m.PO))})
     img.update({m.PE: scrostata(m.PE, 7, 1.0), m.PI: scrostata(m.PI, 8, 1.35)})
