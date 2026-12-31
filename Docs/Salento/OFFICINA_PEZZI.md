@@ -14,6 +14,7 @@ Progetto discusso il 31/12/2026. **Non è ancora fatto niente**: né modelli né
 ## Il garage
 
 - Il giocatore ha **un garage suo**, dove restano le auto modificate, ognuna con i suoi pezzi.
+- Sta **dentro Galatina**: una stanza vera con **la serranda che si apre** e l'auto visibile dentro.
 - **Gino porta l'auto**: la si chiede (proposta: dal telefono) e arriva Gino al volante.
 - Da chiarire quando si gioca con Gino (missioni secondarie) chi porta l'auto.
 
@@ -96,7 +97,7 @@ Ogni passo si mostra e si approva prima del successivo. Ogni novità si prova pr
 
 ## Da decidere
 
-- **Dove sta il garage?**
+- In quale punto di Galatina va il garage, e quante auto ci stanno?
 - Se l'auto modificata esplode, si perde per sempre o Don Mimmo la rimette a posto pagando?
 - Motore, assetto e rinforzo restano validi per tutte le auto o diventano anche loro per auto?
 - Il catalogo qui sopra va bene, o c'è da aggiungere o togliere qualcosa?
