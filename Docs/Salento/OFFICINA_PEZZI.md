@@ -6,7 +6,7 @@ Progetto discusso il 31/12/2026. **Non è ancora fatto niente**: né modelli né
 
 - Tanti pezzi per tante auto, **senza modellarli auto per auto**.
 - Pezzi discreti fatti bene, più qualcuno esagerato (ispirazione: tuning giapponese e coreano).
-- I pezzi comprati restano **su quell'auto**.
+- Le modifiche valgono **solo per l'auto su cui le monti**: non per le altre, nemmeno dello stesso modello.
 - **Non** tutte le auto possono avere tutto.
 - Per ora si monta tutto da Don Mimmo. Un'officina speciale è un'idea per il futuro.
 
@@ -54,6 +54,7 @@ In *corsivo* quelli esagerati.
 Ogni passo si mostra e si approva prima del successivo. Ogni novità si prova prima su **tre auto molto diverse**
 (Chia Riu, una berlina squadrata, una sportiva), poi su tutte con un foglio unico di immagini.
 
+0. Il garage: il gioco ricorda ogni auto modificata con i suoi pezzi.
 1. Schede delle auto, senza pezzi.
 2. Pezzi "uguali per tutte": scarichi, poi cerchi.
 3. Pezzi che seguono la carrozzeria: minigonne, labbro, alettoni.
@@ -74,8 +75,9 @@ Ogni passo si mostra e si approva prima del successivo. Ogni novità si prova pr
 
 ## Da decidere
 
-- **"Quella auto" vuol dire il modello o proprio quell'esemplare?** Proposta: il modello (tutte le Chia Riu che
-  guidi hanno i tuoi pezzi). Ricordare il singolo esemplare richiederebbe un garage.
+- **Dove si ritrova l'auto modificata?** Proposta: la tiene Don Mimmo, in un elenco "Le tue auto" da cui la
+  fai uscire. Senza un posto così, un'auto lasciata per strada si perderebbe con tutti i suoi pezzi.
+- Se l'auto modificata esplode, si perde per sempre o Don Mimmo la rimette a posto pagando?
 - Motore, assetto e rinforzo restano validi per tutte le auto o diventano anche loro per auto?
 - Il catalogo qui sopra va bene, o c'è da aggiungere o togliere qualcosa?
 
