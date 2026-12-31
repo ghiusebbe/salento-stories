@@ -2,7 +2,7 @@
 
 Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.
 
-**816 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
+**848 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
 va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.
 
 ![Tutte le insegne disegnate](anteprime/insegne.jpg)
@@ -12,10 +12,10 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Lecce | 124 | 712 |
 | San Pancrazio Salentino | 91 | 91 |
 | Galatina | 71 | 71 |
+| Squinzano | 65 | 89 |
 | Nardò | 40 | 259 |
 | Tricase | 40 | 195 |
 | Maglie | 35 | 125 |
-| Squinzano | 33 | 89 |
 | Copertino | 32 | 109 |
 | Casarano | 31 | 158 |
 | Otranto | 30 | 158 |
@@ -50,13 +50,13 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 **Galatina** (60): Abbigliamento Cielo, Abbigliamento Stretto, Alimentari Terre - Sapori Alimentari, Animali Bestie House, Bar Bicchiere Salentino (Nano Banana), Bar Chalet dei Gerani, Bar Chiavi (Nano Banana), Bar Della Via, Bar Katy, Bar Pilastri, Bar Stazione (sporge dal muro), Bar · Pasticceria Dolci e Paraggi, Bazar Tuttocento, Caffè Del Campanile (sporge dal muro), Caffè Madò, Caffè Paradiso 3.0 (Nano Banana), Caffè Vanitoso (Nano Banana), Caffè · Tabacchi Ginnastica, Café Cristallo, Cantina Fiorentina (sporge dal muro), Cantine Valle del Re, Cartoleria Virgola, Chiosco Da Giampaolo, Copisteria Non Solo Selfie, Cremeria Muscara, Erboristeria Galenica Leccese, Focacceria Degli Orsetti, Forno Frisella Corner, Foto · Ottica Domo, Frutta e verdura Ponento, Gallerie Teatro Averno, Gioielleria Cose Costose, Immobiliare Salento Sogno Case, Libreria Favola, Libreria Fiordipagina, Libreria Il Cantafavole (sporge dal muro), Libreria Viva Minerva, Pasticceria Cupido (Nano Banana), Pasticceria Riva, Pasticceria Scalone, Pizzeria La Guglia, Pizzeria Partenopea, Pizzeria Pizza Follia, Pizzeria con cucina Bacca, Pub Lo Sperone (sporge dal muro), Regali Dekko (sporge dal muro), Regali L'Albero di Osiride (sporge dal muro), Ristorante Anima & Pancia (sporge dal muro), Ristorante Civico 11 (sporge dal muro), Ristorante Corte della Brace, Ristorante Il Loggiato, Ristorante Il Nido della Taranta, Ristorante Il Pagliaio, Ristorante La Tana della Volpe (sporge dal muro), Ristorante Zona Libera, Rosticceria Arrostipizza, Rosticceria Muscarda, Rosticceria Soraurora, Telefonia Coniglio's, Trattoria Santa Cristina.
 
+**Squinzano** (58): Abbigliamento Gigì, Abbigliamento Moda Nostra, Accessori Speciale, Arredamento Alba Arreda, Bar Casa Cafè, Bar L'Angoletto, Bar Pasticceria Bar Grande, Bar Piccinnu, Bar Sant'annina, Barbiere Estroso, Barbiere Marco Ricci, Barbiere Singolo, Boutique Guidone, Caffè Favoloso, Caffè La Nota Giusta, Caffè Pausetta, Cartoleria Il Compasso, Casalinghi Casa Amica, Casalinghi Pentole e Co., Elettronica Energia Più, Ferramenta Acqua e Tubi, Fiori Verde in Casa, Gioielleria Fraria, Gioielleria Valzani, Macelleria Al.go., Merceria Il Rocchetto, Ottica La Toscana, Ottica Leucci, Panificio Forno Antico, Panificio Macio, Panificio Martino, Parrucchiere Alla Moda, Parrucchiere Antonellina, Parrucchiere Minetta, Parrucchiere Nicco, Parrucchiere Taglio Netto, Parrucchieri Primadonna, Pasta fresca La Madia, Pasticceria Gelateria Golosia, Pasticceria Trionfo, Pescheria Mare Nostru, Pizzeria Muerti Te Fame, Profumeria Raniero, Pub Maltonero, Ristorante Il Focolare, Ristorante La Cumpagnia, Ristorante La Gola, Ristorante Mare Lisciu, Ristorante Onda, Ristorante Paparo, Rosticceria Rusticone, Salumeria Da Totò, Sport Mondo Sport, Sport Primo, Tabaccheria Tabacchi N. 7, Tabaccheria Valzanetti, Tappezzeria Il Divano, Vini e olio Cantina Restìa.
+
 **Nardò** (25): Abbigliamento Dressina, Alimentari Il Ripiano del Gusto, Bar Gamberinus, Bar Il Cantuccio, Bar Il Monsignore, Bar Largo Antonio Salandra, Bar Largo Salandra, Bar Randevù, Bar Vittoria Ai Punti, Bistrot Dei Dottoroni, Caffè Il Movente, Caffè Nuovo Battistero, Caffè Parigi, Macelleria Fai da Te, Osteria Da Robertone, Pizzeria La Catena di Montaggio, Pizzeria La Cattedra, Pub Il Sacro Boccale, Pub Scataflash, Ristorante Il Cortile, Ristorante Il Dodicesimo Tocco, Ristorante Pizzeria Pagliarunga, Ristorante Vecchia Trattoria Salandra (sporge dal muro), Rosticceria Buone Maniere, Rosticceria C'è Pinsa per Te.
 
 **Tricase** (13): Bar Della Stazione, Caffè Cappuccini, Fiori Piante e Petali L'Orchidea, Foto Superstudio, Gelateria Il Gelato da Mimmu, Market Bio & Senza, Panificio La Putea del Fornaio, Parrucchiere Maria Acconciature, Pasticceria Dolcemente Cake Design, Pasticceria Golosa, Pizzeria Pinocchio, Ristorante El Paso, Rosticceria Pizza Roma 72.
 
 **Maglie** (12): Abbigliamento Candido 1860, Abbigliamento Sarapanda, Abbigliamento Vittoria 1964, Caffè Della Libertà, Calzature Nirs, Enoteca Mieru e Meraviglia, Gelateria Magrio, Osteria La Trombettiera, Ristorante La Tana del Luppolo, Ristorante Pebè, Ristorante Ventitré, Tabaccheria Della Vecchia Via di Mezzo.
-
-**Squinzano** (26): Abbigliamento Moda Nostra, Arredamento Alba Arreda, Bar Casa Cafè, Bar Pasticceria Bar Grande, Bar Piccinnu, Barbiere Marco Ricci, Boutique Guidone, Caffè Pausetta, Cartoleria Il Compasso, Elettronica Energia Più, Gioielleria Valzani, Merceria Il Rocchetto, Ottica Leucci, Panificio Martino, Parrucchiere Alla Moda, Parrucchiere Taglio Netto, Pasticceria Gelateria Golosia, Pescheria Mare Nostru, Ristorante Il Focolare, Ristorante La Cumpagnia, Ristorante Mare Lisciu, Ristorante Onda, Rosticceria Rusticone, Sport Mondo Sport, Tabaccheria Tabacchi N. 7, Tappezzeria Il Divano.
 
 **Copertino** (19): Abbigliamento Duca of Florence, Abbigliamento Karateca, Abbigliamento Savana Store, Abbigliamento Zerodiciassette, Alimentari Vecchia Fattoria, Arredamento Dicembre, Bar Del Popolino, Bar Ovestcafé Tre, Caffè Est Cafè 3, Elettronica La Valvola, Enoteca Deleone, Enoteca Perché No, Ferramenta Ferscolor, Ottica Svista, Parrucchiere Glem, Pizzeria Satellite Pizza, Pub El Gazar Pub, Ristorante Arco di Vino, Ristorante Il Ritardo.
 
@@ -199,10 +199,10 @@ Prima le catene segnate «da fare» qui sopra: un disegno ne sistema da due a se
 che non ce l'hanno, dal più vicino a una missione o a un monumento.
 
 - **Lecce**: Rosticceria Mezzo Quinto, Caffè Della Lupa, Ristorante Vesuvio, Ristorante Joyca, Caffè Argentato, Ristorante Milò
+- **Squinzano**: Ristorante Morso e Vino, Abbigliamento Odierno, Parrucchiere Forbici D'Oro, Parrucchieri Stile Vivo, Macelleria Non Solo Ciccia, Fiori La Ginestra
 - **Nardò**: Bar Oristano, Ristorante Il Girone dei Golosi, Ristorante Il Loggione, Ristorante Palazzo Tafuri, Ristorante Il Mignanello, Gelateria Del Viale
 - **Tricase**: Abbigliamento Millenium Bottega, Arredamento Madà Concept Bottega, Abbigliamento Matà, Abbigliamento Malio Lecci, Abbigliamento Stella Blu, Copisteria Microchips Copycenter
 - **Maglie**: Ristorante Joay Bistrot, Abbigliamento Mucu, Bar Classico, Cartoleria Molea, Abbigliamento Outlet Trendy, Abbigliamento Arghilò
-- **Squinzano**: Pub Maltonero, Barbiere Estroso, Gioielleria Fraria, Profumeria Raniero, Parrucchiere Minetta, Pasta fresca La Madia
 - **Copertino**: Bar Maniero, Abbigliamento Hart Mod, Estetica Volersi Benino, Gioielleria Sr Silver, Arredamento Disfo Store, Parrucchiere Venerdì
 - **Casarano**: Ristorante La Locanda di Totò, Trattoria Corte Iv, Ristorante Valente Ristorante del Salentu, Ristorante Malaho, Pizzeria Da Nonno Pino, Trattoria Lu Casteddhru
 - **Otranto**: Regali Artigianato Salentino, Abbigliamento Cheaky Pas, Ristorante Il Maniero, Ristorante Blu Bar, Ristorante Marinero, Abbigliamento Rhjs

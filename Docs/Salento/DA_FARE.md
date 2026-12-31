@@ -327,6 +327,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Sedicesimo giro, 31/12/2026: le prime 20 di Squinzano fatte così (`Tools/insegne_vere_giro16.py`), ne restano 56. **Non provate in gioco.** Da guardare:
     - Onda e Mare Lisciu hanno scritte senza fondo, dipende dal colore della casa;
     - di notte Il Focolare: che il fuoco non abbagli.
+  - Dal diciassettesimo al diciannovesimo giro, 31/12/2026: altre 80 (`Tools/insegne_vere_giro17.py`, `_giro18.py`, `_giro19.py`): **Squinzano è finita, 89 su 89, e Salice Salentino pure, 37 su 37**. **Non provate in gioco.** Da guardare:
+    - il muro è basso (4,0-4,6 m) per Estroso, L'Angoletto, Favoloso, Da Totò, Macio, Morso e Vino, Cibo di Strada, Da Rai, Caputone, Santuccio 1995, Il Botteghino e Mellone: che non arrivino al tetto;
+    - Fraria, Estroso, Paparo, Acqua e Tubi, Gigì, La Gente, Chiodo Fisso e Goccia a Goccia hanno scritte senza fondo, dipende dal colore della casa;
+    - di notte Valzanetti, Stile Vivo, Da Rai, Edisone, Iperforno, Luciola e La Roscia te lu Fucalire: che le luci non abbaglino.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
