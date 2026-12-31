@@ -805,7 +805,9 @@ def posto_lamelle(auto):
         if larga and larga > 0.25:
             z_lato = vetro.ray_cast(Vector((larga - 0.01, y, 5)), GIU)[0]
             righe.append((y, zc, larga, z_lato.z if z_lato else zc))
-    return righe if len(righe) >= 5 else None
+    if len(righe) < 5 or max((zc - zl) / larga for _, zc, larga, zl in righe) > 0.30:     # vetro troppo curvo: le lamelle si inarcano
+        return None
+    return righe
 
 
 def lamelle(auto):

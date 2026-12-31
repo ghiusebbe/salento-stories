@@ -46,5 +46,5 @@
 {"id": "551", "nome": "Alfa Remo 76", "forma": "filante", "grinta": 6, "perche": "sportiva +3, filante +3", "pezzi": ["ala_enorme", "labbro_baule"], "tema": null, "accessori": [], "di_serie": false},
 {"id": "566", "nome": "Fiet 130 Coupè", "forma": "baule", "grinta": 3, "perche": "sportiva +3, d'epoca -1, bassa +1", "pezzi": ["labbro_baule"], "tema": "epoca", "accessori": ["fari_tondi", "quattro_fari", "aletta", "lamelle", "specchietti", "parafanghi", "portapacchi"], "di_serie": false},
 {"id": "580", "nome": "Maserotti Cinqueporte", "forma": "baule", "grinta": 3, "perche": "supercar +5, lunga ed elegante -3, veloce +1", "pezzi": ["labbro_baule"], "tema": null, "accessori": [], "di_serie": false},
-{"id": "585", "nome": "Lancetta Flavio", "forma": "baule", "grinta": -1, "perche": "d'epoca -1", "pezzi": [], "tema": "epoca", "accessori": ["fari_tondi", "quattro_fari", "aletta", "lamelle", "specchietti", "parafanghi", "doppio_scarico", "portapacchi"], "di_serie": false}
+{"id": "585", "nome": "Lancetta Flavio", "forma": "baule", "grinta": -1, "perche": "d'epoca -1", "pezzi": [], "tema": "epoca", "accessori": ["fari_tondi", "quattro_fari", "aletta", "specchietti", "parafanghi", "doppio_scarico", "portapacchi"], "di_serie": false}
 ]
