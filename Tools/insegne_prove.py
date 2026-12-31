@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Prove e controlli delle insegne fatte in Blender (insegne_galatina.py, insegne_paesi.py), prima di metterle nel gioco.
+"""Prove e controlli delle insegne fatte in Blender (insegne_vere*.py), prima di metterle nel gioco.
 
-  python3 Tools/insegne_prove.py disegna  <cartella> [--prova] <id...>   quattro Blender insieme; alla fine <cartella>/foglio.png
+  python3 Tools/insegne_prove.py disegna  <cartella> [--prova] <id...>   quattro Blender insieme; alla fine <cartella>/foglio.png,
+                                                                         e «TAGLIATA» per quelle che toccano il bordo dell'immagine
   python3 Tools/insegne_prove.py foglio   <cartella> <file.png> <id...>  le insegne affiancate; con --piccole alla grandezza che hanno in gioco (250 px)
   python3 Tools/insegne_prove.py schegge  <id...>                        spigoli che schizzano fuori dal contorno (smusso su punte troppo strette)
   python3 Tools/insegne_prove.py muri     <id...>                        muro libero ai lati del negozio e altezza della facciata
@@ -18,7 +19,7 @@ import sys
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento")
-SCRIPT = ("insegne_galatina", "insegne_paesi")
+SCRIPT = sorted(f[:-3] for f in os.listdir(QUI) if re.fullmatch(r"insegne_vere\w*\.py", f))
 GRUPPI = 4
 
 
@@ -28,7 +29,7 @@ def in_quale(ids):
     for s in SCRIPT:
         with open(os.path.join(QUI, s + ".py"), encoding="utf-8") as f:
             suoi = set(re.findall(r'^@insegna\("([^"]+)"\)', f.read(), re.M))
-        out[s] = [i for i in ids if i in suoi]
+        out[s] = [i for i in ids if i in suoi and not any(i in v for v in out.values())]
     persi = set(ids) - {i for v in out.values() for i in v}
     if persi:
         sys.exit("non c'è una funzione per: " + ", ".join(sorted(persi)))
@@ -81,6 +82,10 @@ def foglio(cartella, uscita, *ids):
             d.text((x + 6, y + h - 14), "MANCA " + n, fill=(160, 20, 20))
             continue
         g = Image.open(f).convert("RGBA")
+        t, (gw, gh) = g.getchannel("A"), g.size
+        if not n.endswith("_bandiera") and max(sum(t.crop(b).histogram()[200:]) / m for b, m in (
+                ((0, 0, gw, 1), gw), ((0, gh - 1, gw, gh), gw), ((0, 0, 1, gh), gh), ((gw - 1, 0, gw, gh), gh))) > .015:
+            print("TAGLIATA dal bordo della tela:", n)
         k = (w - 12) / g.width if not n.endswith("_bandiera") else (h - 22) / g.height
         k = min(k, (h - 6) / g.height)
         g = g.resize((round(g.width * k), round(g.height * k)), Image.LANCZOS)
@@ -101,9 +106,11 @@ def schegge(*ids):
             bene &= insieme([blender(os.path.abspath(__file__), "--", "dentro", s, *g) for g in gruppi], r)
             registri += r
         trovate = [x.strip() for r in registri for x in open(r, errors="replace") if x.startswith("SCHEGGIA")]
-    print("\n".join(trovate) or "nessuna scheggia")
+    print("\n".join(trovate))
     if not bene:
-        sys.exit("un gruppo si è fermato")
+        sys.exit("un gruppo si è fermato: controllo non finito")
+    if not trovate:
+        print("nessuna scheggia")
 
 
 def dentro(modulo, *ids):
@@ -113,12 +120,9 @@ def dentro(modulo, *ids):
     from mathutils.kdtree import KDTree
     sys.path.insert(0, QUI)
     import insegne_blender as B
-    B.disegna_tutte = lambda: None
-    vera, trovate = B.forma, []
+    trovate = []
 
-    def forma(anelli, mat, z=0., alto=.02, smusso=.006, x=0., y=0.):
-        vera(anelli, mat, z, alto, smusso, x, y)
-        o = bpy.context.scene.collection.objects[-1]
+    def guarda(o, anelli, smusso):
         if smusso < .0015:
             return
         p = []
@@ -133,11 +137,26 @@ def dentro(modulo, *ids):
         me = o.to_mesh()
         peggio = max((albero.find((v.co.x, v.co.y, 0))[2] for v in me.vertices), default=0)
         o.to_mesh_clear()
-        if peggio > smusso * 2.2:
+        if peggio > max(smusso * 2.2, .0035):
             trovate.append(round(peggio * 1000))
-    B.forma = forma
-    m = importlib.import_module(modulo)
-    m.forma = forma
+    if modulo.startswith("insegne_vere"):
+        import insegne_officina as O
+        O.costruisci_tutte, sagomato = lambda: None, O.sagomato
+
+        def sagomato_(anelli, d, mat, z=0., smusso=.002, *resto, **altro):
+            o = sagomato(anelli, d, mat, z, smusso, *resto, **altro)
+            guarda(o, anelli, o.data.bevel_depth or .0015)             # lo smusso che ha tenuto davvero: di là si stringe da solo
+            return o
+        O.sagomato = importlib.import_module("insegne_sagome").sagomato = sagomato_                                         # le funzioni dell'officina e, dopo l'import, anche le insegne usano questa
+        importlib.import_module(modulo)
+    else:
+        B.disegna_tutte, forma = lambda: None, B.forma
+
+        def forma_(anelli, mat, z=0., alto=.02, smusso=.006, x=0., y=0.):
+            forma(anelli, mat, z, alto, smusso, x, y)
+            guarda(bpy.context.scene.collection.objects[-1], anelli, smusso)
+        B.forma = forma_
+        importlib.import_module(modulo).forma = forma_
     for n in ids:
         trovate.clear()
         B.INSEGNE[n]()

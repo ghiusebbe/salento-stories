@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mette nel gioco le insegne disegnate da Tools/insegne_galatina.py e Tools/insegne_paesi.py.
+"""Mette nel gioco le insegne disegnate dai Tools/insegne_vere*.py.
 
 Uso:  python3 Tools/insegne_installa.py <cartella> [id...]
       python3 Tools/insegne_installa.py --catene          solo le catene
@@ -68,6 +68,9 @@ def main(cartella, *quali):
             continue
         if os.path.exists(os.path.join(SORGENTI, nome + ".png")) and nome not in quali:
             print("salto, c'è già:", nome)
+            continue
+        if nome == negozio and os.path.exists(os.path.join(SORGENTI, negozio + "_bandiera.png")):
+            print("SALTO, ha già l'insegna che sporge dal muro:", nome)
             continue
         im = Image.open(f).convert("RGBA")
         if nome.endswith("_bandiera"):
