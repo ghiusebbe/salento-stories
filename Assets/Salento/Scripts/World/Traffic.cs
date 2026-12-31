@@ -93,10 +93,19 @@ namespace Salento.World
                 if (!SalentoWorld.Instance.IsOnLand(pos)) continue;
                 int soccorso = Chiesto > 0 || edge.width < 5f || !ToccaAlSoccorso() ? 0 : VehicleCatalog.MezzoDiSoccorso(m_rng);
                 int model = Chiesto > 0 ? Chiesto : soccorso > 0 ? soccorso : VehicleCatalog.RandomParkedModel(m_rng, 410);
-                if (!FitsAt(model, pos, Quaternion.LookRotation(dir))) continue;
+                if (!FitsAt(model, pos, Quaternion.LookRotation(dir)) || ArrivaQualcuno(pos, dir.normalized)) continue;
                 if (Crea(model, from, edge.to, pos, Quaternion.LookRotation(dir)) != null) Chiesto = 0;
                 return;
             }
+        }
+
+        /// <summary>Sta arrivando un'auto del traffico, o chi gioca, che se la troverebbe ferma davanti?</summary>
+        bool ArrivaQualcuno(Vector3 pos, Vector3 dir)
+        {
+            foreach (var c in m_cars)
+                if (c != null && c.Vehicle != null && c.Vehicle.RigidBody != null && Precedenze.TagliaLaStrada(pos, dir, c.transform.position, c.Vehicle.RigidBody.linearVelocity)) return true;
+            var sua = Ped.Instance != null ? Ped.Instance.CurrentVehicle : null;
+            return sua != null && sua.RigidBody != null && Precedenze.TagliaLaStrada(pos, dir, sua.transform.position, sua.RigidBody.linearVelocity);
         }
 
         /// <summary>Un mezzo col suo guidatore, già in marcia sulla via da -> a. Quelli di soccorso partono con l'equipaggio e i lampeggianti accesi.

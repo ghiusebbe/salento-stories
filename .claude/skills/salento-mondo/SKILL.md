@@ -159,6 +159,12 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   I ponti sono di tufo ad archi, voluti dall'utente: per quelli del treno gli archi li calcola `python3 Tools/archi_ferrovia.py` (`archi` in `strade.json`), da rilanciare se cambiano lo scavo o le strade sotto.
   Bocche ad almeno 50 m dall'incrocio. Poi `terrapieni.py <paese>`, `isole.py <paese>`, `genera_rilievo.py`, `luoghi_mossi.py`. Per ora solo in paesi senza altri strati. Serve solo se la strada è scavata e
   il terreno attorno è piatto: se il terreno scende già (Lecce, Squinzano) basta il `rialzi`. Chi sta sopra lo dicono le quote del DBT (strato 47 binari, 51 strade).
+  Se sopra passa una strada del paese (Lecce, Viale Japigia) il suo tratto va in `ponti`: `terrapieni.py` taglia le vie che ci passano sotto e mette il pezzo di mezzo in `sottovie`. Prima, in
+  `vie.json`, si spostano le corsie: quelle di sotto dentro i muri, i controviali fuori, quelle sul ponte ad almeno 3,6 m l'una dall'altra. Ordine: `correggi_vie.py`, `isole.py`, `terrapieni.py`.
+- **Via di paese che si ferma prima della strada fra i paesi**: `allunga` in `vie.json` (l'ultimo punto è un vertice della strada, meglio uno dove si arriva senza tornare indietro), poi `isole.py`,
+  `bordi_strade.py --solo-attacchi` e `segnali_strade.py --solo-attacchi` (aprono muretti e guard-rail, spostano i cartelli) e `prova_traffico.py` prima e dopo. Se lì
+  la foto aerea mostra una **rotatoria**, falla (chiesto dall'utente): `strada` accorcia la strada fra i paesi, `nuova` aggiunge anello (chiuso, antiorario) e imbocchi larghi 4,8; `isole.py` ci mette l'aiuola. Chi entra
+  arriva col muso verso destra, mai contro il giro, e fra un imbocco e l'uscita dopo servono almeno 7 m di anello.
 - **Viadotto dentro un paese** (la tangenziale di Otranto): `viadotti` nella voce del paese: `asse` [x, y, quota] del piano da una testata all'altra,
   `largo` da bordo a bordo, `rilevati` = gli accessi, dove è il terreno a mettersi alla quota della strada. Il piano è uno strato di genere `viadotto`,
   sotto resta il terreno; cemento, guard-rail e piloni li fa `Viadotti.Impalcato`. Le testate stanno ad almeno 50 m da quello che passa sotto, se no la
@@ -318,7 +324,7 @@ python3 Tools/stacca_case.py --strisce nardo_santa_chiara; python3 Tools/stacca_
 python3 Tools/altezze_foto.py <id paese>                          # poi, se il paese è in Tools/sorgenti/altezze_foto.json (Lecce): altezze misurate su foto, dove la carta dà a un isolato intero quella del palazzo più alto
 python3 Tools/fondi_aerea.py <id paese>                             # poi: asfalto o pietra dal colore della foto aerea
 python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
-python3 Tools/correggi_vie.py <id paese>                            # poi, se il paese è in sorgenti/vie.json: vie storte sotto gli archi
+python3 Tools/correggi_vie.py <id paese>                            # poi, se il paese è in sorgenti/vie.json: vie storte sotto gli archi, vie da allungare fino alla strada fra i paesi
 python3 Tools/isole.py <id paese>                                   # poi: rotatorie e spartitraffico (serve shapely); guardali con --foto <cartella> <paese>, correzioni in sorgenti/isole.json ("misure" = diametro e prato veri di ogni rotonda, letti sulla foto; "forme" = isolette disegnate a mano): una rotonda nuova va sempre misurata
 python3 Tools/piazze_anello.py <id paese>                           # poi: le piazze disegnate come contorno non sono strade per il traffico
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)

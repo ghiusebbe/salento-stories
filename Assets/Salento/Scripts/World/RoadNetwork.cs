@@ -130,7 +130,10 @@ namespace Salento.World
                     if (!Drivable.Contains(w.kind)) continue;
                     var pts = new List<Vector3>();
                     for (int i = 0; i + 1 < w.points.Count; i += 2) pts.Add(c + new Vector3(w.points[i] + shift.x, 0, w.points[i + 1] + shift.y));
-                    net.AddPolyline(world, new List<Vector3> { pts[0], pts[pts.Count - 1] }, TownSpeed(w.kind), w.width, TownPriority(w.kind), true);
+                    if (w.senso < 0) pts.Reverse();
+                    float v = TownSpeed(w.kind);
+                    if (w.limite > 0) v = Mathf.Min(v, w.limite / 3.6f);
+                    net.AddPolyline(world, new List<Vector3> { pts[0], pts[pts.Count - 1] }, v, w.width, TownPriority(w.kind), true, false, w.senso != 0);
                     foreach (var p in new[] { pts[0], pts[pts.Count - 1] }) net.nodes[net.NodeAt(p, true)].ponte = true;
                 }
                 var sv = osm.svolte;

@@ -4,6 +4,7 @@ Che cosa c'è ai lati delle strade fra i paesi: muretto a secco, guard rail o ni
 
     python3 Tools/bordi_strade.py                        # scrive "bordi" in Resources/Salento/strade.json
     python3 Tools/bordi_strade.py --mappa <uscita.png>   # disegna anche la mappa di controllo (pillow)
+    python3 Tools/bordi_strade.py --solo-attacchi        # apre soltanto i bordi dove si attacca una via di paese ('allunga' in vie.json), il resto non si muove
 
 Da rilanciare dopo genera_minimappa.py (che riscrive strade.json) e genera_rilievo.py. Rilanciarlo dà lo stesso risultato.
 
@@ -172,6 +173,19 @@ class Mondo:
             for k in range(n):
                 x, z = ax + (bx - ax) * k / n, az + (bz - az) * k / n
                 self.riva.setdefault((int(x // 40), int(z // 40)), []).append((x, z))
+        # le vie dei paesi che escono dal cerchio fino alla strada (correggi_vie.py, 'allunga'): lì il bordo si apre
+        self.attacchi = []
+        for t in self.w["towns"]:
+            f = os.path.join(RES, "towns", t["id"] + ".json")
+            if not os.path.exists(f):
+                continue
+            d = json.load(open(f, encoding="utf-8"))
+            cx, cz = self.centri[t["id"]][0] + (d["centerLon"] - t["lon"]) * 111320 * cos0, self.centri[t["id"]][1] + (d["centerLat"] - t["lat"]) * 110574
+            for v in d["ways"]:
+                if v["kind"] in ("footway", "path", "steps", "pedestrian", "cycleway", "track", "rail"):
+                    continue
+                p = [(cx + a, cz + b) for a, b in coppie(v["points"])]
+                self.attacchi += [(x, z, v["width"] / 2 + 1.5) for x, z, *_ in campiona(p, 2.0)[0] if all(math.hypot(x - a, z - b) > R + 4 for a, b, R in self.cerchi)]
         # quadretti da 30 m a meno di 60-90 m dal confine della mappa: il cartellone del cantiere sta 13 m prima, e la linea va a zig
         # zag di altri 13. Un parallelo in gioco è una curva: si segue a passi corti
         c = self.w.get("confine", [])
@@ -185,6 +199,9 @@ class Mondo:
         """C'è un'altra strada (o i binari) entro m metri?"""
         a, b = int(x // 40), int(z // 40)
         return any(j != i and math.hypot(px - x, pz - z) < m for u in (-1, 0, 1) for v in (-1, 0, 1) for px, pz, j in self.punti.get((a + u, b + v), ()))
+
+    def attacco(self, x, z):
+        return any(abs(x - a) < r and abs(z - b) < r and math.hypot(x - a, z - b) < r for a, b, r in self.attacchi)
 
     def in_rotatoria(self, x, z):
         return any(math.hypot(x - r["x"], z - r["z"]) < r["taglio"] + 2 for r in self.rotatorie)
@@ -294,7 +311,7 @@ def bordi(m, i):
         serve = []              # qui serve il guard rail
         for k, c in enumerate(camp):
             x, z = punto(c, mezza + 2.0)
-            chiuso.append(m.altra_strada(x, z, i, 9.0 + mezza) or m.in_rotatoria(x, z) or not m.libero(x, z) or not m.terra(x, z))
+            chiuso.append(m.altra_strada(x, z, i, 9.0 + mezza) or m.in_rotatoria(x, z) or m.attacco(x, z) or not m.libero(x, z) or not m.terra(x, z))
             if kind == "sterrata":
                 serve.append(False)
                 continue
@@ -331,6 +348,27 @@ def bordi(m, i):
             for a, b in sorted(lista):
                 fuori += [lato, tipo, round(a, 1), round(b, 1)]
     return fuori
+
+
+def apri_attacchi(m):
+    """Toglie dai bordi già scritti solo i pezzi davanti alle vie di paese che arrivano fin lì."""
+    for r in m.strade["roads"]:
+        b = r.get("bordi")
+        if not b:
+            continue
+        camp, mezza, nuovi = campiona(coppie(r["points"]), 2.0)[0], m.larga(r) / 2, []
+        for lato, tipo, da, a in zip(*[iter(b)] * 4):
+            buchi = [[c[4] - 1.5, c[4] + 1.5] for c in camp if da - 2 < c[4] < a + 2 and m.attacco(c[0] + c[3] * (mezza + 1) * lato, c[1] - c[2] * (mezza + 1) * lato)]
+            if not buchi:
+                nuovi += [lato, tipo, da, a]
+                continue
+            resta = [t for t in togli([[da, a]], sorted(buchi)) if t[1] - t[0] >= (6 if tipo == MURETTO else 12)]
+            print(f"  {r['id']}: {'muretto' if tipo == MURETTO else 'guard rail'} {da:.0f}-{a:.0f} aperto, resta {[[round(x) for x in t] for t in resta]}")
+            for t in resta:
+                nuovi += [lato, tipo, round(t[0], 1), round(t[1], 1)]
+        r["bordi"] = nuovi
+        if not nuovi:
+            del r["bordi"]
 
 
 def mappa(m, uscita):
@@ -377,6 +415,10 @@ def _verifica():
 def main():
     _verifica()
     m = Mondo()
+    if "--solo-attacchi" in sys.argv:
+        apri_attacchi(m)
+        json.dump(m.strade, open(os.path.join(RES, "strade.json"), "w", encoding="utf-8"), separators=(",", ":"))
+        return
     tot = {}
     for i, r in enumerate(m.strade["roads"]):
         r.pop("bordi", None)

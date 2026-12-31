@@ -80,6 +80,16 @@ namespace Salento.World
             return Mathf.Clamp(segue, 0f, Mathf.Sqrt(v * v + 2f * 3.5f * libero));
         }
 
+        /// <summary>Un'auto nuova, ferma in 'pos' e girata verso 'dir', spunterebbe davanti a questa che sta arrivando da dietro?</summary>
+        public static bool TagliaLaStrada(Vector3 pos, Vector3 dir, Vector3 altra, Vector3 velocita)
+        {
+            Vector3 q = altra - pos;
+            q.y = 0f;
+            float dietro = -Vector3.Dot(q, dir), v = Vector3.Dot(velocita, dir);
+            if (v < 1f || dietro < 0f || dietro > 12f + v * 2f + v * v / (2f * Frenata)) return false;
+            return (q + dir * dietro).sqrMagnitude < (6f + dietro * 0.3f) * (6f + dietro * 0.3f);      // più è lontana, più la via può aver girato
+        }
+
         // auto in giro a ogni ora, da 0 a 1: di notte quasi nessuno, la mattina e la sera il pieno, dopo pranzo la controra
         static readonly float[] Ore =
         {

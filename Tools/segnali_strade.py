@@ -3,6 +3,7 @@
 Segnaletica delle strade fra i paesi -> segnali_strade.json (stessi campi dei paesi, ma in coordinate di gioco).
 
     python3 Tools/segnali_strade.py                          # da rilanciare dopo genera_minimappa.py, rotatorie.py o bordi_strade.py
+    python3 Tools/segnali_strade.py --solo-attacchi          # toglie dalle vie di paese allungate fino alla strada ('allunga' in vie.json) i cartelli di troppo, il resto non si muove
     python3 Tools/guarda_segnali.py strade <x> <z> <metri> <file.png>       # per guardare dove cadono
 
   segnali   [{k, p: [x, z, gradi, 0, altezza del centro, ...]}]   il punto è quello del palo. Oltre ai segnali di segnali.json e ai
@@ -21,7 +22,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bordi_strade import Rilievo  # noqa: E402
+from bordi_strade import Mondo, Rilievo  # noqa: E402
 from rete_paesi import RES, Paesi  # noqa: E402
 from segnali_minori import TERRA, alto_segno, pannelli  # noqa: E402
 
@@ -241,8 +242,51 @@ def curve(st):
     return [c for c in fuori if (c[1] - c[0] + 12) / c[2] > math.radians(24)]   # solo se gira davvero
 
 
+def sgombra(segnali, P):
+    """Le vie dei paesi che arrivano fin sulla strada: lì niente paletti e frecce di curva, gli altri cartelli vanno sul ciglio."""
+    vie = Mondo().attacchi                                     # x, z, mezza larghezza + 1,5
+    in_mezzo = lambda q: any(abs(q[0] - x) < r and abs(q[1] - z) < r and math.dist(q, (x, z)) < r - 0.9 for x, z, r in vie)
+    libero = lambda q: not in_mezzo(q) and all(distanza(q, a, b) > (6 if r.get("tipo") == "rampa" else 9 if r.get("tipo") == "raccordo" else P.larga[r["id"]]) / 2 + 0.5
+                                               for r, p in P.pezzi for a, b in zip(p, p[1:]) if min(abs(a[0] - q[0]), abs(b[0] - q[0])) < 200 and min(abs(a[1] - q[1]), abs(b[1] - q[1])) < 200)
+    tolti = spostati = 0
+    for s in segnali:
+        nuovi = []
+        for p in zip(*[iter(s["p"])] * 5):
+            if in_mezzo(p[:2]):
+                posti = [] if s["k"] == "delineatore" or s["k"].startswith("curva_modulo") else \
+                    ((p[0] + k / 4 * math.cos(a * math.pi / 8), p[1] + k / 4 * math.sin(a * math.pi / 8)) for k in range(1, 40) for a in range(16))
+                q = next((q for q in posti if libero(q)), None)
+                tolti, spostati = tolti + (q is None), spostati + (q is not None)
+                if q is None:
+                    continue
+                p = (round(q[0], 2), round(q[1], 2), *p[2:])
+            nuovi += p
+        s["p"] = nuovi
+    print(f"attacchi delle vie di paese: {tolti} segnali tolti, {spostati} spostati sul ciglio")
+    return [s for s in segnali if s["p"]]
+
+
 def main():
     P = Paesi()
+    if "--solo-attacchi" in sys.argv:
+        out = json.load(open(os.path.join(RES, "segnali_strade.json"), encoding="utf-8"))
+        out["segnali"] = sgombra(out["segnali"], P)
+        # dove una strada è stata accorciata ('strada' in vie.json) restano le righe e i paletti di prima
+        strade = [(p, (6 if r.get("tipo") == "rampa" else 9 if r.get("tipo") == "raccordo" else P.larga[r["id"]]) / 2) for r, p in P.pezzi]
+        vie = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sorgenti", "vie.json"), encoding="utf-8"))
+        centro = lambda t: P.pro.gioco(*next((c["lat"], c["lon"]) for c in P.w["towns"] if c["id"] == t))
+        capi = [min((q for r, p in P.pezzi if r["id"] == v["strada"] for q in (p[0], p[-1])), key=lambda q: math.dist(q, centro(t)))
+                for t, voci in vie.items() if t[0] != "_" for v in voci if "strada" in v]
+        orfano = lambda q, m: any(math.dist(q, c) < 90 for c in capi) and all(distanza(q, a, b) > w + m for p, w in strade for a, b in zip(p, p[1:]) if math.dist(a, q) < 700 or math.dist(b, q) < 700)
+        for k, m in (("segnali", 4), ("terra", 0)):
+            for s in out[k]:
+                resta = [p for p in zip(*[iter(s["p"])] * 5) if k == "segnali" and s["k"][0] == "=" or not orfano(p[:2], m)]
+                if len(resta) * 5 < len(s["p"]):
+                    print(f"  {k} {s['k']}: {len(s['p']) // 5 - len(resta)} rimasti senza strada, tolti", [q[:2] for q in zip(*[iter(s["p"])] * 5) if q not in resta][:3])
+                    s["p"] = [n for p in resta for n in p]
+            out[k] = [s for s in out[k] if s["p"]]
+        json.dump(out, open(os.path.join(RES, "segnali_strade.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        return
     caso = random.Random(7)
     strade, sterrate, veloci = [], [], []
     for r, p in P.pezzi:
@@ -586,7 +630,7 @@ def main():
                         X.esatti(q, (u[0] * lato, u[1] * lato), ["delineatore"], 0)
             s += 16 if stretta else 50
 
-    out = {"segnali": [{"k": k, "p": p} for k, p in sorted(X.segnali.items())], "terra": [{"k": k, "p": p} for k, p in sorted(X.terra.items())], "linee": X.linee}
+    out = {"segnali": sgombra([{"k": k, "p": p} for k, p in sorted(X.segnali.items())], P), "terra": [{"k": k, "p": p} for k, p in sorted(X.terra.items())], "linee": X.linee}
     json.dump(out, open(os.path.join(RES, "segnali_strade.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"{len(bivi)} bivi, {pl} passaggi a livello, {nc} curve, {fatti} cantieri; "
           f"{sum(len(s['p']) // 5 for s in out['segnali'])} segnali {({k: len(p) // 5 for k, p in X.segnali.items() if k[0] != '='})}, "
