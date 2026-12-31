@@ -65,6 +65,8 @@ namespace Salento.Core
         float m_leanAngle;
         Vector3 m_bodySize;
         Transform m_visual;
+        Vector3 m_centroRuote;      // del modello, per i pezzi dell'officina
+        bool m_conRuote, m_pezziPronti;
         bool m_lastBrakeLights;
         Light m_headlight;
         bool m_lightsOn;
@@ -135,6 +137,8 @@ namespace Salento.Core
             var raggi = new float[4];   // il trattore ha le ruote dietro molto più grandi di quelle davanti
             bool conRuote = FitToModel(m_visual, pos, raggi, ref s.wheelRadius, ref size);
             Vector3 centroRuote = (pos[0] + pos[1] + pos[2] + pos[3]) / 4f - Vector3.up * 0.11f;   // quello vero del modello
+            m_centroRuote = centroRuote;
+            m_conRuote = conRuote;
             if (conRuote)
             {
                 HalfWidth = size.x / 2;
@@ -762,6 +766,15 @@ namespace Salento.Core
                 side.stiffness = HandlingLevel > 0 ? m_baseSideStiff * 1.22f : m_baseSideStiff;
                 w.sidewaysFriction = side;
             }
+        }
+
+        /// <summary>Mette sull'auto, spenti, i pezzi che Don Mimmo ha per lei (PezziOfficina). Una volta sola; va chiamato prima di accenderli.</summary>
+        public void PreparaPezzi()
+        {
+            if (m_pezziPronti || IsWrecked || !m_conRuote) return;
+            m_pezziPronti = true;
+            if (m_parts != null) m_parts.ColParaurtiDritto(() => PezziOfficina.Attacca(transform, m_visual, Model, m_centroRuote));
+            else PezziOfficina.Attacca(transform, m_visual, Model, m_centroRuote);
         }
 
         /// <summary>Attiva o disattiva un singolo modulo della carrozzeria (es. Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria).</summary>

@@ -12,7 +12,8 @@ namespace Salento.Core
     ///     Mod_Taxi, Mod_Rollbar, Mod_Lampeggiante, Mod_Cassone, Mod_Telone, Mod_Cassetta, Mod_Clima, Mod_Carena, Mod_Enduro, Mod_Viaggio
     ///   - Parti mobili e rompibili (le gestisce CarParts): Porta0..3 con il perno sulla cerniera, Faro0/1 (a scomparsa), Vetro_Parabrezza,
     ///     Vetro_Lunotto, Vetro_Lato0/1, Vetro_Porta0..3; i tratti dei moduli sugli sportelli si chiamano &lt;modulo&gt;_P0..3
-    ///   - Moduli tuning opzionali (nascosti di default): Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria
+    ///   - Moduli tuning opzionali (nascosti di default): Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria, e quelli su misura
+    ///     che PezziOfficina aggiunge all'auto in officina (Mod_Opt_AlaEnorme, Mod_Opt_FariTondi...)
     /// Permette di attivare, disattivare o elencare i moduli a runtime (Officina Don Mimmo, potenziamenti, modding).
     /// </summary>
     public static class VehicleCustomizer
@@ -37,7 +38,7 @@ namespace Salento.Core
             }
         }
 
-        /// <summary>Attiva o disattiva un singolo modulo nominato. Gestisce automaticamente l'esclusività fra alettone GT e lip di serie.</summary>
+        /// <summary>Attiva o disattiva un singolo modulo nominato. Accendendolo smonta quello che c'era nella stessa zona; tolto un pezzo della coda torna lo spoiler di serie.</summary>
         public static bool SetModule(Transform visual, string moduleName, bool enabled)
         {
             var part = FindPart(visual, moduleName);
@@ -49,18 +50,28 @@ namespace Salento.Core
                 if (t.name.Length == onDoors.Length + 1 && t.name.StartsWith(onDoors))
                     t.gameObject.SetActive(enabled);
 
-            // Evita sovrapposizioni tra alettone GT opzionale e spoiler lip di serie
-            if (moduleName == OptSpoiler)
+            string zona = Zona(part);
+            if (zona == null) return true;
+            if (enabled)
+            {
+                foreach (Transform t in visual.GetComponentsInChildren<Transform>(true))
+                    if (t != part && Zona(t) == zona) t.gameObject.SetActive(false);
+            }
+            else if (zona == Coda && moduleName != StockSpoiler)
             {
                 var stock = FindPart(visual, StockSpoiler);
-                if (stock != null) stock.gameObject.SetActive(!enabled);
-            }
-            else if (moduleName == StockSpoiler && enabled)
-            {
-                var gt = FindPart(visual, OptSpoiler);
-                if (gt != null) gt.gameObject.SetActive(false);
+                if (stock != null) stock.gameObject.SetActive(true);
             }
             return true;
+        }
+
+        const string Coda = "coda";
+
+        /// <summary>Dove sta un pezzo che ne esclude altri (alettoni e portapacchi sul baule, fari in più); null = sta con tutti.</summary>
+        static string Zona(Transform t)
+        {
+            if (t.name == OptSpoiler || t.name == StockSpoiler) return Coda;
+            return t.TryGetComponent<PezzoMontato>(out var p) ? p.zona : null;
         }
 
         /// <summary>Alterna un modulo visivo e restituisce il nuovo stato (true = visibile).</summary>

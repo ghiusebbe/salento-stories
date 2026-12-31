@@ -6,7 +6,7 @@ namespace Salento.Missions
 {
     /// <summary>
     /// Officina "alla GTA": ci entri al volante, la telecamera gira attorno alla macchina e a sinistra c'è il menu
-    /// a categorie (verniciatura, cerchi, alettoni, minigonne, cofano, tetto, fuoristrada, prestazioni).
+    /// a categorie (verniciatura, cerchi, alettoni, fari, parafanghi, scarico, tetto, prestazioni...). Ogni auto vede solo i pezzi che ha.
     /// Scorrendo le voci il pezzo o il colore si vede subito sull'auto; si paga solo quando si conferma.
     /// La apre e la disegna SalentoActivities (tasto E in officina mentre si è in macchina).
     /// </summary>
@@ -35,7 +35,34 @@ namespace Salento.Missions
             new Category
             {
                 title = "Alettoni", kind = Kind.Parts, yaw = 28f, pitch = 17f, dist = 1.0f, look = new Vector3(0f, 0.6f, -0.3f),
-                parts = new[] { (VehicleCustomizer.StockSpoiler, "Spoiler Lip", 60), (VehicleCustomizer.OptSpoiler, "Alettone GT", 180) }
+                parts = new[] { (VehicleCustomizer.StockSpoiler, "Spoiler Lip", 60), (VehicleCustomizer.OptSpoiler, "Alettone GT", 180),
+                    ("Mod_Opt_LabbroBaule", "Labbro sul baule", 90), ("Mod_Opt_Visiera", "Visiera sul lunotto", 90),
+                    ("Mod_Opt_SpoilerRally", "Spoiler da rally", 220), ("Mod_Opt_AlaEnorme", "Ala enorme", 350) }
+            },
+            new Category
+            {
+                title = "Fari", kind = Kind.Parts, yaw = 205f, pitch = 8f, dist = 0.7f, look = new Vector3(0f, 0.32f, 0.4f),
+                parts = new[] { ("Mod_Opt_FariTondi", "Due fari tondi", 70), ("Mod_Opt_QuattroFari", "Quattro fari da rally", 160) }
+            },
+            new Category
+            {
+                title = "Fiancate", kind = Kind.Parts, yaw = 135f, pitch = 12f, dist = 0.95f, look = new Vector3(-0.2f, 0.35f, 0.1f),
+                parts = new[] { ("Mod_Opt_Parafanghi", "Parafanghi larghi", 280), ("Mod_Opt_Specchietti", "Specchietti cromati", 40) }
+            },
+            new Category
+            {
+                title = "Lunotto", kind = Kind.Parts, yaw = 28f, pitch = 20f, dist = 0.85f, look = new Vector3(0f, 0.7f, -0.25f),
+                parts = new[] { ("Mod_Opt_Lamelle", "Lamelle nere", 110) }
+            },
+            new Category
+            {
+                title = "Scarico", kind = Kind.Parts, yaw = 24f, pitch = 5f, dist = 0.55f, look = new Vector3(0f, 0.18f, -0.42f),
+                parts = new[] { ("Mod_Opt_DoppioScarico", "Doppio scarico cromato", 130) }
+            },
+            new Category
+            {
+                title = "Portapacchi", kind = Kind.Parts, yaw = 40f, pitch = 28f, dist = 1.0f, look = new Vector3(0f, 0.65f, -0.2f),
+                parts = new[] { ("Mod_Opt_Portapacchi", "Portapacchi cromato", 80) }
             },
             new Category
             {
@@ -50,7 +77,7 @@ namespace Salento.Missions
             new Category
             {
                 title = "Tetto", kind = Kind.Parts, yaw = 215f, pitch = 32f, dist = 1.2f, look = new Vector3(0f, 0.7f, 0f),
-                parts = new[] { ("Mod_BarreTetto", "Barre portatutto", 40), ("Mod_Bagagli", "Valigie per il mare", 60) }
+                parts = new[] { ("Mod_BarreTetto", "Barre portatutto", 40), ("Mod_Bagagli", "Valigie per il mare", 60), ("Mod_Opt_Aletta", "Aletta parasole", 60) }
             },
             new Category
             {
@@ -66,12 +93,14 @@ namespace Salento.Missions
             new Category { title = "Esci dall'officina", kind = Kind.Exit },
         };
 
-        // l'alettone GT prima del lip di serie: SetModule li rende esclusivi, e nel ripristino conta l'ordine
+        // i pezzi della coda prima del lip di serie: SetModule li rende esclusivi, e nel ripristino conta l'ordine
         internal static IReadOnlyList<string> ModuleIds => s_moduleIds;
         static readonly string[] s_moduleIds =
         {
-            VehicleCustomizer.OptSpoiler, VehicleCustomizer.StockSpoiler, VehicleCustomizer.OptSkirts, VehicleCustomizer.OptScoop,
-            "Mod_BarreTetto", "Mod_Bagagli", "Mod_Fascia", "Mod_Bullbar", "Mod_RuotaScorta", "Mod_Modanatura"
+            VehicleCustomizer.OptSpoiler, "Mod_Opt_LabbroBaule", "Mod_Opt_Visiera", "Mod_Opt_SpoilerRally", "Mod_Opt_AlaEnorme", "Mod_Opt_Portapacchi",
+            VehicleCustomizer.StockSpoiler, VehicleCustomizer.OptSkirts, VehicleCustomizer.OptScoop,
+            "Mod_BarreTetto", "Mod_Bagagli", "Mod_Fascia", "Mod_Bullbar", "Mod_RuotaScorta", "Mod_Modanatura",
+            "Mod_Opt_FariTondi", "Mod_Opt_QuattroFari", "Mod_Opt_Parafanghi", "Mod_Opt_Specchietti", "Mod_Opt_Lamelle", "Mod_Opt_DoppioScarico", "Mod_Opt_Aletta"
         };
 
         readonly List<Category> m_cats = new List<Category>();
@@ -115,14 +144,17 @@ namespace Salento.Missions
             }
             m_paint = car.CurrentPaint;
             m_wheel = car.CurrentWheelPaint;
+            car.PreparaPezzi();
             SnapshotModules();
 
             m_cats.Clear();
             foreach (var c in s_all)
             {
-                if (c.kind == Kind.Parts && !HasAny(c)) continue;
                 if (c.kind == Kind.Doors && !car.HasDoors) continue;
-                m_cats.Add(c);
+                if (c.kind != Kind.Parts) { m_cats.Add(c); continue; }
+                var suoi = System.Array.FindAll(c.parts, p => car.HasVisualModule(p.id));
+                if (suoi.Length > 0)
+                    m_cats.Add(new Category { title = c.title, kind = c.kind, parts = suoi, yaw = c.yaw, pitch = c.pitch, dist = c.dist, look = c.look });
             }
             car.accelerator = car.steering = 0f;
             car.handBrake = true;
@@ -139,13 +171,6 @@ namespace Salento.Missions
             m_car = null;
             m_save = null;
             FollowCamera.ShowroomTarget = null;
-        }
-
-        bool HasAny(Category c)
-        {
-            foreach (var p in c.parts)
-                if (m_car.HasVisualModule(p.id)) return true;
-            return false;
         }
 
         void SnapshotModules()

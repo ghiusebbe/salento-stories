@@ -21,6 +21,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import genera_gym  # noqa: E402
+import pezzi_officina  # noqa: E402
 import veicoli_lontani  # noqa: E402
 import zona  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
@@ -905,6 +906,32 @@ def main():
             errors.append(f"VeicoliLontani/{n}.bytes: non si legge ({e})")
     if da_rifare:
         warnings.append("veicoli rifatti senza la versione da lontano: blender -b --python Tools/veicoli_lontani.py -- " + " ".join(da_rifare))
+
+    # --- pezzi dell'officina (Modelli/tuning.py esporta): uno per auto scelta, fatti sul modello che c'è adesso, tutti in vendita da Don Mimmo
+    scelte = {r["id"]: r["pezzi"] + r["accessori"] for r in json.load(open(os.path.join(veicoli_lontani.ROOT, "Modelli", "tuning_scelte.json"), encoding="utf-8"))}
+    menu = open(os.path.join(veicoli_lontani.ROOT, "Assets", "Salento", "Scripts", "Missions", "OfficinaModShop.cs"), encoding="utf-8").read()
+    pezzi_vecchi = []
+    for n, nomi in sorted(scelte.items()):
+        path = os.path.join(pezzi_officina.USCITA, n + ".bytes")
+        if not nomi:
+            if os.path.exists(path):
+                pezzi_vecchi.append(n)
+            continue
+        try:
+            d = pezzi_officina.leggi(path)
+        except FileNotFoundError:
+            errors.append(f"VeicoliPezzi/{n}.bytes manca: blender -b --python Modelli/tuning.py -- esporta")
+            continue
+        except Exception as e:
+            errors.append(f"VeicoliPezzi/{n}.bytes: non si legge ({e})")
+            continue
+        if len(d["pezzi"]) != len(nomi) or d["impronta"] != veicoli_lontani.impronta(os.path.join(veicoli_lontani.VEICOLI, n + ".fbx")):
+            pezzi_vecchi.append(n)
+        for p in d["pezzi"]:
+            if menu.count(f'"{p["nome"]}"') < 2:       # nell'elenco dei prezzi e in quello dei moduli da ricordare
+                errors.append(f"VeicoliPezzi/{n}.bytes: '{p['nome']}' non è in vendita in OfficinaModShop.cs")
+    if pezzi_vecchi:
+        warnings.append("pezzi dell'officina vecchi: Modelli/tuning.py -- scegli, poi -- esporta (" + " ".join(pezzi_vecchi) + ")")
 
     # --- auto_commissione.json: la lista di Don Mimmo deve trovare sempre tre auto diverse, anche tolte le tre dell'ultima volta (Missions/ListaAuto.cs)
     try:

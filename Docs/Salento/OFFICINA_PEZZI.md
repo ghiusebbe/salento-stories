@@ -1,7 +1,8 @@
 # Officina: tanti pezzi per tante auto (progetto)
 
 Progetto discusso il 31/12/2026. **Fatto** (da provare in Unity): il garage a tre posti con le serrande (`GarageSerrande.cs`) e la
-memoria delle auto (`GarageMemoria.cs`). **Da fare**: Gino che porta l'auto e tutto il catalogo dei pezzi.
+memoria delle auto (`GarageMemoria.cs`), i pezzi della coda e quelli d'epoca in vendita da Don Mimmo. **Da fare**: Gino che porta l'auto e il
+resto del catalogo.
 
 ## Cosa si vuole
 
@@ -43,7 +44,16 @@ scelta stona si cambia la regola.
 - **Pezzi della coda**: `ala_enorme` (mai sul tetto: provata e bocciata dall'utente, sembra un tavolino) e `labbro_baule` su baule e coda filante;
   `spoiler_rally` e `visiera` col portellone. Se l'auto ha già uno spoiler suo non si propone quello discreto. Mezzi di servizio: niente.
 
-Un pezzo nuovo vuole la sua funzione in `CATALOGO` e la sua regola in `Auto.scelta`. Non sono ancora in gioco.
+Un pezzo nuovo vuole la sua funzione in `CATALOGO`, la sua regola in `Auto.scelta` o `Auto.accessori`, la `zona` (due pezzi della stessa zona si
+montano uno al posto dell'altro) e la sua riga in `OfficinaModShop.cs` (prezzo, e l'elenco dei moduli da ricordare).
+
+### Come arrivano nel gioco
+
+1. `scegli`, poi `esporta`: un file per auto in `Resources/Salento/VeicoliPezzi/<id>.bytes` (formato in `Tools/pezzi_officina.py`) e il vetro dei fari.
+   Si rifanno quando cambia una ricetta o il modello di un'auto: del secondo caso avvisa il validatore.
+2. `Core/PezziOfficina.cs` li costruisce **solo** sull'auto che entra in officina o esce dal garage: il traffico resta di serie.
+3. Prendono la vernice dell'auto; i fari stanno attaccati al paraurti e si storcono con lui; oltre i 40 m non si vedono.
+4. Il menu di Don Mimmo mostra solo i pezzi che quell'auto ha.
 
 ## Catalogo di partenza (proposta, da approvare)
 
@@ -53,7 +63,7 @@ Un pezzo nuovo vuole la sua funzione in `CATALOGO` e la sua regola in `Auto.scel
 | Cerchi | dalla raccolta che usiamo già | uguali per tutte; serve codice nel gioco |
 | Minigonne | sottili, sportive | seguono il fondo della carrozzeria |
 | Labbro davanti | discreto, *lungo* | segue il paraurti |
-| Alettone | labbro, sportivo, da rally, *ala enorme* (forme pronte, non ancora in gioco) | si appoggia a tetto o baule |
+| Alettone | labbro, sportivo, da rally, *ala enorme* (in gioco) | si appoggia a tetto o baule |
 | Cofano | presa d'aria, sfoghi | copia la lamiera del cofano |
 | Parafanghi | *allargati e imbullonati* | copiano la lamiera attorno alle ruote |
 | Assetto | ribassato, *raso terra* | serve codice nel gioco |
@@ -72,7 +82,7 @@ Con questi hanno qualcosa anche le 20 auto a cui il sarto oggi non dà niente (i
 | Eleganti | 421, 426, 445, 580, 405 | cromature, tendine al lunotto, doppio scarico cromato, *ribassata larga alla giapponese* |
 | Per quasi tutte | tutte | scarico, paraspruzzi, fendinebbia, lamelle sul lunotto, *tubi alti da matti* |
 
-**Fatte le forme del tema d'epoca** (non ancora in gioco), scelte da `Auto.accessori`; il tema viene dalla targa nera. Ogni pezzo ha una funzione
+**Il tema d'epoca è in gioco**, scelto da `Auto.accessori`; il tema viene dalla targa nera. Ogni pezzo ha una funzione
 `posto_*` che cerca dove montarlo: se non trova il posto, il pezzo non si propone.
 
 | Pezzo | Dove va | Quando no |
@@ -86,7 +96,7 @@ Con questi hanno qualcosa anche le 20 auto a cui il sarto oggi non dà niente (i
 | `doppio_scarico` | due tubi sottili tagliati in obliquo, infilati sulla bocca dello scarico di serie (mai un blocco nuovo al centro: bocciato) | sportive e supercar (di serie) |
 | `portapacchi` | sul baule lungo e in piano, se no sul tetto | scoperte senza baule adatto, supercar |
 
-La valigia è stata tolta: **un oggetto appoggiato non è una modifica** (deciso dall'utente). In officina si montano uno al posto dell'altro: fari tondi e
+La valigia è stata tolta: **un oggetto appoggiato non è una modifica** (deciso dall'utente). Si montano uno al posto dell'altro: fari tondi e
 quattro fari; portapacchi sul baule e pezzo della coda. Il vetro dei fari ha una sua texture (`immagine_lente`): in tinta unita sembravano dischi di plastica.
 Gli altri temi sono proposte da approvare.
 
@@ -127,15 +137,10 @@ Ogni passo si mostra e si approva prima del successivo. Ogni novità si prova pr
 
 ## Com'è oggi il gioco (da cambiare)
 
-- I pezzi (`Mod_Opt_*`: alettone, minigonne, presa d'aria) li hanno solo i mezzi di `Modelli/veicoli.py`.
-  La Chia Riu (428) non li ha.
+- Minigonne e presa d'aria (`Mod_Opt_*` dentro il modello) li hanno solo i mezzi di `Modelli/veicoli.py`.
 - `Modelli/veicoli_esterni.py` non ha una regola per i `Mod_Opt_*`: un oggetto con "spoiler" nel nome diventa
   lo spoiler di serie (`Mod_Spoiler`).
-- Gli acquisti sono **uno solo per tutta la partita** (`SalentoSave.carModules`, colore, cerchi e prestazioni):
-  si riapplicano a ogni mezzo portato in officina o noleggiato. Va fatto un elenco per auto.
-- Motore e assetto accendono da soli alettone, minigonne e presa d'aria (`VehicleCustomizer.ApplyTuningVisuals`):
-  va tolto, altrimenti compaiono pezzi non comprati.
-- Il menu di Don Mimmo mostra le categorie solo se l'auto ha il pezzo: va bene così.
+- Pezzi e colori valgono solo per l'auto su cui si montano, e si ritrovano se la si lascia in garage. Motore, assetto e rinforzo valgono ancora per tutte.
 
 ## Da decidere
 

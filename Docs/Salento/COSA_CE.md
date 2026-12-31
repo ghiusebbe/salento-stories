@@ -330,6 +330,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Quando si accendono le luci, i fari a scomparsa della Ferruri Testadura e della Lancetta Stratosfera si alzano.
 - In moto si sta seduti sulla sella con le mani strette sulle manopole e i piedi sulle pedane (chinati in avanti sulle sportive) e in curva piegano insieme moto, ruote e pilota.
 - Officina come in GTA: arrivi al volante, la serranda si alza ed entri; dentro la telecamera gira attorno all'auto e scegli vernice, cerchi, alettoni e motore vedendoli prima di pagare.
+  - Trentuno auto hanno pezzi fatti su misura, e ognuna vede solo i suoi: ali e spoiler sulle sportive, sulle auto d'epoca fari in più, parafanghi larghi, lamelle, aletta parasole, doppio scarico e portapacchi cromato. Restano solo su quell'auto; lasciandola in garage si ritrova così.
 - In mare si nuota e si guidano gozzi e motoscafi.
 
 ### Aeroporto militare

@@ -48,6 +48,8 @@ namespace Salento.Missions
         {
             if (car == null || moduli == null) return;
             foreach (var voce in moduli)
+                if (voce != null && voce.StartsWith(VehicleCustomizer.OptPrefix) && voce.EndsWith(":1")) { car.PreparaPezzi(); break; }
+            foreach (var voce in moduli)
                 if (voce != null && voce.Length > 2) car.SetVisualModule(voce.Substring(0, voce.Length - 2), voce.EndsWith("1"));
         }
 

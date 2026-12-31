@@ -331,6 +331,19 @@ namespace Salento.Core
             b.t.position -= car.up * drop;
         }
 
+        /// <summary>Fa una cosa col paraurti davanti al suo posto, anche se è storto, e poi lo rimette com'era.</summary>
+        public void ColParaurtiDritto(System.Action fai)
+        {
+            bool storto = m_front != null && m_front.t != null && m_front.state > 0;
+            if (storto)
+            {
+                m_front.t.localPosition = m_front.restPos;
+                m_front.t.localRotation = m_front.restRot;
+            }
+            fai();
+            if (storto) Pose(m_front);
+        }
+
         /// <summary>Relitto: via tutti i vetri, sportelli sgangherati.</summary>
         public void WreckAll()
         {

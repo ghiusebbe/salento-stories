@@ -6,6 +6,7 @@ sopra i pezzi del catalogo. Il modello dell'auto non si tocca.
 
     blender -b --python Modelli/tuning.py -- scheda 428 549 413                 # solo le misure
     blender -b --python Modelli/tuning.py -- scegli                           # sceglie i pezzi per ogni auto: Modelli/tuning_scelte.json
+    blender -b --python Modelli/tuning.py -- esporta                          # dopo scegli: i pezzi per il gioco, Resources/Salento/VeicoliPezzi/<id>.bytes
     blender -b --python Modelli/tuning.py -- prova <pezzo> 428 549 ...        # costruisce il pezzo senza render
     blender -b --python Modelli/tuning.py -- render <cartella> <pezzo> 428 [r,g,b] [vicino|dietro|fianco|davanti] [bozza]   # pezzo "scelto" = il consigliato; <cartella>/<pezzo>_<id>.png
 
@@ -24,6 +25,10 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.join(ROOT, "Tools"))
+import pezzi_officina  # noqa: E402
+import veicoli_lontani  # noqa: E402
+
 VEICOLI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "Veicoli")
 VERNICE, NERO, METALLO = "vernice", "plastica_tuning", "cromo_tuning"
 LENTE = "lente_tuning"
@@ -976,6 +981,59 @@ CATALOGO = {"ala_enorme": ala_enorme, "spoiler_rally": spoiler_rally, "visiera":
 
 
 # ---- render di controllo ----------------------------------------------------------------------------
+def zona(auto, nome):
+    """I pezzi della stessa zona si montano uno al posto dell'altro."""
+    if nome in ("ala_enorme", "spoiler_rally", "visiera", "labbro_baule"):
+        return "coda"
+    if nome in ("fari_tondi", "quattro_fari"):
+        return "muso"
+    if nome == "portapacchi":
+        return "coda" if auto.baule and sede_portapacchi(auto)[1] >= auto.baule[0] else "tetto"
+    return nome
+
+
+def per_il_gioco(auto, nome):
+    """Un pezzo nel formato di Tools/pezzi_officina.py: coordinate del gioco dal centro delle ruote, vertici divisi dove c'è uno spigolo."""
+    me = CATALOGO[nome](auto).oggetto(materiale).data
+    me.calc_loop_triangles()
+    ruote = [auto.pezzi[f"Ruota{k}"].matrix_world.translation for k in range(4)]
+    c = sum(ruote, Vector()) / 4
+    gira = lambda v: (-v[0], v[2], -v[1])        # Blender: x a sinistra, muso a -y; gioco: x a destra, z avanti
+    uvs = me.uv_layers[0].data if me.uv_layers else None
+    pos, nor, uv, tri, visti = [], [], [], {}, {}
+    for t in me.loop_triangles:
+        if t.area < 1e-9:
+            continue
+        ii = []
+        for l in t.loops:
+            v = me.vertices[me.loops[l].vertex_index].co - c
+            n = me.corner_normals[l].vector
+            u = tuple(uvs[l].uv) if uvs else (0, 0)
+            chiave = tuple(round(x, 4) for x in (*v, *u)) + tuple(round(x, 2) for x in n)
+            if chiave not in visti:
+                visti[chiave] = len(pos)
+                pos.append(gira(v))
+                nor.append(gira(n))
+                uv.append(u)
+            ii.append(visti[chiave])
+        tri.setdefault(me.materials[t.material_index].name, []).extend((ii[0], ii[2], ii[1]))      # il gioco è mancino: giro al contrario
+    padre = "ParaurtiAnt" if zona(auto, nome) == "muso" and "ParaurtiAnt" in auto.pezzi else ""
+    return {"nome": me.name, "zona": zona(auto, nome), "padre": padre, "pos": pos, "nor": nor, "uv": uv if uvs else None, "tri": list(tri.items())}
+
+
+def esporta(ids):
+    for r in json.load(open(SCELTE, encoding="utf-8")):
+        nomi = r["pezzi"] + r["accessori"]
+        if r["id"] not in ids or not nomi:
+            continue
+        auto = Auto(r["id"])
+        pezzi = [per_il_gioco(auto, n) for n in nomi]
+        path = os.path.join(pezzi_officina.USCITA, r["id"] + ".bytes")
+        pezzi_officina.scrivi(path, veicoli_lontani.impronta(os.path.join(VEICOLI, r["id"] + ".fbx")), pezzi)
+        veicoli_lontani.scrivi_meta(path)
+        print("ESPORTA", r["id"], len(pezzi), "pezzi,", sum(len(ii) for p in pezzi for _, ii in p["tri"]) // 3, "triangoli,", os.path.getsize(path) // 1024, "KB")
+
+
 def materiale(nome, col=None):
     m = bpy.data.materials.get(nome)
     if m:
@@ -1066,6 +1124,27 @@ def main():
         for r in righe:
             print(f"{r['id']} {r['nome']:24s} {r['forma']:12s} {r['grinta']:+d}  {' / '.join(r['pezzi']) or '-':32s} {' '.join(r['accessori']):30s} ({r['perche']})", *r.get("errori", []))
         print(f"SCELTE {len(righe)} auto, mancano {sorted(mancano)}, errori {sum(len(r.get('errori', [])) for r in righe)}")
+    elif arg[0] == "esporta" and len(arg) == 1:
+        os.makedirs(pezzi_officina.USCITA, exist_ok=True)
+        veicoli_lontani.scrivi_meta(pezzi_officina.USCITA)
+        im = immagine_lente()
+        im.filepath_raw, im.file_format = os.path.join(pezzi_officina.USCITA, "lente.png"), "PNG"
+        im.save()
+        fatte = {r["id"] for r in json.load(open(SCELTE, encoding="utf-8")) if r["pezzi"] or r["accessori"]}
+        for f in os.listdir(pezzi_officina.USCITA):          # auto a cui il sarto non dà più niente
+            if f.endswith(".bytes") and f[:-6] not in fatte:
+                os.remove(os.path.join(pezzi_officina.USCITA, f))
+                os.remove(os.path.join(pezzi_officina.USCITA, f + ".meta"))
+        n = max(1, min(4, os.cpu_count() or 1))
+        figli = [subprocess.Popen([bpy.app.binary_path, "-b", "--python-exit-code", "1", "--python", os.path.abspath(__file__), "--", "esporta", *sorted(fatte)[k::n]],
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for k in range(n)]
+        uscite = [f.communicate()[0] for f in figli]
+        righe = [r for u in uscite for r in u.splitlines() if r.startswith("ESPORTA")]
+        print("\n".join(sorted(righe)))
+        if any(f.returncode for f in figli) or len(righe) != len(fatte):
+            sys.exit("ESPORTA: qualcosa è andato storto\n" + "\n".join(u[-1500:] for u in uscite))
+    elif arg[0] == "esporta":
+        esporta(arg[1:])
     elif arg[0] == "scegli":
         for i in arg[1:]:
             auto = Auto(i)
