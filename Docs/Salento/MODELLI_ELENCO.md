@@ -121,10 +121,10 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Tutti quelli delle missioni, più carabinieri, avieri, passanti, bagnanti e banda. Non ne manca nessuno
 
 **Veicoli** (fra parentesi quello vero)
-- ✅ Fiat: Cinquino (500) · 128 (127) · Bis (126) · Bassa Marea SW (Marea Weekend) · Punta (Punto) · Pandora 4x4 (Panda 4x4) · Seicentu (Seicento) · Pandora (Panda) · Moltiplica (Multipla del 1998) · Tizio (Tipo) · Regatta delle Vacanze (Regata Weekend carica di valigie) · Ulisso (Ulysse) · Cromo (Croma) · Moltiplica Nova (Multipla del 2004) · Duo (Uno) · 1101 (1100) · Regatta Weekend (Regata Weekend) · Tempera (Tempra) · Rimo (Ritmo) · 132 (131) · 130 Coupè (130 Coupé) · Campagnolo (Campagnola) · Sentiero (Strada)
+- ✅ Fiat: Cinquino (500) · Bis (126) · 128 (127) · Bassa Marea SW (Marea Weekend) · Punta (Punto) · Pandora 4x4 (Panda 4x4) · Seicentu (Seicento) · Pandora (Panda) · Moltiplica (Multipla del 1998) · Tizio (Tipo) · Regatta delle Vacanze (Regata Weekend carica di valigie) · Ulisso (Ulysse) · Cromo (Croma) · Moltiplica Nova (Multipla del 2004) · Duo (Uno) · 1101 (1100) · Regatta Weekend (Regata Weekend) · Tempera (Tempra) · Rimo (Ritmo) · 132 (131) · 130 Coupè (130 Coupé) · Campagnolo (Campagnola) · Sentiero (Strada)
 - ✅ Lancia: Tesi (Thesis) · Ipsilon (Ypsilon 1.2 8V) · Kapa (Kappa) · Epsilon (Delta) · Prismo (Prisma) · Aurelio (Aurelia) · Stratosfera (Stratos HF Stradale) · Dedalo (Dedra) · Flavio (Flavia)
 - ✅ Alfa Romeo: 165 (164) · Duettino (Spider Duetto) · 157 (156) · Giulietto (Giulietta) · 76 (75)
-- ✅ Altre auto: Autonera Primula (Autobianchi Primula) · Maserotti Cinqueporte (Maserati Quattroporte) · Ferruri Testadura (Ferrari Testarossa) · Lamborghina Diavulu (Lamborghini Diablo) · Chia Riu (Kia Rio 1.2) · Lata Neve 4x4 (Lada Niva) · Mitsubushi L201 (Mitsubishi L200) · Mercedez Classe Z Limousine (Mercedes Classe S)
+- ✅ Altre auto: Smalt Forbis (Smart Fortwo del 2007) · Autonera Primula (Autobianchi Primula) · Maserotti Cinqueporte (Maserati Quattroporte) · Ferruri Testadura (Ferrari Testarossa) · Lamborghina Diavulu (Lamborghini Diablo) · Chia Riu (Kia Rio 1.2) · Lata Neve 4x4 (Lada Niva) · Mitsubushi L201 (Mitsubishi L200) · Mercedez Classe Z Limousine (Mercedes Classe S)
 - ✅ Furgoni, camion e trattore: Fiet Ducatone (Fiat Ducato) · Fiet Scudetto (Fiat Scudo) · Iveko Weekly (Iveco Daily) · Iveko Mensile (Iveco Daily furgone) · OMM Gattino (OM Leoncino) · Fiet 615 da campagna (Fiat 615) · Fiet 682 Ribaltabile (Fiat 682) · Citrona Acca Pasticceria (Citroën Type H) · Piaggo Apetta Car (Piaggio Ape Car) · Lamborghina Trattore R1 (Lamborghini Trattori)
 - ✅ Moto: Piaggo Vespetta 125 (Piaggio Vespa) · Piaggo Vespetta Pizza (Piaggio Vespa) · Piaggo Ciaone 50 (Piaggio Ciao) · Ducatti 601 (Ducati 600) · Ducatti Monstro (Ducati Monster) · Gilerra Saturnu 500 (Gilera Saturno) · Moto Guzzo California (Moto Guzzi California) · Moto Guzzo Nevada (Moto Guzzi Nevada) · Aprilla Enduro 125 (Aprilia Tuareg) · Aprilla RS 501 (Aprilia RS 250) · Cagivo Mito 401 (Cagiva Mito) · Quaddo 4x4
 - ✅ Servizio: Carabinieri Gazzella · Polizia Pantera · Ambulanza 118 · Taxi Lecce · Soccorso Stradale · Vigili del Fuoco Capo Squadra
@@ -456,9 +456,9 @@ Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py` (`--gi
 
 ## Veicoli
 
-75 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
+76 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
 
-- **Nostri, dall'officina (26)**: 401, 402, 404, 405, 408, 409, 412, 426, 427, 428, 429, 431, 436, 437, 467, 481, 482, 499, 507, 523, 531, 540, 541, 580, 585, 600.
+- **Nostri, dall'officina (27)**: 401, 402, 404, 405, 408, 409, 412, 426, 427, 428, 429, 431, 436, 437, 467, 474, 481, 482, 499, 507, 523, 531, 540, 541, 580, 585, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
 - **Col modello semplice**: nessuno.
@@ -475,6 +475,7 @@ Gli ultimi fatti o rifatti:
 | 451 | Lamborghina Diavulu | da provare in Unity | dicembre 2026, "Saba V12 '95" di Daniel Zhabotinsky (CC-BY 4.0); sportelli che si alzano |
 | 541 | Lancetta Stratosfera | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_stratosfera.py`), dai disegni quotati; sportelli e fari a scomparsa che si aprono; rigenerata con guarnizioni intere; stimati interni, scarico e disegno dei cerchi |
 | 401 | Fiet Cinquino | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_cinquino.py`), quella degli anni '60 col mezzo tetto di tela, dal disegno a quattro viste; prima era il modello semplice. Targa nera. Il tettuccio è sempre chiuso. Stimati interni, sotto, carreggiate e altezza da terra |
+| 474 | Fiet Bis | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_bis.py`), dal disegno quotato a quattro viste (95,4 fianco / 94,8 fronte / 96,6 dietro / 93,8 sopra); è la vera 126, mentre la 403 che portava questo nome è la Smalt Forbis. Targa nera. 24.200 triangoli. Stimati interni, sotto, specchietto e disegno dei cerchi |
 | 436 | Fiet Duo | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_duo.py`), seconda serie a tre porte, dal disegno a quattro viste; prima era il modello semplice a cinque porte. Stimati interni, sotto, coppe ruota e tappo del serbatoio |
 | 402 | Fiet 128 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_128.py`), dal disegno a quattro viste; rigenerata con guarnizioni intere, cerchi pieni e vernice senza macchie |
 | 426 | Fiet Cromo | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_cromo.py`), la prima serie del 1985, da due disegni riportati alla stessa scala, dalla scheda tecnica e da due foto dell'epoca; prima era il modello semplice. 25.000 triangoli. Stimati interni, sotto, tergicristalli e antenna; colori di paraurti e fanali guardati sulle foto |

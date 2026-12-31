@@ -12,13 +12,13 @@ materiale e luce. Un disegno piatto (SVG, sfumature a mano) l'utente l'ha boccia
 |---|---|---|
 | Stemmi delle marche, loghi in metallo e smalto | `python3 Tools/stemmi.py [marca...]` | rilievo calcolato in 2D: 10 s l'uno, niente Blender |
 | Loghi dei paesi | `blender -b -t 1 --python Tools/loghi_figure.py -- [--prova] [figura...]`, poi `python3 Tools/loghi_paesi.py [--prova <cartella>] [paese...]` | disegnini in 3D, lettere col rilievo 2D: 20 s l'uno |
-| Loghi delle radio | `python3 Tools/stemmi_radio.py [--prova <cartella>]` | come gli stemmi, tondi e in smalto; quelli che ci sono sono provvisori |
+| Loghi delle radio | `python3 Tools/stemmi_radio.py [--prova <cartella>]` | come gli stemmi, in smalto. **Una sagoma diversa per ognuno** (tamburello, sole greco, televisore, fico d'India con le cuffie) e il nome su una fascia davanti (`cartello`): coi quattro bolli uguali di prima, a 100 px, non si leggeva niente |
 | **Insegne dei negozi, metodo di adesso** | `python3 Tools/insegne_prove.py disegna <cartella> [--prova] <id...>`, funzioni in `Tools/insegne_vere*.py` | insegne come le farebbe un artigiano, con materiali fotografati e luce di Cycles: leggi **`insegne-vere.md`** prima di cominciare |
 
 Perché due: Blender rende bene legno, marmo e neon grandi, ma sugli stemmi piccoli veniva plastica. Il rilievo 2D dà il cromo
 satinato e lo smalto degli stemmi già nel gioco.
 
-Una funzione per insegna in `Tools/insegne_vere.py` e `insegne_vere_giro9.py`, `_giro10`, `_giro11` (le nuove vanno nell'ultimo), `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`; i pezzi in `insegne_officina.py` e `insegne_sagome.py`.
+Una funzione per insegna in `Tools/insegne_vere.py` e `insegne_vere_giro9.py`, `_giro10`, `_giro11`, `_giro12` (le nuove vanno nell'ultimo), `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`; i pezzi in `insegne_officina.py` e `insegne_sagome.py`.
 `Tools/insegne_prove.py` disegna in parallelo e controlla (foglio, schegge, muri), `Tools/insegne_installa.py` le mette nel gioco. A dicembre 2026 sono state rifatte **tutte** col metodo nuovo, tranne le 6 di Galatina
 fatte con Nano Banana (non si toccano). I disegni di prima (`insegne_galatina.py`, `insegne_paesi.py`) sono stati tolti: restano nella storia di git.
 **Quali sono fatte**: `Docs/Salento/INSEGNE.md`, scritto da `Tools/insegne_elenco.py` guardando i file nel gioco (non si modifica a mano, si rifà da solo

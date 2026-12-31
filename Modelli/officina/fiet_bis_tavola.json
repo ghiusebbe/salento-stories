@@ -1,0 +1,9 @@
+{"fonte":"drawingdatabase.com, 'Polski Fiat 126p' (https://drawingdatabase.com/polski-fiat-126p/), 1569x1199 px al tratto con le quote di fabbrica; licenza non indicata: il disegno resta fuori dal repo, qui solo le misure. Quote: lunghezza 3054, passo 1840, sbalzi 529 e 685, larghezza 1377, altezza 1335, carreggiate 1142 e 1203. Comanda il fianco: 313,6 px/m dal passo. In altezza le viste sono disegnate piu' alte dell'1,7% (319,1 px/m dalla quota 1335; dietro 320,6), in larghezza 318 davanti e da sopra, 315 dietro (dalla quota 1377). Scheda: it.wikipedia.org/wiki/Fiat_126 e en.wikipedia.org/wiki/Fiat_126 (3054 x 1378 x 1302-1346, passo 1840, gomme 135 SR 12, 110 km/h)","soglia":140,"viste":{
+"fianco":{"box":[8,50,985,492],"origine":[467.5,488],"scala":[313.6,319.1],"assi":[1,-1],
+ "ruote":[[178.5,407,81],[756,407,81]],
+ "togli":[[700,50,985,64],[8,373,18,492],[972,384,985,492],[176,490,182,492],[754,490,760,492],[8,484,100,492],[262,484,672,492],[840,484,985,492]],
+ "chiudi":[[[262,190],[290,162],[330,120],[378,76]]],"semi":[[467,470]]},
+"fronte":{"box":[1112,50,1562,492],"origine":[1335.5,488],"scala":[318,319.1],"assi":[1,-1],
+ "togli":[[1112,395,1126,492],[1546,395,1562,492],[1112,350,1117,492],[1555,300,1562,492],[1180,485,1488,492]],"semi":[[1335,470]]},
+"dietro":{"box":[1112,675,1562,1112],"origine":[1335.5,1109],"scala":[315,320.6],"assi":[-1,-1],"togli":[[1112,1105,1126,1112],[1545,1105,1562,1112],[1176,1106,1494,1112]],"semi":[[1335,1090]]},
+"sopra":{"box":[8,685,985,1165],"origine":[467.5,921],"scala":[313.6,318],"assi":[1,-1],"togli":[[548,694,594,703],[548,1140,594,1153],[620,1141,660,1156]]}}}
