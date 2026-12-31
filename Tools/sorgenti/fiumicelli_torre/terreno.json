@@ -1,0 +1,17 @@
+{
+ "cosa": "terreno del gioco attorno al luogo: nodi della griglia di rilievo.bytes, metri rispetto al punto del luogo",
+ "passo": 25.0,
+ "punto": [
+  2.89302,
+  2.35869
+ ],
+ "verso": 313,
+ "quote": [
+    [4.14, 3.45, 0.0, 0.0, 0.0, 0.0],
+    [3.82, 3.02, 0.0, 0.0, 0.0, 0.0],
+    [3.47, 2.57, 0.0, 0.0, 0.0, 0.0],
+    [3.18, 2.21, 0.0, 0.0, 0.0, 0.0],
+    [2.92, 0.0, 0.0, 0.0, 0.0, 0.0],
+    [2.74, 0.0, 0.0, 0.0, 0.0, 0.0]
+ ]
+}

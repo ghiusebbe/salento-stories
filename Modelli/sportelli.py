@@ -481,7 +481,11 @@ class Sportello:
         m = np.polyfit(basso[:, 0], basso[:, 1], 1)[0] if len(basso) > 1 and np.ptp(basso[:, 0]) > 0.2 else 0.0
         q = float((P[:, 1] - m * P[:, 0]).min()) + 0.006
         q = min(q + 0.03, max(q, float(np.percentile(lo[:, 1] - m * lo[:, 0], 75)) + 0.004))   # filo basso un po' curvo
-        if self.dati.get("cintura"):
+        if isinstance(self.dati.get("cintura"), list):       # due punti [y, z]: filo del vetro in salita
+            (ya, za), (yb, zb) = self.dati["cintura"]
+            m = (zb - za) / (yb - ya)
+            q = za - m * ya
+        elif self.dati.get("cintura"):
             m, q = 0.0, self.dati["cintura"]
         self.cintura = lambda y: m * y + q
         lastra = _bvh(self.vetro_facce)
@@ -708,6 +712,8 @@ class Sportello:
         alto = [p[1] - self.cintura(p[0]) for p in G]
         pt, bt = self.nuove, self.battuta
         bordo_in = 0.016
+        nero_da = self.dati.get("bordo_nero", 1e9)            # auto con la cornice nera: da questa quota in su i bordi non sono in tinta
+        tinta = lambda z: nero if z > nero_da else vern
 
         def quote(i, sopra):
             """(spessore interno dello sportello, fondo della battuta) nel punto i, sopra o sotto la cintura."""
@@ -724,15 +730,16 @@ class Sportello:
             sopra = (alto[i] + alto[j]) / 2 > 0
             med = ((D[i][0] + D[j][0]) / 2, (D[i][1] + D[j][1]) / 2)
             (ai, bi), (aj, bj) = quote(i, sopra), quote(j, sopra)
+            t = tinta((G[i][1] + G[j][1]) / 2)
             # sportello: il bordo spesso, e dietro la cornice in tinta attorno al pannello
             self._f(pt, [(self.xd[i], *G[i]), (self.xd[j], *G[j]), (aj, *G[j]), (ai, *G[i])], (0, -med[0], -med[1]),
-                    vern, self.ud[i])
+                    t, self.ud[i])
             q = bordo_in if not sopra else 0.012
-            self._f(pt, [(ai, *G[i]), (aj, *G[j]), (aj, *su(j, q)), (ai, *su(i, q))], (-1, 0, 0), vern, self.ud[i])
+            self._f(pt, [(ai, *G[i]), (aj, *G[j]), (aj, *su(j, q)), (ai, *su(i, q))], (-1, 0, 0), t, self.ud[i])
             if aperta and sopra and med[1] < -0.5 and aperta[0] < (G[i][0] + G[j][0]) / 2 < aperta[1]:
                 continue
             # scocca: parete del vano, poi la guarnizione nera con il suo risvolto
-            self._f(bt, [(self.xb[i], *G[i]), (self.xb[j], *G[j]), (bj, *G[j]), (bi, *G[i])], (0, *med), vern, self.ub[i])
+            self._f(bt, [(self.xb[i], *G[i]), (self.xb[j], *G[j]), (bj, *G[j]), (bi, *G[i])], (0, *med), t, self.ub[i])
             q = 0.022 if not sopra else 0.011
             self._f(bt, [(bi, *G[i]), (bj, *G[j]), (bj, *su(j, q)), (bi, *su(i, q))], (1, 0, 0), nero)
             fondo = 0.14 if not sopra and max(med) > 0.5 else 0.03   # il battitacco, fino al pavimento, e davanti i piedi
@@ -753,7 +760,7 @@ class Sportello:
             (a0, _), (a1, _) = quote(i, False), quote(i, True)   # e quello dello sportello, visto da sopra
             y, z = G[i]
             y2 = su(i, bordo_in * 1.5)[0]
-            self._f(pt, [(a0, y, z), (a1, y, z), (a1, y2, z), (a0, y2, z)], (0, 0, 1), vern, self.ud[i])
+            self._f(pt, [(a0, y, z), (a1, y, z), (a1, y2, z), (a0, y2, z)], (0, 0, 1), tinta(z), self.ud[i])
         self._pannello(quote, su, alto, ends, bordo_in, pannello, nero, cromo)
         self._cornice(pannello)
         self._gomma()
@@ -1009,6 +1016,7 @@ def _abitacolo(finali, pezzi, porte, materiale):
         pz = Pezzo(interni)
         y_fine = max(v.y for f in pz.facce for v in f[0])
     y_fine = min(y_fine, p0.y1 + 1.15)
+    y_fine = p0.dati.get("paratia_dietro", y_fine)            # coda corta: gli interni arrivano al portellone e la parete dietro lo buca
     pz.mats.append(fodera)
     F = len(pz.mats) - 1
     for p in porte:

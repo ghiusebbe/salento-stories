@@ -14,6 +14,7 @@ Gli altri sono quasi tutti luoghi (Gallipoli, Leuca, Otranto, i monumenti): quel
 ## Come si usa
 
 **Per entrarci**: nel gioco, *Pausa* → **Gym: le stanze di prova**. Il gioco si chiude e si riapre lì; per uscire, *Pausa* → **Torna al Salento**.
+Sul **telefono** è la stessa voce della pausa, e il gioco si riapre da solo; se resta chiuso, tocca tu l'icona: riparte lì. Dentro, l'elenco delle stanze si apre toccando il **radar**.
 In Unity c'è anche il menu **Salento → Gym: prova le stanze**.
 
 | | Tastiera | Pad |
@@ -47,7 +48,7 @@ In Unity c'è anche il menu **Salento → Gym: prova le stanze**.
 | 4 | **Guida** | spunto, freni, curve, salti, urti, fumo e polvere | da rifare uguali: sportiva 0-100 in 4,3 s, Cinquino in 6,3 s; da 50 all'ora ci si ferma in 7 m; muro spesso 50 cm preso a 155 all'ora |
 | 5 | **Menu e schermo** | negozi, officina, telefono, SalentoBet, pausa, ruote, missione fallita e compiuta | un totem per ogni pannello, col mouse, con la tastiera e col pad |
 | 6 | **Vicoli e telecamera** | la visuale non entra nei muri, a piedi e in auto | corridoi da 1,2 / 1,6 / 2,5 / 4 m, un anello con due gomiti, un arco da 2,3 m, un portico |
-| 7 | **Autorimessa** | sedersi, sportelli, targhe, stemmi, mani sul manubrio, auto viste da lontano | tutti i 75 mezzi, col nome per terra; da 40 m in là le auto sono quelle leggere |
+| 7 | **Autorimessa** | sedersi, sportelli, targhe, stemmi, mani sul manubrio, auto viste da lontano | tutti i 76 mezzi, col nome per terra; da 40 m in là le auto sono quelle leggere |
 | 8 | **Paesino** | semaforo, traffico, passanti, stelle, posto di blocco, come seminare i Carabinieri | quattro isolati, un incrocio, due vicoli e una piazza: lo costruisce lo stesso codice dei paesi veri |
 | 9 | **Porto e nuoto** | entrare in acqua, nuotare, tirarsi su, tuffarsi, salire e scendere dalla barca | si nuota da 0,95 m di fondo; ci si tira su fino a 1,5 m dall'acqua, a 2 m no; tuffo da 12 m; molo, gozzo e motoscafo |
 | 10 | **Camerino** | personaggi, vestiti, movimenti, luce di giorno e di notte | tutti i 97 personaggi, i 7 vestiti di Uccio, 23 gesti, 21 da dialogo e 3 di chi aspetta, 19 andature, quattro ore e quattro tempi |
@@ -140,7 +141,7 @@ Della terza tappa, sempre fuori da Unity:
 
 Da guardare giocando: che la Gym si apra e si chiuda dalla pausa, che i totem aprano i pannelli, che le scritte si leggano dal verso giusto, che i nemici girino
 attorno ai muretti, e che le lampade dicano le stesse cose con la fisica vera. Nel paesino: che auto e passanti compaiano senza scatti e che i Carabinieri si riescano a seminare
-nei vicoli. Nel Salento, all'aperto: che da lontano strisce, finestre e insegne non sfarfallino più di prima (è il rischio della correzione alla visuale). Nell'autorimessa: che i 75 mezzi non facciano rallentare il gioco.
+nei vicoli. Nel Salento, all'aperto: che da lontano strisce, finestre e insegne non sfarfallino più di prima (è il rischio della correzione alla visuale). Nell'autorimessa: che i 76 mezzi non facciano rallentare il gioco.
 Nel porto: che le lampade dicano lo stesso con l'acqua vera e che la barca non urti il molo da sola. Nel camerino: che i 97 personaggi in fila non facciano rallentare il gioco, che i piedi stiano sul gradone
 e che nessun gesto deformi i vestiti. Nella missione finta: che arrivi in fondo, e quale lampada resta grigia se si pianta.
 

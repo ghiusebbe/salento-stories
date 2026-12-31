@@ -159,6 +159,10 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
 89. **Cerca il rilievo del restauro**: imprese e studi pubblicano piante, prospetti e sezioni nella pagina del lavoro ("restauro <monumento> impresa"). Un rilievo dice fianchi, retro e campanile che nessuna foto mostra: cercalo prima di stimare, e controlla la scala su almeno due foto.
 90. **Edificio in pendio**: un livello di terreno suo, nascosto dentro i muri (`terrapieni.json`, come "cattedrale, sotto il pavimento" a Ugento), così `Rilievo.Spiana` spiana solo quello e le vie attorno restano in discesa. I muri scendono sotto il terreno più basso; le porte laterali si controllano sulla quota del gioco, non su quella vera (a Ugento la scala è diventata lunga il doppio).
 91. **Prima di cominciare, a metà lavoro e prima di consegnare** `bash Tools/modelli_in_corso.sh`: un'altra sessione può fare lo stesso monumento (è successo a Ugento e due volte a Copertino). Regole in `SKILL.md`, "Tenere traccia".
+92. **Interno da foto fatte dentro**: i giunti del pavimento sono la griglia per risolvere le camere e la mattonella (20 cm il cotto comune) dà la scala;
+    controprova: occhi del fotografo a 1,4-1,7 m. In `togli_nascoste` la zona da tenere comprende anche nicchie e armadi a muro, se no spariscono i loro muri.
+93. **Cartelli con i fogli storti o a strisce da lontano**: la semplificazione sposta un angolo del foglio dietro la cornice. Materiale della carta in
+    `ob["lod1_via"]` e al suo posto un rettangolo con `scultura.lontano` (che senza `lod1_via` non viene aggiunto).
 
 ## 3. Costruire, nell'ordine
 
@@ -221,6 +225,10 @@ Errori già fatti, da cercare apposta:
 | Ghirlande e festoni a palline | sfere in fila | tralcio di foglie (`tralcio()` in `gallipoli_cattedrale.py`) |
 | Tutto piatto | poche tinte, aperture non incassate | punti 3 e 5 qui sopra |
 | Buchi nel terreno o nelle rocce | `togli_nascoste()` su quadrati non piani: il centro della faccia sta sotto la sua stessa piega | terreni e nastri sempre in triangoli (`chiusa()` in `punta_palascia.py`) |
+| Da lontano, buchi nel prato sotto cespugli e pietre | `togli_nascoste()` leva il terreno coperto, poi nel LOD1 cespugli e pietre si restringono | `tieni=` sulla superficie del terreno (`prato()` in `santostefano_torre.py`) |
+| Muro di pietrame che sembra fango secco o una giraffa | pietre tutte uguali, piatte, con le fughe larghe | corsi e larghezze molto variabili, pietre coricate, fughe quasi a zero e una gobba al centro: `celle()` e `pietre()` in `minervino_torre.py`; da lontano lo stesso pietrame disegnato nella texture |
+| Muretto a secco basso che da vicino pare un canale: due file di pietre col vuoto scuro in mezzo | La fila di sopra compare solo se l'altezza capita giusta fra un corso e l'altro | Decidere prima quanti corsi (altezza / 24 cm, arrotondato) e fare sempre l'ultimo con pietre più larghe messe al centro; l'anima scura non oltre metà altezza |
+| Torre tonda giusta nelle foto, ma porta e scala girate di una decina di gradi e le casette accanto fuori posto | Un tondo da solo non fissa il nord: tutte le camere possono ruotare insieme e gli scarti restano piccoli | Agganciare la rotazione a qualcosa che si vede sia a terra sia dall'alto (una stanza, un muro), in almeno due foto, prima di modellare |
 | Intonaco caduto "a leopardo" | chiazze tonde sparse | manca dal basso: fascia col bordo alto frastagliato (`risalita()` in `punta_palascia.py`), chiazze libere solo una o due |
 | Nastro (sentiero, strada) bucato dalla roccia sotto | quota presa dalla formula e non dai triangoli veri | interpola sugli stessi triangoli della rete, più 10-15 cm |
 | Pianta dell'ortofoto più larga di quella delle foto | ripresa inclinata su terreno in pendenza (torre che pende, cerchi ovali), oppure immagine chiesta in gradi e letta come quadrata | misura un cerchio vero o la lunghezza lungo il pendio: se è ovale, valgono le foto. In gradi l'altezza in pixel va moltiplicata per il rapporto fra i gradi |
@@ -245,6 +253,7 @@ Errori già fatti, da cercare apposta:
 | Muro scarpato a "righe orizzontali" o conci "a griglia disegnata" | alternanza `PO`/`PE` per fascia orizzontale e `conci` con `fuga` troppo alta (`>= 0,02`) | usa un solo materiale continuo (`rumore`) sulle pareti scarpate vissute e `conci` con `fuga <= 0,006` solo sui corsi restaurati ben leggibili |
 | Archi delle caditoie controscarpate larghi/stretti o troppo scavati | proporzioni stimate a occhio invece che lette in pixel su un ritaglio ingrandito | **prima di modellare** caditoie, mensoloni, archi e aggetti, genera un ritaglio con griglia in pixel da una foto quasi frontale e una di scorcio: misura base/cima dei pilastri, luce in cima e alla base dell'arco e aggetto sullo spigolo |
 | Cuciture specchiate a 45° o griglia scura su torri tonde/troncoconiche | proiezione box della texture `conci` su superfici curve | sulle pareti cilindriche e troncoconiche usa `rumore(0.10–0.12, 0.018–0.022)` al posto di `conci` |
+| Trama a griglia fitta sul fianco di una bocca o di una feritoia, solo da vicino e di lato | la spalla di pietra finisce sullo stesso piano del taglio nel muro: due facce sovrapposte | far entrare le spalle 2-3 cm nel vano; guardare ogni apertura anche di sbieco |
 | Chiazze di lichene o dilavamento che sembrano "adesivi rettangolari" | rettangoli piatti `add_curved_band` posati sul muro | usa piccoli rombi/frammenti organici irregolari sparsi e ravvicinati, mai grandi rettangoli |
 | Porte, finestre o feritoie che sembrano "disegnate/appiccicate" sul muro | rettangoli `BU` posati `+0,03 m` sul filo esterno con cornici sporgenti invece che scavati nello spessore | nelle torri spesse i vani non hanno cornici sporgenti: taglia il buco nella parete e costruisci spalle, architrave e soglia **verso l'interno** (0,50–1,00 m, misurati su ritaglio zoomato), arretrando dentro il vano anche inferriate e tamponamenti |
 | Torre con `torri_cesareo.Torre`: facce spostate di un lato intero, terrazzo che sporge fuori dalla facciata | `parete()` e `fondo_lontano()` chiamate già girate sulla faccia; `d` contata dal centro | chiamale col piano di partenza (girano la faccia da sé); in una faccia `d = 0` è il filo del muro e il centro sta a `-H` |
@@ -288,3 +297,5 @@ tesi di Loris Palese: <https://webthesis.biblio.polito.it/15043/>. Un arco o un 
 (scala o corridoio nello spessore del muro): lo dice la pianta; senza pianta, controllarlo con una foto da sinistra e una
 da destra prima di modellarlo sulla faccia. Esempio riuscito: Torre Rinalda (`Modelli/torrerinalda_torre.py`), rifatta da
 capo sul rilievo dopo quattro giri a occhio sulle foto.
+
+- **Muro di tinte diverse che dal vero è uno solo** → colori presi da zone al sole e in ombra → un solo materiale e una sola tinta, campionata da una foto ravvicinata in luce morbida; le differenze le fanno ombre, rientri e grana.

@@ -41,6 +41,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Manca: scelta diretta dell'arma, vibrazione. Le scritte delle missioni ("premi {E}") si adattano al pad dal 14/12/2026 (`Comandi.Testo`); da guardare se ne restano nei dialoghi.
 - [ ] **Touch**: comandi a schermo per il cellulare (rimandato: deciso il 13/12/2026, per ora non si fa)
 - [ ] **Gym**: stanze di prova per le meccaniche, in una mappa piccola separata dal Salento
+  - Su Android non si apriva (segnalato dall'utente il 31/12/2026): il riavvio era quello di Windows. Ora chiede ad Android di riaprire l'app (`Gym.RiavviaAndroid`). Compila; **da provare su un telefono**, andata e ritorno.
   - Chiesta dall'utente il 25/12/2026, che non ha ancora Unity. Piano, misure e foto in [GYM.md](GYM.md).
   - Tutte e tre le tappe (dodici stanze) scritte il 25/12/2026, stanze e codice: compila, **non provate in gioco**. Si apre dalla pausa. Che cosa guardare: [GYM.md](GYM.md#che-cosa-è-stato-provato).
   - [ ] Farsi costruire il gioco dal sito di Unity e provarla sul PC: progetto preparato il 25/12/2026, mai costruito. Passi in [PROVE_CLOUD.md](PROVE_CLOUD.md).
@@ -50,6 +51,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     Lo stesso giorno è stato tolto l'inceppo all'imbocco dei passaggi bassi (sotto i 2,1 m): da provare alle porte e sotto gli archi.
 
 ## 2. Cose da fare
+
+- [ ] **Rotonde e spartitraffico**: nelle strade quasi tutti quelli veri mancano (segnalato dall'utente il 31/12/2026)
+  - Vanno messi dove sono nella realtà: le rotonde con l'isola in mezzo, gli spartitraffico fra le corsie. I sensi di marcia delle rotatorie vengono già da OpenStreetMap, ma questo non basta a vederle in strada.
+- [ ] **Fontane vere**: vanno messe quelle che esistono davvero, col loro aspetto e al loro posto (chiesto dall'utente il 31/12/2026)
+- [ ] **Altezze di terreni e palazzi**: vanno fatte corrette, come nella realtà (chiesto dall'utente il 31/12/2026)
 
 - [ ] **Combattimento**: mira assistita, coperture, nemici che si spostano e reagiscono (il codice di armi e nemici è molto corto: da verificare)
   - Letto il codice il 14/12/2026: i nemici già si spostano di lato, si accovacciano, sparano a raffiche con pause e ricarica, e mirano peggio se ti muovi. Mancavano mira aiutata e coperture.
@@ -170,7 +176,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Finire una missione: il titolo passa, poi si apre il riepilogo; *Continua* fa ripartire tutto (suoni, auto, tempo).
     - [ ] *Segna la prossima*: il segnaposto è sul cerchio giusto e la linea viola ci porta.
     - [ ] Finire una missione in mezzo alla sparatoria o al volante, in corsa: il riepilogo non disturba e al ritorno non succede niente di strano.
-  - 24/12/2026, ruota delle armi e della radio, scelta dall'utente. Fatta dal cloud, **da provare in Unity**: `MissionHUD.Ruota.cs`. L'utente ha detto che le radio cambieranno: le stazioni ora stanno in `Resources/Salento/radio.json` e i quattro loghi (`Tools/stemmi_radio.py`) sono provvisori. Fuori da Unity il codice vero è stato provato tasto per tasto e su schermate a caso, senza sovrapposizioni.
+  - 24/12/2026, ruota delle armi e della radio, scelta dall'utente. Fatta dal cloud, **da provare in Unity**: `MissionHUD.Ruota.cs`. L'utente ha detto che le radio cambieranno: le stazioni ora stanno in `Resources/Salento/radio.json` e i quattro loghi (`Tools/stemmi_radio.py`), provvisori, sono stati rifatti il 31/12/2026 con quattro sagome diverse (**da guardare nella ruota**). Fuori da Unity il codice vero è stato provato tasto per tasto e su schermate a caso, senza sovrapposizioni.
     - [ ] Tocco e tasto tenuto si distinguono bene col pad (oggi 0,18 secondi) e il rallentatore è quello giusto (un quarto).
     - [ ] Scegliere con la levetta destra e lasciare: la visuale non scatta e non parte nessun colpo. Lo stesso col mouse.
     - [ ] La ruota in mezzo alla sparatoria, in curva a tutta velocità, in barca e sul jet (lì solo la radio): il movimento resta fluido e i suoni non danno fastidio.
@@ -238,6 +244,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Stemma sul serbatoio delle moto**: Ducatti 601 (461) e Monstro (521)
   - Scritto il 24/12/2026 in una sessione cloud, **non provato in gioco**. `Stemmi.cs` non dà errori con le librerie di Unity 2021.3, le sole trovate dal cloud; compilare con la 6000.6.3. La posizione è stata guardata in Blender coi due modelli veri.
   - Da guardare: lo stemma sui due lati, dritto e non affondato nella vernice; che le altre moto siano rimaste come prima.
+  - 26/12/2026: stemmi anche per Aprilla (468, 522), Cagivo (581), Moto Guzzo (463, 586), Gilerra (523), Quaddo (il quad 471, sul pannello davanti) e l'auto Chia Riu (428). Montati in Blender sui modelli veri, **non provati in gioco**.
   - Pegiò, Renò, Vulva e Gip hanno lo stemma ma nessun veicolo.
 - [ ] **Insegne nuove a Galatina**: 65 negozi, nove delle quali a bandiera (Dekko, L'Albero di Osiride, La Tana della Volpe...)
   - Messe il 24/12/2026 in una sessione cloud al posto dei pannelli disegnati dallo script, **non provate in gioco**.
@@ -269,7 +276,39 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - Yamamai (Otranto), Fusci Fusci (Lecce) e Ultima Edicola (Torre San Giovanni): il muro lì è basso;
     - la ragnatela di Fasdweb, le corde della racchetta di Tezenys e le stecche de Il Rinascimento: sono fili sottili, da lontano possono tremolare;
     - i 22 negozi che hanno cambiato nome per averne uno solo in tutta la catena (Primigi Bottega → Plimigi, United Colors of Benettone → Benettone, Bojo Panino → Buio Burger...).
-  - Lo stesso giorno riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
+  - Sesto giro, 26/12/2026: altre 24 in 12 paesi (4 a Lecce, 3 a Nardò e Tuglie, 2 a Casarano, Copertino, Corigliano, Soleto e Porto Cesareo, una negli altri). **Non provate in gioco.** Da guardare:
+    - Rooftop (Porto Cesareo), lettere sole col gatto: che si leggano sul colore di quella casa;
+    - le canne di Seno del Canneto (Gallipoli) e il pennacchio di Al Fanfulla (Lecce): sono fili sottili, da lontano possono tremolare.
+  - Settimo giro, 26/12/2026: altre 50 in 24 paesi, col metodo nuovo (insegne che sembrano vere: `Tools/insegne_vere.py`). **Non provate in gioco.** Da guardare:
+    - quelle senza fondo, sul colore di quella casa: Mela (Gallipoli), Prestigiatore (Tuglie), Brrr Cool (Aradeo), Agli Angeli (Otranto), Mi Svago (Lecce), Il Cortile (Nardò);
+    - Svista (Copertino) è di plexiglas e lascia vedere il muro: che la scritta si legga;
+    - Varpan (Castro) e Pasta Eleuca (Leuca): il muro lì è alto 3,9 m, l'insegna può arrivare al tetto;
+    - la frangia del Monsignore (Nardò) e le catenelle di Putea del Piccolo Artigiano (Lecce): sono fili sottili, da lontano possono tremolare;
+  - Ottavo giro, 26/12/2026: rifatte col metodo nuovo **tutte le altre**, 351 disegni (65 a Galatina, 61 a Lecce, 84 nelle marine e nel Capo, 141 nei paesi dell'interno; con le catene circa 440 negozi). Restano com'erano le sei fatte con Nano Banana. **Non provate in gioco**: quello che c'è da guardare scritto sopra per i giri di prima non vale più (i disegni sono cambiati), vale questo:
+    - che siano alte giuste e non finiscano sotto un balcone o contro la tenda;
+    - quelle senza fondo, sul colore di quella casa;
+    - di giorno i neon e i cassonetti accesi: che non sembrino troppo forti accanto alle altre;
+    - i fili sottili (catenelle, corde, frange): da lontano possono tremolare.
+  - Nono giro, 26/12/2026: altre 50 (51 negozi), quasi tutte fra i locali più in vista di Lecce, Tuglie, Corigliano, Nardò, Casarano e Gallipoli (`Tools/insegne_vere_giro9.py`). **Non provate in gioco.** Oltre a quello scritto qui sopra, da guardare:
+    - le due che sporgono dal muro, I Galli e Lord (Lecce): che il pannello stia bene attaccato alla sua staffa;
+    - In Cattedrale (Ugento): col rosone è alta un metro e mezzo, che non tocchi un balcone;
+    - Dei Mille e Uno (Tuglie) e Daun (Casarano): i puntini piccoli da lontano possono tremolare;
+    - Arbor Vitae (Otranto), Porta Terra (Gallipoli) e Tarandini (San Cataldo): non hanno fondo, dipende dal colore della casa.
+  - Decimo giro, 26/12/2026: altre 50 in 23 paesi (10 a Lecce, le altre quasi tutte nei paesi piccoli: `Tools/insegne_vere_giro10.py`). **Non provate in gioco.** Da guardare:
+    - senza fondo, dipende dal colore della casa: Annarosa (Sogliano), Sfizio (Melpignano), Bar Grande (Squinzano), Palmeto (Aradeo), il punto interrogativo di Perché No (Copertino);
+    - le più alte, un metro e mezzo: Il Sacro Boccale (Nardò), Annarosa, La Cucina (Salice), La Caffetteria (Santa Maria), che ha il muro basso: che non tocchino un balcone o la tenda;
+    - Mondo Cartoon e Il Muro: righe e quadretti fini, da lontano possono tremolare.
+  - Undicesimo giro, 26/12/2026: altre 41 nei paesi, nessuna a Lecce (`Tools/insegne_vere_giro11.py`). **Non provate in gioco.** Da guardare:
+    - senza fondo, dipende dal colore della casa: Offline (Cutrofiano), La Graffetta e Moka Moka Moka (Galatone), La Trombettiera (Maglie);
+    - Satellite Pizza (Copertino) e Mare e Carta (Santa Maria): muro di 3,9 m, sono alte apposta un metro e dieci;
+    - Il Compasso (Squinzano), Viti e Chiovi (Salice) e la catena di Cicli e Ricicli (Aradeo): dettagli fini, da lontano possono tremolare.
+    - Le ultime 9 (Il Divano, Aquilone, Podium, Il Riccio, Pinocchio, Cocci Interi, Piuma d'Oca, Sciarmàn, Otto Decimi) sono entrate il 31/12/2026.
+  - Dodicesimo giro, 31/12/2026: Frigole tutta (10) e le prime 24 di San Pancrazio (`Tools/insegne_vere_giro12.py`). **Non provate in gioco.** Da guardare:
+    - a Frigole Da Ronzinu, Uno Caffè, Racor, Fratelli Lupelli e Zio Perdi hanno il muro sotto i 4 m: che non arrivino al tetto;
+    - Klarù (San Pancrazio) e i tappi di Racor non hanno fondo, dipende dal colore della casa;
+    - la piccola scritta sotto il disco di Luna Nera: che si legga dalla strada.
+    - a San Pancrazio Lettere e Caffè, Il Tempio e Lo Slargo hanno il muro basso (3,9-4,6 m): che non arrivino al tetto; La Brace del Corso di notte: che la luce fra le stecche non abbagli.
+  - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
   - Fatti il 24/12/2026 in una sessione cloud, **non provati in gioco**. Ora ogni paese ha il suo.
@@ -493,6 +532,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Stesso punto sbagliato nella secondaria della pensione (`s_corigliano_pensione`): arrivo, figlio e Maresciallo ora stanno in strada davanti al cancello del castello.
   - Controllati così i 381 punti di tutte le missioni (case, muri, modelli e fossati in pianta, senza i dislivelli): dagli altri si raggiunge una strada a piedi. Il validatore ora segnala chi cade in un fossato.
   - Da guardare: le due missioni dall'inizio alla fine.
+- [ ] **Cappella di San Paolo, interno rifatto sulle foto (31/12)**: da provare in gioco. Da guardare: si entra dalla porta blu e si arriva all'altare passando a sinistra dei banchi; la stanza non è troppo buia; niente erba o strada che spunta dal pavimento.
 - [ ] **Case della mappa dentro i monumenti: Cappella di San Paolo a Galatina, Piazza Duomo a Lecce, campanile di Otranto**
   - Corretto il 24/12/2026 in una sessione cloud, **non provato in gioco** (costruito fuori da Unity e guardato, prima e dopo).
   - Cappella di San Paolo: dal 23/12 due case comuni stavano dentro Palazzo Tondi-Vignola e nascondevano l'altare, l'androne e la corte. Ora il luogo ha la pianta del palazzo in `world.json` (`clearArea`) e nessuna importazione può rimettercele.
@@ -643,6 +683,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [x] **Torre del Serpe**: modello suo (`torreserpe_torre`), con la sterrata `st_torre_serpe` da Via Orte; da provare in gioco. Da guardare: la sterrata arriva ai piedi della torre; si gira tutto attorno alla base; dalla finestra si vede il mare; la scogliera accanto non ha buchi
 - [x] **Torre dell'Orte**: modello suo (`torreorte_torre`), accanto alla sterrata `st_torre_serpe`; da provare in gioco. Da guardare: dalla sterrata si arriva sullo spiazzo bianco senza gradini; si gira tutto attorno; il cancello e i muretti si scavalcano; il terreno del modello non sfarfalla con quello del gioco
 - [x] **Torre Sant'Emiliano**: modello suo (`torresantemiliano_torre`), con la sterrata `st_torre_santemiliano` dalla litoranea; da provare in gioco. Da guardare: il sentiero arriva alla sterrata senza gradini; si gira tutto attorno alla base; si entra nella cavità in basso; il ciglio a ponente non ha buchi fra il prato del modello e il terreno
+- [x] **Torre Minervino**: modello suo (`minervino_torre`), con la sterrata `st_torre_minervino` che continua quella di Torre Sant'Emiliano lungo la costa; da provare in gioco. Da guardare: la sterrata arriva in piano fino al ripiano della torre; si entra nella porta rotta; il ripiano si unisce al pendio senza gradini; a levante, oltre la staccionata, la terra scende ripida
+- [x] **Torre Specchia di Guardia**: modello suo (`specchiaguardia_torre`), con la sterrata `st_torre_specchiaguardia` dalla litoranea; da provare in gioco. Da guardare: la sterrata arriva in piano; i muretti del recinto poggiano a terra anche verso il ciglio; a levante la terra scende ripida; dalla torre non si resta incastrati fra i muretti
+- [x] **Torre Santa Cesarea**: modello suo (`santacesarea_torre`), con la sterrata `st_torre_santacesarea` e la pineta attorno; da provare in gioco. Da guardare: la sterrata arriva fino al ripiano della torre; il muro del terrapieno tocca terra su tutto il lato del mare; nessun pino spunta nel prato o nelle stanze; la scarpata a monte non copre la vista
+- [x] **Torre Miggiano**: modello suo (`miggiano_torre`), con la sterrata `st_torre_miggiano` e la punta di costa vera (`punte.json`); da provare in gioco. Da guardare: la cala arriva sotto la torre e la parete non ha buchi; la discesa della sterrata si fa in auto; chi entra nella breccia riesce a uscire; le rocce attorno non galleggiano
 - [x] **Torre del Sasso**: modello suo (`torredelsasso_torre`), con la sterrata `st_torre_sasso` dall'altopiano; da provare in gioco. Da guardare: si sale sul crollo dal lato di ponente fino alla breccia; sul buco della volta non si cade; dalla litoranea, sotto, la torre si vede sul ciglio
 - [x] **Torre Vado**: modello suo (`torrevado_torre`), con la sterrata disegnata nel modello; da provare in gioco. Da guardare: dalla litoranea si scende in auto fino al cancello senza incastrarsi; la sterrata appoggia sul pendio; si gira attorno alla torre e si passa sotto la porticina merlata; dagli scalini si scende verso il mare
 - [x] **Torre Mozza**: modello suo (`torremozza_torre`) e via sua dalla litoranea (`st_torre_mozza`); da provare in gioco. Da guardare: si arriva in auto fino al giardino e si torna sulla litoranea; il prato appoggia a terra senza gradini, soprattutto verso il mare; si gira a piedi attorno alla torre; da lontano il muro non cambia colore

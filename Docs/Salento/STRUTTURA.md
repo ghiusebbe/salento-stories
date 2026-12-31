@@ -165,8 +165,12 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   veicoli_lontani.py    versione leggera di ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
   stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
-  insegne_galatina.py   le insegne dei negozi di Galatina, una funzione l'una (Blender)
-  insegne_paesi.py      quelle dei locali più in vista degli altri paesi (Blender)
+  insegne_vere.py       le insegne dei negozi come le farebbe un artigiano, una funzione l'una (Blender)
+  insegne_vere_giro9.py, _giro10, _giro11, _giro12   le ultime centosettanta, da tutti i paesi: le nuove si aggiungono nell'ultimo
+  insegne_vere_galatina.py, _lecce, _costa, _paesi   le altre, divise per zona
+  insegne_sagome.py     sagome, colori e montaggi già pronti per scriverne una in poche righe
+  insegne_officina.py   i pezzi con cui sono fatte: legni e metalli fotografati, lettere tagliate, cassonetti, led, tende, minuteria
+  insegne_materiali.py  scarica le foto dei materiali da Poly Haven (CC0), elenco in sorgenti/insegne/materiali.json
   insegne_blender.py    i pezzi con cui sono fatte: legno, marmo, pietra, maiolica, neon, cassonetto, lettere e figure (scritte da lettere.py)
   insegne_prove.py      le disegna quattro alla volta, le affianca in un foglio, cerca spigoli storti e misura il muro del negozio
   insegne_installa.py   le mette nel gioco, col loro .meta, e copia quelle delle catene in tutti i loro negozi
