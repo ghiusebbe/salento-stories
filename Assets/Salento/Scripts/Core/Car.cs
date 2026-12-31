@@ -48,6 +48,8 @@ namespace Salento.Core
         [System.NonSerialized] public bool nonRubata;
         /// <summary>Posto nel garage del giocatore, o -1 se non è un'auto di casa (vedi GarageMemoria).</summary>
         [System.NonSerialized] public int postoGarage = -1;
+        /// <summary>Traffico che va per i fatti suoi (lo dice VehicleAI): i pali li sfiora e passa, non li abbatte.</summary>
+        [System.NonSerialized] public bool calma;
         float m_explodeAt = -1f, m_nextCrashDamage;
         Ped m_lastAttacker;
         CarParts m_parts;   // sportelli, vetri, paraurti: solo sui modelli che li hanno
@@ -176,6 +178,7 @@ namespace Salento.Core
             float bottom = s.wheelRadius + 0.15f;
             body.size = new Vector3(size.x * 0.94f, Mathf.Max(0.4f, size.y - bottom + 0.08f), size.z * 0.96f);
             body.center = new Vector3(0, bottom + body.size.y / 2, 0);
+            Spinte.Carrozzeria(body, s.mass, false);   // le persone non la spostano col corpo
 
             for (int i = 0; i < 4; i++)
             {
@@ -296,8 +299,13 @@ namespace Salento.Core
             Damage(amount, attacker);
             if (attacker != null) Ped.MezzoColpito(this, amount, attacker.transform.position);
         }
-        void OnDestroy() => All.Remove(this);
+        void OnDestroy()
+        {
+            All.Remove(this);
+            Spinte.TogliCarrozzeria(m_body);
+        }
 
+        bool m_gas;            // com'era il gas l'ultima volta che l'ha saputo Spinte
         bool m_dorme;          // auto vuota e ferma: ruote spente, il corpo rigido dorme
         BoxCollider m_body;
         Vector3 m_velPrima, m_giroPrima;   // velocità prima del passo di fisica: un pedone investito non la deve azzerare
@@ -342,6 +350,8 @@ namespace Salento.Core
             }
             m_investito = m_urtoSolido = false;
             if (Dorme()) { m_velPrima = m_giroPrima = Vector3.zero; return; }
+            if (!calma && m_scansati.Count > 0) TornanoSolidi();
+            Abbattibili.Urta(this, m_body, Time.fixedDeltaTime);   // pali e arredi che stanno per finire sotto cadono adesso
             m_velPrima = RigidBody.linearVelocity;
             m_giroPrima = RigidBody.angularVelocity;
             float dt = Time.fixedDeltaTime;
@@ -350,6 +360,8 @@ namespace Salento.Core
             float targetSteerInput = dead ? 0f : Mathf.Clamp(steering, -1f, 1f);
             float speed = Speed;
             float absSpeed = Mathf.Abs(speed);
+            bool gas = Mathf.Abs(acc) > 0.05f && !handBrake;
+            if (gas != m_gas) Spinte.Carrozzeria(m_body, RigidBody.mass, m_gas = gas);
 
             // 1) Sterzo progressivo amico della tastiera: agile nei vicoli, fluido e preciso in velocità, ritorno scattante
             float steerSpeed = Mathf.Abs(targetSteerInput) < 0.05f
@@ -713,6 +725,51 @@ namespace Salento.Core
         {
             Physics.IgnoreCollision(m_body, col, si);
             foreach (var w in m_wheels) if (w != null && w.enabled) Physics.IgnoreCollision(w, col, si);
+        }
+
+        // ---- pali e arredi (World/Abbattibili)
+
+        readonly List<Collider> m_scansati = new List<Collider>();
+
+        /// <summary>Il traffico tranquillo non sente questo palo.</summary>
+        public void Scansa(Collider palo)
+        {
+            if (m_scansati.Contains(palo)) return;
+            if (m_scansati.Count > 24) m_scansati.RemoveAll(c => c == null);   // zone lontane, già buttate
+            m_scansati.Add(palo);
+            Ignora(palo, true);
+        }
+
+        /// <summary>Scappa, insegue o ha cambiato autista: i pali scansati tornano solidi, appena non li tocca più.</summary>
+        void TornanoSolidi()
+        {
+            var b = m_body.bounds; b.Expand(0.3f);
+            for (int i = m_scansati.Count - 1; i >= 0; i--)
+            {
+                var c = m_scansati[i];
+                if (c != null && c.enabled)
+                {
+                    if (b.Intersects(c.bounds)) continue;
+                    Ignora(c, false);
+                }
+                m_scansati.RemoveAt(i);
+            }
+        }
+
+        /// <summary>Il pezzo che ha appena abbattuto cade senza farla inciampare.</summary>
+        public void NonToccare(Collider pezzo) => Ignora(pezzo, true);
+
+        /// <summary>Ha buttato giù un palo o un arredo: botto, ammaccature e danno in proporzione a quanto era duro.</summary>
+        public void HaAbbattuto(Vector3 punto, Vector3 verso, float forza, float duro, bool metallo)
+        {
+            SalentoAudio.PlayCrash(punto, Mathf.Clamp01((forza - 1f) / 20f) * (0.4f + duro));
+            if (forza > 3f && Effetti.Vicino(punto)) Effetti.Impatto(punto, -verso, metallo);
+            if (duro <= 0f || IsWrecked || Time.time < m_nextCrashDamage) return;
+            m_nextCrashDamage = Time.time + 0.1f;
+            if (m_parts != null) m_parts.Crash(punto, forza * (0.55f + duro));
+            if (forza <= 6.5f) return;
+            if (duro > 0.2f) LastCrash = Time.time;
+            Damage((forza - 6.5f) * 11f * duro * (ArmorLevel > 0 ? 0.65f : 1f));
         }
 
         /// <summary>Il pedone investito torna a fare ostacolo per quest'auto solo quando non le sta più addosso:

@@ -42,6 +42,44 @@ namespace Salento.World
             if (s_mesh.TryGetValue(paese, out var go)) { if (go != null) Destroy(go); s_mesh.Remove(paese); }
         }
 
+        const float Spento = -9999f;      // quota di una lanterna abbattuta: la corona finisce sottoterra e la mappa di luce la salta
+
+        /// <summary>Il lampione che stava in questo punto è caduto: niente più luce. Quello che torna serve a riaccenderlo.</summary>
+        public static (string paese, int i, Vector3 testa) Spegni(Vector3 piede)
+        {
+            foreach (var kv in s_lampioni)
+                for (int i = 0; i < kv.Value.Count; i++)
+                {
+                    var t = kv.Value[i];
+                    if (Mathf.Abs(t.x - piede.x) > 0.1f || Mathf.Abs(t.z - piede.z) > 0.1f || Mathf.Abs(t.y - piede.y) > 6f) continue;
+                    Sposta(kv.Key, i, new Vector3(t.x, Spento, t.z));
+                    return (kv.Key, i, t);
+                }
+            return default;
+        }
+
+        public static void Riaccendi((string paese, int i, Vector3 testa) luce) => Sposta(luce.paese, luce.i, luce.testa);
+
+        static void Sposta(string paese, int i, Vector3 testa)
+        {
+            if (!s_lampioni.TryGetValue(paese, out var l) || i >= l.Count) return;
+            l[i] = testa;
+            if (s_mesh.TryGetValue(paese, out var go) && go != null)
+            {
+                // solo i quattro punti della sua corona: rifare tutte quelle del paese costa 10 ms
+                var m = go.GetComponentInChildren<MeshFilter>().sharedMesh;
+                if (m.vertexCount >= i * 4 + 4)
+                {
+                    m.GetVertices(s_punti);
+                    for (int k = 0; k < 4; k++) s_punti[i * 4 + k] = testa;
+                    m.SetVertices(s_punti);
+                }
+            }
+            s_daSpegnere.Add(new Vector2(testa.x, testa.z));
+        }
+        static readonly List<Vector3> s_punti = new List<Vector3>();
+        static readonly List<Vector2> s_daSpegnere = new List<Vector2>();     // dove la mappa di luce va ridisegnata
+
         static readonly Dictionary<string, GameObject> s_mesh = new Dictionary<string, GameObject>();
         static readonly Dictionary<string, int> s_fatti = new Dictionary<string, int>();
         static Material s_corona;
@@ -89,24 +127,54 @@ namespace Salento.World
                 m_pixel = new Color32[Mappa * Mappa];
                 m_forza = new float[Mappa * Mappa];
             }
-            System.Array.Clear(m_pixel, 0, m_pixel.Length);
-            for (int k = 0; k < m_forza.Length; k++) m_forza[k] = float.MaxValue;   // qui: distanza al quadrato dal lampione scelto
             m_centro = new Vector2(cam.x, cam.z);
+            m_base = cam.y - 60f;                 // G 0..1 = quota da cam-60 a cam+60 m
+            Dipingi(0, 0, Mappa - 1, Mappa - 1);
             float lato = Mappa * Metro;
             Vector2 o = m_centro - new Vector2(lato, lato) * 0.5f;
-            float base_ = cam.y - 60f;                 // G 0..1 = quota da cam-60 a cam+60 m
+            Shader.SetGlobalTexture("_SalentoLuce", m_mappa);
+            Shader.SetGlobalVector("_SalentoLuceRect", new Vector4(o.x, o.y, 1f / lato, 1f / lato));
+            Shader.SetGlobalVector("_SalentoLuceTerra", new Vector4(m_base, 120f, RaggioLuce, Mappa));
+            s_mappaVecchia = false;
+            s_daSpegnere.Clear();
+        }
+
+        float m_base;
+
+        /// <summary>I lampioni abbattuti o tornati in piedi: si ridisegna solo la macchia di luce attorno a loro.</summary>
+        void Ritocca()
+        {
+            Vector2 o = m_centro - new Vector2(Mappa, Mappa) * (Metro * 0.5f);
+            int rpx = Mathf.CeilToInt(RaggioLuce / Metro) + 1;
+            foreach (var p in s_daSpegnere)
+            {
+                int cx = Mathf.RoundToInt((p.x - o.x) / Metro), cy = Mathf.RoundToInt((p.y - o.y) / Metro);
+                if (cx < -rpx || cy < -rpx || cx >= Mappa + rpx || cy >= Mappa + rpx) continue;
+                Dipingi(Mathf.Max(0, cx - rpx), Mathf.Max(0, cy - rpx), Mathf.Min(Mappa - 1, cx + rpx), Mathf.Min(Mappa - 1, cy + rpx));
+            }
+            s_daSpegnere.Clear();
+        }
+
+        /// <summary>Le celle da (x0, y0) a (x1, y1) della mappa di luce.</summary>
+        void Dipingi(int x0, int y0, int x1, int y1)
+        {
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++) { m_pixel[y * Mappa + x] = default; m_forza[y * Mappa + x] = float.MaxValue; }   // forza = distanza al quadrato dal lampione scelto
+            float base_ = m_base, lato = Mappa * Metro;
+            Vector2 o = m_centro - new Vector2(lato, lato) * 0.5f;
             int rpx = Mathf.CeilToInt(RaggioLuce / Metro);
             foreach (var kv in s_lampioni)
             {
                 for (int i = 0; i < kv.Value.Count; i++)
                 {
                     var t = kv.Value[i];
+                    if (t.y <= Spento) continue;
                     float fx = (t.x - o.x) / Metro - 0.5f, fy = (t.z - o.y) / Metro - 0.5f;   // in celle, dal centro della cella 0
                     int cx = Mathf.RoundToInt(fx), cy = Mathf.RoundToInt(fy);
-                    if (cx < -rpx || cy < -rpx || cx >= Mappa + rpx || cy >= Mappa + rpx) continue;
+                    if (cx < x0 - rpx || cy < y0 - rpx || cx > x1 + rpx || cy > y1 + rpx) continue;
                     byte g = (byte)Mathf.Clamp(Mathf.RoundToInt((t.y - base_) / 120f * 255f), 0, 255);
-                    for (int y = Mathf.Max(0, cy - rpx); y <= Mathf.Min(Mappa - 1, cy + rpx); y++)
-                        for (int x = Mathf.Max(0, cx - rpx); x <= Mathf.Min(Mappa - 1, cx + rpx); x++)
+                    for (int y = Mathf.Max(y0, cy - rpx); y <= Mathf.Min(y1, cy + rpx); y++)
+                        for (int x = Mathf.Max(x0, cx - rpx); x <= Mathf.Min(x1, cx + rpx); x++)
                         {
                             float dx = fx - x, dy = fy - y, d2 = dx * dx + dy * dy;
                             int k = y * Mappa + x;
@@ -120,10 +188,6 @@ namespace Salento.World
             }
             m_mappa.SetPixels32(m_pixel);
             m_mappa.Apply(false);
-            Shader.SetGlobalTexture("_SalentoLuce", m_mappa);
-            Shader.SetGlobalVector("_SalentoLuceRect", new Vector4(o.x, o.y, 1f / lato, 1f / lato));
-            Shader.SetGlobalVector("_SalentoLuceTerra", new Vector4(base_, 120f, RaggioLuce, Mappa));
-            s_mappaVecchia = false;
         }
 
         static void Parte(GameObject root, string nome, List<Vector3> v, List<Vector2> uv, List<int> tri, Material mat, float margine)
@@ -187,6 +251,7 @@ namespace Salento.World
             Shader.SetGlobalColor("_SalentoLuceColore", Colore);
             if (cam != null && (s_mappaVecchia || (new Vector2(cam.transform.position.x, cam.transform.position.z) - m_centro).sqrMagnitude > 100f * 100f))
                 DisegnaMappa(cam.transform.position);
+            else if (s_daSpegnere.Count > 0 && buio > 0f && m_mappa != null) Ritocca();      // di giorno la luce non si vede: si aspetta il buio
             // un paese per fotogramma, e solo a paese finito: mentre si costruisce i lampioni arrivano a pezzi, e rifare
             // corone e mappa di luce a ogni pezzo costava 10 ms a fotogramma (Lecce, 15/12/2026)
             var mondo = SalentoWorld.Instance;

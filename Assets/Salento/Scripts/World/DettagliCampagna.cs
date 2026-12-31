@@ -30,19 +30,20 @@ namespace Salento.World
         bool m_cambiato;
 
         // tronchi di tutta la mappa per cella (piede, raggio, altezza, paese che li ha messi); collider solo nelle celle vive
-        static readonly Dictionary<Vector2Int, List<(Vector3 piede, float r, float h, int owner)>> s_tronchi = new Dictionary<Vector2Int, List<(Vector3, float, float, int)>>();
+        static readonly Dictionary<Vector2Int, List<(Vector3 piede, float r, float h, int owner, Abbattibili.Cosa cosa)>> s_tronchi = new Dictionary<Vector2Int, List<(Vector3, float, float, int, Abbattibili.Cosa)>>();
         static DettagliCampagna s_inst;
         readonly Dictionary<Vector2Int, GameObject> m_solidi = new Dictionary<Vector2Int, GameObject>();
 
         static Vector2Int CellaDi(Vector3 p) => new Vector2Int(Mathf.FloorToInt(p.x / Cella), Mathf.FloorToInt(p.z / Cella));
 
         /// <summary>Un tronco solido: capsula verticale dal piede (alla quota vera).</summary>
-        public static void AddTronco(Vector3 piede, float raggio, float altezza)
+        /// <param name="cosa">se c'è, è un palo che un'auto può buttare giù (Abbattibili)</param>
+        public static void AddTronco(Vector3 piede, float raggio, float altezza, Abbattibili.Cosa cosa = null)
         {
             if (!Application.isPlaying) return;
             var k = CellaDi(piede);
-            if (!s_tronchi.TryGetValue(k, out var l)) s_tronchi[k] = l = new List<(Vector3, float, float, int)>();
-            l.Add((piede, raggio, altezza, PropInstancer.Owner));
+            if (!s_tronchi.TryGetValue(k, out var l)) s_tronchi[k] = l = new List<(Vector3, float, float, int, Abbattibili.Cosa)>();
+            l.Add((piede, raggio, altezza, PropInstancer.Owner, cosa));
             if (s_inst != null) s_inst.Butta(k);   // cella già viva (paese caricato dopo): si rifà
         }
 
@@ -70,7 +71,14 @@ namespace Salento.World
 
         void Solidi(Vector2Int k, List<(Tipo tipo, Matrix4x4 m)> cose)
         {
-            GameObject go = null;
+            GameObject go = null, pali = null;
+            GameObject Pali()       // su un livello loro: telecamera e traffico non ci badano
+            {
+                if (pali != null) return pali;
+                pali = new GameObject("Pali") { layer = Abbattibili.Livello };
+                pali.transform.SetParent(Oggetto().transform, false);
+                return pali;
+            }
             GameObject Oggetto()
             {
                 if (go != null) return go;
@@ -82,7 +90,9 @@ namespace Salento.World
             if (s_tronchi.TryGetValue(k, out var tronchi))
                 foreach (var t in tronchi)
                 {
-                    var c = Oggetto().AddComponent<CapsuleCollider>();
+                    if (t.cosa != null && t.cosa.giu) continue;      // è per terra
+                    var c = (t.cosa != null ? Pali() : Oggetto()).AddComponent<CapsuleCollider>();
+                    if (t.cosa != null) t.cosa.urto = c;
                     c.radius = t.r; c.height = t.h;
                     c.center = t.piede + Vector3.up * (t.h * 0.5f - t.r);   // la punta tonda di sotto è interrata
                 }

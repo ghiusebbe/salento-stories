@@ -15,7 +15,7 @@ half Dentro(float d, float bordo, float sfuma) { return saturate((d - bordo) / s
 half3 Disegno(half3 colore, float3 p, float3 n)
 {
     float3 m = normalize(n);
-    half fianco = step(0.6, abs(m.x));
+    half fianco = step(0.6, abs(m.x)) * step(0.3, abs(p.x));      // in mezzo all'auto una piega ripida è una cresta del cofano, non un fianco
     float lungo = _DisegnoPosto.x + _DisegnoPosto.y * p.z;
 
     // fogli a uno strato solo: il secondo vale zero e i due fianchi sono uguali

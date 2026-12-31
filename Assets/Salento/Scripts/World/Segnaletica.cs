@@ -54,7 +54,7 @@ namespace Salento.World
             public List<float> linee = new List<float>();
         }
         struct Linea { public Vector3 p, verso; public float mezza; public bool stop; }
-        struct Palo { public Vector3 q; public float cima; public bool trovato, inStrada, esatto, muro; }
+        struct Palo { public Vector3 q; public float cima, mezzo, gradi; public bool trovato, inStrada, esatto, muro, solido; }
 
         const float Vernice = 0.062f;       // come la mezzeria, appena sopra l'asfalto
         const float VerniceFuori = 0.046f;  // le strade fra i paesi hanno l'asfalto un po' più basso
@@ -191,6 +191,7 @@ namespace Salento.World
                     if (!pali.TryGetValue(chiave, out var palo))
                     {
                         palo.esatto = larga <= 0f;
+                        palo.gradi = tipo.p[i + 2];
                         palo.q = p;
                         palo.trovato = palo.esatto && (libero == null || libero(p, 0.1f, -1000f));
                         // sul marciapiede a destra; dove non c'è posto un po' più avanti o indietro, o rasente al muro
@@ -209,9 +210,10 @@ namespace Salento.World
                             palo.muro = palo.trovato = !libero(palo.q, 0f, -1000f);
                         }
                         if (palo.trovato && !palo.muro && arredi != null) arredi.Add(new Vector2(palo.q.x, palo.q.z));
-                        if (palo.trovato && !palo.muro && !palo.inStrada && (libero == null || !palo.esatto)) DettagliCampagna.AddTronco(Rilievo.Su(palo.q), 0.05f, 2f);
+                        palo.solido = !palo.inStrada && (libero == null || !palo.esatto);      // chi è sul filo della via non fa inciampare nessuno, ma cade lo stesso
                     }
                     if (!palo.trovato) { senzaPosto++; pali[chiave] = palo; continue; }
+                    var suo = palo.muro ? props : props.Arredi;      // quelli su un palo vengono giù con lui
                     if (gate)
                     {
                         // inizio e fine del centro abitato: 2 x 0,5 m su due pali
@@ -220,15 +222,16 @@ namespace Salento.World
                         var img = Resources.Load<Texture2D>("Salento/Cartelli/" + nome);
                         if (img == null) continue;
                         MeshBatcher.Ancora(Rilievo.Quota(palo.q.x, palo.q.z));
-                        var zinco = props.Get(mats.Zincato);
+                        var zinco = suo.Get(mats.Zincato);
                         for (int s = -1; s <= 1; s += 2) zinco.AddCylinder(palo.q + destra * (0.7f * s) + verso * 0.05f, 0.03f, alto + 0.25f, 5);
-                        Lastra(props.Get(mats.Get("cartello_" + nome, Color.white, 0.1f, img)), zinco, palo.q + Vector3.up * alto, verso, destra, 2f, 0.5f, 1f, 1f, 4, new Rect(0, 0, 1, 1));
+                        Lastra(suo.Get(mats.Get("cartello_" + nome, Color.white, 0.1f, img)), zinco, palo.q + Vector3.up * alto, verso, destra, 2f, 0.5f, 1f, 1f, 4, new Rect(0, 0, 1, 1));
                         MeshBatcher.FineAncora();
+                        var cosa = palo.muro ? null : Abbattibili.Add(Abbattibili.Tipo.CartelloPaese, palo.q, 0.05f, alto + 0.3f, 1.1f, 0.2f, palo.gradi, solido: palo.solido);
+                        if (cosa != null) cosa.lato = destra * 0.7f;       // i suoi due pali
                         pali[chiave] = palo;
                         continue;
                     }
                     if (!palo.muro) palo.cima = Mathf.Max(palo.cima, alto + altoSegno * 0.5f);
-                    pali[chiave] = palo;
                     Vector3 c = palo.q - verso * 0.045f + Vector3.up * alto;   // davanti al palo: dietro ce ne può stare un altro per chi viene di là
                     // un pannello lungo che finirebbe nel muro si sposta verso la strada
                     if (palo.muro)
@@ -237,27 +240,42 @@ namespace Salento.World
                         c -= destra * (largo * 0.5f + 0.12f);
                     }
                     else if (largo > 0.7f && libero != null && !libero(palo.q + destra * (largo * 0.5f), 0f, -1000f)) c -= destra * (largo * 0.5f - 0.12f);
+                    palo.mezzo = Mathf.Max(palo.mezzo, largo * 0.5f + Mathf.Abs(Vector3.Dot(c - palo.q, destra)));
+                    pali[chiave] = palo;
                     if (scritta)
                     {
                         MeshBatcher.Ancora(Rilievo.Quota(palo.q.x, palo.q.z));   // rigido: su un pendio non si storce
-                        Scritta(props.Get(mats.Scritte), c, verso, destra, s_elenco.stili.IndexOf(parti[0]), cap * Casella, parti[2]);
-                        var retro = props.Get(mats.Zincato);
+                        Scritta(suo.Get(mats.Scritte), c, verso, destra, s_elenco.stili.IndexOf(parti[0]), cap * Casella, parti[2]);
+                        var retro = suo.Get(mats.Zincato);
                         Vector3 b = c + verso * 0.012f, su = Vector3.up * (altoSegno * 0.5f), l = destra * (largo * 0.5f);
                         retro.AddQuad(b + l - su, b + l + su, b - l + su, b - l - su);
                         MeshBatcher.FineAncora();
                     }
-                    else Lastra(props.Get(mats.Segnali), props.Get(mats.Zincato), c, verso, destra, segno.m, segno.m, segno.l, segno.h, segno.f, Casa(segno));
+                    else Lastra(suo.Get(mats.Segnali), suo.Get(mats.Zincato), c, verso, destra, segno.m, segno.m, segno.l, segno.h, segno.f, Casa(segno));
                 }
             }
-            var mb = props.Get(mats.Zincato);
-            var tubi = new Dictionary<(int, int), (Vector3 q, float cima)>();      // segnali schiena a schiena: un tubo solo
+            var mb = props.Arredi.Get(mats.Zincato);
+            var tubi = new Dictionary<(int, int), Palo>();      // segnali schiena a schiena: un tubo solo
+            var storti = new HashSet<(int, int)>();             // con cartelli girati uno di qua e uno di là
             foreach (var palo in pali.Values)
             {
                 if (!palo.trovato || palo.cima <= 0f) continue;
                 var dove = (Mathf.RoundToInt(palo.q.x * 10f), Mathf.RoundToInt(palo.q.z * 10f));
-                tubi[dove] = (palo.q, tubi.TryGetValue(dove, out var t) ? Mathf.Max(t.cima, palo.cima) : palo.cima);
+                var tubo = palo;
+                if (tubi.TryGetValue(dove, out var t))
+                {
+                    tubo.cima = Mathf.Max(t.cima, palo.cima); tubo.mezzo = Mathf.Max(t.mezzo, palo.mezzo); tubo.solido |= t.solido;
+                    if (Mathf.Abs(Mathf.Sin((t.gradi - palo.gradi) * Mathf.Deg2Rad)) > 0.1f) storti.Add(dove);
+                }
+                tubi[dove] = tubo;
             }
-            foreach (var (q, cima) in tubi.Values) mb.AddCylinder(q, 0.03f, cima, 5);
+            foreach (var kv in tubi)
+            {
+                var t = kv.Value;
+                float mezzo = Mathf.Max(0.1f, t.mezzo + 0.05f);
+                mb.AddCylinder(t.q, 0.03f, t.cima, 5);
+                Abbattibili.Add(Abbattibili.Tipo.Segnale, t.q, 0.05f, t.cima, mezzo, storti.Contains(kv.Key) ? mezzo : 0.12f, t.gradi, solido: t.solido);
+            }
             Debug.Log($"[Salento] Segnaletica di {(paese == "" ? "le strade fra i paesi" : paese)}: {fatti} cartelli su {pali.Count} pali, {senzaPosto} senza posto");
         }
 
@@ -330,6 +348,8 @@ namespace Salento.World
         /// <summary>Paletto bianco di margine, con la fascia nera e il catarifrangente: rosso per chi ce l'ha a destra, bianco dall'altra parte.</summary>
         static void Delineatore(MeshBatcher props, SalentoMaterials mats, Vector3 p, Vector3 verso, Vector3 destra)
         {
+            Abbattibili.Add(Abbattibili.Tipo.Delineatore, p, 0.06f, 1f, 0.12f, 0.12f);
+            props = props.Arredi;
             props.Get(mats.Faro).AddBox(p, new Vector3(0.12f, 1f, 0.05f), Mathf.Atan2(verso.x, verso.z) * Mathf.Rad2Deg);
             for (int s = -1; s <= 1; s += 2)
             {
@@ -342,6 +362,8 @@ namespace Salento.World
 
         static void Cono(MeshBatcher props, SalentoMaterials mats, Vector3 p)
         {
+            Abbattibili.Add(Abbattibili.Tipo.Cono, p, 0.15f, 0.55f, 0.24f, 0.24f);
+            props = props.Arredi;
             var arancio = props.Get(mats.Arancione);
             arancio.AddBox(p, new Vector3(0.36f, 0.03f, 0.36f), 0f);
             arancio.AddCylinder(p + Vector3.up * 0.03f, 0.13f, 0.5f, 8, 0.025f);

@@ -140,6 +140,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Sull'altopiano, una stradina sterrata si stacca dalla litoranea e in poche centinaia di metri arriva alla **Torre Specchia di Guardia**: un basamento tondo di pietre senza più il piano di sopra, con un pino piegato dal vento cresciuto in cima e i vecchi muretti a secco attorno, sul ciglio sopra il mare.
 - Sopra Santa Cesarea Terme, in mezzo ai pini e in fondo a una stradina sterrata, c'è la **Torre Santa Cesarea**: tonda, restaurata, con la porta a sette metri da terra e la scaletta scoperta in cima. Attorno ci sono un prato con la ringhiera affacciato sul mare e due piccole stanze di pietra.
 - A **Porto Miggiano**, a strapiombo su una cala di roccia, c'è la **Torre Miggiano**: tonda e grossa, con le bocche dei cannoni verso il mare e sventrata verso terra, così dalla breccia si vede la stanza coi muri di blocchi, la scala e la terrazza. Ci si arriva con una sterrata.
+- Appena fuori **Castro**, sulla litoranea verso Marina di Marittima, c'è la **Torre Diso** com'era negli anni '70-'90: un rudere quadrato, ancora alto verso il mare con l'intonaco a brandelli e i buchi nel muro, chiuso da un muro a secco verso la strada, coi fichi d'India sul crollo.
 - Sul ciglio della Serra, sopra la litoranea fra Castro e Tricase Porto, una sterrata e un sentiero arrivano alla **Torre del Sasso**: quadrata, mezza crollata, con la finestrella ad arco da cui si vede il cielo. Sul mucchio di pietre si sale a piedi.
 - Sotto la litoranea ionica, a ponente di Leuca, una sterrata a tornante scende fino a **Torre Vado**: tonda, intonacata, con le finestre ad arco e i merli, dentro un cortile col muro merlato e i fichi d'India.
 - Nella marina di Ugento una via si stacca dalla litoranea e passa accanto a **Torre Mozza**: tonda, consumata dal mare, con la cima rotta e l'edera addosso, in mezzo a un giardinetto col vialetto rosso.
@@ -327,6 +328,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Si possono rubare le auto, anche con qualcuno dentro.
 - Fisica di guida rifatta, esplosioni con palla di fuoco e scintille, fumo dal motore danneggiato sempre più scuro, auto in fiamme e relitti che fumano (particellari in `Core/Effetti.cs`).
+- Pali e arredi delle strade fermano l'auto se vai piano e cadono se la botta è forte: lampioni, semafori, cartelli, paletti di margine, coni, cestini, dissuasori, vasi, fioriere, panchine, fontanelle, alberelli e pali della luce di legno (coi loro fili). Più il palo è duro, più l'auto rallenta e si ammacca. Il lampione abbattuto si spegne. Tornano in piedi quando sei lontano.
+- Le persone non spostano le auto col corpo: ci si appoggiano e basta.
 - Le gomme fumano quando si derapa col freno a mano o si inchioda; fuori strada, sulle sterrate e sulla sabbia le ruote alzano la polvere. Su piazze e parcheggi no, e nemmeno sotto il temporale: è bagnato.
 - Gli sportelli (auto, furgoni, camion, Ape) si aprono quando sali e scendi, i vetri si rompono con colpi e botte, paraurti e fari si rovinano.
 - Quando si accendono le luci, i fari a scomparsa della Ferruri Testadura e della Lancetta Stratosfera si alzano.
