@@ -1276,6 +1276,9 @@ def main():
             if a > 2:
                 d.ellipse((x - a, y - a, x + a, y + a), fill=C["Provinciale"])
                 d.ellipse((x - b, y - b, x + b, y + b), fill=C["ProvincialeOrlo"])
+                b -= max(1, 0.8 * k)                          # l'isola è verde, col suo orlo come le strade
+                if b > 1:
+                    d.ellipse((x - b, y - b, x + b, y + b), fill=C["Parco"])
 
         return img
 
