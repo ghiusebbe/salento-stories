@@ -33,11 +33,7 @@ Shader "Salento/Palazzo"
         float _Accese;
         float4 _Celle;
 
-        sampler2D _SalentoLuce;       // mappa di luce dei lampioni (vista dall'alto)
-        float4 _SalentoLuceRect;      // xy = angolo in basso (x, z), zw = 1 / lato in metri
-        float4 _SalentoLuceTerra;     // x = quota base, y = escursione (G 0..1 -> quota), z = raggio della luce, w = celle per lato
-        float4 _SalentoLuceColore;    // colore e forza della luce al sodio
-        float _SalentoLampade;        // 0 giorno .. 1 notte
+        #include "Lampioni.cginc"
 
         struct Input { float2 uv_MainTex; float3 worldPos; float3 worldNormal; INTERNAL_DATA };
 
@@ -50,22 +46,10 @@ Shader "Salento/Palazzo"
             o.Normal = UnpackScaleNormal(tex2D(_BumpMap, IN.uv_MainTex), _BumpScale);
             #endif
 
-            float luce = 0;
+            float luce = SalentoLampione(IN.worldPos, WorldNormalVector(IN, o.Normal));
             float3 finestra = 0;
             if (_SalentoLampade > 0.001)
             {
-                float2 uv = (IN.worldPos.xz - _SalentoLuceRect.xy) * _SalentoLuceRect.zw;
-                float4 L = tex2D(_SalentoLuce, uv);
-                float dentro = step(0, uv.x) * step(uv.x, 1) * step(0, uv.y) * step(uv.y, 1);
-                float raggio = _SalentoLuceTerra.z;
-                float2 cella = (floor(uv * _SalentoLuceTerra.w) + 0.5) / _SalentoLuceTerra.w;
-                float2 xz = _SalentoLuceRect.xy + cella / _SalentoLuceRect.zw + (L.ba * 2 - 1) * raggio;
-                float3 lanterna = float3(xz.x, _SalentoLuceTerra.x + L.g * _SalentoLuceTerra.y, xz.y);
-                float3 d = lanterna - IN.worldPos;
-                float dist = length(d) + 1e-3;
-                float att = saturate(1 - dist / raggio); att *= att;
-                float3 n = WorldNormalVector(IN, o.Normal);
-                float ndl = saturate((dot(n, d / dist) + 0.3) / 1.3);   // un filo di luce anche di sbieco
                 // finestre: chi accende prima, chi dopo, chi non c'e'; una su otto ha la luce fredda (il televisore)
                 float2 stanza = floor(IN.uv_MainTex * _Celle.xy);
                 float3 a = frac(float3(stanza.x, stanza.y, stanza.x) * float3(0.1031, 0.1030, 0.0973));
@@ -74,8 +58,6 @@ Shader "Salento/Palazzo"
                 float accesa = step(a.x, _Accese) * saturate((_SalentoLampade - 0.6 * a.y) * 5);
                 float3 colore = a.z > 0.88 ? float3(0.62, 0.72, 0.84) : float3(1.0, 0.74, 0.40) * (0.75 + 0.5 * a.y);
                 finestra = tex2D(_Luci, IN.uv_MainTex).r * accesa * colore * (0.45 + c.rgb);
-
-                luce = L.r * att * ndl * dentro * _SalentoLampade * 2.2;
             }
             o.Emission = o.Albedo * _SalentoLuceColore.rgb * luce + _EmissionColor.rgb + finestra;
         }

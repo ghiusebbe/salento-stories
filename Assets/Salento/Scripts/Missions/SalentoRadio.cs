@@ -260,7 +260,7 @@ namespace Salento.Missions
             if (save == null || !save.IsCompleted("c1_01_lu_ritornu"))
                 m_newsPool.Add("Radio Grecìa: A Galatina duemila euro a negozio per le luminarie della festa. Chi non paga resta al buio. Chi c'è dietro 'Li Fiacchi'?");
             else
-                m_newsPool.Add("Radio Grecìa: Rissa nella notte alla cava di Cutrofiano. Nessuna denuncia: chi ha perso qualcosa non lo dice.");
+                m_newsPool.Add("Radio Grecìa: Rissa nella notte al parcheggio del cementificio di Galatina. Nessuna denuncia: chi ha perso qualcosa non lo dice.");
             if (save != null && save.IsCompleted("c1_03_gli_ulivi"))
                 m_newsPool.Add("Radio Grecìa: Incendio negli uliveti di Galatina. Tra la cenere spunta il cartello di un misterioso «Parco Agrivoltaico San Paolo».");
             if (save != null && save.IsCompleted("c2_04_materiale_inerte"))

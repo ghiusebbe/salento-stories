@@ -40,6 +40,18 @@ namespace Salento.World
                 crolli = stato < 0.5 ? 0.02f : stato < 0.85 ? 0.12f : 0.35f;
                 giunto = "abc"[rng.Next(3)];
             }
+
+            Stile(int tinta, float alto, float crolli, char giunto)
+            {
+                this.tinta = tinta; this.alto = alto; this.crolli = crolli; this.giunto = giunto;
+            }
+
+            /// <summary>Con che giunto comincia il prossimo modulo.</summary>
+            public char Giunto => giunto;
+
+            /// <summary>Lo stesso muretto (tinta, altezza, stato) che riparte da quel giunto: per costruirne un pezzo da solo,
+            /// in un altro momento, e farlo combaciare con quelli accanto (MurettiStrade).</summary>
+            public Stile Da(char giunto) => new Stile(tinta, alto, crolli, giunto);
         }
 
         /// <summary>Un pezzo dritto di muretto da a a b (in piano: la quota la mette il rilievo). Più pezzi dello stesso

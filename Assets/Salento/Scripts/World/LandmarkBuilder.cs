@@ -17,6 +17,8 @@ namespace Salento.World
         static readonly System.Collections.Generic.Dictionary<Material, Material> s_opachi =
             new System.Collections.Generic.Dictionary<Material, Material>();
 
+        static Shader s_monumento;
+
         static Material[] Opachi(Material[] mats)
         {
             for (int i = 0; i < mats.Length; i++)
@@ -33,6 +35,19 @@ namespace Salento.World
                             : 0.08f;
                     c.SetFloat("_Glossiness", g);
                     SalentoMaterials.RendiRuvido(c);
+                    // quelli rimasti con lo Standard, se opachi: stessa luce, più quella dei lampioni di notte (Salento/Monumento).
+                    // Lo Standard non la conosce, e chiese e piazze restavano buie in mezzo alle case illuminate
+                    if (c.shader != null && c.shader.name == "Standard" && c.HasProperty("_Mode") && c.GetFloat("_Mode") == 0f
+                        && !c.IsKeywordEnabled("_METALLICGLOSSMAP") && !c.IsKeywordEnabled("_PARALLAXMAP") && !c.IsKeywordEnabled("_DETAIL_MULX2"))
+                    {
+                        if (s_monumento == null) s_monumento = Resources.Load<Shader>("Salento/Monumento");
+                        if (s_monumento != null)
+                        {
+                            int coda = c.renderQueue;
+                            c.shader = s_monumento;
+                            c.renderQueue = coda;
+                        }
+                    }
                     s_opachi[m] = c;
                 }
                 mats[i] = c;
