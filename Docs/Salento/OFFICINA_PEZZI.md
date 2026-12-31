@@ -60,7 +60,7 @@ Un pezzo nuovo vuole la sua funzione in `CATALOGO` e la sua regola in `Auto.scel
 
 In *corsivo* quelli esagerati.
 
-### Altri pezzi, un tema per tipo di auto (proposta, da approvare)
+### Altri pezzi, un tema per tipo di auto
 
 Con questi hanno qualcosa anche le 20 auto a cui il sarto oggi non dà niente (i 4 mezzi di servizio restano di serie).
 
@@ -71,6 +71,11 @@ Con questi hanno qualcosa anche le 20 auto a cui il sarto oggi non dà niente (i
 | Familiari e monovolume | 404, 479, 424, 412, 429, 425 | barre e baule da tetto, tavola da surf o bici, deflettori ai finestrini, *altoparlanti sul tetto* |
 | Eleganti | 421, 426, 445, 580, 405 | cromature, tendine al lunotto, doppio scarico cromato, *ribassata larga alla giapponese* |
 | Per quasi tutte | tutte | scarico, paraspruzzi, fendinebbia, lamelle sul lunotto, *tubi alti da matti* |
+
+**Fatte le forme del tema d'epoca** (non ancora in gioco): `portapacchi`, `valigia` e `fari_tondi`, scelti da `Auto.accessori`. Il tema viene dalla targa nera.
+Il portapacchi sta sul baule se è lungo e quasi in piano, se no sul tetto (niente sulle spider senza baule adatto e sulle supercar). I fari vogliono un
+paraurti sporgente almeno 5 cm: su un muso liscio restano per aria. La valigia vuole il portapacchi. In officina portapacchi sul baule e pezzo della coda
+vanno venduti uno al posto dell'altro. Gli altri temi sono proposte da approvare.
 
 ## Verniciature
 
