@@ -33,6 +33,7 @@ namespace Salento.Missions
             var lib = OsmTownBuilder.Lib(mats);
             string[] voci = poi.serrande.Split(';');
             g.m_porte = new Porta[voci.Length];
+            var serrande = new Vector3[voci.Length];
             for (int i = 0; i < voci.Length; i++)
             {
                 string[] n = voci[i].Split(',');
@@ -64,7 +65,9 @@ namespace Salento.Missions
                     t.localPosition = new Vector3(-b.center.x * porta.larga / b.size.x, -porta.alta - b.min.y * porta.alta / b.size.y, -b.center.z);
                 }
                 g.m_porte[i] = porta;
+                serrande[i] = new Vector3(porta.x, 0f, porta.z);
             }
+            go.AddComponent<GarageMemoria>().Posti(serrande);
         }
 
         void Update()

@@ -46,6 +46,8 @@ namespace Salento.Core
         [System.NonSerialized] public bool chiusaAChiave;
         /// <summary>Noleggiata, prestata o data da una missione: Don Mimmo non la compra (AutoSuCommissione).</summary>
         [System.NonSerialized] public bool nonRubata;
+        /// <summary>Posto nel garage del giocatore, o -1 se non è un'auto di casa (vedi GarageMemoria).</summary>
+        [System.NonSerialized] public int postoGarage = -1;
         float m_explodeAt = -1f, m_nextCrashDamage;
         Ped m_lastAttacker;
         CarParts m_parts;   // sportelli, vetri, paraurti: solo sui modelli che li hanno
@@ -760,7 +762,6 @@ namespace Salento.Core
                 side.stiffness = HandlingLevel > 0 ? m_baseSideStiff * 1.22f : m_baseSideStiff;
                 w.sidewaysFriction = side;
             }
-            VehicleCustomizer.ApplyTuningVisuals(m_visual, TurboLevel, HandlingLevel, ArmorLevel);
         }
 
         /// <summary>Attiva o disattiva un singolo modulo della carrozzeria (es. Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria).</summary>

@@ -40,6 +40,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 **Cutrofiano**
 - ✅ Chiesa Madre della Neve · Fornace delle ceramiche (inventata)
 **Galatina**
+- ✅ Il garage del giocatore accanto alla stazione (inventato)
 - ✅ Santa Caterina · Chiesa Madre · Cappella di San Paolo · Piazza San Pietro · Chiesa del Carmine · Chiesa di San Biagio · Chiesa dei Battenti · Santa Maria della Grazia · Chiesa dell'Addolorata · Torre dell'Orologio · la Pupa · Monumento ai Caduti · Villetta (Piazza Cesari) · Stazione · Aeroporto militare · Bar Sport · Pasticceria · Casa di nonna Tetta
 - ❌ Chiese: Madonna della Luce, San Rocco, Anime · Teatro Tartaro
 
@@ -158,7 +159,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
 | Galatina — Cappella di San Paolo (interno da foto) | `galatina_cappella` | `prova-cellulare` | 30/12/2026 |
-| Galatina — Garage del giocatore vicino alla stazione (3 posti, serrande) | `galatina_garage` | `claude/epic-ride-6s9j2s` | 31/12/2026 |
 
 ## Fatti
 

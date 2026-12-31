@@ -37,21 +37,6 @@ namespace Salento.Core
             }
         }
 
-        /// <summary>
-        /// Sincronizza i moduli estetici tuning con i livelli di elaborazione dell'Officina Don Mimmo.
-        /// </summary>
-        public static void ApplyTuningVisuals(Transform visual, int turboLevel, int handlingLevel, int armorLevel)
-        {
-            if (visual == null) return;
-            bool showScoop = turboLevel >= 1;
-            bool showSkirts = handlingLevel >= 1 || turboLevel >= 2;
-            bool showGtWing = turboLevel >= 2 || handlingLevel >= 1;
-
-            SetModule(visual, OptScoop, showScoop);
-            SetModule(visual, OptSkirts, showSkirts);
-            SetModule(visual, OptSpoiler, showGtWing);
-        }
-
         /// <summary>Attiva o disattiva un singolo modulo nominato. Gestisce automaticamente l'esclusività fra alettone GT e lip di serie.</summary>
         public static bool SetModule(Transform visual, string moduleName, bool enabled)
         {

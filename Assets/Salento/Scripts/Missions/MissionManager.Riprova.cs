@@ -50,6 +50,8 @@ namespace Salento.Missions
             public Quaternion mezzoR;
             public int modello, motore, rinforzo, assetto;
             public Color tinta, cerchi;
+            public int posto;
+            public List<string> moduli;
         }
 
         Inizio m_inizio;
@@ -92,6 +94,7 @@ namespace Salento.Missions
                 i.nonRubata = car.nonRubata;
                 i.motore = car.TurboLevel; i.rinforzo = car.ArmorLevel; i.assetto = car.HandlingLevel;
                 i.tinta = car.CurrentPaint; i.cerchi = car.CurrentWheelPaint;
+                i.posto = car.postoGarage; i.moduli = GarageMemoria.LeggiModuli(car);
             }
             m_inizio = i;
         }
@@ -210,10 +213,11 @@ namespace Salento.Missions
             if (i.motore > 0 || i.rinforzo > 0 || i.assetto > 0)
             {
                 car.ApplyTuning(i.motore, i.rinforzo, i.assetto);
-                Save.ApplySavedCarModules(car);
             }
             car.Paint(i.tinta);
             car.PaintWheels(i.cerchi);
+            GarageMemoria.MontaModuli(car, i.moduli);
+            car.postoGarage = i.posto;
             ParkedVehicles.Abbandonata(car);      // se la si lascia lontano non resta nel mondo per sempre
             i.mezzo = car;
         }

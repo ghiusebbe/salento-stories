@@ -67,6 +67,7 @@ namespace Salento.Missions
         };
 
         // l'alettone GT prima del lip di serie: SetModule li rende esclusivi, e nel ripristino conta l'ordine
+        internal static IReadOnlyList<string> ModuleIds => s_moduleIds;
         static readonly string[] s_moduleIds =
         {
             VehicleCustomizer.OptSpoiler, VehicleCustomizer.StockSpoiler, VehicleCustomizer.OptSkirts, VehicleCustomizer.OptScoop,
@@ -170,7 +171,6 @@ namespace Salento.Missions
             float ratio = Mathf.Clamp01(m_car.Health / Mathf.Max(1f, m_car.MaxHealth));
             m_car.ApplyTuning(m_save.carTurboLevel, m_save.carArmorLevel, m_save.carHandlingLevel);
             m_car.Health = Mathf.Clamp(m_car.MaxHealth * ratio, 1f, m_car.MaxHealth);   // niente riparazione gratis
-            m_save.ApplySavedCarModules(m_car);
         }
 
         void Say(string msg)
@@ -222,11 +222,11 @@ namespace Salento.Missions
             {
                 case Kind.Paint:
                     label = SalentoActivities.s_paints[i].name;
-                    right = m_save.carPaintIdx == i ? "tua" : Hud.Euro(PaintCost);
+                    right = m_paint == SalentoActivities.s_paints[i].color ? "tua" : Hud.Euro(PaintCost);
                     break;
                 case Kind.Wheels:
                     label = SalentoActivities.s_wheelPaints[i].name;
-                    right = m_save.carWheelIdx == i ? "tuoi" : Hud.Euro(WheelCost);
+                    right = m_wheel == SalentoActivities.s_wheelPaints[i].color ? "tuoi" : Hud.Euro(WheelCost);
                     break;
                 case Kind.Parts:
                 {
@@ -401,11 +401,10 @@ namespace Salento.Missions
                 case Kind.Paint:
                 {
                     var (name, color) = SalentoActivities.s_paints[m_sel];
-                    bool mine = m_save.carPaintIdx == m_sel;       // la tinta già comprata si ridà gratis
+                    bool mine = m_paint == color;       // la tinta che ha già si ridà gratis
                     if (!mine && !m_save.TrySpend(PaintCost)) { Say($"Servono {Hud.Euro(PaintCost)} per la verniciatura!"); return; }
                     m_paint = color;
                     m_car.Paint(color);
-                    m_save.carPaintIdx = m_sel;
                     m_save.Store();
                     bool persi = !mine && Salento.Core.WantedSystem.Riverniciata();
                     Bought(mine ? $"Tinta {name} ridata." : persi ? $"Riverniciata in {name}: i Carabinieri non ti riconoscono più."
@@ -415,11 +414,10 @@ namespace Salento.Missions
                 case Kind.Wheels:
                 {
                     var (name, color) = SalentoActivities.s_wheelPaints[m_sel];
-                    bool mine = m_save.carWheelIdx == m_sel;
+                    bool mine = m_wheel == color;
                     if (!mine && !m_save.TrySpend(WheelCost)) { Say($"Servono {Hud.Euro(WheelCost)} per i cerchioni!"); return; }
                     m_wheel = color;
                     m_car.PaintWheels(color);
-                    m_save.carWheelIdx = m_sel;
                     m_save.Store();
                     Bought($"Cerchioni {name} montati!");
                     break;
@@ -432,7 +430,6 @@ namespace Salento.Missions
                     if (!on && !m_save.TrySpend(p.price)) { Say($"Servono {Hud.Euro(p.price)}!"); return; }
                     RestoreModules();
                     m_car.SetVisualModule(p.id, !on);
-                    m_save.SetCarModule(p.id, !on);
                     SnapshotModules();
                     Bought(on ? $"{p.label}: smontato." : $"{p.label}: montato!");
                     break;

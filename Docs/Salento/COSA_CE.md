@@ -360,6 +360,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - **Ferramenta/armeria**, **officina e garage**, **taglie**.
 - **Treno**, nelle stazioni: si sceglie il paese, si paga il biglietto (4 € più 70 centesimi al chilometro) e si arriva, con l'orologio avanti del tempo del viaggio.
 - A piedi l'officina ripara e noleggia; le modifiche si fanno entrando con l'auto (dentro c'è un'officina vera: ponte a due colonne, banchi, gomme, fusti d'olio, il calendario del ricambista e in fondo l'insegna dell'officina).
+- **Il tuo garage** (a destra della stazione di Galatina): tre posti con le serrande che si alzano quando arrivi. L'auto che ci lasci diventa tua e il gioco ricorda i suoi colori e i suoi pezzi. Pezzi e verniciature restano solo sull'auto su cui li monti.
 - Corse a tempo tra paesi (**L** su auto e moto).
 - **Auto su commissione**: dopo *Cavallo di ritorno* Don Mimmo manda sul telefono una [lista di tre mezzi](hud/lista_don_mimmo.jpg) da rubare, con paese, via e prezzo.
   - Due sono parcheggiati nella loro via e hanno l'antifurto: se qualcuno ti vede, prendi una stella. Il terzo gira per il paese, guidato da qualcuno. Da vicino una freccia dice qual è; vale qualunque mezzo rubato di quel modello.

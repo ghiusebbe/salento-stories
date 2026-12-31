@@ -1,6 +1,7 @@
 # Officina: tanti pezzi per tante auto (progetto)
 
-Progetto discusso il 31/12/2026. **Non è ancora fatto niente**: né modelli né codice.
+Progetto discusso il 31/12/2026. **Fatto** (da provare in Unity): il garage a tre posti con le serrande (`GarageSerrande.cs`) e la
+memoria delle auto (`GarageMemoria.cs`). **Da fare**: Gino che porta l'auto e tutto il catalogo dei pezzi.
 
 ## Cosa si vuole
 
