@@ -387,7 +387,277 @@ def saetta(l, y, z):
     return {"lato": [poligono(y, z, [(da + u * lungo * 0.95, a + v * h) for u, v in f])]}
 
 
-NO = {"541": ("tetto",), "425": ("filetto",)}          # motore dietro: il tetto finirebbe sulla coda; furgone: la riga s'inarca
+# ---- secondo gruppo ------------------------------------------------------------------------------------------------------
+def ovale(u, v, cu, cv, a, b, giro=0.0):
+    """Distanza (quasi giusta) dal bordo di un ovale con semiassi a, b, girato di "giro"."""
+    k, h = math.cos(giro), math.sin(giro)
+    p, q = (u - cu) * k + (v - cv) * h, -(u - cu) * h + (v - cv) * k
+    r = np.hypot(p / a, q / b)
+    return (1 - r) * r / np.maximum(1e-6, np.hypot(p / a ** 2, q / b ** 2))
+
+
+def arco(cu, cv, r0, r1, da, a, n=16):
+    """Punti di una spirale: angoli in giri, raggio da r0 a r1."""
+    return [(cu + (r0 + (r1 - r0) * k / n) * math.cos(2 * math.pi * (da + (a - da) * k / n)),
+             cv + (r0 + (r1 - r0) * k / n) * math.sin(2 * math.pi * (da + (a - da) * k / n))) for k in range(n + 1)]
+
+
+def sul_cofano(l, yy, x):
+    """Coordinate di una figura sul cofano: u verso la sinistra dell'auto, v verso il parabrezza, unità = lunghezza della figura."""
+    cy, s = posto_taranta(l)
+    return x / s, (yy - cy) / s, s
+
+
+def sole(l, yy, x):
+    """Il sole del Salento: raggi dritti e raggi a fiamma, disco d'oro."""
+    u, v, s = sul_cofano(l, yy, x)
+    d = 0.235 - np.hypot(u, v)
+    for k in range(16):
+        t = 2 * math.pi * k / 16
+        p, q = u * math.cos(t) + v * math.sin(t), -u * math.sin(t) + v * math.cos(t)
+        if k % 2:
+            q = q - 0.022 * np.sin((p - 0.26) * 22)
+        lungo, largo = (0.60, 0.050) if k % 2 == 0 else (0.53, 0.040)
+        d = np.maximum(d, np.where(p > 0.20, np.minimum(p - 0.262, largo * (lungo - p) / (lungo - 0.262) - np.abs(q)), -9))
+    return {"alto": [d * s, (0.205 - np.hypot(u, v)) * s]}
+
+
+def polpo(l, yy, x):
+    """Il polpo, con la testa verso il parabrezza e i tentacoli arricciati verso il muso."""
+    u, v, s = sul_cofano(l, yy, x)
+    u = np.abs(u)
+    d = np.maximum(ovale(u, v, 0, 0.36, 0.165, 0.215), ovale(u, v, 0, 0.13, 0.125, 0.11))
+    for a, b, c_, e, verso in (((0.03, 0.08), (0.05, -0.20), (0.03, -0.42), (0.09, 0.115), 1), ((0.07, 0.08), (0.20, -0.10), (0.27, -0.28), (0.09, 0.110), 1),
+                               ((0.09, 0.11), (0.30, 0.02), (0.44, -0.08), (0.09, 0.105), 1), ((0.09, 0.15), (0.26, 0.22), (0.42, 0.18), (0.08, 0.095), 1)):
+        r = e[1]
+        tent = [tuple(w) for w in bezier(a, b, (c_[0] - 0.02 * verso, c_[1] + 0.10), c_, 10)]
+        tent += arco(c_[0] + r, c_[1], r, 0.028, 0.5, 1.45, 20)[1:]
+        d = np.maximum(d, tratto(u, v, tent, 0.046, 0.012))
+    occhi = ovale(u, v, 0.075, 0.165, 0.030, 0.038)
+    return {"alto": [d * s, (occhi - 0.004) * s]}
+
+
+def rosone(l, yy, x):
+    """Il rosone barocco, come sulle facciate di Lecce."""
+    u, v, s = sul_cofano(l, yy, x)
+    r, t = np.hypot(u, v), np.arctan2(v, u)
+    r0 = 0.50
+    d = np.maximum(0.022 - np.abs(r - r0 + 0.022), 0.012 - np.abs(r - 0.405))
+    n = 12
+    a = (np.mod(t / (2 * math.pi) * n, 1) - 0.5) * 2 * math.pi / n                   # angolo dal centro dello spicchio
+    b = (np.mod(t / (2 * math.pi) * n + 0.5, 1) - 0.5) * 2 * math.pi / n
+    d = np.maximum(d, np.minimum(0.010 - r * np.abs(np.sin(b)), np.minimum(r - 0.13, 0.36 - r)))       # colonnine
+    pu, pv = r * np.cos(a), r * np.sin(a)
+    d = np.maximum(d, np.where(pu > 0.315, 0.011 - np.abs(np.hypot(pu - 0.315, pv) - 0.078), -9))        # archetti
+    d = np.maximum(d, 0.014 - np.abs(r - 0.125))
+    d = np.maximum(d, 0.075 * (0.8 + 0.25 * np.cos(8 * t)) - r)
+    m = 24
+    e = (np.mod(t / (2 * math.pi) * m, 1) - 0.5) * 2 * math.pi / m
+    perle = 0.017 - np.hypot(r * np.cos(e) - 0.436, r * np.sin(e))
+    return {"alto": [np.maximum(d, perle) * s, np.maximum(perle - 0.004, 0.026 - r) * s]}
+
+
+def ragnatela(l, yy, x):
+    """Una ragnatela che copre il cofano."""
+    a, b = l.auto.muso + 0.24, l.base_vetro - 0.03                     # non sul paraurti, dove i fili si allungherebbero
+    cy, cx = a + 0.62 * (b - a), 0.10 * l.mezza
+    u, v = x - cx, yy - cy
+    r, t = np.hypot(u, v), np.arctan2(v, u) + 0.13
+    n = 14
+    f = (np.mod(t / (2 * math.pi) * n, 1) - 0.5)
+    d = 0.0065 - r * np.abs(np.sin((0.5 - np.abs(f)) * 2 * math.pi / n))
+    cala = 1 - 0.16 * (1 - (2 * f) ** 2)                               # i fili pendono fra un raggio e l'altro
+    for k in range(1, 12):
+        d = np.maximum(d, 0.0055 - np.abs(r - cala * 0.055 * k ** 1.22))
+    return {"alto": [np.minimum(d, np.minimum(yy - a, b - yy))]}
+
+
+def stella(l, y, z, yy, x):
+    """Una stella col bordo sulle portiere e sul cofano."""
+    def punte(u, v, r):
+        return poligono(u, v, [(rr * math.sin(math.pi * k / 5), rr * math.cos(math.pi * k / 5)) for k in range(10) for rr in [r if k % 2 == 0 else r * 0.40]])
+    a, b, c_, d = fianco(l)
+    r = min(0.27, 0.52 * (d - c_), 0.46 * (b - a))
+    q = punte(y - (a + b) / 2, z - (c_ + d) / 2 + 0.05 * r, r)
+    m, k = l.auto.muso, l.base_vetro - l.auto.muso
+    r2 = min(0.27, 0.36 * k)
+    alto = punte(x, yy - (m + 0.53 * k), r2)
+    if r2 < 0.16 or lamiera_libera(l, m + 0.53 * k, 0.8 * r2) < 0.93:
+        alto = np.full(x.shape, -9.0)
+    return {"lato": [q, q - 0.022], "alto": [alto, alto - 0.022]}
+
+
+def fichi(l, y, z):
+    """Le pale di fico d'India che crescono lungo la fiancata, coi frutti maturi."""
+    a, h = l.sotto_porta - 0.02, float(np.interp((l.asse_ant + l.asse_post) / 2, l.ys, l.spalla)) - l.sotto_porta + 0.02
+    da, lungo = l.asse_ant + 1.25 * l.raggio, l.asse_post - l.asse_ant - 2.5 * l.raggio
+    d, frutti = np.full(y.shape, -9.0), np.full(y.shape, -9.0)
+
+    def pala(cy, cz, r, giro, coi_frutti):
+        nonlocal d, frutti
+        nuova = ovale(y, z, cy, cz, r * 0.72, r, -giro)
+        d = np.maximum(np.minimum(d, -nuova - 0.008), nuova)               # un filo di vernice stacca una pala dall'altra
+        frutti = np.minimum(frutti, -nuova - 0.006)
+        for f in coi_frutti:
+            t = giro + f
+            frutti = np.maximum(frutti, ovale(y, z, cy + 1.10 * r * 0.80 * math.sin(t), cz + 1.12 * r * math.cos(t), r * 0.15, r * 0.24, -t))
+        for i in range(-1, 2):                                              # spine
+            for j in range(-2, 3):
+                pu, pv = (i + 0.5 * (j % 2)) * 0.36 * r, j * 0.34 * r
+                if (pu / 0.72) ** 2 + pv ** 2 < (0.80 * r) ** 2:
+                    qy, qz = cy + pu * math.cos(giro) + pv * math.sin(giro), cz - pu * math.sin(giro) + pv * math.cos(giro)
+                    d = np.minimum(d, np.hypot(y - qy, z - qz) - 0.007)
+    for k, (pos, alto, verso) in enumerate(((0.13, 0.92, 1), (0.47, 0.70, -1), (0.82, 1.0, 1))):
+        r, cy = 0.27 * h * alto, da + pos * lungo
+        pala(cy, a + 0.75 * r, r, 0.10 * verso, ())
+        pala(cy + verso * 0.62 * r, a + 2.05 * r, 0.74 * r, 0.62 * verso, (-0.35, 0.05, 0.45))
+        pala(cy - verso * 0.55 * r, a + 2.10 * r, 0.80 * r, -0.42 * verso, (-0.40, 0.0, 0.40))
+        if alto > 0.8:
+            pala(cy - verso * 1.02 * r, a + 3.05 * r, 0.52 * r, -0.30 * verso, (-0.4, 0.15))
+    return {"lato": [d, frutti]}
+
+
+def ulivo(l, y, z):
+    """Un ramo d'ulivo lungo la fiancata, con le olive."""
+    da, a = l.asse_ant + 1.15 * l.raggio, l.asse_post + 0.9 * l.raggio
+    lungo = a - da
+    m, k = np.polyfit(*(v[(l.ys > l.asse_ant) & (l.ys < l.asse_post)] for v in (l.ys, l.spalla)), 1)
+    h = m * (da + a) / 2 + k - l.sotto_porta
+    asse = lambda t: (a - t * lungo, m * (a - t * lungo) + k - 0.36 * h + 0.10 * h * math.sin(t * 5.2) - 0.12 * h * t)
+    punti = [asse(t) for t in np.linspace(0, 1, 30)]
+    d, olive = tratto(y, z, punti, 0.013, 0.004), np.full(y.shape, -9.0)
+    n = max(9, round(lungo / 0.125))
+    for i in range(n):
+        t = 0.03 + 0.95 * i / (n - 1)
+        py, pz = asse(t)
+        for lato in (1, -1):
+            r = (0.115 - 0.035 * t) * min(1, h / 0.36)
+            g = lato * (0.62 + 0.12 * math.sin(i * 2.1 + lato))                       # angolo fra foglia e ramo
+            uy, uz = -math.cos(g), math.sin(g)
+            u, v = (y - py) * uy + (z - pz) * uz, -(y - py) * uz + (z - pz) * uy
+            p = np.clip((u - 0.004) / (2 * r), 0, 1)
+            d = np.maximum(d, np.where((u > 0) & (u < 2 * r), 0.30 * r * np.sin(math.pi * p ** 0.85) - np.abs(v), -9))
+        if i % 2 and i < n - 1:
+            lato = 1 if i % 4 == 1 else -1
+            oy, oz = py + 0.045, pz + lato * 0.050
+            olive = np.maximum(olive, ovale(y, z, oy, oz, 0.031, 0.023))
+    d = np.maximum(np.minimum(d, -olive - 0.006), -9)
+    return {"lato": [d, olive]}
+
+
+def geco(l, y, z):
+    """Il geco che si arrampica sulla portiera, come sui muri di casa."""
+    a, b, c_, e = fianco(l)
+    s = min(0.98 * (e - c_) * 1.25, 0.95 * (b - a))
+    u, v = (y - (a + b) / 2) / s, (z - (c_ + e) / 2) / s
+    k, h = math.cos(0.95), math.sin(0.95)
+    u, v = u * k - v * h, u * h + v * k                                    # sale di traverso
+    corpo = [tuple(p) for p in bezier((0.02, 0.36), (-0.05, 0.20), (0.07, 0.02), (0.0, -0.13), 12)]
+    d = ovale(u, v, 0.025, 0.395, 0.068, 0.095, 0.15)
+    d = np.maximum(d, tratto(u, v, corpo[:7], 0.048, 0.072))
+    d = np.maximum(d, tratto(u, v, corpo[6:], 0.072, 0.040))
+    d = np.maximum(d, tratto(u, v, [tuple(p) for p in bezier((0.0, -0.13), (-0.03, -0.32), (0.16, -0.40), (0.20, -0.56), 14)] + arco(0.14, -0.56, 0.06, 0.02, 0, -0.75, 10)[1:], 0.042, 0.007))
+    for (py, pz), (gy, gz), (my, mz), dito in (((0.0, 0.25), (-0.17, 0.22), (-0.20, 0.37), 0.30), ((0.03, 0.24), (0.19, 0.16), (0.26, 0.28), 0.18),
+                                             ((-0.01, -0.08), (-0.17, -0.02), (-0.24, -0.14), -0.40), ((0.01, -0.10), (0.18, -0.08), (0.21, -0.23), -0.24)):
+        d = np.maximum(d, tratto(u, v, [(py, pz), (gy, gz), (my, mz)], 0.030, 0.017))
+        for j in range(-2, 3):
+            t = 2 * math.pi * dito + j * 0.52
+            fy, fz = my + 0.062 * math.cos(t), mz + 0.062 * math.sin(t)
+            d = np.maximum(d, np.maximum(tratto(u, v, [(my, mz), (fy, fz)], 0.009), 0.017 - np.hypot(u - fy, v - fz)))
+    macchie = np.full(y.shape, -9.0)
+    for i, (py, pz) in enumerate(corpo[2:11]):
+        macchie = np.maximum(macchie, 0.014 - np.hypot(u - py - (0.028 if i % 2 else -0.028), v - pz))
+    for q in (-0.036, 0.040):
+        macchie = np.maximum(macchie, 0.013 - np.hypot(u - 0.025 - q, v - 0.40))
+    return {"lato": [d * s, macchie * s]}
+
+
+# auto con una modanatura nera proprio dove correrebbero le righe: di quanto alzarle (m)
+SOPRA_MODANATURA = {"436": 0.12, "492": 0.12, "546": 0.12, "412": 0.13, "408": 0.08, "404": 0.08, "406": 0.05}
+
+
+def settanta(l, y, z):
+    """Tre righe anni '70: corrono sulla fiancata e dietro salgono verso il tetto."""
+    w, su = 0.050, l.asse_post - 0.9 * l.raggio
+    m, k = np.polyfit(*(v[(l.ys > l.asse_ant) & (l.ys < l.asse_post)] for v in (l.ys, l.spalla)), 1)
+    base = l.sotto_porta + 0.42 * (m * su + k - l.sotto_porta) + SOPRA_MODANATURA.get(l.auto.id, 0)
+    r = 0.42                                                            # raggio della curva
+    piega = math.radians(52)
+    fuori = np.full(y.shape, -9.0)
+    # distanza con segno dall'asse: retta, arco, retta in salita
+    cy, cz = su, base + r
+    ang = np.arctan2(y - cy, cz - z)
+    py, pz = cy + r * math.sin(piega), cz - r * math.cos(piega)
+    sale = -(y - py) * math.sin(piega) + (z - pz) * math.cos(piega)
+    lontano = (y - py) * math.cos(piega) + (z - pz) * math.sin(piega) > 0
+    o = np.where(y < su, z - base, np.where(lontano & (y > su), sale, np.where((ang >= 0) & (ang <= piega + 0.02) & (z < cz), r - np.hypot(y - cy, z - cz), fuori)))
+    riga = lambda c0: w * 0.44 - np.abs(o - c0)
+    davanti = y - l.asse_ant - 0.8 * l.raggio                         # partono dalla ruota: sui musi tondi si storcerebbero
+    return {"lato": [np.minimum(np.maximum(riga(w), riga(-w)), davanti), np.minimum(riga(0), davanti)]}
+
+
+def mimetico(l, y, z, yy, x):
+    """Macchie mimetiche su tutta l'auto."""
+    caso = np.random.default_rng(int(l.auto.id))
+    onde_ = [(caso.uniform(4.0, 9.5), math.pi * (k % 14 + caso.uniform(0, 1)) / 14, caso.uniform(0, 2 * math.pi)) for k in range(28)]    # in tutte le direzioni: macchie, non strisce
+
+    def nuvola(a, b, c_, quali, soglia):
+        f, gy, gb = np.zeros(a.shape), np.zeros(a.shape), np.zeros(a.shape)
+        for k, t, fase in quali:                                          # onde in tre direzioni: di lato e dall'alto le macchie combaciano
+            q, e = k * math.cos(t), k * math.sin(t)
+            arg = q * a * 0.8 + e * 1.25 * (b + 0.8 * c_) + fase
+            f += np.sin(arg)
+            gy += q * 0.8 * np.cos(arg)
+            gb += e * 1.25 * np.cos(arg)
+        return (f / math.sqrt(len(quali)) - soglia) / np.maximum(1.2, np.hypot(gy, gb) / math.sqrt(len(quali)))
+    larga = l.mezza
+    lato = [nuvola(y, z, larga, onde_[:14], 0.10), nuvola(y, z, larga, onde_[14:], 0.62)]
+    alto = [nuvola(yy, 0.9, np.abs(x), onde_[:14], 0.10), nuvola(yy, 0.9, np.abs(x), onde_[14:], 0.62)]
+    return {"lato": lato, "alto": alto}
+
+
+def graffi(l, y, z):
+    """Quattro unghiate di traverso sulla fiancata."""
+    a, su = l.sotto_porta + 0.03, float(np.interp((l.asse_ant + l.asse_post) / 2, l.ys, l.spalla)) - 0.02
+    h, mezzo = su - a, (l.asse_ant + l.asse_post) / 2 - 0.05
+    d = np.full(y.shape, -9.0)
+    for k, (scende, sale) in enumerate(((0.80, 0.06), (1.0, 0.0), (0.94, 0.02), (0.72, 0.10))):
+        t = np.linspace(0, 1, 24)
+        q = np.c_[mezzo + (k - 1.5) * 0.52 * h - 0.62 * h + 1.30 * h * (sale + (scende - sale) * t), su - h * (sale + (scende - sale) * t) + 0.10 * h * np.sin(math.pi * t)]
+        n = np.gradient(q, axis=0)
+        n = np.c_[-n[:, 1], n[:, 0]] / np.hypot(n[:, 0], n[:, 1])[:, None]
+        w = (0.105 * h * t ** 0.35 * (1 - t) ** 0.8 * (1 + 0.16 * np.sin(31 * t + 2 * k)))[:, None]      # larga dove entra, sottile dove esce
+        d = np.maximum(d, poligono(y, z, list(map(tuple, q + n * w)) + list(map(tuple, (q - n * w * 0.8)[::-1]))))
+    return {"lato": [d]}
+
+
+def tribale(l, y, z):
+    """Lame curve incrociate, come sul tuning dei primi anni Duemila."""
+    a, h = l.sotto_porta + 0.03, float(np.interp((l.asse_ant + l.asse_post) / 2, l.ys, l.spalla)) - l.sotto_porta - 0.03
+    da, lungo = l.asse_ant + 1.2 * l.raggio, l.asse_post - l.asse_ant - 0.9 * l.raggio
+    d = np.full(y.shape, -9.0)
+
+    def lama(p0, p1, p2, p3, grossa, taglio=0.0):
+        nonlocal d
+        q = bezier(p0, p1, p2, p3, 22)
+        q = np.c_[da + q[:, 0] * lungo, a + q[:, 1] * h]
+        t = np.linspace(0, 1, 22)
+        n = np.gradient(q, axis=0)
+        n = np.c_[-n[:, 1], n[:, 0]] / np.maximum(1e-9, np.hypot(n[:, 0], n[:, 1]))[:, None]
+        w = grossa * h * (t ** 0.55) * (1 - t) ** 0.9 * 2.1
+        nuova = poligono(y, z, list(map(tuple, q + n * w[:, None])) + list(map(tuple, (q - n * w[:, None] * 0.35)[::-1])))
+        d = np.maximum(np.minimum(d, -nuova - 0.011), nuova)
+    lama((0.00, 0.40), (0.25, 0.95), (0.60, 0.95), (1.05, 0.72), 0.11)
+    lama((0.02, 0.62), (0.22, 0.05), (0.55, 0.05), (0.98, 0.40), 0.11)
+    lama((0.20, 0.20), (0.34, 0.62), (0.58, 0.72), (0.88, 0.56), 0.085)
+    lama((0.10, 0.75), (0.16, 1.02), (0.28, 1.08), (0.46, 1.02), 0.06)
+    lama((0.14, 0.22), (0.20, -0.02), (0.34, -0.04), (0.50, 0.02), 0.06)
+    lama((0.52, 0.86), (0.62, 0.62), (0.78, 0.98), (1.18, 0.98), 0.06)
+    lama((0.46, 0.14), (0.58, 0.36), (0.74, 0.08), (1.00, 0.16), 0.055)
+    return {"lato": [d]}
+
+
+NO = {"541": ("tetto",), "425": ("filetto",), "412": ("sole",), "429": ("sole",), "427": ("ragnatela",)}          # motore dietro: il tetto finirebbe sulla coda; furgone: la riga s'inarca; cofano a gradino
 ABBASTANZA = {"fascia_bassa": 0.5, "cofano": 0.4}       # metri quadri: sotto, il disegno quasi non si vede (plastica nera, cofano corto)
 CORSA_D_EPOCA = {"401", "402", "474", "546", "547"}      # d'epoca, ma le strisce le hanno portate davvero
 #           nome            sagoma          vista     solo fianchi  filetto chiaro lungo il bordo (metri)
@@ -408,7 +678,19 @@ GRAFICHE = {"fiamme": (fiamme, S | F | A, 0.0, ORO),
             "taranta": (taranta, A, 0.0, CALCE),
             "luminarie": (luminarie, S | F, 0.0, LUCE),
             "scacchi": (scacchi, S | F, 0.0, CALCE),
-            "saetta": (saetta, S | F, 0.014, CALCE)}
+            "saetta": (saetta, S | F, 0.014, CALCE),
+            "sole": (sole, A, 0.0, ORO),
+            "polpo": (polpo, A, 0.0, CALCE),
+            "rosone": (rosone, A, 0.0, ORO),
+            "ragnatela": (ragnatela, A, 0.0, CALCE),
+            "stella": (stella, S | F | A, 0.0, CALCE),
+            "fichi": (fichi, S | F, 0.0, (196, 44, 70)),
+            "ulivo": (ulivo, S | F, 0.0, (122, 78, 138)),
+            "geco": (geco, S | F, 0.0, ORO),
+            "settanta": (settanta, S | F, 0.0, (232, 122, 36)),
+            "mimetico": (mimetico, S | F | A, 0.0, (52, 46, 38)),
+            "graffi": (graffi, S | F, 0.0, CALCE),
+            "tribale": (tribale, S | F, 0.0, CALCE)}
 
 
 def scelti(auto):
@@ -432,6 +714,7 @@ def scelti(auto):
     return [n for n in nomi if n not in NO.get(auto.id, ()) and not (n == "tetto" and forma == "aperta") and area(l, n) > ABBASTANZA.get(n, 0)]
 
 
+SUL_COFANO = ("taranta", "sole", "polpo", "rosone", "ragnatela")
 IN_VENDITA = ("numero", "scacchi", "saetta", "onde", "taranta", "luminarie", "fiamme")      # le grafiche approvate: solo queste vanno nel gioco
 
 
@@ -440,14 +723,19 @@ def grafiche(auto):
     if tuning.di_servizio(auto.id):
         return []
     tema = auto.tema()
-    nomi = {"epoca": ["numero", "fiamme", "luminarie"], "fuoristrada": ["onde", "taranta", "saetta"], "famiglia": ["onde", "luminarie"], "elegante": ["luminarie"]}.get(tema)
+    nomi = {"epoca": ["numero", "fiamme", "luminarie", "settanta", "sole", "rosone", "fichi", "ulivo"],
+            "fuoristrada": ["onde", "taranta", "saetta", "mimetico", "stella", "polpo", "fichi", "geco"],
+            "famiglia": ["onde", "luminarie", "settanta", "sole", "fichi", "ulivo", "geco"],
+            "elegante": ["luminarie", "rosone", "ulivo"]}.get(tema)
     if nomi is None:
-        nomi = ["fiamme", "saetta", "scacchi", "numero", "taranta"] + ([] if tuning.DATI[auto.id]["classe"] == "supercar" else ["onde"])
-    if "taranta" in nomi:
+        nomi = ["fiamme", "saetta", "scacchi", "numero", "taranta", "tribale", "graffi", "ragnatela"]
+        if tuning.DATI[auto.id]["classe"] != "supercar":
+            nomi += ["onde", "polpo", "sole", "geco", "settanta"]
+    if any(n in SUL_COFANO for n in nomi):                             # una figura sul cofano vuole un cofano lungo e senza buchi
         l = Linee(auto)
         cy, s = posto_taranta(l)
-        if s < 0.45 or lamiera_libera(l, cy, 0.30 * s) < 0.93:
-            nomi.remove("taranta")
+        if s < 0.45 or lamiera_libera(l, cy, 0.42 * s) < 0.95:
+            nomi = [n for n in nomi if n not in SUL_COFANO]
     return [n for n in nomi if n not in NO.get(auto.id, ())]
 
 

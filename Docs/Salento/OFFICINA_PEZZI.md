@@ -200,10 +200,29 @@ Stesso file, tabella `GRAFICHE`; le regole sono in `grafiche`. Hanno due strati:
 | Onde | 26 | moderne, fuoristrada, famiglia; il mare è calmo sui paraurti |
 | Luminarie | 23 | d'epoca, famiglia, eleganti (alle eleganti solo questa); fra una ruota e l'altra |
 | Saetta | 22 | moderne, supercar, fuoristrada |
-| Taranta sul cofano | 20 | moderne, supercar, fuoristrada con un cofano lungo e senza prese d'aria |
+| Taranta sul cofano | 19 | moderne, supercar, fuoristrada con un cofano lungo e senza prese d'aria |
 | Scacchi | 17 | moderne e supercar |
 
 Una grafica nuova si vende così: `IN_VENDITA` in `verniciature.py`, `esporta`, e la riga col prezzo sotto "Grafiche" in `OfficinaModShop.cs`. Le tinte che si confondono col terzo colore il menu le esclude da solo (`Verniciatura.Confuso`).
+
+### Grafiche, secondo gruppo (disegni pronti, in attesa dell'ok: non ancora in vendita)
+
+| Grafica | Quante auto | Prezzo proposto | Quali |
+|---|---|---|---|
+| Stella | 5 | 80 | fuoristrada |
+| Graffi | 17 | 90 | moderne e supercar |
+| Righe anni '70 | 33 | 100 | d'epoca, famiglia, moderne; più alte dove c'è una modanatura nera (`SOPRA_MODANATURA`) |
+| Ragnatela | 13 | 110 | moderne e supercar, sul cofano |
+| Sole | 22 | 120 | d'epoca, famiglia, moderne, sul cofano |
+| Geco | 26 | 120 | moderne, famiglia, fuoristrada |
+| Polpo | 17 | 130 | moderne e fuoristrada, sul cofano |
+| Ramo d'ulivo | 23 | 140 | d'epoca, famiglia, eleganti |
+| Tribale | 17 | 140 | moderne e supercar |
+| Rosone barocco | 12 | 150 | d'epoca ed eleganti, sul cofano |
+| Fichi d'India | 23 | 160 | d'epoca, famiglia, fuoristrada |
+| Mimetico | 5 | 200 | fuoristrada, su tutta l'auto |
+
+Le figure sul cofano (`SUL_COFANO`) vanno solo dove il cofano è lungo e senza prese d'aria. Provati e scartati: gli schizzi di vernice (sembravano un errore).
 
 ## Regole di qualità
 
