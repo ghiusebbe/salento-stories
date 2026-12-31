@@ -9,7 +9,7 @@
 {"id": "407", "nome": "Fiet Pandora 4x4", "forma": "portellone", "grinta": 2, "perche": "utilitaria +2, portellone +1, bassa +1, lenta -2", "pezzi": ["visiera"], "tema": null, "accessori": [], "di_serie": false},
 {"id": "408", "nome": "Fiet Seicentu", "forma": "portellone", "grinta": 3, "perche": "utilitaria +2, portellone +1", "pezzi": ["spoiler_rally", "visiera"], "tema": null, "accessori": [], "di_serie": false},
 {"id": "410", "nome": "Fiet Pandora", "forma": "portellone", "grinta": 1, "perche": "utilitaria +2, portellone +1, lenta -2", "pezzi": [], "tema": null, "accessori": [], "di_serie": true},
-{"id": "411", "nome": "Alfa Remo Duettino", "forma": "baule", "grinta": 3, "perche": "sportiva +3, d'epoca -1, bassa +1", "pezzi": ["labbro_baule"], "tema": "epoca", "accessori": ["aletta", "lamelle", "specchietti", "parafanghi", "portapacchi"], "di_serie": false},
+{"id": "411", "nome": "Alfa Remo Duettino", "forma": "baule", "grinta": 3, "perche": "sportiva +3, d'epoca -1, bassa +1", "pezzi": ["labbro_baule"], "tema": "epoca", "accessori": ["aletta", "specchietti", "parafanghi", "portapacchi"], "di_serie": false},
 {"id": "412", "nome": "Fiet Moltiplica", "forma": "monovolume", "grinta": -4, "perche": "monovolume -4", "pezzi": [], "tema": null, "accessori": [], "di_serie": false},
 {"id": "413", "nome": "Ferruri Testadura", "forma": "baule", "grinta": 6, "perche": "supercar +5, bassa +1", "pezzi": ["ala_enorme", "labbro_baule"], "tema": null, "accessori": [], "di_serie": false},
 {"id": "414", "nome": "Carabinieri Gazzella", "forma": "servizio", "grinta": 4, "perche": "sportiva +3, portellone +1", "pezzi": [], "tema": null, "accessori": [], "di_serie": false},
