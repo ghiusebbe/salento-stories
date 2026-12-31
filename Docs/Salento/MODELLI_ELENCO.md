@@ -121,10 +121,10 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Tutti quelli delle missioni, più carabinieri, avieri, passanti, bagnanti e banda. Non ne manca nessuno
 
 **Veicoli** (fra parentesi quello vero)
-- ✅ Fiat: Cinquino (500) · 128 (127) · Bis (126) · Bassa Marea SW (Marea Weekend) · Punta (Punto) · Pandora 4x4 (Panda 4x4) · Seicentu (Seicento) · Pandora (Panda) · Moltiplica (Multipla del 1998) · Tizio (Tipo) · Regatta delle Vacanze (Regata Weekend carica di valigie) · Ulisso (Ulysse) · Cromo (Croma) · Moltiplica Nova (Multipla del 2004) · Duo (Uno) · 1101 (1100) · Regatta Weekend (Regata Weekend) · Tempera (Tempra) · Rimo (Ritmo) · 132 (131) · 130 Coupè (130 Coupé) · Campagnolo (Campagnola) · Sentiero (Strada)
+- ✅ Fiat: Cinquino (500) · 128 (127) · Bassa Marea SW (Marea Weekend) · Punta (Punto) · Pandora 4x4 (Panda 4x4) · Seicentu (Seicento) · Pandora (Panda) · Moltiplica (Multipla del 1998) · Tizio (Tipo) · Regatta delle Vacanze (Regata Weekend carica di valigie) · Ulisso (Ulysse) · Cromo (Croma) · Moltiplica Nova (Multipla del 2004) · Duo (Uno) · 1101 (1100) · Regatta Weekend (Regata Weekend) · Tempera (Tempra) · Rimo (Ritmo) · 132 (131) · 130 Coupè (130 Coupé) · Campagnolo (Campagnola) · Sentiero (Strada)
 - ✅ Lancia: Tesi (Thesis) · Ipsilon (Ypsilon 1.2 8V) · Kapa (Kappa) · Epsilon (Delta) · Prismo (Prisma) · Aurelio (Aurelia) · Stratosfera (Stratos HF Stradale) · Dedalo (Dedra) · Flavio (Flavia)
 - ✅ Alfa Romeo: 165 (164) · Duettino (Spider Duetto) · 157 (156) · Giulietto (Giulietta) · 76 (75)
-- ✅ Altre auto: Autonera Primula (Autobianchi Primula) · Maserotti Cinqueporte (Maserati Quattroporte) · Ferruri Testadura (Ferrari Testarossa) · Lamborghina Diavulu (Lamborghini Diablo) · Chia Riu (Kia Rio 1.2) · Lata Neve 4x4 (Lada Niva) · Mitsubushi L201 (Mitsubishi L200) · Mercedez Classe Z Limousine (Mercedes Classe S)
+- ✅ Altre auto: Smalt Forbis (Smart Fortwo del 2007) · Autonera Primula (Autobianchi Primula) · Maserotti Cinqueporte (Maserati Quattroporte) · Ferruri Testadura (Ferrari Testarossa) · Lamborghina Diavulu (Lamborghini Diablo) · Chia Riu (Kia Rio 1.2) · Lata Neve 4x4 (Lada Niva) · Mitsubushi L201 (Mitsubishi L200) · Mercedez Classe Z Limousine (Mercedes Classe S)
 - ✅ Furgoni, camion e trattore: Fiet Ducatone (Fiat Ducato) · Fiet Scudetto (Fiat Scudo) · Iveko Weekly (Iveco Daily) · Iveko Mensile (Iveco Daily furgone) · OMM Gattino (OM Leoncino) · Fiet 615 da campagna (Fiat 615) · Fiet 682 Ribaltabile (Fiat 682) · Citrona Acca Pasticceria (Citroën Type H) · Piaggo Apetta Car (Piaggio Ape Car) · Lamborghina Trattore R1 (Lamborghini Trattori)
 - ✅ Moto: Piaggo Vespetta 125 (Piaggio Vespa) · Piaggo Vespetta Pizza (Piaggio Vespa) · Piaggo Ciaone 50 (Piaggio Ciao) · Ducatti 601 (Ducati 600) · Ducatti Monstro (Ducati Monster) · Gilerra Saturnu 500 (Gilera Saturno) · Moto Guzzo California (Moto Guzzi California) · Moto Guzzo Nevada (Moto Guzzi Nevada) · Aprilla Enduro 125 (Aprilia Tuareg) · Aprilla RS 501 (Aprilia RS 250) · Cagivo Mito 401 (Cagiva Mito) · Quaddo 4x4
 - ✅ Servizio: Carabinieri Gazzella · Polizia Pantera · Ambulanza 118 · Taxi Lecce · Soccorso Stradale · Vigili del Fuoco Capo Squadra
@@ -157,7 +157,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Veicoli — Fiet Bis (403), rifatta da zero dal disegno | `fiet_bis` | `claude/hopeful-hopper-9be7cu` | 31/12/2026 |
 
 ## Fatti
 

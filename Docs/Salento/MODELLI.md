@@ -572,7 +572,7 @@ Il materiale `vernice` lo colora il gioco, un colore diverso per ogni auto. Le l
 
 Marche: Fiat → Fiet, Lancia → Lancetta, Alfa Romeo → Alfa Remo, Piaggio → Piaggo, Ducati → Ducatti,
 Moto Guzzi → Moto Guzzo, Aprilia → Aprilla, Maserati → Maserotti, Ferrari → Ferruri, Iveco → Iveko, Autobianchi → Autonera,
-Lamborghini (trattori) → Lamborghina, Lada → Lata.
+Lamborghini (trattori) → Lamborghina, Lada → Lata, Smart → Smalt.
 
 ## Cartelloni pubblicitari
 
