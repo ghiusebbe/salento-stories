@@ -225,6 +225,7 @@ Errori già fatti, da cercare apposta:
 | Ghirlande e festoni a palline | sfere in fila | tralcio di foglie (`tralcio()` in `gallipoli_cattedrale.py`) |
 | Tutto piatto | poche tinte, aperture non incassate | punti 3 e 5 qui sopra |
 | Buchi nel terreno o nelle rocce | `togli_nascoste()` su quadrati non piani: il centro della faccia sta sotto la sua stessa piega | terreni e nastri sempre in triangoli (`chiusa()` in `punta_palascia.py`) |
+| Da lontano, buchi nel prato sotto cespugli e pietre | `togli_nascoste()` leva il terreno coperto, poi nel LOD1 cespugli e pietre si restringono | `tieni=` sulla superficie del terreno (`prato()` in `santostefano_torre.py`) |
 | Intonaco caduto "a leopardo" | chiazze tonde sparse | manca dal basso: fascia col bordo alto frastagliato (`risalita()` in `punta_palascia.py`), chiazze libere solo una o due |
 | Nastro (sentiero, strada) bucato dalla roccia sotto | quota presa dalla formula e non dai triangoli veri | interpola sugli stessi triangoli della rete, più 10-15 cm |
 | Pianta dell'ortofoto più larga di quella delle foto | ripresa inclinata su terreno in pendenza (torre che pende, cerchi ovali), oppure immagine chiesta in gradi e letta come quadrata | misura un cerchio vero o la lunghezza lungo il pendio: se è ovale, valgono le foto. In gradi l'altezza in pixel va moltiplicata per il rapporto fra i gradi |

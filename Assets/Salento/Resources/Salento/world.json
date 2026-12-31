@@ -2757,6 +2757,7 @@
     {"id": "torreveneri_torre", "name": "Torre Veneri", "lat": 40.418786, "lon": 18.269206, "terrenoVero": true, "landmark": "", "clearRadius": 0, "clearArea": "-9,-9;9,-9;9,9;-9,9", "heading": 0},
     {"id": "specchiaruggeri_torre", "name": "Torre Specchia Ruggeri", "lat": 40.327755, "lon": 18.375077, "terrenoVero": true, "landmark": "", "clearRadius": 0, "clearArea": "-11,-14;8,-14;8,14;-11,14", "heading": 61},
     {"id": "fiumicelli_torre", "name": "Torre Fiumicelli", "lat": 40.224901, "lon": 18.464368, "terrenoVero": true, "landmark": "", "clearRadius": 0, "clearArea": "-13,-8;7,-8;7,15;-13,15", "heading": 313},
+    {"id": "santostefano_torre", "name": "Torre Santo Stefano", "lat": 40.183301, "lon": 18.473148, "terrenoVero": true, "landmark": "", "clearRadius": 0, "clearArea": "-12,-11;12,-11;12,12;-12,12", "heading": 138},
     {"id": "torrespecchiolla_torre", "name": "Torre Specchiolla", "lat": 40.506206, "lon": 18.115545, "terrenoVero": true, "landmark": "", "clearRadius": 0, "clearArea": "-8,-8;8,-8;8,8;-8,8", "heading": 264},
     {"id": "torresabea_torre", "name": "Torre Sabea", "lat": 40.079864, "lon": 18.008452, "terrenoVero": true, "landmark": "", "clearRadius": 0, "clearArea": "-9.5,-9.5;9.5,-9.5;9.5,9.5;-9.5,9.5", "heading": 18},
     {"id": "torrealtolido_torre", "name": "Torre dell'Alto Lido", "lat": 40.115769, "lon": 18.006395, "terrenoVero": true, "landmark": "", "clearRadius": 0, "clearArea": "-8.5,-8.5;8.5,-8.5;8.5,8.5;-8.5,8.5", "heading": 0},
