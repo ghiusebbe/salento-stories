@@ -305,3 +305,6 @@ capo sul rilievo dopo quattro giri a occhio sulle foto.
 - **Pietrame tutto grosso anche se le misure sono sorteggiate** → le grosse, posate per prime, occupano tutto → quote fisse: poche grosse (0,4% dei punti), poi via via più scaglie. Esempio: `pietre()` in `Modelli/diso_torre_capo_lupo.py`.
 - **Diametro o altezza scritti nei testi**: prima di usarli misurare la larghezza su due o tre ortofoto di anni diversi. A Capo Lupo i testi dicevano 9 m, erano 7,3.
 - **Rampicanti e capperi che sembrano palle** → `tc.cespo` è un cuscino: per quelli appesi rami che ricadono con foglie singole (`cappero()` nello stesso file); da lontano bastano pochi solidi in `scultura._LONTANO`, se no la riduzione lascia triangoli sospesi.
+- **Torre tonda a scarpa, muretti, muri senza rotture**: più semplice e veloce del volume scavato → pietre tagliate in piano e posate con una mappa (metri lungo il giro, quota, sporgenza). `posa()` in `Modelli/andrano_torre.py` va bene per qualunque muro, dritto o curvo.
+- **Elementi ripetuti attorno a una torre (catene, beccatelli, merli)**: misurarne il passo in gradi su due foto prese da lati diversi; se viene lo stesso, 360 diviso il passo dà il numero vero e dice dove stanno quelli che non si vedono.
+- **Conci che spariscono**: sporgenza minore di quella della malta → almeno 2-3 cm in più, anche quelli consumati.

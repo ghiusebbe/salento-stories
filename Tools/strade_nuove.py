@@ -17,6 +17,7 @@ Stradine (o strade nuove qualsiasi): al posto delle tappe, "towns": [] e
   "da", "a": un paese (dalla sua uscita) o l'id di una strada (ci si stacca con un bivio, nel punto più comodo per proseguire;
              "verso": [lat, lon] dice dove, per "a"). Senza "a" la stradina finisce sull'ultimo punto di "passa" (una spiaggia).
   "passa":   [lat, lon, ...] dei paesini veri attraversati.
+  "riva":    a quanti metri dal mare si può arrivare lungo i punti di "passa" (altrove 45): per una sterrata su una fascia bassa e stretta.
   "luogo":   id di un luogo a cui ci si accosta, a meno di 20 m: lì ci sono le missioni (che contano arrivati entro 20-30 m).
   Al posto di "da" e "a" anche "rotatoria:<id>" (sorgenti/rotatorie.json): si parte dal centro di quella rotatoria, che sta già su una strada,
   con un braccio di traverso agli altri; l'anello lo fa poi rotatorie.py.
@@ -50,7 +51,7 @@ TRENO = 135.0      # m: i binari si attraversano solo così lontano da una super
 class Mappa:
     """Maschere del territorio: dove si può passare e quanto costa."""
 
-    def __init__(self, m, raggiunti=()):
+    def __init__(self, m, raggiunti=(), bordo=()):
         self.m = m
         xs, zs = [p[0] for p in m.coast], [p[1] for p in m.coast]
         self.x0, self.z0 = min(xs) - 200, min(zs) - 200
@@ -59,7 +60,12 @@ class Mappa:
         ImageDraw.Draw(terra).polygon([self.px(p) for p in m.coast], fill=255)
         a = np.asarray(terra) > 0
         self.riva = distanza(a, PX, 1500.0)
-        chiuso = Image.fromarray(np.where(self.riva < 45, 255, 0).astype(np.uint8))
+        minima = np.full(a.shape, 45.0)
+        for linea, metri in bordo:                               # strade con "riva": lungo i loro punti si va più vicino al mare
+            largo = Image.new("L", self.misura)
+            ImageDraw.Draw(largo).line([self.px(p) for p in linea], fill=255, width=int(90 / PX))
+            minima[np.asarray(largo) > 0] = metri
+        chiuso = Image.fromarray(np.where(self.riva < minima, 255, 0).astype(np.uint8))
         d = ImageDraw.Draw(chiuso)
         for x, z, r in m.tondi:                                  # paesi e luoghi con un modello
             self.tondo(d, (x, z), r + 15)
@@ -369,7 +375,8 @@ def aggiungi(m, vecchie, nuove):
                     if min(math.dist(p, m.punto(a["line"], sa)[0]) for p in set(a["line"]) & set(b["line"]) | {(1e9, 1e9)}) > 5:
                         incrocio(m, a, b, sa, sb)
                         print(f"  incrocio {a['id']} x {b['id']}: aggiunto il vertice in comune")
-    mappa = Mappa(m, [m.pois[r["luogo"]] for r in nuove if r.get("luogo")])
+    mappa = Mappa(m, [m.pois[r["luogo"]] for r in nuove if r.get("luogo")],
+                  [([m.gioco(*p) for p in zip(r["passa"][::2], r["passa"][1::2])], r["riva"]) for r in nuove if r.get("riva")])
     for s in vecchie:
         mappa.segna(s, kind(s))
     binari, doppie = Image.new("L", mappa.misura), Image.new("L", mappa.misura, 255)

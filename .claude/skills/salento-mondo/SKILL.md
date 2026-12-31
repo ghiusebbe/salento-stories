@@ -253,6 +253,9 @@ Alla fine `luoghi_mossi.py` confronta la parte vecchia anche se la griglia è cr
    **Stradine**: `towns` vuoto e al suo posto `da` e `a` (un paese o l'id di una strada scritta prima: ci si stacca con un bivio),
    `verso` ([lat, lon]: dove staccarsi da `a`), `passa`, `luogo` (id di un luogo delle missioni: ci si accosta a meno di 20 m).
    Senza `a` finiscono sull'ultimo punto di `passa` (una spiaggia). Scelgono da sole le salite più dolci.
+   Su una fascia bassa e stretta fra mare e scarpata: `"riva": 20` (metri dal mare lungo i punti di `passa`; di solito 45) e `"quote": [metri, quota, ...]` lungo la strada, con la
+   scarpata stretta: senza, il profilo segue la collina vera e la sterrata finisce 10-15 metri sopra la fascia bassa. Prima di proporre un percorso o un `offset`
+   guarda la distanza dalla `coastline` del gioco, non solo le quote: `rilievo.bytes` ha nodi sopra zero anche oltre la riva, dove c'è già il mare.
 2. `python3 Tools/genera_minimappa.py --solo-strade`: traccia solo le strade che mancano in `strade.json` (`Tools/strade_nuove.py`), con
    incroci, bivi, ponti e passaggi a livello. Zero righe "ATTENZIONE". Per ritentare toglila da `strade.json`.
    `--da-capo` rifà tutte le strade e sposta quelle già provate, ferrovia compresa: non usarlo senza motivo.
