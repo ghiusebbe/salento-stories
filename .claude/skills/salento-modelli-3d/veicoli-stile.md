@@ -73,6 +73,10 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   dentro una mesh sola. Lo script trova le due gomme a terra, raddrizza il modello sulla linea fra le gomme (il
   gioco tiene le ruote delle moto sull'asse, `Car.cs`), mette il perno al centro della gomma, toglie il cavalletto
   abbassato e crea `Ruota1`/`Ruota3` vuoti sugli stessi centri (Car vuole 4 ruote).
+- Griglia, specchietti e cornici nere sfasciati, cerchi a spigoli (403) → `budget` troppo basso per `DettagliScocca` e `Ruota`: confronta
+  coi triangoli della zip e coi render dell'originale **prima** di dare la colpa al modello. Fari bianchi o blu pieni → il loro vetro
+  copre la texture: `"togli"` il vetro e `"pezzi"` con materiale `fanale`.
+- Il nome dentro alla zip dice che auto è: controlla che `ispirato_a` in `veicoli.json` sia la stessa (la 403 era una Smart chiamata 126).
 - **Moto nuove: `Modelli/moto.py`** (voci con `"moto": {...}`: 461, 521, 463, 586, 468, 522, 581, 448 e il quad 471). Le moto
   scaricate sono di autori diversi: il modulo le porta allo stesso stile leggendo i colori dalla texture e dando a ogni faccia
   un materiale del gioco (niente texture finali), trova e raddrizza le ruote, gira o toglie le facce (Unity non mostra il retro),

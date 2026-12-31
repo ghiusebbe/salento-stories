@@ -6,7 +6,7 @@ smalto lucido con piccole crepe, figure e lettere in rilievo dello stesso metall
 Scrive Tools/grafiche_ia/marche/<marca>.png (256 px sul lato lungo, sfondo trasparente) e la copia in
 Assets/Salento/Resources/Salento/Marche/.
 
-Uso:  python3 Tools/stemmi.py [marca...]            tutte, o solo quelle scritte (ducatti pegio reno gip vulva aprilla cagivo moto_guzzo quaddo gilerra chia)
+Uso:  python3 Tools/stemmi.py [marca...]            tutte, o solo quelle scritte (ducatti pegio reno gip vulva aprilla cagivo moto_guzzo quaddo gilerra chia smalt)
       python3 Tools/stemmi.py --prova <cartella> [marca...]   a 768 px in un'altra cartella, senza toccare il gioco
 Serve: pip install numpy pillow scipy
 Uno stemma nuovo è una funzione in fondo al file col nome della marca, aggiunta a STEMMI. Metodo: skill salento-grafiche.
@@ -505,7 +505,27 @@ def chia():
     return t
 
 
-STEMMI = {f.__name__: f for f in (ducatti, pegio, reno, vulva, gip, aprilla, cagivo, moto_guzzo, quaddo, gilerra, chia)}
+def smalt():
+    """Una goccia di smalto che cola: tonda sotto, a punta sopra."""
+    t = Tela(1500, 1060)
+    cx, blu, arancio = 750, (.07, .20, .34), (.86, .36, .07)
+    i = cornice(t, t.ovale(cx, 530, 740, 520), 50)
+    t.metti(i, smalto(t, i, blu, 5, .26, .18))
+    crepe(t, i, 180, 6, .14)
+
+    def goccia(r):
+        T = np.linspace(math.radians(-32), math.radians(212), 60)
+        return liscia(t.poli([(cx + r * math.cos(a), 398 + r * math.sin(a)) for a in T] + [(cx, 398 - r * 1.86)]), 5)
+    pezzo(t, goccia(168), 20, morbido=4)
+    g = goccia(136)
+    luce = .30 * np.clip(rilievo(g, "tondo", 70, .9, 8) @ RIFLESSO, 0, 1)**10
+    t.metti(g, smalto(t, g, arancio, 7, .22, .08) + luce[..., None], contatto=.4)
+    pezzo(t, allarga(t.testo("Smalt", 720, cx, 752, .02, None, "Comfortaa-Bold.ttf"), 9), 17, piano=.50)
+    graffi(t, i, 34, 4)
+    return t
+
+
+STEMMI = {f.__name__: f for f in (ducatti, pegio, reno, vulva, gip, aprilla, cagivo, moto_guzzo, quaddo, gilerra, chia, smalt)}
 
 if __name__ == "__main__":
     arg, cartelle, lato = sys.argv[1:], USCITE, 256
