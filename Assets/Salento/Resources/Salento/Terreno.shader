@@ -46,11 +46,7 @@ Shader "Salento/Terreno"
         sampler2D _SalentoCampi;      // 128 x 256 texel senza filtro: numeri a caso (metà bassa), contrade (metà alta). Campi.cs
         float4 _SalentoCampiRect;     // xy = prima contrada, z = lato in metri, w = 1 se la mappa c'è
 
-        sampler2D _SalentoLuce;
-        float4 _SalentoLuceRect;
-        float4 _SalentoLuceTerra;
-        float4 _SalentoLuceColore;
-        float _SalentoLampade;
+        #include "Lampioni.cginc"
 
         struct Input { float2 uv_MainTex; float3 worldPos; float3 worldNormal; };
 
@@ -303,22 +299,7 @@ Shader "Salento/Terreno"
             o.Albedo = c * _Color.rgb;
             o.Alpha = 1;
 
-            float luce = 0;
-            if (_SalentoLampade > 0.001)
-            {
-                float2 luv = (IN.worldPos.xz - _SalentoLuceRect.xy) * _SalentoLuceRect.zw;
-                float4 L = tex2D(_SalentoLuce, luv);
-                float dentro = step(0, luv.x) * step(luv.x, 1) * step(0, luv.y) * step(luv.y, 1);
-                float raggio = _SalentoLuceTerra.z;
-                float2 cella = (floor(luv * _SalentoLuceTerra.w) + 0.5) / _SalentoLuceTerra.w;
-                float2 xz = _SalentoLuceRect.xy + cella / _SalentoLuceRect.zw + (L.ba * 2 - 1) * raggio;
-                float3 lanterna = float3(xz.x, _SalentoLuceTerra.x + L.g * _SalentoLuceTerra.y, xz.y);
-                float3 d = lanterna - IN.worldPos;
-                float dist = length(d) + 1e-3;
-                float att = saturate(1 - dist / raggio); att *= att;
-                float ndl = saturate((dot(IN.worldNormal, d / dist) + 0.3) / 1.3);
-                luce = L.r * att * ndl * dentro * _SalentoLampade * 2.2;
-            }
+            float luce = SalentoLampione(IN.worldPos, IN.worldNormal);
             o.Emission = o.Albedo * _SalentoLuceColore.rgb * luce;
         }
 

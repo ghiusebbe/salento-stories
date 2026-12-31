@@ -36,7 +36,10 @@ namespace Salento
         static T Aggiungi<T>(GameObject go) where T : Component
         {
             Caricamento.SegnaPasso("Avvio: " + typeof(T).Name);
-            return go.AddComponent<T>();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var c = go.AddComponent<T>();
+            Caricamento.SegnaTempo(typeof(T).Name, sw.Elapsed.TotalSeconds);
+            return c;
         }
 
         static void AvviaSistemi(GameObject go)

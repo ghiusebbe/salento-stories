@@ -16,7 +16,8 @@ Anteprime di un modello di luogo e foglio di confronto fra modelli, da lanciare 
       Con "bozza" in fondo è quattro volte più svelto: per le prove; senza, per l'immagine da mostrare.
       Con "arredi" ci sono anche gli alberi, gli arredi e i muretti a secco del luogo (campi `arredi` e `muretti` di world.json);
       con "mare=<quota>" l'acqua a quella quota. Il suolo si cambia con "suolo=<texture>" (suolo_bosco, suolo_incolto...)
-      e con "largo=<metri>" arriva fin lì per parte invece che a 160 (modelli enormi: il cementificio, "largo=3000").
+      e con "acqua" scorre l'acqua della sua fontana (campo `fontana`), con "acqua=notte" è sera coi fari accesi;
+      con "largo=<metri>" arriva fin lì per parte invece che a 160 (modelli enormi: il cementificio, "largo=3000").
 
   blender -b --python Tools/anteprima_modello.py -- --confronto <immagine.png> <id> <id> [<id>...]
       Mette in fila i modelli Modelli/<id>.blend alla stessa scala, stessa luce e fondo grigio, e stampa
@@ -297,7 +298,7 @@ def arredi():
 
 
 def scatto(arg):
-    extra = {a.split("=")[0]: a.split("=")[-1] for a in arg if a == "arredi" or a.startswith(("mare=", "suolo=", "largo="))}
+    extra = {a.split("=")[0]: a.split("=")[-1] for a in arg if a in ("arredi", "acqua") or a.startswith(("mare=", "suolo=", "largo=", "acqua="))}
     arg = [a for a in arg if a.split("=")[0] not in extra]
     file, (camera, punto) = os.path.abspath(arg[0]), ([float(n) for n in a.split(",")] for a in arg[1:3])
     lente = float(arg[3]) if len(arg) > 3 and arg[3] != "bozza" else 50.0
@@ -312,6 +313,17 @@ def scatto(arg):
     suolo(-L, L, -L, L, extra.get("suolo", (0.6, 0.57, 0.5)), float(extra["mare"]) if "mare" in extra else None)        # i fianchi lunghi (Teatro Apollo, 63 m) uscivano dal bordo
     if "arredi" in extra:
         arredi()
+    if "acqua" in extra:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from anteprima_fontana import acqua
+        notte = extra["acqua"] == "notte"
+        with open(os.path.join(REPO, "Assets", "Salento", "Resources", "Salento", "world.json"), encoding="utf-8") as f:
+            acqua(next(p for p in json.load(f)["pois"] if p["id"] == os.path.splitext(os.path.basename(bpy.data.filepath))[0])["fontana"], notte)
+        if notte:
+            bg = sc.world.node_tree.nodes["Background"]
+            bg.inputs[0].default_value, bg.inputs[1].default_value = (0.030, 0.038, 0.070, 1), 0.9
+            sole = bpy.data.objects["anteprima_sole"].data            # al posto dei lampioni della piazza
+            sole.energy, sole.color = 0.35, (1.0, 0.80, 0.55)
     if "mare" in extra:
         bpy.ops.mesh.primitive_plane_add(size=1200, location=(0, 0, float(extra["mare"])))
         m = bpy.data.materials.new("anteprima_mare")

@@ -15,7 +15,7 @@ namespace Salento.World
         // tex (facoltativo): texture in Resources/Salento/Textures/<tex>; uv (facoltativo): coordinate texture per vertice
         // luci (facoltativo): disegno in bianco dei vetri che di notte si accendono; celle = stanze per texture, accese = quante (0-1)
         [Serializable] class PropMat { public string name; public string tex; public bool cutout; public string luci; public List<float> celle = new List<float>(); public float accese = 0.35f; public List<float> color = new List<float>(); }
-        [Serializable] class PropPart { public int m; public List<float> v = new List<float>(); public List<float> n = new List<float>(); public List<float> uv = new List<float>(); public List<int> t = new List<int>(); }
+        [Serializable] class PropPart { public int m; public List<float> v = new List<float>(); public List<float> n = new List<float>(); public List<float> uv = new List<float>(); public List<int> t = new List<int>(); public List<int> pietre = new List<int>(); }
         [Serializable] class PropJson { public List<PropMat> materials = new List<PropMat>(); public List<PropPart> parts = new List<PropPart>(); public List<float> box = new List<float>(); public List<float> luci = new List<float>(); }
 
         class Part
@@ -25,6 +25,7 @@ namespace Salento.World
             public Vector3[] v, n;
             public Vector2[] uv;     // null: coordinate "a parete" calcolate al momento
             public int[] t;
+            public int[] pietre;     // solo i muretti: quanti triangoli ha ogni pietra
             public Mesh mesh;        // per l'instancing, creata al primo uso
         }
 
@@ -99,6 +100,7 @@ namespace Salento.World
                             n = new Vector3[p.n.Count / 3],
                             uv = p.uv.Count > 0 ? new Vector2[p.uv.Count / 2] : null,
                             t = p.t.ToArray(),
+                            pietre = p.pietre.Count > 0 ? p.pietre.ToArray() : null,
                         };
                         if (part.uv != null)
                             for (int i = 0; i < part.uv.Length; i++) part.uv[i] = new Vector2(p.uv[i * 2], p.uv[i * 2 + 1]);
@@ -136,6 +138,14 @@ namespace Salento.World
             return merged[0].Item1;
         }
 
+        /// <summary>Le pietre di un pezzo di muretto, una per una; null se il pezzo non c'è o non è un muretto.</summary>
+        public (PietreMuretto.Pietra[] pietre, Vector3[] v, Vector3[] n, Vector2[] uv, int[] t, int[] gruppi)? Pietre(string name)
+        {
+            if (!m_props.TryGetValue(name, out var parts) || parts[0].pietre == null || parts[0].uv == null) return null;
+            var p = parts[0];
+            return (PietreMuretto.Dividi(p.v, p.n, p.uv, p.t, p.pietre), p.v, p.n, p.uv, p.t, p.pietre);
+        }
+
         /// <summary>Le mesh del modello, una per materiale: per chi lo disegna da sé (Colture, Cascata). Null se non c'è.</summary>
         public List<(Mesh mesh, Material mat)> Pezzi(string name, bool leggibile = false)
         {
@@ -170,13 +180,18 @@ namespace Salento.World
 
         static bool Albero(string name) => name.StartsWith("ulivo_") || name.StartsWith("leccio_") || name.StartsWith("pino_") || name.StartsWith("palma_");
 
+        const float TroncoSottile = 0.22f;
+
         /// <summary>Il tronco dell'albero (la prima parte del modello) diventa solido quando il giocatore è vicino.</summary>
         static void Tronco(List<Part> parts, Vector3 pos, float scale)
         {
             Bounds b = PartBounds(parts[0]);
             float r = Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.z) * scale * 0.6f, 0.15f, 0.6f);
             // l'ulivo ha il ceppo alto 70 cm e poi i fusti: la capsula sale comunque oltre la testa, non si scavalca
-            DettagliCampagna.AddTronco(Rilievo.Su(pos), r, Mathf.Max(b.size.y, 2.8f) * scale);
+            float alto = Mathf.Max(b.size.y, 2.8f) * scale;
+            // lecci giovani e palme sottili un'auto li butta giù; pini, ulivi e palme grosse no
+            if (r <= TroncoSottile) Abbattibili.Add(Abbattibili.Tipo.Alberello, pos, r, alto, 0.3f, 0.3f);
+            else DettagliCampagna.AddTronco(Rilievo.Su(pos), r, alto);
         }
 
         /// <summary>Copia disegnata in instancing (una mesh per materiale), con scala anche non uniforme. Gli alberi hanno
@@ -276,7 +291,7 @@ namespace Salento.World
         /// <summary>Toglie tutte le copie di un proprietario (paese scaricato).</summary>
         public static void RemoveOwner(int owner)
         {
-            if (owner != 0) DettagliCampagna.TogliTronchi(owner);
+            if (owner != 0) { DettagliCampagna.TogliTronchi(owner); Abbattibili.Dimentica(owner); CrolloMuretti.Dimentica(owner); }
             if (s_inst == null || owner == 0) return;
             var via = new List<(Mesh, Material, Vector3Int, int, int)>();
             foreach (var kv in s_inst.m_batches)
@@ -313,6 +328,52 @@ namespace Salento.World
             b.m.Add(m);
             var wb = new Bounds(p, Vector3.one * (mesh.bounds.extents.magnitude + mesh.bounds.center.magnitude) * 2f * m.lossyScale.x);
             if (tile.hasBounds) tile.bounds.Encapsulate(wb); else { tile.bounds = wb; tile.hasBounds = true; }
+        }
+
+        /// <summary>Toglie dal mondo le copie posate dentro una cosa abbattuta e le dà a chi la fa cadere.</summary>
+        public static void Stacca(Abbattibili.Cosa cosa, List<Abbattibili.Presa> prese)
+        {
+            if (s_inst == null) return;
+            Vector3 p = cosa.piede;
+            float g = cosa.largo + cosa.fondo;
+            for (int k = 0; k < 2; k++)
+            {
+                float lato = k == 0 ? TileVicino : TileSize;
+                for (int x = Mathf.FloorToInt((p.x - g) / lato); x <= Mathf.FloorToInt((p.x + g) / lato); x++)
+                    for (int z = Mathf.FloorToInt((p.z - g) / lato); z <= Mathf.FloorToInt((p.z + g) / lato); z++)
+                    {
+                        if (!s_inst.m_tiles.TryGetValue(new Vector3Int(x, z, (int)lato), out var tile)) continue;
+                        foreach (var b in tile.batches)
+                            for (int i = b.m.Count - 1; i >= 0; i--)
+                            {
+                                var m = b.m[i];
+                                if (!cosa.Dentro(m.GetColumn(3))) continue;
+                                prese.Add(new Abbattibili.Presa { mesh = b.mesh, mat = b.mat, m = m, lista = b.m });
+                                b.m.RemoveAt(i);
+                            }
+                    }
+            }
+        }
+
+        /// <summary>Toglie i pezzi di muretto posati proprio in quel punto (x, z) e li dà a chi li fa crollare.</summary>
+        public static void StaccaMuretto(Vector3 p, List<Abbattibili.Presa> prese)
+        {
+            if (s_inst == null) return;
+            var zona = new Vector3Int(Mathf.FloorToInt(p.x / TileVicino), Mathf.FloorToInt(p.z / TileVicino), (int)TileVicino);
+            if (!s_inst.m_tiles.TryGetValue(zona, out var tile)) return;
+            foreach (var b in tile.batches)
+            {
+                bool muretto = false, guardato = false;
+                for (int i = b.m.Count - 1; i >= 0; i--)
+                {
+                    var m = b.m[i];
+                    if (Mathf.Abs(m.m03 - p.x) > 0.01f || Mathf.Abs(m.m23 - p.z) > 0.01f) continue;
+                    if (!guardato) { guardato = true; muretto = b.mesh.name.StartsWith("muretto_", StringComparison.Ordinal); }
+                    if (!muretto) break;
+                    prese.Add(new Abbattibili.Presa { mesh = b.mesh, mat = b.mat, m = m, lista = b.m });
+                    b.m.RemoveAt(i);
+                }
+            }
         }
 
         void OnDestroy() { if (s_inst == this) s_inst = null; }

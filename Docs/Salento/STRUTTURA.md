@@ -83,7 +83,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   preview_town.py       disegna la pianta di un paese importato
   anteprima_missione.py distanze, tempi dei timer e mappa dei punti di una missione (porti agganciati alla riva come in gioco); avvisa se un punto cade dentro una casa o in mare
   tempi_strada.py       tempo in auto fra due punti per le strade del gioco, vie di paese comprese (lo usa anteprima_missione.py)
-  anteprima_modello.py  (con Blender) viste di un modello (col fossato aperto, se il luogo ha `scavo`; con `arredi` anche alberi e muretti) e confronto in scala con gli altri
+  anteprima_modello.py  (con Blender) viste di un modello (col fossato aperto, se il luogo ha `scavo`; con `arredi` anche alberi e muretti, con `acqua` o `acqua=notte` la fontana che scorre) e confronto in scala con gli altri
+  anteprima_fontana.py  l'acqua del campo `fontana` in quelle viste, con le stesse formule di World/Fontana.cs e Fontana.Coppe.cs
   linea_sportelli.py    (con Blender) legge sul modello la linea degli sportelli e controlla come si aprono
   negozi_auto.py        nomi storpiati automatici per le attività vere di un paese (negozi_<paese>.json)
   negozi_overture.py    bar, locali e negozi veri che OpenStreetMap non ha, da Overture Maps
@@ -165,7 +166,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
   stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
   insegne_vere.py       le insegne dei negozi come le farebbe un artigiano, una funzione l'una (Blender)
-  insegne_vere_giro9.py, _giro10, _giro11, _giro12   le ultime centosettanta, da tutti i paesi: le nuove si aggiungono nell'ultimo
+  insegne_vere_giro9.py, _giro10, _giro11, _giro12, _giro13, _giro14, _giro15, _giro16   le ultime duecentocinquanta, da tutti i paesi: le nuove si aggiungono nell'ultimo
   insegne_vere_galatina.py, _lecce, _costa, _paesi   le altre, divise per zona
   insegne_sagome.py     sagome, colori e montaggi già pronti per scriverne una in poche righe
   insegne_officina.py   i pezzi con cui sono fatte: legni e metalli fotografati, lettere tagliate, cassonetti, led, tende, minuteria
@@ -203,6 +204,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
 | **Foto dei luoghi delle missioni (in Play)** | Fogli 4×4 con le foto di tutti i posti usati dalle missioni |
 | **Controllo partita (30 s)** | Avvia il Play, chiama i Carabinieri e dopo 30 s scrive OK o FALLITO (errori in console, RAM oltre 5,5 GB, nessuna volante arrivata) |
 | **Giro di misura (circa 1 min)** | Porta Uccio nel centro di Lecce, a Galatina, in campagna e al porto di Gallipoli, misura i fotogrammi al secondo in ognuno e li scrive in `Logs/misure_fps.txt`: per confrontare prima e dopo un cambiamento |
+| **Avanzate > Scrivi l'elenco dei modelli dei monumenti** | Scrive `Resources/Salento/ingombri_modelli.json` (nomi e pianta dei modelli dei monumenti). Si fa da solo a ogni costruzione del gioco: così il gioco costruito all'avvio non carica più tutti i modelli per misurarli. Il file non sta in git; nell'editor non si usa |
 | **Verifica sistemi (Self-Test)** | Controlla che i sistemi di gioco siano a posto |
 | **Test → Prova prima missione e armi** | Prova veloce della missione 1 |
 | **Crea prefab dei monumenti dai modelli** / **Crea animazioni personaggi** | Rigenera prefab e animazioni dopo aver cambiato i modelli |

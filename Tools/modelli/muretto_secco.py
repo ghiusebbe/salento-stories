@@ -10,6 +10,9 @@ Muretto a secco a moduli (numpy e pillow, senza Blender):
   Textures/muretto_secco.png     le facce dei 16 moduli viste di fronte (4 x 4, nell'ordine di MODULI): vestono il
                                  nucleo, che da lontano fa da muretto
 
+Nel JSON "pietre" dice quanti triangoli ha ogni pietra (negativo: il riempimento): quando un'auto sfonda il muretto il gioco
+le stacca una a una (Scripts/World/CrolloMuretti.cs).
+
 Le pietre sono sparse a caso (poche grandi, molte medie, zeppe nei buchi), non a file. Perché il disegno non si ripeta
 ogni 2 m ci sono tre giunti diversi (a, b, c): le due lettere del nome dicono come finisce il modulo a z = -1 e a z = +1,
 e si accostano solo capi uguali. I giunti sono simmetrici, quindi un modulo "ab" girato di mezzo giro è un "ba".
@@ -78,6 +81,10 @@ def atlante(path, lato=64):
 class Pezzo:
     def __init__(self):
         self.v, self.n, self.uv, self.t = [], [], [], []
+        self.segni = []         # (primo indice in t, 1 = pietra | -1 = riempimento): chi è di chi, per quando il muro crolla
+
+    def nuova(self, che=1):
+        self.segni.append((len(self.t), che))
 
     def tri(self, a, b, c, ua, ub, uc, verso=None):
         a, b, c = (np.asarray(p, float) for p in (a, b, c))
@@ -179,6 +186,7 @@ def faccia(p, base, tutti, rng, alto, testa, posto):
             a, b = cz + (z - cz) * s, cy + (y - cy) * s
             dentro.append((posto(a, b, spg * (1 + su * (y - cy) / ry) * rng.uniform(0.82, 1.1)), nella_cella(cella, gira * .7 * (z - cz) / rz, -.7 * (y - cy) / ry)))
         o = posto(cz, cy, 1.0) - posto(cz, cy, 0.0)
+        p.nuova()
         p.ventaglio([q[0] for q in dentro], [q[1] for q in dentro], o)
         c3 = posto(cz, cy, 0.0)
         for i in range(len(poly)):
@@ -207,6 +215,7 @@ def sasso(p, rng, centro, mezzi, giro, tilt=0.0, sotto=False):
         return np.array((cx + x * c + z * s, cy + y, cz - x * s + z * c))
     u = lambda q, k: nella_cella(cella, q[0] * k, q[2] * k)
     o = np.array((cx, cy, cz))
+    p.nuova()
     p.ventaglio([m(q) for q in alto], [u(q, .8) for q in alto], (0, 1, 0))
     if sotto:
         p.ventaglio([m(q) for q in basso], [u(q, 1) for q in basso], (0, -1, 0))
@@ -249,6 +258,7 @@ def modulo(nome, vista=None):
             faccia(vista, vicini, base + vicini, random.Random(3), alto, False, posto)
     # il riempimento fra le due facce: si vede dove manca una lastra e dove il muro è crollato
     passi = 12 if rotto else 5
+    p.nuova(-1)
     for k in range(passi):
         cella, q = rng.randrange(CELLE ** 2), []
         for z, v in ((-1 + 2 * k / passi, -.5), (-1 + 2 * (k + 1) / passi, .5)):
@@ -301,17 +311,23 @@ def testata(seme):
 
 def salva(p, nome):
     unici, v, n, uv, t = {}, [], [], [], []
-    for a, b, c in zip(p.v, p.n, p.uv):        # i triangoli della stessa faccia si dividono i vertici
+    for a, b, c in zip(p.v, p.n, p.uv):        # i triangoli della stessa faccia si dividono i vertici (p.t è 0, 1, 2...)
         a, b, c = [round(float(q), 3) for q in a], [round(float(q), 2) for q in b], [round(float(q), 4) for q in c]
         k = (*a, *b, *c)
         if k not in unici:
             unici[k] = len(unici)
             v, n, uv = v + a, n + b, uv + c
         t.append(unici[k])
-    t = [i for k in range(0, len(t), 3) if len(set(t[k:k + 3])) == 3 for i in t[k:k + 3]]
-    j = {"materials": [{"name": "muretto_pietre", "color": [1, 1, 1], "tex": "props/muretto_pietre"}], "parts": [{"m": 0, "v": v, "n": n, "uv": uv, "t": t}]}
+    buono = [len(set(t[k:k + 3])) == 3 for k in range(0, len(t), 3)]
+    # quanti triangoli ha ogni pietra, in fila; negativo = il riempimento. Li legge CrolloMuretti.cs per farle cadere una a una
+    fine = [da for da, _ in p.segni[1:]] + [len(t)]
+    pietre = [che * sum(buono[da // 3:a // 3]) for (da, che), a in zip(p.segni, fine)]
+    pietre = [q for q in pietre if q]
+    t = [i for k, si in enumerate(buono) if si for i in t[k * 3:k * 3 + 3]]
+    assert p.segni[0][0] == 0 and sum(map(abs, pietre)) == len(t) // 3
+    j = {"materials": [{"name": "muretto_pietre", "color": [1, 1, 1], "tex": "props/muretto_pietre"}], "parts": [{"m": 0, "v": v, "n": n, "uv": uv, "t": t, "pietre": pietre}]}
     json.dump(j, open(os.path.join(RES, "Props", nome + ".json"), "w"), separators=(",", ":"))
-    print(f"  {nome}: {len(t) // 3} triangoli, {len(unici)} vertici")
+    print(f"  {nome}: {len(t) // 3} triangoli, {len(unici)} vertici, {len(pietre)} pietre")
 
 
 def vista_di_fronte(p, atl, W=128, H=128):
