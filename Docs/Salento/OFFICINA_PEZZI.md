@@ -1,7 +1,7 @@
 # Officina: tanti pezzi per tante auto (progetto)
 
 Progetto discusso il 31/12/2026. **Fatto** (da provare in Unity): il garage a tre posti con le serrande (`GarageSerrande.cs`) e la
-memoria delle auto (`GarageMemoria.cs`), i pezzi della coda, quelli d'epoca, da fuoristrada, da famiglia, eleganti e per quasi tutte in vendita da Don Mimmo. **Da fare**: Gino che porta l'auto e il
+memoria delle auto (`GarageMemoria.cs`), i pezzi della coda, quelli d'epoca, da fuoristrada, da famiglia, eleganti e per quasi tutte in vendita da Don Mimmo. Gino porta l'auto dove sei (`SalentoActivities.Telefono.cs`, `PortaLaMia`). **Da fare**: il
 resto del catalogo.
 
 ## Cosa si vuole

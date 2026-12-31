@@ -27,6 +27,7 @@ namespace Salento.Missions
         const float Entro = 60f;          // da quanto vicino si fanno ricomparire le auto
         const float Dietro = 3.3f;        // il centro del posto, dalla serranda verso dentro
 
+        static GarageMemoria s_garage;
         Vector3[] m_posti;
         Car m_ultima;
         float m_prossimo;
@@ -34,6 +35,7 @@ namespace Salento.Missions
 
         public void Posti(Vector3[] serrande)
         {
+            s_garage = this;
             m_posti = new Vector3[serrande.Length];
             for (int i = 0; i < serrande.Length; i++) m_posti[i] = serrande[i] + new Vector3(0f, 0f, Dietro);
         }
@@ -86,7 +88,7 @@ namespace Salento.Missions
             {
                 var posto = save.garage[i];
                 if (!posto.piena) continue;
-                Car car = Car.All.Find(c => c != null && c.postoGarage == i);
+                Car car = DelPosto(i);
                 if (car == null)
                 {
                     if (vicino) Rimetti(save, i);
@@ -98,6 +100,16 @@ namespace Salento.Missions
                 }
                 else Segna(save, posto, car);
             }
+        }
+
+        /// <summary>L'auto di quel posto, se in questo momento esiste da qualche parte; null se non c'è (o è lontana, in garage).</summary>
+        public static Car DelPosto(int i) => Car.All.Find(c => c != null && c.postoGarage == i);
+
+        /// <summary>È stata lasciata in giro e non al posto suo.</summary>
+        public static bool InGiro(int i)
+        {
+            var car = DelPosto(i);
+            return car != null && !car.IsWrecked && !(s_garage != null && s_garage.Dentro(car.transform.position));
         }
 
         bool Dentro(Vector3 p)
@@ -140,13 +152,19 @@ namespace Salento.Missions
 
         void Rimetti(SalentoSave save, int i)
         {
-            var posto = save.garage[i];
             Vector3 dove = transform.TransformPoint(m_posti[i] + Vector3.up * 0.5f);
             int n = Physics.OverlapBoxNonAlloc(dove + Vector3.up * 0.3f, new Vector3(1.1f, 0.5f, 2.2f), m_dentro, transform.rotation, ~0, QueryTriggerInteraction.Ignore);
             for (int k = 0; k < n; k++)
                 if (m_dentro[k].GetComponentInParent<Car>() != null) return;   // il posto è occupato: più tardi
 
-            var car = Car.Create(posto.modello, dove, transform.rotation * Quaternion.Euler(0f, 180f, 0f));
+            Crea(save, i, dove, transform.rotation * Quaternion.Euler(0f, 180f, 0f));
+        }
+
+        /// <summary>L'auto di quel posto, com'era: colori, disegno e pezzi. In garage, o dove la porta Gino.</summary>
+        public static Car Crea(SalentoSave save, int i, Vector3 dove, Quaternion giro)
+        {
+            var posto = save.garage[i];
+            var car = Car.Create(posto.modello, dove, giro);
             car.postoGarage = i;
             car.nonRubata = true;
             car.handBrake = true;
@@ -156,6 +174,7 @@ namespace Salento.Missions
             car.PaintWheels(posto.cerchi);
             MontaModuli(car, posto.moduli);
             car.Decora(posto.disegno, posto.secondo);
+            return car;
         }
     }
 }

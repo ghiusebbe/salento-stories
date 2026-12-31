@@ -74,6 +74,8 @@ namespace Salento.Core
         float m_laneShiftTarget;
         float m_steerSmoothed;
         bool m_rosso;            // in attesa a un semaforo (anche in coda): niente sorpassi né manovre
+        /// <summary>Più di così non corre, in m/s: chi porta l'auto a qualcuno non arriva come una volante.</summary>
+        [System.NonSerialized] public float alMassimo = float.MaxValue;
         Vector3 m_passata;       // linea di stop o precedenza già rispettata: si può passare
         float m_attesaDa = -1f, m_guardaAlle;
         bool m_libero;
@@ -308,6 +310,8 @@ namespace Salento.Core
                 if (m_net == null || m_prev < 0 || m_cur < 0) { SetInput(0f, 0f, true); return; }
                 targetPoint = ComputeRoadTarget(speed, out targetSpeed, out shouldYield);
             }
+
+            targetSpeed = Mathf.Min(targetSpeed, alMassimo);
 
             // 3) Sterzo fluido Pure Pursuit (evita di lanciarsi in mare durante inseguimenti vicino ai porti)
             Vector3 fwd = transform.forward; fwd.y = 0;

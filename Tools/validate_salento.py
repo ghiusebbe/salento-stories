@@ -1143,7 +1143,7 @@ def main():
     # --- telefono.json: chi c'è in rubrica, che cosa risponde e la faccia di chi chiama (Missions/Telefono.cs)
     try:
         tel = json.load(open(os.path.join(ROOT, "telefono.json"), encoding="utf-8"))
-        servono = {"consiglio": "normale casa niente missione stelle qui", "auto": "normale gratis senza_soldi stelle auto qui",
+        servono = {"consiglio": "normale casa niente missione stelle qui", "auto": "normale gratis senza_soldi stelle auto qui mia mia_qui mia_strada mia_ecco",
                    "taxi": "normale senza_soldi missione stelle auto abusivo", "ripara": "normale senza_soldi sana niente_auto missione stelle qui"}
         facce = {}
         for f in tel["facce"]:
@@ -1167,6 +1167,10 @@ def main():
             ha, vuole = {r.get("quando") for r in c["risposte"]}, set(servono[c["fa"]].split())
             di_persona = {"consegna", "rovinata", "lista_finita", "lista_mancante"} if c.get("lista") else set()      # in officina, quando gli si porta un'auto
             vuole |= di_persona
+            if c["fa"] == "auto":
+                di_persona = {"mia_ecco"}       # Gino, sceso dall'auto del garage che ha portato
+                if not c.get("cheLista"):
+                    errors.append(f"{chi}: 'auto' senza 'cheLista' (che cosa fa quando c'è un'auto in garage)")
             if c.get("lista") and not c.get("cheLista"):
                 errors.append(f"{chi}: 'lista' senza 'cheLista'")
             for q in sorted(vuole - ha):

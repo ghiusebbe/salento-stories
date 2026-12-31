@@ -807,7 +807,7 @@ namespace Salento.Core
             if (car.Driver != null && car.Driver != this)
             {
                 var robbed = car.Driver;
-                if (this == Instance) WantedSystem.NotifyCarStolen(robbed);
+                if (this == Instance && !car.nonRubata) WantedSystem.NotifyCarStolen(robbed);   // riprendersi la propria (la guida Gino) non è un furto
                 robbed.ExitVehicle();
                 robbed.Abbatti();   // tirato giù dal posto di guida
                 if (this == Instance) ReactToCarTheft(robbed);
