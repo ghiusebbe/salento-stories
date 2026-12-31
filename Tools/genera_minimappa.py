@@ -318,6 +318,15 @@ def main():
             ImageDraw.Draw(im).polygon([((x - ax) / 2, (z - az) / 2) for x, z in sagoma], fill=255)
             ostacoli.append((ax, az, np.asarray(im) > 0, np.asarray(im) > 0))
             continue
+        if p["id"] == "galatina_cementificio":                   # largo e storto: un cerchio si mangerebbe la rotatoria di Galatina est
+            x0, z0 = pois[p["id"]]
+            sagoma = [(x0 + x, z0 + z) for x, z in (map(float, v.split(",")) for v in p["clearArea"].split(";"))]
+            ax, az = min(q[0] for q in sagoma) - 30, min(q[1] for q in sagoma) - 30
+            im = Image.new("L", (int((max(q[0] for q in sagoma) - ax) / 2) + 16, int((max(q[1] for q in sagoma) - az) / 2) + 16))
+            ImageDraw.Draw(im).polygon([((x - ax) / 2, (z - az) / 2) for x, z in sagoma], fill=255)
+            im = np.asarray(im.filter(ImageFilter.MaxFilter(15))) > 0                    # 14 m attorno al recinto
+            ostacoli.append((ax, az, im, im))
+            continue
         largo = max([p.get("clearRadius", 0)] + [math.hypot(*map(float, v.split(","))) for v in p.get("clearArea", "").split(";") if v])
         if largo >= 40 and (not p.get("town") or math.dist(pois[p["id"]], tc[p["town"]]) > towns[p["town"]]["radius"]):
             tondi.append((*pois[p["id"]], largo + 8))

@@ -158,12 +158,6 @@ def confine(world):
             errors.append(f"strade.json: {r['id']} attraversa il confine della mappa {passi} volte (al massimo {massimo}: lì ci va il cantiere)")
 
 
-def dist_segmento(p, a, b):
-    vx, vy = b[0] - a[0], b[1] - a[1]
-    t = max(0, min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / (vx * vx + vy * vy or 1)))
-    return math.dist(p, (a[0] + vx * t, a[1] + vy * t))
-
-
 def rotatorie():
     """Le rotatorie fra i paesi stanno su un incrocio di strade.json, e le corsie si attaccano a strade e anello."""
     f = os.path.join(ROOT, "rotatorie.json")
@@ -175,14 +169,13 @@ def rotatorie():
         dove, c = f"rotatorie.json: {r['x']:.0f}, {r['z']:.0f}", (r["x"], r["z"])
         qui = {}
         for s, p in linee:
-            # da ogni parte del centro parte un braccio, tranne ai capi della strada
-            if min(dist_segmento(c, a, b) for a, b in zip(p, p[1:])) < 0.1:
-                qui[s["id"]] = qui.get(s["id"], 0) + (math.dist(p[0], c) > 0.1) + (math.dist(p[-1], c) > 0.1)
-        veri = [b for b in r["bracci"] if b["tipo"] != "cieca"]
-        if len(r["bracci"]) < 3 or sum(qui.values()) != len(veri):
-            errors.append(f"{dove}: {len(veri)} bracci di strada (e {len(r['bracci'])} in tutto), ma le strade che ci arrivano sono {sum(qui.values())} (rilancia Tools/rotatorie.py)")
+            for j, q in enumerate(p):
+                if math.dist(q, c) < 0.05:
+                    qui[s["id"]] = qui.get(s["id"], 0) + (0 < j) + (j < len(p) - 1)
+        if sum(qui.values()) < 3 or sum(qui.values()) != len(r["bracci"]):
+            errors.append(f"{dove}: {len(r['bracci'])} bracci, ma le strade che ci arrivano sono {sum(qui.values())} (rilancia Tools/rotatorie.py)")
         anello = list(zip(r["anello"][::2], r["anello"][1::2]))
-        for b in veri:
+        for b in r["bracci"]:
             capi = [(b[k][:2], b[k][-2:]) if k == "entra" else (b[k][-2:], b[k][:2]) for k in ("entra", "esce") if k in b]
             if not capi or any(math.dist(a, (b["x"], b["z"])) > 0.05 or min(math.dist(e, q) for q in anello) > 0.05 for a, e in capi):
                 errors.append(f"{dove}: il braccio {b['strada']} è staccato (rilancia Tools/rotatorie.py)")

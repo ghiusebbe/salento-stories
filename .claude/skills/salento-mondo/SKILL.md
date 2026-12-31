@@ -226,10 +226,12 @@ Rilanciare `genera_minimappa.py` non sposta le strade già tracciate (vedi sotto
 
 ## Rotatorie fra i paesi
 
-Elenco in `Tools/sorgenti/rotatorie.json`, solo quelle che esistono davvero: punto vero, diametro misurato sulla foto, direzioni dei bracci. `python3 Tools/rotatorie.py` le posa sulla strada
-giusta nel punto più vicino in cui ci stanno (`strada`) o su un incrocio (`x`, `z`) e scrive `rotatorie.json`; `strade.json` non si taglia: ci pensa il gioco (`Rotatorie.cs`). Dopo, in ordine:
-`bordi_strade.py`, `segnali_strade.py`, `genera_minimappa.py`, di nuovo `bordi_strade.py`. Si rilancia anche quando si spostano le strade che le portano. Le vere si trovano nel DBT, strato 51, campo `AC_VEI_ZON` = `0206`
+Elenco in `Tools/sorgenti/rotatorie.json`, solo quelle che esistono davvero: `id`, incrocio (`x`, `z`), diametro misurato sulla foto, punto e bracci veri. **Ogni uscita deve portare a una strada**
+(chiesto dall'utente: niente mozziconi nei campi, "sennò la rotonda non ha senso"). Se nel gioco la strada manca si aggiunge in `world.json` con `"da": "rotatoria:<id>"` (anche `a`) e la traccia
+`genera_minimappa.py --solo-strade`; dopo, `genera_rilievo.py`. `python3 Tools/rotatorie.py` scrive `rotatorie.json`; `strade.json` non si taglia: ci pensa il gioco (`Rotatorie.cs`). Dopo, in ordine:
+`bordi_strade.py`, `genera_minimappa.py`, di nuovo `bordi_strade.py`, `segnali_strade.py`. Si rilancia anche quando si spostano le strade che le portano. Le vere si trovano nel DBT, strato 51, campo `AC_VEI_ZON` = `0206`
 (è del 2006: le più nuove no), e si confermano con `controlla_aerea.foto`.
+Dopo `genera_rilievo.py` in cloud `luoghi_mossi.py` può dare torri costiere cambiate lontano dalle strade nuove: lì si rimettono le quote di prima, tenendo il terreno nuovo solo attorno alle strade.
 
 ## Confine della mappa
 

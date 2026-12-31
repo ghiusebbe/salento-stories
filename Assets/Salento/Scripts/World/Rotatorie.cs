@@ -18,8 +18,6 @@ namespace Salento.World
             /// <summary>Dove la strada si ferma, e quanto è larga lì.</summary>
             public float x, z, larga;
             /// <summary>Le corsie (x, z) dalla strada all'anello e dall'anello alla strada; nelle rampe ce n'è una sola.</summary>
-            /// <summary>tipo "cieca": la terra battuta della stradina che finisce nei campi.</summary>
-            public List<float> sterrata = new List<float>();
             public List<float> entra = new List<float>(), esce = new List<float>();
         }
 
@@ -83,8 +81,6 @@ namespace Salento.World
                 OsmTownBuilder.Flat(piano.Get(mats.Pietrisco), Punti(r.banchina), 0.027f);
                 // un paio di millimetri sopra le strade che ci arrivano: alla stessa quota sfarfallano
                 OsmTownBuilder.Flat(piano.Get(mats.AsfaltoNuovo), Punti(r.asfalto), 0.042f);
-                foreach (var b in r.bracci)
-                    if (b.sterrata.Count > 3) piano.Get(mats.Sterrato).AddRibbon(Punti(b.sterrata), b.larga - 1f, 0.033f);
                 foreach (var isola in r.isole)
                 {
                     OsmTownBuilder.Isola(world, isola, Punti(isola.points), Punti(isola.erba), solido, piano, mats);
@@ -110,7 +106,6 @@ namespace Salento.World
                 {
                     var da = new Vector2(b.x, b.z);
                     var c = new Vector2(r.x, r.z);
-                    if (b.sterrata.Count > 3) yield return (new RoadData { id = "rotatoria", width = b.larga }, new List<Vector2> { new Vector2(b.sterrata[2], b.sterrata[3]), da });
                     yield return (imbocco, new List<Vector2> { da, c + (da - c).normalized * (r.raggio - Larga * 0.5f) });
                 }
             }
@@ -145,11 +140,17 @@ namespace Salento.World
         {
             var c = r.Centro;
             var l = pezzo.linea;
-            bool tocca = false;
-            for (int i = 0; i + 1 < l.Count && !tocca; i++)
-                tocca = (PolygonUtil.ClosestPointOnSegment(new Vector2(l[i].x, l[i].z), new Vector2(l[i + 1].x, l[i + 1].z), new Vector2(c.x, c.z))
-                         - new Vector2(c.x, c.z)).sqrMagnitude < 1f;       // un ponte che ci passa accanto non c'entra
-            if (!tocca) { esito.Add(pezzo); return; }
+            int lato = -1;
+            var vicino = Vector2.zero;
+            for (int i = 0; i + 1 < l.Count && lato < 0; i++)
+            {
+                vicino = PolygonUtil.ClosestPointOnSegment(new Vector2(l[i].x, l[i].z), new Vector2(l[i + 1].x, l[i + 1].z), new Vector2(c.x, c.z));
+                if ((vicino - new Vector2(c.x, c.z)).sqrMagnitude < 1f) lato = i;       // un ponte che ci passa accanto non c'entra
+            }
+            if (lato < 0) { esito.Add(pezzo); return; }
+            // la rotatoria può stare in mezzo a un rettilineo, senza un vertice dentro: senza questo punto la strada non si taglierebbe
+            l = new List<Vector3>(l);
+            l.Insert(lato + 1, new Vector3(vicino.x, l[lato].y, vicino.y));
 
             Vector3 Bordo(Vector3 dentro, Vector3 fuori)
             {
@@ -158,7 +159,7 @@ namespace Salento.World
                 Vector3 p = Vector3.Lerp(dentro, fuori, hi);
                 if (!finoAllAnello)
                     foreach (var b in r.bracci)
-                        if (Mathf.Abs(b.x - p.x) + Mathf.Abs(b.z - p.z) < 2f && b.tipo != "cieca") return new Vector3(b.x, p.y, b.z);
+                        if (Mathf.Abs(b.x - p.x) + Mathf.Abs(b.z - p.z) < 2f) return new Vector3(b.x, p.y, b.z);
                 return p;
             }
 

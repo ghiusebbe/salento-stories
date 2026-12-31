@@ -177,10 +177,6 @@ def rotatoria(X, r, strade):
             linea(coppie(i["points"]), -0.25, salta=lambda q: dal_centro(q) < R + 0.7)
     for b in r["bracci"]:
         q = (b["x"], b["z"])
-        if b["tipo"] == "cieca":
-            u = ((q[0] - c[0]) / dal_centro(q), (q[1] - c[1]) / dal_centro(q))
-            X.esatti((c[0] + u[0] * (R + 7) + u[1] * 4.2, c[1] + u[1] * (R + 7) - u[0] * 4.2), u, ["senza_uscita"], 1.8)
-            continue
         L = dal_centro(q)
         u = ((c[0] - q[0]) / L, (c[1] - q[1]) / L)                  # verso di chi arriva
         d = (u[1], -u[0])                                           # la sua destra
