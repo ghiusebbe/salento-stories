@@ -69,7 +69,7 @@ $L controlla 402                          # raggi da fuori: a sportelli chiusi d
 - Parabrezza che di fianco finisce sul filo della porta (585, montante sottile): il taglio si porta via schegge della sua cornice.
   `"traverse": "scocca"` (i pezzi che vanno da un fianco all'altro restano interi sulla scocca) e `"profondo_su": 0.014` (sopra la
   cintura lo sportello prende solo i primi 14 mm dalla pelle). Solo dove serve: le altre auto non cambiano.
-- Rettangoli grigi sulla coda di un'auto cortissima (403) → la parete dietro ai sedili buca il portellone → `"paratia_dietro": y`.
+- Rettangoli grigi sulla coda di un'auto corta (403, 474) → la parete dietro ai sedili buca il portellone → `"paratia_dietro": y`.
 - Schegge in tinta attorno alla porta dove la cornice è nera (403) → i bordi del taglio sono sempre in vernice → `"bordo_nero": z`
   (da quella quota in su sono neri).
 - Asticella che attraversa il vetro (403) → il finestrino sale o ha un gradino e la cintura viene letta troppo alta → `"cintura": [[y, z], [y, z]]`.

@@ -61,6 +61,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   fondi_aerea.py        asfalto o pietra nelle vie del centro, dal colore della foto aerea (sorgenti/fondi_aerea.json): prima di viabilita.py
   viabilita.py          sensi unici, limiti, ZTL, svolte vietate, strisce e cartelli veri (rifà anche i semafori); --mappa disegna il paese
   isole.py              isole delle rotatorie, spartitraffico e isolette agli incroci, ricavate dai sensi unici (correzioni in sorgenti/isole.json): dopo viabilita.py; --foto li disegna sulla foto aerea
+  rotatorie.py          rotatorie vere sulle strade fra i paesi (elenco in sorgenti/rotatorie.json, serve shapely) -> rotatorie.json; dopo: bordi_strade.py, segnali_strade.py, genera_minimappa.py, bordi_strade.py. --prova: dove ce ne starebbe una
   correggi_vie.py       sposta i punti di vie che OSM dà storti e che finirebbero contro un muro vero, coi loro cartelli (sorgenti/vie.json): dopo viabilita.py
                         (le regole dei segnali minori, delle targhe e della vernice a terra sono in segnali_minori.py)
   segnali_strade.py     cartelli, vernice e delineatori delle strade fra i paesi (segnali_strade.json)

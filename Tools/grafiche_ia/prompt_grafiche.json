@@ -394,13 +394,21 @@
  {
   "codice": "A50",
   "sezione": "Loghi delle auto",
+  "nome": "Scritta Fiet Bis",
+  "formato": "21:9",
+  "misura": "--logo 512 → Resources/Salento/Marche/scritte/bis.png",
+  "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Bis\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
+ },
+ {
+  "codice": "A51",
+  "sezione": "Loghi delle auto",
   "nome": "Scritta Fiet Pandora 4x4",
   "formato": "21:9",
   "misura": "--logo 512 → Resources/Salento/Marche/scritte/pandora_4x4.png",
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Pandora 4x4\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
-  "codice": "A51",
+  "codice": "A52",
   "sezione": "Loghi delle auto",
   "nome": "Scritta Fiet Cromo",
   "formato": "21:9",
@@ -408,7 +416,7 @@
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Cromo\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
-  "codice": "A52",
+  "codice": "A53",
   "sezione": "Loghi delle auto",
   "nome": "Scritta Fiet Ducatone",
   "formato": "21:9",
@@ -416,7 +424,7 @@
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Ducatone\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
-  "codice": "A53",
+  "codice": "A54",
   "sezione": "Loghi delle auto",
   "nome": "Scritta Fiet Scudetto",
   "formato": "21:9",
@@ -424,7 +432,7 @@
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Scudetto\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
-  "codice": "A54",
+  "codice": "A55",
   "sezione": "Loghi delle auto",
   "nome": "Scritta Mitsubushi L201",
   "formato": "21:9",
@@ -432,7 +440,7 @@
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"L201\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
-  "codice": "A55",
+  "codice": "A56",
   "sezione": "Loghi delle auto",
   "nome": "Scritta Lancetta Epsilon",
   "formato": "21:9",
@@ -440,7 +448,7 @@
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Epsilon\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
-  "codice": "A56",
+  "codice": "A57",
   "sezione": "Loghi delle auto",
   "nome": "Scritta Lancetta Prismo",
   "formato": "21:9",
@@ -448,7 +456,7 @@
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Prismo\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
-  "codice": "A57",
+  "codice": "A58",
   "sezione": "Loghi delle auto",
   "nome": "Scritta Lancetta Dedalo",
   "formato": "21:9",
@@ -456,7 +464,7 @@
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Dedalo\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
-  "codice": "A58",
+  "codice": "A59",
   "sezione": "Loghi delle auto",
   "nome": "Scritta Alfa Remo Giulietto",
   "formato": "21:9",
@@ -464,7 +472,7 @@
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Giulietto\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
-  "codice": "A59",
+  "codice": "A60",
   "sezione": "Loghi delle auto",
   "nome": "Scritta Fiet Ulisso",
   "formato": "21:9",
@@ -472,7 +480,7 @@
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Ulisso\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
-  "codice": "A60",
+  "codice": "A61",
   "sezione": "Loghi delle auto",
   "nome": "Scritta Lata Neve 4x4",
   "formato": "21:9",
@@ -480,7 +488,7 @@
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Neve 4x4\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
-  "codice": "A61",
+  "codice": "A62",
   "sezione": "Loghi delle auto",
   "nome": "Scritta Fiet Seicentu",
   "formato": "21:9",
@@ -488,7 +496,7 @@
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Seicentu\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
-  "codice": "A62",
+  "codice": "A63",
   "sezione": "Loghi delle auto",
   "nome": "Scritta Fiet Moltiplica",
   "formato": "21:9",
@@ -496,7 +504,7 @@
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Moltiplica\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
-  "codice": "A63",
+  "codice": "A64",
   "sezione": "Loghi delle auto",
   "nome": "Scritta Chia Riu",
   "formato": "21:9",
@@ -504,7 +512,7 @@
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Riu\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
-  "codice": "A64",
+  "codice": "A65",
   "sezione": "Loghi delle auto",
   "nome": "Scritta Fiet Moltiplica Nova",
   "formato": "21:9",

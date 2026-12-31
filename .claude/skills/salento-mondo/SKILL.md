@@ -224,6 +224,13 @@ rilanciato solo se cambiano i paesi collegati da una strada: completa quello che
 vuole che la maggior parte abbia i bordi e che alcune restino aperte. Per aprire un passaggio in un punto preciso (una spiaggia): `"varchi": [lat, lon, metri]` nella strada.
 Rilanciare `genera_minimappa.py` non sposta le strade già tracciate (vedi sotto).
 
+## Rotatorie fra i paesi
+
+Elenco in `Tools/sorgenti/rotatorie.json`, solo quelle che esistono davvero: punto vero, diametro misurato sulla foto, direzioni dei bracci. `python3 Tools/rotatorie.py` le posa sulla strada
+giusta nel punto più vicino in cui ci stanno (`strada`) o su un incrocio (`x`, `z`) e scrive `rotatorie.json`; `strade.json` non si taglia: ci pensa il gioco (`Rotatorie.cs`). Dopo, in ordine:
+`bordi_strade.py`, `segnali_strade.py`, `genera_minimappa.py`, di nuovo `bordi_strade.py`. Si rilancia anche quando si spostano le strade che le portano. Le vere si trovano nel DBT, strato 51, campo `AC_VEI_ZON` = `0206`
+(è del 2006: le più nuove no), e si confermano con `controlla_aerea.foto`.
+
 ## Confine della mappa
 
 `confine` in `world.json` = la linea fin dove si va sulla terra (dal mare a nord-est verso ovest e poi verso sud: la mappa resta a sinistra; i due capi in mare).

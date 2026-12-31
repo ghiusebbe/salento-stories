@@ -2,7 +2,7 @@
 
 Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.
 
-**716 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
+**732 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
 va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.
 
 ![Tutte le insegne disegnate](anteprime/insegne.jpg)
@@ -17,6 +17,7 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Copertino | 32 | 109 |
 | Casarano | 31 | 158 |
 | Otranto | 30 | 158 |
+| San Pancrazio Salentino | 28 | 91 |
 | Gallipoli | 24 | 103 |
 | Aradeo | 22 | 82 |
 | Cutrofiano | 21 | 84 |
@@ -30,7 +31,6 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Squinzano | 13 | 89 |
 | Salice Salentino | 13 | 37 |
 | Soleto | 13 | 30 |
-| San Pancrazio Salentino | 12 | 91 |
 | San Foca | 12 | 51 |
 | Melpignano | 10 | 18 |
 | Frigole | 10 | 10 |
@@ -60,6 +60,8 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 **Otranto** (14): Abbigliamento Positano, Bar Aqua, Bar La Cambusa, Bar Maniero, Enoteca Radici del Salentu, Gelateria Crema & Cioccolato, Panificio Natare Pasticceria, Profumeria Alomisia, Regali Art Creative, Restaurant Alla Risacca, Ristorante Agli Angeli Ribelli, Ristorante Arbor Vitae, Ristorante Icon, Ristorante La Duchessa (sporge dal muro).
 
+**San Pancrazio Salentino** (24): Abbigliamento Luna Nera, Arredamento Casuccia Arreda, Bar Aviatore, Bar Bella Vista, Bar Joli, Bar La Cialda, Bar La Pantera, Barbiere Giuanni, Bistrot Il 91, Braceria La Brace del Corso, Caffè Epico, Caffè Lettere e Caffè, Estetica Il Tempio, Fiori Klarù, Macelleria Arianu, Ottica Galeoni, Panificio Pane Dorato, Parrucchiere Da Bullettu, Parrucchiere Nuova Immagine, Parrucchiere Teste D'Autore, Pizzeria F.lli Buccari, Pub La Civetta, Pub Lo Slargo, Ristorante Umbertino.
+
 **Gallipoli** (21): Bar Blanc Cafe & Living Bottega, Bar Cannedo, Caffè Gran Caffè Dello Sport, Caffè Il Girone dei Golosi, Caffè Porta Terra, Caffè Pozzo Greco, Pasticceria Antico Ingrosso Pasticceria Bar, Pescheria Da Erio, Pescheria Scanijadu, Regali La Perla, Regali Largo Castello, Ristorante Aperitivi di Frutti di Mare, Ristorante Il Cortile D'Angiò, Ristorante La Lampara (sporge dal muro), Ristorante La Navicella, Ristorante La Paranza, Ristorante La Penisola, Ristorante Mela, Ristorante Pesce Fresco da Amletu, Ristorante Seno del Canneto, Trattoria Pizzeria La Briciola.
 
 **Aradeo** (18): Bar Anno Uno, Bar Santa Pazienza, Caffè Palmeto, Cicli e Ricicli, Elettronica Digita Tu, Elettronica Il Muro, Elettronica Telecomando, Frutta Lu Ficurinniu, Ottica Lungimirante, Panificio Arcivescovo, Panificio La Puccia Carda, Parrucchiera La Permanente, Parrucchiere Brrr Cool, Pescheria Fisc Market, Profumeria L'Immaginario, Profumeria Micio's, Tabacchi Fumu Persu, Tabacchi La Miccia.
@@ -85,8 +87,6 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 **Salice Salentino** (13): Bar Capostazione (sporge dal muro), Bar Gin Gin, Barbiere Pilu e Contrapilu, Caffè Del Plebiscito, Caffè Silver, Cartoleria Lo Scarabocchio, Elettronica Disinfolab, Elettronica Elettrizzando, Ferramenta Viti e Chiovi, Forno A Legna Còtta, Musica Fa Diesis, Rosticceria La Cucina, Tabacchi La Pipa Corta.
 
 **Soleto** (12): Caffè Clack, Caffè Pipol Is Mi, Elettronica Punto e Allarme, Estetica Benesserino, Estetica Schin, Ottica Luc, Panificio Speedy Pinsa, Pizzeria Il Cetriolino, Pizzeria Lo Spigolo, Profumeria Biuti Point, Ristorante Bevibè, Tabacchi Il Barbarossa (sporge dal muro).
-
-**San Pancrazio Salentino** (8): Abbigliamento Luna Nera, Bar Aviatore, Bar La Pantera, Barbiere Giuanni, Bistrot Il 91, Fiori Klarù, Pub La Civetta, Ristorante Umbertino.
 
 **San Foca** (12): Abbigliamento Stop, Alimentari Lu Capasieddhu, Edicola Da Rida, Gelateria Panna e Braccioli, Macelleria Carni Fresche e Crude, Pescheria Lu Pesce Spada, Pub Birrette, Ristorante L'Approdo, Ristorante La Lanterna, Ristorante Le Bionde, Rosticceria Tu Mancia, Trattoria Cuncetta.
 
@@ -205,6 +205,7 @@ che non ce l'hanno, dal più vicino a una missione o a un monumento.
 - **Copertino**: Bar Maniero, Abbigliamento Hart Mod, Estetica Volersi Benino, Gioielleria Sr Silver, Arredamento Disfo Store, Parrucchiere Venerdì
 - **Casarano**: Ristorante La Locanda di Totò, Trattoria Corte Iv, Ristorante Valente Ristorante del Salentu, Ristorante Malaho, Pizzeria Da Nonno Pino, Trattoria Lu Casteddhru
 - **Otranto**: Regali Artigianato Salentino, Abbigliamento Cheaky Pas, Ristorante Il Maniero, Ristorante Blu Bar, Ristorante Marinero, Abbigliamento Rhjs
+- **San Pancrazio Salentino**: Tabaccheria Suleti, Abbigliamento Intimità, Borse Eccentrica, Ristorante Cibo e Spirito, Calzature Il Passo Giusto, Abbigliamento Dettagli
 - **Gallipoli**: Ristorante Marea, Trattoria Gusto di Mare, Rosticceria Mojnò, Osteria Trattoria Molo Antico, Osteria Del Vico, Ristorante Focaccia Olio e Fantasia
 - **Aradeo**: Estetica Kiarissima, Gioielleria Brindisino, Giocattoli Scarafone, Abbigliamento Vetrina dei Sonni, Parrucchiere Tagliati X Tutto, Giocattoli L'Erba del Vicino
 - **Cutrofiano**: Gioielleria Erre Gioielli, Bar Da Pippino, Calzature Mercato della Scarpa, Estetica Ninfea, Telefonia Bassotto, Boutique Franchina Blanca
@@ -218,7 +219,6 @@ che non ce l'hanno, dal più vicino a una missione o a un monumento.
 - **Squinzano**: Parrucchiere Alla Moda, Barbiere Marco Ricci, Pasticceria Gelateria Golosia, Ristorante Il Focolare, Bar Piccinnu, Gioielleria Valzani
 - **Salice Salentino**: Macelleria Lu Turcinieddhu, Elettrodomestici Iperforno, Enoteca Lu Negramaru, Pasticceria Luciola, Ferramenta Chiodo Fisso, Parrucchiere Tagli e Ritagli
 - **Soleto**: Pasticceria Sinon, Osteria Cibarius, Bar Il Rococò, Pizzeria Tozzetti, Parrucchiere Amadì, Abbigliamento Atelier Lucciola
-- **San Pancrazio Salentino**: Pizzeria F.lli Buccari, Braceria La Brace del Corso, Pub Lo Slargo, Bar Joli, Estetica Il Tempio, Parrucchiere Nuova Immagine
 - **San Foca**: Ristorante Boulangerie, Panificio Bontà del Salento, Panificio La Forneria Delle Baguette, Pescheria La Triglia Allegra, Supermercato La Putea del Fornaio, Ristorante Gringo
 - **Melpignano**: Bar Plaza Cafè, Bar Central Bar, Ristorante Taverna Merpigos, Bar Light Lounge Bar, Birreria Ghirigoro 7.0, Ferramenta Salvadore Santo
 - **Castro**: Rosticceria 366, Enoteca Crosta, Bar La Chianchetta, Caffè Caffetterie Mardinucci, Caffè Plaza Cafe, Rosticceria Lo Scoglio del Sole

@@ -365,4 +365,296 @@ def f():
     piatta("moda donna · uomo", JOSEFINO, 0, -.330, .0905, .74, .078, pittura("crema", .02))
 
 
+@insegna("sanpancrazio_f_lli_buccari")
+def f():
+    """Pizzeria: una tavola tagliata sul contorno di due pizze, una per fratello, dipinta a mano."""
+    strada((3.2, 1.25))
+    r = random.Random(3)
+    corpo = fusa(spostata(ovale(.560, .560, 70), -.86, 0), spostata(ovale(.560, .560, 70), .86, 0), rett(1.98, .86, .02), tondo=.004)
+    z = pannello(corpo, pittura("ocra", .22, legno=True), .028, .010, smusso=.004)
+    ross, moz, bas = pittura("mattone", .16), pittura("panna", .10), pittura("bosco", .10)
+    for s in (-1, 1):
+        cx, prese = s * .86, []
+        sagomato([ovale(.480, .480, 70)], .0006, ross, z, .0001, cx, 0)
+        for x, y, q in ((.25, .27, .078), (.38, .03, .070), (.24, -.22, .080), (.16, .02, .07)):
+            sagomato([curva([(q * r.uniform(.8, 1.2) * math.cos(t), q * r.uniform(.8, 1.2) * math.sin(t)) for t in (2 * math.pi * j / 7 for j in range(7))])], .0006, moz, z + .0010, .0001, cx + s * x, y)
+        for x, y, g in ((.34, .15, 40), (.36, -.13, -50), (.14, -.40, 200), (.16, .40, 100)):
+            sagomato([goccia(0, 0, .11, .055, g)], .0006, bas, z + .0020, .0001, cx + s * x, y)
+    z = pannello(rett(1.98, .80, .02), pittura("panna", .14), .0012, z + .0030, filo=pittura("rosso", .10), dentro=.040, spesso=.010, smusso=.0002)
+    piatta("F.lli", LOBSTER, -.52, .235, z, None, .180, pittura("verde", .08))
+    piatta("BUCCARI", ALFA, 0, -.015, z, 1.70, .290, pittura("rosso", .10))
+    piatta("pizze · rustici · panzerotti", LOBSTER, 0, -.265, z, 1.48, .108, pittura("verde", .08))
+
+
+@insegna("sanpancrazio_la_brace_del_corso")
+def f():
+    """Braceria: una graticola col manico tagliata in una lamiera sola, e la luce rossa che passa fra le stecche."""
+    strada((3.2, 1.35), sole=.6, alone=.30)
+    corpo = fusa(spostata(rett(2.36, 1.10, .07), -.24, 0), spostata(rett(.62, .110, .05), 1.17, 0), spostata(rett(.30, .30, .02), .93, 0, 45), tondo=.012)
+    tagli = [spostata(rett(.066, .200, .030), -1.300 + .1325 * k, s * .400) for k in range(17) for s in (-1, 1)]
+    for k, q in enumerate(tagli):                                      # il vetro dietro, più acceso in mezzo
+        LUCI.append(sagomato([max(margine([q], .006, .002), key=len)], .002, acceso((1, .17 + .05 * (k % 3), .018), 1.5 + .35 * (k * 5 % 4)), .024, .0004))
+    sagomato([corpo] + [q[::-1] for q in tagli] + [spostata(ovale(.030, .030, 24), 1.390, 0)[::-1]], .012, metallo("ferro", .5, .25, .4), .034, .003)
+    z = .0464
+    piatta("LA BRACE", ALFA, -.24, .120, z, 1.86, .260, pittura("panna", .12))
+    piatta("del Corso · carne alla brace", OSWALD, -.24, -.150, z, 1.86, .150, pittura("ocra", .08), peso=500)
+
+
+@insegna("sanpancrazio_lo_slargo")
+def f():
+    """Pub: una lamiera che parte stretta e si slarga, e le lettere con lei."""
+    strada((3.2, 1.4))
+    k_ = lambda x: .56 + .44 * (x + 1.45) / 2.9
+    a = [(-1.45, -.60 * k_(-1.45)), (1.45, -.60), (1.45, .60), (-1.45, .60 * k_(-1.45))]
+    z = pannello(margine([a], 0, .02)[0], pittura("bordeaux", .26, lucido=.4), .034, .010, filo=pittura("ocra", .1), dentro=.045, spesso=.012, smusso=.006)
+    piatta("LO SLARGO", PAYTONE, -.040, .095, z, 2.30, .330, pittura("panna", .10), piega=lambda x, y: (x * (1 + .10 * x / 1.2), y * 1.55 * k_(x)))
+    piatta("birre · panini", PAYTONE, .620, -.315, z, 1.16, .115, pittura("ocra", .06))
+
+
+@insegna("sanpancrazio_joli")
+def f():
+    """Bar: la carta matta del mazzo, coricata, con le losanghe d'Arlecchino."""
+    strada((3.2, 1.35))
+    z = pannello(rett(2.84, 1.16, .10), liscio(col("panna"), .35, .4, .2), .016, .010, smusso=.004)
+    col_ = [pittura(c, .06, lucido=.2) for c in ("carminio", "petrolio", "ocra")]
+    dentro_ = rett(2.10, .98, .03)
+    for i in range(-6, 7):
+        for j in range(-4, 5):
+            if (i + j) % 2 == 0:
+                x, y = i * .175, j * .165
+                for q in dentro([[(x - .175, y), (x, y - .165), (x + .175, y), (x, y + .165)]], dentro_):
+                    sagomato([q], .0006, col_[i % 3], z, .0001)
+    zz = pannello(ovale(.860, .330, 100, .85), liscio(col("panna"), .35, .4, .1), .008, z, filo=pittura("nero", 0), dentro=.022, spesso=.008, smusso=.002)
+    piatta("Joli", LOBSTER, 0, .055, zz, 1.05, .400, pittura("carminio", .05))
+    piatta("caffè · aperitivi", LOBSTER, 0, -.225, zz, .74, .088, pittura("nero", .03))
+    for s in (-1, 1):
+        piatta("J", ABRIL, s * 1.235, s * .400, z, None, .190, pittura("carminio", .04), gradi=0 if s < 0 else 180)
+        figura_("crown", s * 1.235, s * .215, z, .135, pittura("ocra", .04), gradi=0 if s < 0 else 180)
+
+
+@insegna("sanpancrazio_il_tempio")
+def f():
+    """Estetica: un tempietto di marmo col frontone, e fra le colonne il nome."""
+    strada((3.2, 1.45))
+    mar, sal = marmo((.80, .77, .72), (.40, .36, .34)), pittura("salvia", .12, lucido=.2)
+    sagomato([rett(2.56, .80)], .016, sal, .008, .002, 0, -.120)
+    sagomato([[(-1.46, .335), (1.46, .335), (0, .690)]], .070, mar, .010, .008)
+    sagomato(margine([[(-1.46, .335), (1.46, .335), (0, .690)]], -.052, .004), .006, sal, .079, .002)
+    figura_("laurels", 0, .455, .086, .165, metallo("oro", .25, .05, .2), d=.004)
+    scatola(2.86, .085, .090, mar, 0, .285, .010, .006)
+    for y, w in ((-.545, 2.70), (-.622, 2.90)):
+        scatola(w, .074, .080 + (.02 if w > 2.8 else 0), mar, 0, y, .010, .006)
+    for s in (-1, 1):
+        for x in (1.24, .98):
+            for k in range(5):
+                tubo([(s * x + (k - 2) * .032, -.490, .050 + .012 * (2 - abs(k - 2))), (s * x + (k - 2) * .029, .215, .050 + .012 * (2 - abs(k - 2)))], .019, mar, morbido=False)
+            for y in (-.495, .222):
+                scatola(.215, .046, .085, mar, s * x, y, .012, .006)
+    piatta("IL TEMPIO", CINZEL, 0, -.040, .0248, 1.58, .245, pittura("panna", .04), peso=800)
+    piatta("bellezza · benessere", CINZEL, 0, -.340, .0248, 1.38, .092, pittura("panna", .03), peso=800)
+
+
+@insegna("sanpancrazio_nuova_immagine")
+def f():
+    """Parrucchiere: la scritta stampata in tre colori fuori registro, come vista senza occhialini."""
+    strada((3.2, 1.3), alone=.03)
+    z = luminosa(rett(2.80, 1.06, .20), "bianco", metallo("alluminio"), .090, .78)
+    for i, (c, dx, dy) in enumerate((("limone", .034, .026), ("acqua", -.034, .012), ("fucsia", .012, -.026), ("notte", 0, 0))):
+        piatta("NUOVA", MONT, dx, .235 + dy, z + .0011 * i, 1.70, .270, liscio(col(c), .5, .1, 0), peso=900)
+        piatta("IMMAGINE", MONT, dx, -.095 + dy, z + .0011 * i, 2.24, .270, liscio(col(c), .5, .1, 0), peso=900)
+    piatta("taglio · piega", MONT, 0, -.385, z, 1.02, .105, liscio(col("notte"), .5, .1, 0), peso=600)
+
+
+@insegna("sanpancrazio_da_bullettu")
+def f():
+    """Parrucchiere: il bigliettino del turno. Il numero è sempre troppo alto."""
+    strada((3.2, 1.3))
+    a, b, p = 1.42, .54, []
+    for x0, y0, x1, y1 in ((-a, -b, a, -b), (a, -b, a, b), (a, b, -a, b), (-a, b, -a, -b)):
+        n = 26 if x0 == x1 else 1
+        for k in range(n):
+            t = k / n
+            p.append((x0 + (x1 - x0) * t + (.014 if k % 2 and n > 1 else 0) * (-1 if x0 > 0 else 1), y0 + (y1 - y0) * t))
+    z = pannello(p, liscio(col("rosa"), .85, 0, .2), .012, .010, smusso=.001)
+    ner = pittura("notte", .10, lucido=0)
+    for k in range(17):
+        scatola(.0075, .036, .0006, ner, .560, -.48 + .060 * k, z, 0)
+    piatta("Da Bullettu", LOBSTER, -.440, .110, z, 1.66, .370, ner)
+    piatta("taglio · piega", LOBSTER, -.440, -.260, z, 1.02, .135, ner)
+    piatta("TURNO N.", OSWALD, .995, .370, z, .52, .098, ner, peso=600)
+    piatta("87", ANTON, .995, .000, z, None, .460, pittura("carminio", .10, lucido=0))
+    piatta("prego attendere", OSWALD, .995, -.370, z, .64, .070, ner, peso=500)
+
+
+@insegna("sanpancrazio_epico")
+def f():
+    """Caffè: le lettere di pietra del titolo di un film coi gladiatori, sulla loro scalinata."""
+    strada((3.2, 1.45))
+    pie = vero("sandstone_cracks", .9, tinge=(.74, .54, .28), forza=.8, luce=1.25)
+    scu = vero("sandstone_cracks", .9, tinge=(.42, .24, .12), forza=.8, luce=.8)
+    f_ = lambda x, y: (x, y * (1 + .30 * (x / 1.3) ** 2) + .07 * (x / 1.3) ** 2)
+    for k in range(6):                                                 # il titolo che viene avanti
+        scritta("EPICO", ALFA, 0, .175 - .010 * (5 - k), .012 + .013 * k, 2.44, .560, scu if k < 5 else pie, d=.014 if k < 5 else .030, smusso=.004, piega=f_)
+    for y, w, d in ((-.325, 2.44, .060), (-.500, 2.86, .090)):
+        scatola(w, .172, d, pie, 0, y, .010, .010)
+    piatta("caffè · cornetti · pasticciotti", ALFA, 0, -.500, .1008, 2.30, .100, pittura("cacao", .12))
+
+
+@insegna("sanpancrazio_casuccia_arreda")
+def f():
+    """Arredamento: una casetta bassa di legno, col comignolo e una finestra accesa."""
+    strada((3.2, 1.45), alone=.10)
+    leg = vero("oak_veneer_01", 1.2, tinge=(.66, .44, .22), forza=.6, luce=1.15)
+    scatola(.190, .210, .040, pittura("mattone", .25), -.880, .495, .010, .004)
+    scatola(.240, .050, .055, pittura("cacao", .1), -.880, .610, .006, .004)
+    z = pannello([(-1.30, -.60), (1.30, -.60), (1.30, .18), (0, .60), (-1.30, .18)], leg, .036, .014, smusso=.005)
+    for s in (-1, 1):
+        sagomato([striscia([(0, .655), (s * 1.45, .185)], .085)[0]], .070, pittura("mattone", .20), .012 + (.0004 if s > 0 else 0), .006)
+    fin = (1.000, .000)
+    LUCI.append(sagomato([rett(.270, .330, .01)], .0020, luce("ocra", 1.1), z, .0004, *fin))
+    for w, h, x, y in ((.310, .034, 0, .172), (.340, .040, 0, -.180), (.034, .36, -.142, 0), (.034, .36, .142, 0), (.018, .33, 0, 0), (.27, .018, 0, .02)):
+        scatola(w, h, .016, pittura("panna", .1), fin[0] + x, fin[1] + y, z, .002)
+    piatta("Casuccia", LOBSTER, -.200, .030, z, 1.50, .345, pittura("cacao", .08))
+    piatta("ARREDA", JOSEFINO, -.200, -.268, z, 1.30, .165, pittura("mattone", .08), spazio=.20)
+    piatta("mobili · arredo", JOSEFINO, 0, -.495, z, 1.06, .095, pittura("cacao", .05))
+
+
+@insegna("sanpancrazio_arianu")
+def f():
+    """Macelleria: la mannaia del banco, coricata, col nome sulla lama."""
+    strada((3.2, 1.25))
+    lama = curva([(-1.42, .30), (-1.36, .42), (-1.20, .45)], False, 6) + [(.62, .40), (.66, .30), (.66, .14), (.60, .05), (.56, -.44)] + curva([(.56, -.44), (-.40, -.485), (-1.40, -.46)], False, 8)[1:]
+    sagomato(margine([lama + [(-1.44, -.10)]], 0, .010), .034, metallo("acciaio", .26, .10, .10), .020, .008)
+    fuori = max(margine([lama + [(-1.44, -.10)]], -.016, .004), key=len)
+    sagomato(dentro([[(-1.6, -.7), (.7, -.7), (.7, -.345), (-1.6, -.355)]], fuori), .0008, metallo("cromo", .14, .05, .1), .0543, .0002)
+    sagomato([poligono(40, .062)], .0010, liscio((.015, .014, .014), .8), .0543, .0002, -1.250, .300)
+    sagomato([poligono(40, .072), poligono(40, .060)[::-1]], .004, metallo("acciaio", .3), .0543, .001, -1.250, .300)
+    man = curva([(.60, .345), (.92, .355), (1.22, .335), (1.42, .350), (1.46, .230), (1.40, .110), (1.18, .135), (.92, .115), (.60, .125)])
+    zm = pannello(man, vero("lacquered_cherry_wood", .6, 90, tinge=(.24, .10, .05), forza=.6, lucido=.4), .062, .012, smusso=.022)
+    for x in (.74, .98, 1.22):
+        borchia(x, .236, zm, .026, metallo("ottone", .18, .1, .2))
+    piatta("ARIANU", RYE, -.400, .045, .0545, 1.62, .370, pittura("carminio", .06))
+    piatta("carne · fornello", RYE, -.400, -.245, .0545, 1.10, .100, pittura("nero", .05))
+
+
+@insegna("sanpancrazio_la_cialda")
+def f():
+    """Bar: un cassonetto col bordo smerlato e la pellicola a quadretti, come un wafer."""
+    strada((3.2, 1.50), alone=.05)
+    a = smerlata(2.84, 1.12, .070, .012)
+    z = luminosa(a, "ocra", metallo("alluminio"), .090, .80)
+    interno, bru = max(margine([a], -.050, .004), key=len), liscio((.17, .055, .010), .5, .1, .05)
+    for g in (-1, 1):
+        for k in range(-13, 14):
+            x = k * .172
+            for q in dentro([striscia([(x - g * .70, -.70), (x + g * .70, .70)], .020)[0]], interno):
+                sagomato([q], .0004, bru, z + (.0006 if g > 0 else 0), .0001)
+    cio = liscio((.075, .026, .012), .35, .3, 0)
+    b = lettere(testo="La Cialda", font=LOBSTER, larg=2.16, alt=.47, tondo=.004)
+    sagomato([spostata(q, 0, .070) for q in margine(b, .045, .016, unione=True)], .0006, liscio(col("panna"), .4, .2, 0), z + .0014, .0001)
+    sagomato([spostata(q, 0, .070) for q in b], .0006, cio, z + .0026, .0001)
+    zm = pannello(rett(1.84, .165, .080), cio, .0006, z + .0014, y=-.375, smusso=.0001)
+    piatta("caffè · cornetti · pasticciotti", LOBSTER, 0, -.372, zm, 1.60, .098, pittura("panna", 0))
+
+
+@insegna("sanpancrazio_bella_vista")
+def f():
+    """Bar: la finestra spalancata, le persiane verdi e in mezzo il panorama."""
+    strada((3.2, 1.4))
+    w, h = 1.88, 1.14
+    q = rett(w, h)
+    sagomato([q], .010, pittura("celeste", .08), .010, .001)
+    z = .0204
+    sagomato([poligono(60, .125)], .0008, pittura("limone", .05), z, .0001, .640, .390)
+    for i, (c, y0, am, fr, fa) in enumerate((("azzurro", -.200, .0, 1, 0), ("salvia", -.250, .045, 4.2, .6), ("oliva", -.330, .040, 5.1, 2.2))):
+        xs = [-w / 2 + w * k / 50 for k in range(51)]
+        sagomato([[(x, y0 + am * math.sin(fr * x + fa)) for x in xs] + [(w / 2, -h / 2), (-w / 2, -h / 2)]], .0008, pittura(c, .08), z + .0012 * (i + 1), .0001)
+    piatta("Bella Vista", LECKERLI, 0, .090, z + .006, 1.66, .350, pittura("notte", .04))
+    piatta("caffè · aperitivi", LOBSTER, 0, -.445, z + .006, 1.06, .120, pittura("panna", .04))
+    O.cornice(w, h, [(0, 0), (0, .045), (.030, .050), (.055, .050), (.060, .040), (.060, 0)], pittura("panna", .20, legno=True), 0, 0, .008)
+    for s in (-1, 1):
+        persiana(.430, 1.22, pittura("bosco", .28, legno=True), s * 1.225, 0, .012)
+        for y in (-.42, .42):
+            scatola(.075, .034, .012, metallo("ferro"), s * 1.000, y, .058, .003)
+
+
+@insegna("sanpancrazio_teste_d_autore")
+def f():
+    """Parrucchiere: la stessa testa stampata quattro volte in colori diversi, da quadro pop."""
+    strada((3.2, 1.3))
+    z = pannello(rett(2.88, 1.10), pittura("panna", .12), .026, .010, smusso=.003)
+    viso = curva([(-.075, .055), (-.080, -.050), (-.050, -.110), (0, -.135), (.050, -.110), (.080, -.050), (.075, .055)])
+    ciuffo = fusa(*[spostata(ovale(.074, .066, 30), .120 * math.cos(math.radians(g)), .030 + .115 * math.sin(math.radians(g))) for g in range(-35, 216, 25)], ovale(.105, .070, 30), tondo=.010)
+    for i, (f_, c, v) in enumerate((("fucsia", "giallo", "panna"), ("acqua", "carminio", "cipria"), ("giallo", "viola", "panna"), ("arancio", "blu", "cipria"))):
+        x, y = -1.155 + .485 * (i % 2), .245 - .490 * (i // 2)
+        sagomato([rett(.470, .475)], .0008, pittura(f_, .06), z, .0001, x, y)
+        sagomato([rett(.058, .16)], .0008, pittura(v, .04), z + .0010, .0001, x, y - .160)
+        sagomato([spostata(ciuffo, 0, .035)], .0008, pittura(c, .05), z + .0020, .0001, x, y)
+        sagomato([viso], .0008, pittura(v, .04), z + .0032, .0001, x, y - .005)
+        for s in (-1, 1):
+            sagomato([ovale(.012, .009, 20)], .0008, pittura("nero", 0), z + .0044, .0001, x + s * .034, y - .020)
+        sagomato([ovale(.026, .010, 20)], .0008, pittura("rosso", 0), z + .0044, .0001, x, y - .092)
+    piatta("TESTE", BOWLBY, .420, .270, z, 1.50, .290, pittura("nero", .06))
+    piatta("d'Autore", DAFOE, .450, -.075, z, 1.56, .400, pittura("fucsia", .06), grasso=.004)
+    piatta("taglio · piega", MONT, .450, -.400, z, 1.02, .105, pittura("nero", .04), peso=700)
+
+
+@insegna("sanpancrazio_lettere_e_caffe")
+def f():
+    """Caffè: una busta della posta aerea, e sul francobollo c'è la tazzina."""
+    strada((3.2, 1.1))
+    a = rett(2.80, .98, .015)
+    z = pannello(a, liscio((.84, .81, .72), .85, 0, .2), .014, .010, smusso=.002)
+    bordo = max(margine([a], -.052, .002), key=len)
+    for k in range(-24, 25):
+        c = pittura("carminio" if k % 2 else "blu", .05, lucido=0)
+        x = k * .125
+        for q in O.margine([[(x - .060 - .05, -.6), (x + .002 - .05, -.6), (x + .002 + .05 + .30, .6), (x - .060 + .05 + .30, .6)]], 0, .0006, dentro=a, meno=[bordo]):
+            sagomato([q], .0006, c, z, .0001)
+    ner = pittura("notte", .08, lucido=0)
+    piatta("Lettere e Caffè", DAFOE, -.380, .085, z, 1.80, .385, ner, grasso=.004)
+    piatta("caffè · cornetti · pasticciotti", JOSEFINO, -.330, -.260, z, 1.62, .100, ner)
+    zf = pannello(smerlata(.440, .540, .022, .003), liscio(col("panna"), .8, 0, 0), .003, z, x=1.045, y=.100, smusso=.0006)
+    sagomato([rett(.360, .460)], .0006, pittura("mattone", .05, lucido=0), zf, .0001, 1.045, .100)
+    figura_("coffee-cup", 1.045, .100, zf + .0008, .290, pittura("panna", 0, lucido=0))
+    tim = sbiadito((.020, .020, .030), (.84, .81, .72), .35, 26)
+    sagomato(anello(.165, .165, .010, 70), .0006, tim, zf + .0020, .0001, .760, -.060)
+
+
+@insegna("sanpancrazio_pane_dorato")
+def f():
+    """Panificio: una tavola segata a forma di pagnotta e dipinta, coi tagli sulla crosta."""
+    strada((3.2, 1.35))
+    p = curva([(-1.42, -.06), (-1.30, .24), (-.95, .42), (0, .50), (.95, .42), (1.30, .24), (1.42, -.06), (1.28, -.36), (.90, -.48), (0, -.52), (-.90, -.48), (-1.28, -.36)])
+    z = pannello(p, pittura("cacao", .20, legno=True), .034, .010, smusso=.005)
+    sagomato([max(margine([p], -.045, .01), key=len)], .0006, dipinto((.78, .44, .13), (.40, .20, .07), usura=.30, legno=True), z, .0001)
+    for x in (-.92, -.46, 0, .46, .92):
+        for f_, k, c in ((1.0, 0, "cacao"), (.80, 1, "crema")):
+            sagomato([spostata(curva([(-.17 * f_, 0), (0, .038 * f_), (.17 * f_, 0), (0, -.038 * f_)]), x + .03, .345 - .10 * abs(x) ** 1.6, 26)], .0006, pittura(c, .14), z + .0010 + .0010 * k, .0001)
+    piatta("Pane Dorato", OLEO, 0, .000, z + .001, 2.16, .360, pittura("cacao", .12))
+    piatta("pane · friselle · pizzi", OLEO, 0, -.315, z + .001, 1.40, .125, pittura("cacao", .10))
+
+
+@insegna("sanpancrazio_galeoni")
+def f():
+    """Ottica: un galeone che al posto delle vele ha le lenti."""
+    strada((3.2, 1.5))
+    leg = vero("stained_pine", 1.2, tinge=(.34, .16, .07), forza=.6, luce=1.2)
+    scu, ott = pittura("cacao", .15, legno=True), metallo("ottone", .20, .1, .25)
+    for x, h in ((-.72, .690), (0, .715), (.72, .690)):
+        scatola(.036, h + .10, .030, scu, x, h - (h + .10) / 2, .010, .006)
+    for i, (x, q) in enumerate(((-.72, .235), (0, .265), (.72, .235))):
+        y = .400 if i != 1 else .405
+        sagomato(anello(q * 1.18, q, .034, 80), .034, ott, .046, .010, x, y)
+        sagomato([ovale(q * 1.18 - .030, q - .030, 80)], .010, liscio((.40, .62, .70), .06, 1., 0), .052, .002, x, y)
+        sagomato([goccia(-.12, -.02, .20, .045, 52)], .0008, liscio((.80, .90, .93), .2, .5, 0), .0625, .0001, x, y)
+    scafo = [(-1.44, .260), (-1.20, .215), (-1.10, .080), (-.60, .050), (.60, .050), (1.06, .080), (1.14, .200), (1.45, .270)] + curva([(1.45, .270), (1.30, -.180), (1.02, -.460), (.50, -.560), (-.60, -.560), (-1.08, -.470), (-1.32, -.150), (-1.44, .260)], False, 6)[1:-1]
+    z = pannello(margine([scafo], 0, .012)[0], leg, .060, .084, smusso=.012)
+    for y in (.0, -.500):
+        for q in dentro([rett(3.0, .022) if y == 0 else [(-1.5, y - .011), (1.5, y - .011), (1.5, y + .011), (-1.5, y + .011)]], max(margine([scafo], -.016, .004), key=len)):
+            sagomato([[(a, b) for a, b in q]], .010, ott, z - .002, .003)
+    piatta("GALEONI", META, 0, -.190, z, 1.78, .240, pittura("oro", .04, lucido=.4), grasso=.005)
+    piatta("occhiali · lenti", PLAYFAIR, 0, -.395, z, 1.02, .100, pittura("crema", .04), peso=700)
+
+
 costruisci_tutte()
