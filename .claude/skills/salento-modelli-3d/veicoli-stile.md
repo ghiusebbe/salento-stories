@@ -35,6 +35,8 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
 - **Dopo ogni rifacimento, in Unity: menu `Salento > Veicoli: estrai le texture dai modelli`.** Unity non usa le immagini chiuse
   nell'FBX: senza questo passo in gioco spariscono livree, cerchi, griglie e targhe, anche se l'anteprima di Blender è perfetta.
   Le immagini finiscono in `Assets/Salento/Modelli/TextureVeicoli/<id>/`. Controlla con una foto **in gioco**.
+  La costruzione del gioco lo rifà da sola per i modelli mai estratti o rifatti dopo l'estrazione (`Editor/TextureVeicoli.cs`),
+  ma chi prova dall'editor senza costruire vede l'auto bianca finché non lancia il menu.
 - **Poi rifai la versione da lontano**: `blender -b --python Tools/veicoli_lontani.py -- <id>` (anche nel cloud, senza id fa solo
   quelli cambiati). Oltre i 40 m il gioco mostra quella (`Resources/Salento/VeicoliLontani/<id>.bytes`): se resta vecchia, da
   lontano si vede un'altra auto. `Tools/validate_salento.py` avvisa. Per guardarla accanto all'auto intera, a 40 m e con le
