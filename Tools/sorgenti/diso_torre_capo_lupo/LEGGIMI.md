@@ -5,7 +5,8 @@ Torre tonda del primo Cinquecento sull'orlo del pianoro di Marittima (Diso), a 1
 ## Posizione
 - Vera: `39.985664, 18.408314` (combacia con l'ortofoto 2023; nel 2010 e nel 2016 la torre risulta 3-5 m più in là, è la foto spostata). `heading` 90: d positivo guarda ponente, verso terra.
 - Nel gioco è spostata di (-136; +24) m: la mappa accorciata fa cadere il punto vero a metà della scarpata. Così sta sull'orlo del pianoro, a circa 97 m, col terreno che scende
-  piano verso tramontana come nelle foto. `terrenoVero`: niente viene spianato e `rilievo.bytes` non è cambiato.
+  piano verso tramontana come nelle foto. `terrenoVero`: niente viene spianato. Per la sterrata `st_torre_capolupo` il rilievo è cambiato solo lungo la strada:
+  entro 48 m dalla torre i nodi sono quelli di prima, rimessi a mano (`genera_rilievo.py` lì li muoverebbe fino a 4 m).
 
 ## Fonti (foto tenute fuori dal repo, solo riferimento)
 Rilievi e piante non trovati (cercati il 31/12/2026). Notizie e foto (1989, 2017, 2020): [Torri Costiere del Salento](https://torricostieredelsalento.com/torre-capo-lupo/),
