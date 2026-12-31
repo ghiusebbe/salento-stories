@@ -27,17 +27,27 @@ namespace Salento.World
             var pajare = props.Variants("pajara_");
 
             // --- muretti a secco ai lati delle strade: solo nei tratti scelti da Tools/bordi_strade.py, il resto è aperto sui campi
+            // In gioco non si costruiscono qui: se ne prende nota e nascono solo attorno alla camera (MurettiStrade). Per tutta
+            // la mappa erano centinaia di chilometri di muro, con la collisione, sempre in memoria.
+            var strade = Application.isPlaying ? MurettiStrade.Su(world, m) : null;
             int totMuretti = world.Muretti.Count;
             for (int im = 0; im < totMuretti; im++)
             {
                 var (line, lato, da, a) = world.Muretti[im];
                 var stile = new Muretto.Stile(rng);
                 var sez = Superstrada.Tratto(line, da, a, 40f);
+                char giunto = stile.Giunto;
                 for (int i = 1; i < sez.Count; i++)
                 {
                     Vector3 p = sez[i - 1].c + sez[i - 1].r * lato, q = sez[i].c + sez[i].r * lato, mid = (p + q) * 0.5f;
+                    // ogni pezzo ha il suo caso e i giunti ai due capi decisi adesso: così si può costruire da solo, più tardi
+                    bool ultimo = i == sez.Count - 1;
+                    char da0 = giunto, dopo = "abc"[rng.Next(3)];
+                    int seme = rng.Next();
+                    giunto = dopo;
                     if (!world.IsOnLand(p) || !world.IsOnLand(q) || world.IsInsidePoiClearance(new Vector2(mid.x, mid.z))) continue;
-                    Muretto.Tratto(cs.At(mid), props, m, p, q, rng, stile, i == 1, i == sez.Count - 1);
+                    if (strade != null) strade.Aggiungi(p, q, stile, da0, ultimo ? '\0' : dopo, i == 1, ultimo, seme);
+                    else Muretto.Tratto(cs.At(mid), props, m, p, q, new System.Random(seme), stile.Da(da0), i == 1, ultimo);
                 }
                 if ((im & 23) == 0)
                 {
