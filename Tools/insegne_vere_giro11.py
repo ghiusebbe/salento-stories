@@ -1114,7 +1114,7 @@ def f():
         scatola(.966, .046, .012, pittura(c, .1, lucido=.4), x, su - .030, z - .001, .004)
         piatta("2" if x < 0 else "3" if x else "1", ANTON, x, (su - .055 + .040) / 2 + .006, z, None, .200 if x < 0 else .110 if x else .380, pittura(c, .08, lucido=.4))
     z = pannello(rett(2.92, .470, .010), pittura("blu", .14, lucido=.4), .020, .108, y=-.200, smusso=.005)
-    piatta("PODIUM", ARCHIVO, 0, -.135, z, 2.16, .280, bia)
+    piatta("PODIUM", ARCHIVO, 0, -.135, z, 2.16, .280, pittura("panna", .03))
     piatta("moda donna · uomo", ARCHIVO, 0, -.365, z, 1.24, .105, pittura("giallo", .06))
 
 
