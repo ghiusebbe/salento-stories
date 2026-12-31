@@ -11,7 +11,7 @@ namespace Salento.World
     /// Acqua viva nella vasca di un modello 3D, dal campo "fontana" del luogo in world.json: pelo dell'acqua increspato, zampilli
     /// a calice che salgono e ricadono (la forma viene dalla fisica del getto, il disegno ci scorre sopra alla velocità vera),
     /// gocce e cerchi, rumore d'acqua da vicino e, di notte, i fari sott'acqua. Lontano dalla telecamera si ferma tutto.
-    /// Quello che serve solo alle fontane grandi (coppe, veli che cadono, archi, getti alti) è in Fontana.Coppe.cs.
+    /// Quello che serve solo alle fontane grandi (coppe, veli che cadono, archi, getti alti) è in Fontana.Coppe.cs; le fontane dei paesi in Fontana.Paesi.cs.
     /// </summary>
     public partial class Fontana : MonoBehaviour
     {
@@ -40,12 +40,15 @@ namespace Salento.World
         Color m_colore = LuceGiorno;
 
         /// <summary>Mette l'acqua nel modello appena posato. Senza dati (raggio 0) non fa niente.</summary>
-        public static void Crea(Transform modello, FontanaData dati, SalentoMaterials m)
+        public static void Crea(Transform modello, FontanaData dati, SalentoMaterials m) =>
+            Crea(modello.parent, modello.position, modello.rotation, dati, m);      // accanto al modello, non dentro: non ne eredita la scala
+
+        static void Crea(Transform padre, Vector3 dove, Quaternion verso, FontanaData dati, SalentoMaterials m)
         {
             if (dati == null || dati.raggio <= 0f) return;
             var go = new GameObject("Fontana");
-            go.transform.SetParent(modello.parent, false);              // accanto al modello, non dentro: non ne eredita la scala
-            go.transform.SetPositionAndRotation(modello.position, modello.rotation);
+            go.transform.SetParent(padre, false);
+            go.transform.SetPositionAndRotation(dove, verso);
             go.AddComponent<Fontana>().Prepara(dati, m);
         }
 
@@ -180,7 +183,7 @@ namespace Salento.World
             if (m_disegnoAloni != null) m_disegnoAloni.enabled = vicino && buio > 0.02f;
             foreach (var l in m_luci) l.enabled = vicino && buio > 0.02f;
 
-            bool siSente = dist < SiSenteDa;
+            bool siSente = dist < SiSenteDa && m_acque.Count > 0;      // un laghetto fermo non fa rumore
             if (siSente)
             {
                 if (m_suono.clip == null) m_suono.clip = SalentoAudio.GetClip("fontana");
@@ -241,10 +244,21 @@ namespace Salento.World
             return go;
         }
 
-        /// <summary>Pelo dell'acqua: un disco o, se la vasca non è tonda, il ventaglio dal centro ai punti (x, d) del suo contorno.</summary>
+        /// <summary>Pelo dell'acqua: un disco o, se la vasca non è tonda, la faccia chiusa dai punti (x, d) del suo contorno: un ventaglio dal
+        /// centro se da lì si vedono tutti, se no (vasche a rene, canali curvi) triangoli ritagliati.</summary>
         static Mesh Specchio(float raggio, List<float[]> contorno)
         {
             bool tondo = contorno.Count < 3;
+            if (!tondo && !DalCentro(contorno))
+            {
+                var giro = contorno.ConvertAll(q => new Vector2(q[0], -q[1]));
+                var piatta = new Mesh { name = "fontana_acqua" };
+                piatta.SetVertices(giro.ConvertAll(q => new Vector3(q.x, 0f, q.y)));
+                piatta.SetNormals(giro.ConvertAll(_ => Vector3.up));
+                piatta.SetTriangles(PolygonUtil.Triangulate(giro), 0);
+                piatta.RecalculateBounds();
+                return piatta;
+            }
             int n = tondo ? 48 : contorno.Count;
             var v = new Vector3[n + 1];
             var su = new Vector3[n + 1];
@@ -266,6 +280,21 @@ namespace Salento.World
                 t[i * 3 + 2] = area > 0f ? i : dopo;
             }
             return new Mesh { name = "fontana_acqua", vertices = v, normals = su, triangles = t };
+        }
+
+        /// <summary>Dal centro si vede tutto il contorno? Girandogli attorno l'angolo deve andare sempre dalla stessa parte, per un giro solo.</summary>
+        static bool DalCentro(List<float[]> contorno)
+        {
+            int versi = 0;
+            float giro = 0f;
+            for (int i = 0; i < contorno.Count; i++)
+            {
+                float[] a = contorno[i], b = contorno[(i + 1) % contorno.Count];
+                float croce = a[0] * b[1] - a[1] * b[0];
+                versi |= croce > 0f ? 1 : 2;
+                giro += Mathf.Atan2(croce, a[0] * b[0] + a[1] * b[1]);
+            }
+            return versi != 3 && Mathf.Abs(giro) > 6f;
         }
 
         /// <summary>

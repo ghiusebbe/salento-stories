@@ -200,7 +200,13 @@ def acqua(f, notte=False):
     b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value, b.inputs["Alpha"].default_value = (0.10, 0.20, 0.17, 1), 0.08, 0.72
     coppe, giro = voci(f, "specchi"), voci(f, "specchio")
     F = Forma()
-    disco(F, 0, 0, f["acqua"], giro if len(giro) > 2 else [(f["raggio"] * math.cos(TAU * i / 48), f["raggio"] * math.sin(TAU * i / 48)) for i in range(48)])
+    if len(giro) > 2:                                                     # di qualunque forma, anche a rene: una faccia sola
+        o = len(F.v)
+        for x, d in giro:
+            F.punto(x, d, f["acqua"], 0, 0, 1)
+        F.f.append(tuple(range(o, o + len(giro))))
+    else:
+        disco(F, 0, 0, f["acqua"], [(f["raggio"] * math.cos(TAU * i / 48), f["raggio"] * math.sin(TAU * i / 48)) for i in range(48)])
     for x, d, z, r in coppe:
         disco(F, x, d, z, [(x + r * math.cos(TAU * i / 32), d + r * math.sin(TAU * i / 32)) for i in range(32)])
     F.chiudi("fontana_acqua", piatta)

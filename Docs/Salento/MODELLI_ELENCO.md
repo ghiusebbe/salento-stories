@@ -157,7 +157,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Tutti i paesi: fontane vere di piazze e ville, fontanina dell'Acquedotto | `fontana_*`, `fontanina_acquedotto` | `claude/blissful-carson-cz09t7` | 31/12/2026 |
 
 ## Fatti
 
@@ -415,6 +414,8 @@ lanterne, semaforo e aeroporto sono già nella tabella qui sopra; qui ci sono gl
 | Chiese generiche: quattro facciate e tre pezzi dei fianchi | `chiesa_*` | 7 | `chiese_piazze.py` |
 | Campanili generici | `campanile_1`, `campanile_2` | 2 | `chiese_piazze.py` |
 | Piazze: fontana, colonna votiva, monumento ai caduti generico | `fontana_piazza`, `colonna_votiva`, `monumento_caduti` | 3 | `chiese_piazze.py` |
+| Fontane vere di piazze, ville e rotonde di 19 paesi, ognuna al suo posto (31/12/2026, da provare in gioco): dieci fatte guardando foto da terra o disegni, le altre stimate dalla foto aerea, vedi `Tools/sorgenti/fontane/LEGGIMI.md` | `fontana_<paese>_*` | 41 | `fontane.py` |
+| Fontanina di ghisa dell'Acquedotto, una sola uguale dappertutto (31/12/2026, da provare in gioco) | `fontanina` | 1 | `fontane.py` |
 | Gradini davanti ai portoni | `gradini_1`, `gradini_2` | 2 | `chiese_piazze.py` |
 | Negozi e portoni: vetrine, serrande, portone | `vetrina_*`, `serranda_*`, `portone` | 5 | `vetrine.py`, `props_citta.py` |
 | Luci: lampione e lanterna a muro | `lampione`, `lanterna_muro` | 2 | `props_citta.py` |

@@ -59,8 +59,13 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Rotonde e spartitraffico**: nelle strade quasi tutti quelli veri mancano (segnalato dall'utente il 31/12/2026)
   - Vanno messi dove sono nella realtà: le rotonde con l'isola in mezzo, gli spartitraffico fra le corsie. I sensi di marcia delle rotatorie vengono già da OpenStreetMap, ma questo non basta a vederle in strada.
 - [ ] **Fontane vere**: vanno messe quelle che esistono davvero, col loro aspetto e al loro posto (chiesto dall'utente il 31/12/2026)
-  - **In lavorazione** dal 31/12/2026 sul ramo `claude/blissful-carson-cz09t7`: non cominciarla da un'altra sessione.
-  - Fatta per prima la **Fontana di Piazza Mazzini a Lecce**, `lecce_fontana_mazzini` (31/12/2026, sessione cloud, **non provata in gioco**; il C# compila). Mancano tutte le altre e le fontanine dell'Acquedotto.
+  - Ci sono tutte quelle di OpenStreetMap: 41 in 19 paesi, più la fontanina dell'Acquedotto uguale dappertutto (31/12/2026, sessione cloud, **non provate in gioco**; il C# compila).
+  - **Manca**: rifare con le foto da terra le 31 stimate dalla sola foto aerea. L'elenco è in `Tools/sorgenti/fontane/LEGGIMI.md`; in rete non si trovano: le foto le deve fare l'utente (bastano col telefono: di fronte e di lato).
+  - **Manca**: la fontana della rotatoria di via Aldo Moro a Nardò, citata in un articolo e assente da OpenStreetMap: serve il punto preciso.
+    - Da guardare in gioco: ogni fontana poggia a terra; si scavalca il muretto e si esce dalla vasca; l'acqua si muove e di notte i fari si accendono; niente alberi, lampioni o auto dentro; i passanti ci girano attorno; fotogrammi al secondo in piazza.
+    - Nardò (piazza Diaz) e Gallipoli (rotonda) stanno in mezzo alla strada finché non arrivano le rotonde vere.
+    - A Maglie sono state tolte tre case finte che erano le fontane stesse: alcune case comuni del paese possono avere cambiato colore.
+  - Fatta per prima la **Fontana di Piazza Mazzini a Lecce**, `lecce_fontana_mazzini` (31/12/2026, sessione cloud, **non provata in gioco**).
     - Da guardare: nessun errore in Console; l'acqua sta sotto il livello della piazza e riempie i quattro lobi; i veli cadono dagli orli delle sei coppe; di notte i fari azzurri; si scavalca il muretto e si riesce a uscire dalla vasca; il prato copre il bordo dello scavo, senza buchi attorno; fotogrammi al secondo da vicino.
     - Uguali a prima devono restare la Pupa di Galatina e il Monumento ai Caduti di Gallipoli: il codice dell'acqua è lo stesso.
 - [ ] **Altezze di terreni e palazzi**: vanno fatte corrette, come nella realtà (chiesto dall'utente il 31/12/2026)
