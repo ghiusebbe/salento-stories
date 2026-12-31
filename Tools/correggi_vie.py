@@ -3,6 +3,7 @@
 Sposta i punti delle vie che OpenStreetMap disegna storti (Tools/sorgenti/vie.json): sotto un arco stretto bastano due metri per
 mandare le auto contro il pilone. Dove serve toglie anche le righe dipinte a terra e sposta i cartelli finiti sotto l'arco. Un punto comune a più vie si sposta in tutte, così la strada resta unita.
 Dove OSM fa un gomito al posto di una curva larga ci mette i punti giusti ('giro').
+Le vie tagliate al bordo del paese pochi passi prima della strada fra i paesi le allunga fin lì ('allunga').
 Corregge anche le vie disegnate troppo larghe ('larghezza'), i marciapiedi stimati troppo larghi ('marciapiede') e apre nei muri di cinta il passaggio di un cancello fatto dal modello ('varco').
 
 Si può rilanciare quante volte si vuole; va rilanciato dopo aver reimportato il paese (dopo viabilita.py).
@@ -91,6 +92,24 @@ def main():
                         via["points"] = [n for q in p[:i + 1] + mezzo + p[j:] for n in q]
                         break
                 print(f"{paese} giro {capi}: {esito}")
+                continue
+            if "allunga" in v:                             # dal capo di una via (dove non arriva nient'altro) fino alla strada fra i paesi
+                capo, pezzo, esito = v["allunga"], v["fino"], "ATTENZIONE: capo non trovato"
+                vie = [(via, [via["points"][i:i + 2] for i in range(0, len(via["points"]), 2)]) for via in dati["ways"]]
+                if any(pezzo[-1] in (p[0], p[-1]) and capo in p for _, p in vie):
+                    vie, esito = [], "già a posto"
+                for via, p in vie:
+                    if capo not in (p[0], p[-1]) or via["kind"] in ("footway", "path", "steps"):
+                        continue
+                    inizio = p[0] == capo
+                    if "largo" in v:                       # larga in modo diverso dalla via: è una via sua
+                        q = pezzo[::-1] + [capo] if inizio else [capo] + pezzo
+                        dati["ways"].append({**{k: via[k] for k in ("name", "kind", "senso", "limite", "fondo") if k in via}, "width": v["largo"], "points": [n for a in q for n in a]})
+                    else:
+                        via["points"] = [n for a in (pezzo[::-1] + p if inizio else p + pezzo) for n in a]
+                    esito = f"allungata di {sum(math.dist(a, b) for a, b in zip([capo] + pezzo, pezzo)):.0f} m"
+                    break
+                print(f"{paese} {capo}: {esito}")
                 continue
             if "varco" in v:
                 print(f"{paese} varco {v['varco']}: {varco(dati['muri'], v['varco'][:2], v['varco'][2:]) or 'ATTENZIONE: muro non trovato'}")

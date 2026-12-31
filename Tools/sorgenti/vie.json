@@ -1,5 +1,5 @@
 {
-  "_note": "Punti di vie da spostare: OSM li dà storti di un paio di metri e un'auto finirebbe contro un muro vero. 'da' = punto come sta nel file del paese (metri dal centro), 'a' = punto giusto. 'senzaVernice' = [x, y, raggio]: lì niente righe e frecce a terra. 'cartelli' = punto dei cartelli da portare in 'a'. 'larghezza' = un punto di una via (che non si sposta), con in 'a' quanto è larga davvero. 'marciapiede' = nome di una via, con in 'a' i metri giusti per lato. 'varco' = [xa, ya, xb, yb]: apre il muro di cinta fra quei due punti (senza, il gioco toglierebbe un lato intero del muro o ne lascerebbe uno davanti alla porta). Lo applica Tools/correggi_vie.py.",
+  "_note": "Punti di vie da spostare: OSM li dà storti di un paio di metri e un'auto finirebbe contro un muro vero. 'da' = punto come sta nel file del paese (metri dal centro), 'a' = punto giusto. 'senzaVernice' = [x, y, raggio]: lì niente righe e frecce a terra. 'cartelli' = punto dei cartelli da portare in 'a'. 'larghezza' = un punto di una via (che non si sposta), con in 'a' quanto è larga davvero. 'marciapiede' = nome di una via, con in 'a' i metri giusti per lato. 'allunga' = capo di una via tagliata al bordo del paese, 'fino' = i punti che mancano fino alla strada fra i paesi (l'ultimo è un suo vertice), 'largo' = se il pezzo è largo in modo diverso. 'varco' = [xa, ya, xb, yb]: apre il muro di cinta fra quei due punti (senza, il gioco toglierebbe un lato intero del muro o ne lascerebbe uno davanti alla porta). Lo applica Tools/correggi_vie.py.",
   "tricase": [
     {"da": [525.6, -161.9], "a": [526.6, -158.6], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
     {"da": [-546.6, 60.7], "a": [-546.2, 64.8], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
@@ -7,7 +7,10 @@
     {"da": [498.8, 118.4], "a": [500.8, 118.3], "perche": "Porta Terra, uscita su piazza Pisanelli"},
     {"da": [492.0, 127.7], "a": [490.2, 128.2], "perche": "davanti alla Chiesa Madre: la strada di OSM sfiora i gradini del sagrato"},
     {"da": [496.5, 147.0], "a": [495.5, 147.3], "perche": "come sopra"},
-    {"senzaVernice": [497.7, 120.0, 8], "perche": "sotto l'arco si passa uno alla volta, sulle chianche: niente corsie e frecce dipinte"}
+    {"senzaVernice": [497.7, 120.0, 8], "perche": "sotto l'arco si passa uno alla volta, sulle chianche: niente corsie e frecce dipinte"},
+    {"allunga": [220.9, -503.7], "fino": [[189.97, -533.33]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
+    {"allunga": [-116.4, 537.5], "fino": [[-124.57, 552.1]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
+    {"allunga": [160.5, 526.1], "fino": [[166.3, 527.2], [170.1, 523.1]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
   ],
   "lecce": [
     {"da": [991.6, 443.9], "a": [991.2, 444.6], "perche": "sopra il sottopasso di Viale Japigia: quattro corsie larghe uguali"},
@@ -51,12 +54,18 @@
     {"da": [133.6, 70.0], "a": [130.9, 69.9], "perche": "come sopra"},
     {"marciapiede": "Via Imperatore Adriano", "a": 2.0, "perche": "stimato 4,7 m per lato dal totale: entrava nelle case e nel sagrato di Sant'Antonio a Fulgenzio"},
     {"varco": [631.7, 308.5, 613.4, 306.8], "perche": "Sant'Antonio a Fulgenzio: davanti alla chiesa il muro del convento lascia il posto alla cancellata coi quattro pilastri, che è nel modello"},
-    {"giro": [[406.3, -817.2], [375.7, -812.5]], "punti": [[409.4, -814.3], [410.0, -810.9], [408.9, -807.7], [406.3, -805.6], [402.9, -805.4], [398.6, -807.6], [393.7, -810.5], [387.5, -811.2]], "perche": "Piazza Bottazzi: OSM torna indietro con un gomito di 130 gradi, dal vero si gira larghi attorno all'aiuola del parcheggio (foto aerea 2023)"}
+    {"giro": [[406.3, -817.2], [375.7, -812.5]], "punti": [[409.4, -814.3], [410.0, -810.9], [408.9, -807.7], [406.3, -805.6], [402.9, -805.4], [398.6, -807.6], [393.7, -810.5], [387.5, -811.2]], "perche": "Piazza Bottazzi: OSM torna indietro con un gomito di 130 gradi, dal vero si gira larghi attorno all'aiuola del parcheggio (foto aerea 2023)"},
+    {"allunga": [169.5, -1107.1], "fino": [[186.1, -1104.4]], "perche": "fine della doppia carreggiata: da una corsia si passa all'altra"},
+    {"allunga": [850.8, -728.4], "fino": [[868, -732], [891.4, -724.14]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
+    {"allunga": [857.0, -721.0], "fino": [[891.4, -724.14]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
+    {"allunga": [582.2, 956.8], "fino": [[594.1, 949.4]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
   ],
   "copertino": [
     {"da": [-382.1, 21.1], "a": [-382.1, 21.9], "perche": "Santuario di San Giuseppe: le due vie sfioravano gli spigoli della facciata, si passa in mezzo fra la chiesa e le case"},
     {"da": [-368.2, 16.7], "a": [-368.2, 17.6], "perche": "come sopra, spigolo di levante"},
-    {"da": [-397.3, 11.4], "a": [-397.6, 12.2], "perche": "come sopra, spigolo di ponente"}
+    {"da": [-397.3, 11.4], "a": [-397.6, 12.2], "perche": "come sopra, spigolo di ponente"},
+    {"da": [-543.0, -255.2], "a": [-544.1, -252.9], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
+    {"allunga": [-544.1, -252.9], "fino": [[-550, -258.3], [-558.5, -259.6], [-566, -255.5], [-569.8, -248], [-575, -240.5], [-597.4, -234.3]], "perche": "mezza rotatoria vera, tagliata dal bordo del paese: di qua entra chi arriva da Porto Cesareo"}
   ],
   "gallipoli": [
     {"larghezza": [-15.2, -17.2], "a": 4.6, "perche": "Cappella di Santa Cristina: fra il retro e il filo della banchina ci sono 4,6 m (foto aerea), la stradina disegnata larga 5,6 entrava nella cappella"},
@@ -64,15 +73,44 @@
   ],
   "casarano": [
     {"da": [107.0, 20.1], "a": [109.9, 17.9], "perche": "Annunziata: via Bonifacio IX passava sugli ultimi gradini della scalinata, si passa in mezzo fra i gradini e la casa di fronte"},
-    {"da": [118.6, 10.4], "a": [115.9, 10.7], "perche": "come sopra, spigolo di mezzogiorno della facciata"}
+    {"da": [118.6, 10.4], "a": [115.9, 10.7], "perche": "come sopra, spigolo di mezzogiorno della facciata"},
+    {"allunga": [-22.0, 999.8], "fino": [[-22, 1014], [-14.26, 1029.97]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
   ],
   "nardo": [
-    {"da": [241.3, 293.0], "a": [241.9, 292.6], "perche": "Sant'Antonio da Padova: Via San Giovanni sfiorava le transenne del sagrato, si passa in mezzo fra la chiesa e le case di fronte"}
+    {"da": [241.3, 293.0], "a": [241.9, 292.6], "perche": "Sant'Antonio da Padova: Via San Giovanni sfiorava le transenne del sagrato, si passa in mezzo fra la chiesa e le case di fronte"},
+    {"da": [-641.8, -727.3], "a": [-646.3, -723.3], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
+    {"da": [-666.4, -704.9], "a": [-671.8, -699.7], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
+    {"allunga": [-126.7, 961.7], "fino": [[-133.23, 977.47]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
   ],
   "sanfoca": [
-    {"da": [406.5, -332.2], "a": [407.5, -331.0], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
+    {"da": [406.5, -332.2], "a": [407.5, -331.0], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
+    {"allunga": [-525.0, 1.7], "fino": [[-548, -8], [-574.5, -28.12]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
   ],
   "otranto": [
-    {"da": [-485.9, -930.8], "a": [-489.0, -929.2], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
+    {"da": [-485.9, -930.8], "a": [-489.0, -929.2], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
+    {"allunga": [-468.7, -939.6], "fino": [[-497.02, -958.24]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
+  ],
+  "salice": [
+    {"allunga": [536.5, -61.8], "fino": [[549, -69], [561.04, -86.55]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
+  ],
+  "corigliano": [
+    {"allunga": [-366.7, 204.8], "fino": [[-380, 210.5], [-392, 204], [-405, 196], [-422.66, 189.67]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
+  ],
+  "cutrofiano": [
+    {"allunga": [-447.6, -46.7], "fino": [[-466, -58.5], [-481, -64], [-485.33, -54.19]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
+  ],
+  "portocesareo": [
+    {"allunga": [-149.4, 477.2], "fino": [[-136.1, 481.1], [-127.7, 483.4]], "perche": "rotatoria vera, tagliata dal bordo del paese"},
+    {"allunga": [-127.7, 483.4], "fino": [[-127.5, 492], [-131.5, 500.5], [-139.5, 506], [-149.84, 513.5]], "perche": "come sopra"}
+  ],
+  "sancataldo": [
+    {"allunga": [-357.2, -129.7], "fino": [[-372, -134], [-403.28, -134.16]], "largo": 8, "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
+    {"allunga": [-188.2, -330.1], "fino": [[-180.5, -366], [-167.16, -379.83]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
+  ],
+  "torresangiovanni": [
+    {"allunga": [-223.3, 355.7], "fino": [[-253.88, 370.25]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
+  ],
+  "tuglie": [
+    {"allunga": [-460.0, 1.8], "fino": [[-487.28, -0.91]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
   ]
 }
