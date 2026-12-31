@@ -554,6 +554,14 @@ namespace Salento.Core
             if (gR) RigidBody.AddForceAtPosition(wR.transform.up * force, wR.transform.position);
         }
 
+        /// <summary>Dove stanno i fanali di un lato (1 destra, -1 sinistra), davanti e dietro.</summary>
+        public void Fanali(int lato, out Vector3 davanti, out Vector3 dietro)
+        {
+            if (m_lontana != null) { m_lontana.Fanali(lato, out davanti, out dietro); return; }
+            float x = lato * m_bodySize.x * 0.42f, y = m_bodySize.y * 0.45f, z = m_bodySize.z * 0.5f;
+            davanti = transform.TransformPoint(new Vector3(x, y, z)); dietro = transform.TransformPoint(new Vector3(x, y, -z));
+        }
+
         void UpdateHeadlights()
         {
             bool driven = Driver != null && !IsWrecked    // giocatore, traffico e Carabinieri

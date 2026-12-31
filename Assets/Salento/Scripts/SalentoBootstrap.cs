@@ -66,6 +66,7 @@ namespace Salento
             Aggiungi<Lampioni>(go);
             Aggiungi<Polvere>(go);
             Aggiungi<Semafori>(go);
+            Aggiungi<Frecce>(go);
             Aggiungi<BoatManager>(go);
             Aggiungi<HangarAerei>(go);
             Aggiungi<ZonaMilitare>(go);
@@ -94,6 +95,7 @@ namespace Salento
             Aggiungi<Lampioni>(go);
             Aggiungi<Polvere>(go);
             Aggiungi<Semafori>(go);
+            Aggiungi<Frecce>(go);
             Aggiungi<ParkedVehicles>(go);
             // traffico e passanti li accende GymStanze quando si va nel paesino: nelle altre stanze starebbero fra i piedi
             var traffico = Aggiungi<TrafficManager>(go);

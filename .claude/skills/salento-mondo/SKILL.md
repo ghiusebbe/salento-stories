@@ -153,6 +153,12 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   `scartaSotto` e `scartaSopra` = [punto a, punto b, distanza, quota]: lungo quel tratto di mura non contano le misure più basse (l'acqua) o più alte
   (il camminamento, le torri); un quinto numero 1 = solo quelle fuori dalle mura. `vieScostate: true` = le strade disegnate a filo del muro si
   spostano dentro.
+- **Sottopasso scavato dentro un paese** (Maglie, Galatone): `sottopassi` nella voce del paese: `sinistra` e `destra` = i due bordi dello scavo da una bocca all'altra (stesso
+  verso; prima e ultima coppia = bocche, dove si entra in piano), `salita` = pendenza da ogni bocca, `fondo` = metri sotto il terreno (almeno 5,7: quasi 1 m è lo spessore dell'arco che passa sopra). Sopra: `varchi` = i pezzi di bordo dove passa
+  il treno, che resta in piano (`Ferrovia.Rialzo`; in `strade.json` resta il suo `rialzi`), oppure `ponti` (`sinistra`, `destra`) se è il binario a stare in trincea sotto una via (niente `rialzi`).
+  I ponti sono di tufo ad archi, voluti dall'utente: per quelli del treno gli archi li calcola `python3 Tools/archi_ferrovia.py` (`archi` in `strade.json`), da rilanciare se cambiano lo scavo o le strade sotto.
+  Bocche ad almeno 50 m dall'incrocio. Poi `terrapieni.py <paese>`, `isole.py <paese>`, `genera_rilievo.py`, `luoghi_mossi.py`. Per ora solo in paesi senza altri strati. Serve solo se la strada è scavata e
+  il terreno attorno è piatto: se il terreno scende già (Lecce, Squinzano) basta il `rialzi`. Chi sta sopra lo dicono le quote del DBT (strato 47 binari, 51 strade).
 - **Viadotto dentro un paese** (la tangenziale di Otranto): `viadotti` nella voce del paese: `asse` [x, y, quota] del piano da una testata all'altra,
   `largo` da bordo a bordo, `rilevati` = gli accessi, dove è il terreno a mettersi alla quota della strada. Il piano è uno strato di genere `viadotto`,
   sotto resta il terreno; cemento, guard-rail e piloni li fa `Viadotti.Impalcato`. Le testate stanno ad almeno 50 m da quello che passa sotto, se no la
@@ -217,6 +223,15 @@ L'aspetto del binario (disegni e pezzi 3D) lo fa `Tools/modelli/binario.py`, con
 rilanciato solo se cambiano i paesi collegati da una strada: completa quello che manca). Quanto è murata una strada: `muretti` (0-1) in `world.json`; l'utente
 vuole che la maggior parte abbia i bordi e che alcune restino aperte. Per aprire un passaggio in un punto preciso (una spiaggia): `"varchi": [lat, lon, metri]` nella strada.
 Rilanciare `genera_minimappa.py` non sposta le strade già tracciate (vedi sotto).
+
+## Rotatorie fra i paesi
+
+Elenco in `Tools/sorgenti/rotatorie.json`, solo quelle che esistono davvero: `id`, incrocio (`x`, `z`), diametro misurato sulla foto, punto e bracci veri. **Ogni uscita deve portare a una strada**
+(chiesto dall'utente: niente mozziconi nei campi, "sennò la rotonda non ha senso"). Se nel gioco la strada manca si aggiunge in `world.json` con `"da": "rotatoria:<id>"` (anche `a`) e la traccia
+`genera_minimappa.py --solo-strade`; dopo, `genera_rilievo.py`. `python3 Tools/rotatorie.py` scrive `rotatorie.json`; `strade.json` non si taglia: ci pensa il gioco (`Rotatorie.cs`). Dopo, in ordine:
+`bordi_strade.py`, `genera_minimappa.py`, di nuovo `bordi_strade.py`, `segnali_strade.py`. Si rilancia anche quando si spostano le strade che le portano. Le vere si trovano nel DBT, strato 51, campo `AC_VEI_ZON` = `0206`
+(è del 2006: le più nuove no), e si confermano con `controlla_aerea.foto`.
+Dopo `genera_rilievo.py` in cloud `luoghi_mossi.py` può dare torri costiere cambiate lontano dalle strade nuove: lì si rimettono le quote di prima, tenendo il terreno nuovo solo attorno alle strade.
 
 ## Confine della mappa
 
@@ -304,6 +319,8 @@ python3 Tools/altezze_foto.py <id paese>                          # poi, se il p
 python3 Tools/fondi_aerea.py <id paese>                             # poi: asfalto o pietra dal colore della foto aerea
 python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
 python3 Tools/correggi_vie.py <id paese>                            # poi, se il paese è in sorgenti/vie.json: vie storte sotto gli archi
+python3 Tools/isole.py <id paese>                                   # poi: rotatorie e spartitraffico (serve shapely); guardali con --foto <cartella> <paese>, correzioni in sorgenti/isole.json ("misure" = diametro e prato veri di ogni rotonda, letti sulla foto; "forme" = isolette disegnate a mano): una rotonda nuova va sempre misurata
+python3 Tools/piazze_anello.py <id paese>                           # poi: le piazze disegnate come contorno non sono strade per il traffico
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
 
