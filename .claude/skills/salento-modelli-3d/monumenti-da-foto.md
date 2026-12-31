@@ -282,7 +282,9 @@ Un'immagine sola: foto e modello dallo stesso punto (fronte e lato), insieme, pr
 `MODELLI_ELENCO.md`, `LEGGIMI.md` con fonti e stime. Se Unity non c'è, di' che il modello non è stato visto in gioco.
 
 ## Torri costiere: prima le planimetrie
-L'utente (31/12/2026) vuole che, se online si trovano planimetrie o rilievi di una torre, si usino. Cercarli **prima** di misurare
-dalle foto (tesi, schede di restauro, Catalogo dei beni culturali; per alcune c'è la tesi di Loris Palese:
-<https://webthesis.biblio.polito.it/15043/>). Un arco o un vano in un muro rotto può guardare di lato (scala nello spessore
-del muro): controllarlo con una foto da sinistra e una da destra prima di modellarlo sulla faccia.
+
+Vale la regola di `SKILL.md` ("rilievi e planimetrie"), soprattutto per le torri ridotte a rudere. Per alcune torri c'è la
+tesi di Loris Palese: <https://webthesis.biblio.polito.it/15043/>. Un arco o un vano in un muro rotto può guardare di lato
+(scala o corridoio nello spessore del muro): lo dice la pianta; senza pianta, controllarlo con una foto da sinistra e una
+da destra prima di modellarlo sulla faccia. Esempio riuscito: Torre Rinalda (`Modelli/torrerinalda_torre.py`), rifatta da
+capo sul rilievo dopo quattro giri a occhio sulle foto.

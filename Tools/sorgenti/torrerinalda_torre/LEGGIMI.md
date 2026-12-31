@@ -6,24 +6,24 @@ Rudere di una torre costiera quadrata del XVI secolo, sulla spiaggia di Torre Ri
 - `40.481986, 18.158801`, `heading` 40, controllata con l'ortofoto della Regione Puglia e `Tools/controlla_aerea.py`.
 - `terrenoVero`: il terreno attorno è quello di `terreno.json`.
 
-## Foto di riferimento (tenute fuori dal repo), da Wikimedia Commons
-| File | Autore | Licenza | Cosa si vede |
-|---|---|---|---|
-| `02A - Torre Rinalda.jpg` | Fabrizio Garrisi | CC BY-SA 4.0 | sud-ovest e sud-est |
-| `02B - Torre Rinalda.jpg` | Fabrizio Garrisi | CC BY-SA 4.0 | nord-ovest e sud-ovest |
-| `Torre Rinalda.jpg` | Florixc | CC0 | sud-ovest e sud-est |
+## Fonti (tenute fuori dal repo, solo guardate)
+| Cosa | Da dove | Licenza |
+|---|---|---|
+| Rilievo: pianta, prospetti S/E, N/E, S/W, N/W e sezioni A e B in scala | Studio Elemento, progetto di concorso <https://www.studioelemento.com/progetti/torrerinalda> | protetto |
+| Foto da drone (`DJI_0977`, `0983`, `0989`) e da terra (`DSC_5689`, `5699`) | concorso "Reuse the Tower", <https://www.reuseitaly.com/competitions/reuse-the-tower/> | protetto |
+| `02A - Torre Rinalda.jpg` | Fabrizio Garrisi, Wikimedia Commons | CC BY-SA 4.0 |
 
-## Misure (tre foto risolte insieme, scarto 5-7 pixel; `camere.json`)
-- Lato al piede 11,0 m, muri a scarpa.
-- Cima rotta: spigolo ovest 8,1 m, sud 4,35, est 6,9, nord 11, punta del muro di fondo circa 11,5.
-- Porticina a sud-est alta 2,5 m, feritoia a nord-ovest fra 6,5 e 7,9 m.
-- A sud-ovest non c'è una finestra: un passaggio a volta corre **dentro** il muro, parallelo alla facciata, e il crollo ne
-  ha lasciato a vista la sezione. L'arco guarda verso destra (sud-est): largo 0,85 m, soglia a 4,55 m, chiave a 5,9 m.
-  Lo confermano le foto: da destra l'arco si vede intero, da sinistra (`02B`) no. Posizione proiettata da `02A`.
-- Ringhiera a circa 7,1 m, sul bordo di un rialzo di macerie a 6,1 m: davanti e a destra ricavata da due foto
-  (proiettate su un piano), il lato sinistro aggiunto per chiuderla.
+## Misure (dal rilievo)
+- Lato al piede 10,35 m, muri a scarpa (7 cm al metro).
+- Cima rotta: spigolo ovest 7,2-7,5 m, sud 4,1-4,4, est 5,8-6,3, nord 9,2-9,4.
+- Sala scoperchiata a 5,2 m, circa 5,3 x 5,6 m, con la botola al centro; sul muro di nord-est l'impronta della volta
+  (imposta 7,1, chiave 9); feritoia strombata nel muro di nord-ovest; porta ad arco nel muro di sud-est.
+- Corridoio largo 0,71 m dentro i muri di sud-est e sud-ovest, con la scala. A sud-ovest entra nel muro con un **arco a
+  tutto sesto in conci**, soglia 3,1 m, chiave 5,4 m, che guarda verso sud-est.
+- Ringhiera a elle sui muri bassi (sud-ovest e mezzo sud-est).
+- Verifica: tre foto (due da drone e `02A`) agganciate al modello, scarto circa 0,3% sulle foto da drone.
 
 ## Stimato
-- Interno (pavimento, gradone, pilastro con la nicchia, macerie), spessore dei muri, lato nord-est (nessuna foto
-  da vicino), le singole pietre, lo scivolo di cemento.
-- Non fatti: la recinzione di rete e i puntelli attorno alla torre.
+- Posizione dell'arco lungo il muro (le fonti differiscono di mezzo metro), pietre singole, chiazze di pietrame,
+  numero dei gradini, lo scivolo di cemento.
+- Non fatti: la banchina sul mare, il cespuglio secco accanto alla porta, la recinzione.
