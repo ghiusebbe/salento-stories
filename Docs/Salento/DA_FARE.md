@@ -307,6 +307,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - Klarù (San Pancrazio) e i tappi di Racor non hanno fondo, dipende dal colore della casa;
     - la piccola scritta sotto il disco di Luna Nera: che si legga dalla strada.
     - a San Pancrazio Lettere e Caffè, Il Tempio e Lo Slargo hanno il muro basso (3,9-4,6 m): che non arrivino al tetto; La Brace del Corso di notte: che la luce fra le stecche non abbagli.
+  - Tredicesimo giro, 31/12/2026: altre 20 di San Pancrazio (`Tools/insegne_vere_giro13.py`), in tutto 48 su 91. **Non provate in gioco.** Da guardare:
+    - Cibo e Spirito, Dettagli, Lalò, Spagnulu e Alfabeto sono lettere sul muro senza fondo, dipende dal colore della casa;
+    - Alfabeto è alta quasi due metri, e Il Pellegrino e Dettagli hanno il muro basso (4-4,6 m): che non arrivino al tetto né alla porta;
+    - di notte Fuori Orario, Sempreverde e L'Alba: che le luci non abbaglino.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
