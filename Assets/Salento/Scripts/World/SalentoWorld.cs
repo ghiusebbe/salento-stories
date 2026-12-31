@@ -1814,8 +1814,8 @@ namespace Salento.World
                 m_clearRiquadri = new List<(Vector2, Vector2)>();
                 foreach (var poi in Data.pois)
                 {
-                    // anche dentro uno scavo (fossato) non vanno alberi, arredi ed edifici automatici
-                    foreach (string sagoma in new[] { poi.clearArea, poi.scavo })
+                    // anche nello slargo davanti a un monumento e dentro uno scavo (fossato) non vanno alberi, arredi ed edifici automatici
+                    foreach (string sagoma in new[] { poi.clearArea, poi.scavo, poi.slargo })
                     {
                         if (string.IsNullOrEmpty(sagoma)) continue;
                         var poly = LeggiSagoma(sagoma, m_poiPositions[poi.id]);

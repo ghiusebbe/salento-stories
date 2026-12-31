@@ -25,6 +25,9 @@ Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (cos
   meno della loro profondità) e lancia `python3 Tools/stacca_case.py <id luogo>`: divide le case lungo quella linea (anche i pezzi a L). Una facciata più larga della sua navata copre il capo delle case accanto, e il loro cornicione ne buca lo spigolo: `--strisce` toglie anche quei pezzetti. Accorciare
   solo le sagome non basta: nel vuoto il gioco rimette case generate. Se il punto del luogo cade in un cortile (castello di Castro) il gioco non toglie
   niente: la `clearArea` ci vuole sempre, con la pianta intera del modello (senza, `riempi_isolati.py` lo prende per un vuoto: è successo alla Cappella di San Paolo). Dopo `stacca_case.py` rilancia `altezze_ctr.py` e `terrapieni.py` del paese.
+- `slargo`: contorno (come `clearArea`) del piazzale vero davanti a un monumento dentro un paese. Il gioco riempie di case inventate i
+  bordi delle vie dove OSM non ne ha (`CaseNelVuoto`): se davanti a un modello compare un palazzo che non esiste (Porta Rudiae), serve questo,
+  non una `clearArea` allargata (quella cambia anche rilievo e minimappa).
 - `lastricato`: contorno (come `clearArea`) del piazzale di pietra o cemento che sta **nel modello** di un luogo fuori dai paesi: lì le auto non alzano
   polvere. Le piazze e i parcheggi di OSM (`areas` dei paesi) il gioco li conosce già.
 - `clearRadius`: raggio (m) in cui il gioco non mette case generate. Va > 0 se il luogo non ha una sagoma OSM sotto
