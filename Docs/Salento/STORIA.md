@@ -14,7 +14,7 @@ a metà, l'esilio in campagna, il ritorno. Gli ingredienti sono quelli; i fatti 
 
 **1. Il ritorno.** Antonio "Uccio" De Paolis a Torino lavorava per gente poco pulita. Lo mandano a casa, a Galatina, con un
 borsone giallo e **mezzo milione in contanti**: serve a comprare terra secca, a mille euro l'ettaro, per metterci i pannelli.
-Alla stazione lo aspetta l'amico **Gino**. Alla cava, invece del sensale, trova tre incappucciati: il borsone sparisce.
+Alla stazione lo aspetta l'amico **Gino**. Al parcheggio del cementificio, invece del sensale, trova tre incappucciati: il borsone sparisce.
 Da Torino telefona **il Ragioniere**, gentilissimo: il mezzo milione adesso è un debito, **tre per cento a settimana**.
 «Non è cattiveria, Antonio. È la matematica.» Uccio comincia dai lavoretti: le consegne dello zio pasticciere, gli ulivi del
 nonno a cui danno fuoco, la macchina rubata a un certo **Ottavio Scrascia**, il «re delle feste».
@@ -104,7 +104,7 @@ vecchio va ricominciato**.
 
 | # | Missione | Dove | Cosa succede |
 |---|---|---|---|
-| **1** | **Il ritorno** — *Lu ritornu* | Galatina, stazione → cava | Uccio torna a Galatina dopo dieci anni con un borsone giallo che non è suo: mezzo milione del Ragioniere di Torino, da consegnare alla cava vecchia alle sette. |
+| **1** | **Il ritorno** — *Lu ritornu* | Galatina, stazione → cementificio | Uccio torna a Galatina dopo dieci anni con un borsone giallo che non è suo: mezzo milione del Ragioniere di Torino, da consegnare alle sette nel parcheggio del cementificio. |
 | 1 | **Pasticciotti e bionde** — *Pasticciotti e bionde* | Galatina | Lo zio Cosimo consegna pasticciotti all'alba, e sotto i vassoi ci mette le sigarette. Tre bar prima che si sveglino i vigili. |
 | 1 | **L'ulivo che brucia** — *Fòcu a l'ulivetu* | Galatina → uliveto di famiglia | Un uomo con la giacca ha offerto mille euro a ettaro per l'uliveto secco della nonna. Lei ha detto no. Stanotte dall'uliveto sale il fumo. |
 | 1 | **Cavallo di ritorno** — *Lu cavaddhru de ritornu* | Galatina, sala slot → officina | L'idea è di Gino: rubare una macchina grossa e farsi pagare per ridarla. Fuori dalla sala slot ce n'è una che sembra una nave. |
