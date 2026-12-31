@@ -32,6 +32,7 @@ namespace Salento.World
                             : n.StartsWith("ferro") || n.StartsWith("bronzo") || n.StartsWith("cera") ? 0.3f
                             : 0.08f;
                     c.SetFloat("_Glossiness", g);
+                    SalentoMaterials.RendiRuvido(c);
                     s_opachi[m] = c;
                 }
                 mats[i] = c;

@@ -247,6 +247,7 @@ Errori già fatti, da cercare apposta:
 | Cuciture specchiate a 45° o griglia scura su torri tonde/troncoconiche | proiezione box della texture `conci` su superfici curve | sulle pareti cilindriche e troncoconiche usa `rumore(0.10–0.12, 0.018–0.022)` al posto di `conci` |
 | Chiazze di lichene o dilavamento che sembrano "adesivi rettangolari" | rettangoli piatti `add_curved_band` posati sul muro | usa piccoli rombi/frammenti organici irregolari sparsi e ravvicinati, mai grandi rettangoli |
 | Porte, finestre o feritoie che sembrano "disegnate/appiccicate" sul muro | rettangoli `BU` posati `+0,03 m` sul filo esterno con cornici sporgenti invece che scavati nello spessore | nelle torri spesse i vani non hanno cornici sporgenti: taglia il buco nella parete e costruisci spalle, architrave e soglia **verso l'interno** (0,50–1,00 m, misurati su ritaglio zoomato), arretrando dentro il vano anche inferriate e tamponamenti |
+| Torre con `torri_cesareo.Torre`: facce spostate di un lato intero, terrazzo che sporge fuori dalla facciata | `parete()` e `fondo_lontano()` chiamate già girate sulla faccia; `d` contata dal centro | chiamale col piano di partenza (girano la faccia da sé); in una faccia `d = 0` è il filo del muro e il centro sta a `-H` |
 | Modello finito centinaia di metri fuori dal rudere reale sulla foto aerea | coordinate della tabella approssimative o diverse da Wikivoyage | interroga l'API di Wikimedia Commons con `prop=coordinates` sulle foto scattate ai piedi del rudere prima di piazzare il POI in `world.json`, poi conferma con `controlla_aerea.py` |
 | Rudere "a cubi da Minecraft" o al contrario troppo liscio | gradoni enormi da ~1 m e fuga scura netta, oppure pareti continue nude senza rilievo | costruisci prima la **forma continua a cresta inclinata** e la volta liscia con una sola palette calda coerente, poi sovrapponi piccoli conci piatti in rilievo (`3–9 cm`) in corsi orizzontali e piccoli denti di pietra lungo i bordi spezzati |
 
@@ -279,3 +280,11 @@ un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.0
 
 Un'immagine sola: foto e modello dallo stesso punto (fronte e lato), insieme, primo piano. Poi i controlli di `CLAUDE.md`,
 `MODELLI_ELENCO.md`, `LEGGIMI.md` con fonti e stime. Se Unity non c'è, di' che il modello non è stato visto in gioco.
+
+## Torri costiere: prima le planimetrie
+
+Vale la regola di `SKILL.md` ("rilievi e planimetrie"), soprattutto per le torri ridotte a rudere. Per alcune torri c'è la
+tesi di Loris Palese: <https://webthesis.biblio.polito.it/15043/>. Un arco o un vano in un muro rotto può guardare di lato
+(scala o corridoio nello spessore del muro): lo dice la pianta; senza pianta, controllarlo con una foto da sinistra e una
+da destra prima di modellarlo sulla faccia. Esempio riuscito: Torre Rinalda (`Modelli/torrerinalda_torre.py`), rifatta da
+capo sul rilievo dopo quattro giri a occhio sulle foto.

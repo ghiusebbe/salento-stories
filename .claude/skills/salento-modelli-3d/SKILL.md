@@ -38,6 +38,20 @@ Prima guarda dove stai lavorando (`command -v blender python3`; dettagli in `CLA
 
 Le sezioni qui sotto valgono per tutti.
 
+## Prima di modellare: rilievi e planimetrie (per tutti i modelli)
+
+L'utente (31/12/2026): vanno cercati e usati **rilievi e planimetrie** per **ogni** modello, a maggior ragione per i **ruderi**
+(torri rotte, chiese scoperchiate...), dove dalle sole foto pianta, interni e altezze vengono inventati. Ordine:
+
+1. Cercare online **prima** di misurare: pianta, prospetti, sezioni in scala; foto da drone; ortofoto. Dove: tesi universitarie,
+   schede di restauro, Catalogo dei beni culturali, concorsi e progetti di riuso (le pagine degli studi che partecipano
+   pubblicano il rilievo di partenza e i bandi hanno foto da drone), delibere dei comuni.
+2. Se ci sono, le misure vengono da lì; le foto servono per pietre, colori e particolari. Controllare che i prospetti si
+   chiudano agli spigoli, poi agganciare 2-3 foto al modello (`Tools/fotocamera_foto.py`) e confrontarle.
+3. Se non si trovano, dirlo all'utente nella consegna ("misure stimate dalle foto").
+
+Disegni e foto di altri restano fuori dal repository (scratchpad): si citano in `Tools/sorgenti/<id>/LEGGIMI.md`.
+
 ## Stile deciso: PS2 con misure vere (leggi `Docs/Salento/STILE.md`)
 
 - Lo stile è **PS2** (GTA San Andreas): texture da 128 a 256 px, filtrate, niente PBR. Quando l'utente dice "psx" intende la PS2.

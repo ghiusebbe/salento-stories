@@ -111,10 +111,63 @@ namespace Salento.Missions
             return da == null ? 0f : w.Projection.RealMetersBetween(da.lat, da.lon, a.lat, a.lon).magnitude / 1000f;
         }
 
+        /// <summary>Il paese più vicino a un punto qualsiasi della mappa.</summary>
+        public static TownData PaeseVicino(Vector3 p) => SalentoWorld.Instance.GetNearestTown(p, out _);
+
+        /// <summary>Chilometri per il taxi fino a un punto: quelli veri fra i due paesi; dentro lo stesso paese quelli della mappa (è 1:1).</summary>
+        public static float KmFinoA(Vector3 punto)
+        {
+            Vector3 d = punto - Ped.Instance.transform.position;
+            d.y = 0f;
+            return Mathf.Max(KmPerAndare(PaeseVicino(punto)), d.magnitude / 1000f);
+        }
+
+        /// <summary>Dove il taxi può lasciare chi vuole andare in un punto: sul ciglio della via più vicina, dalla parte del punto.
+        /// Così non si finisce in mare, in un cortile chiuso, dietro la rete della base o oltre il confine.</summary>
+        static Vector3 Fermata(Vector3 punto)
+        {
+            var net = TrafficManager.Network;
+            var p = new Vector2(punto.x, punto.z);
+            float meglio = float.MaxValue, mezza = 0f;
+            Vector2 su = p;
+            if (net != null)
+                foreach (var n in net.nodes)
+                {
+                    if (n.ponte) continue;
+                    var a = new Vector2(n.pos.x, n.pos.z);
+                    foreach (var e in n.edges)
+                    {
+                        if (net.nodes[e.to].ponte) continue;
+                        var ab = new Vector2(net.nodes[e.to].pos.x, net.nodes[e.to].pos.z) - a;
+                        if (ab.sqrMagnitude < 1f) continue;
+                        var q = a + ab * Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+                        float d = (q - p).sqrMagnitude;
+                        if (d >= meglio) continue;
+                        var qui = new Vector3(q.x, 0f, q.y);
+                        if (Confine.Oltre(q) > 0f || Aeroporto.Dentro(qui)) continue;
+                        meglio = d; su = q; mezza = e.width * 0.5f;
+                    }
+                }
+            su += Vector2.ClampMagnitude(p - su, Mathf.Max(0f, mezza - 0.6f));
+            return new Vector3(su.x, 0f, su.y);
+        }
+
+        public void PrendiIlTaxiFino(Vector3 punto)
+        {
+            var a = PaeseVicino(punto);
+            int minuti = 8 + Mathf.RoundToInt(KmFinoA(punto) * 1.2f);
+            Vector3 fermata = Rilievo.A(Fermata(punto));
+            StartCoroutine(Nero("Taxi di Lecce per", "il punto segnato", minuti, () =>
+            {
+                Vector3 p = SalentoWorld.Instance.FindFreeSpot(fermata, 0.8f);
+                Sposta(p, TrafficManager.LungoLaVia(p, Quaternion.identity));
+            }, fermata));
+        }
+
         public void PrendiIlTaxi(TownData a)
         {
             int minuti = 8 + Mathf.RoundToInt(KmPerAndare(a) * 1.2f);
-            Vector3 centro = SalentoWorld.Instance.GetTownCenter(a.id);
+            Vector3 centro = SalentoWorld.Instance.GetTownArrival(a.id);
             StartCoroutine(Nero("Taxi di Lecce per", a.name, minuti, () =>
             {
                 Vector3 p = SalentoWorld.Instance.FindFreeSpot(centro, 0.8f);
