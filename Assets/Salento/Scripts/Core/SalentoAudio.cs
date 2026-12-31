@@ -202,6 +202,7 @@ namespace Salento.Core
             Register("crepitio", () => SynthCrepitio(0.9f));
             Register("pietre",   () => SynthPietre(1.9f));
             Register("siren",    () => SynthItalianSirenLoop(1.2f));
+            Register("sirena_soccorso", () => SynthSirenaSoccorso());
             Register("jet",      () => SynthJetLoop(1.6f));
             Register("allarme",  () => SynthAllarmeLoop(4f));
 
@@ -1289,6 +1290,27 @@ namespace Salento.Core
             }
             for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i] * Mathf.Clamp01((float)(n - i) / SampleRate * 6f), -1f, 1f);
             return MakeClip("pietre", data);
+        }
+
+        /// <summary>La sirena di ambulanze e Vigili del Fuoco com'è scritta nel D.M. 17 ottobre 1980: due note, 392 e 660 Hz, in un giro di 3 secondi
+        /// (una lunga, tre colpi brevi, e da capo).</summary>
+        static AudioClip SynthSirenaSoccorso()
+        {
+            const float basso = 392.142857f, alto = 660f;        // il basso è ritoccato di un soffio: così il giro finisce a onda intera e non schiocca
+            float[] dura = { 1f / 3f, 1f / 18f, 1f / 18f, 1f / 18f, 1f / 3f, 1f / 18f, 1f / 18f, 1f / 18f };
+            int n = 3 * SampleRate, k = 0;
+            var data = new float[n];
+            float fine = dura[0];
+            double fase = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (k < 7 && i >= fine * n) fine += dura[++k];
+                float p = 2f * Mathf.PI * (float)fase;
+                float s = Mathf.Sin(p) * 0.55f + Mathf.Sin(p * 2f) * 0.26f + Mathf.Sin(p * 3f) * 0.17f + Mathf.Sin(p * 4f) * 0.09f + Mathf.Sin(p * 5f) * 0.05f;
+                data[i] = Mathf.Clamp(s * 0.55f, -1f, 1f);
+                fase = (fase + (k % 2 == 0 ? basso : alto) / SampleRate) % 1.0;
+            }
+            return MakeClip("sirena_soccorso", data);
         }
 
         static AudioClip SynthItalianSirenLoop(float dur)

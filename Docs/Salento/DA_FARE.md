@@ -175,6 +175,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Idee in ordine, coi posti sulla mappa e il confronto con GTA 6: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md).
 - [ ] **Interni**: pochi ma entrabili (bar, officina, casa di Uccio)
   - Officina fatta il 14/12/2026 (`OfficinaGarage`, luoghi con `"garage": true`): arrivando al volante la serranda si alza, entri, dissolvenza e sei nello stanzone (`Tools/modelli/officina.py`, arredi Poly Haven CC0) dove si apre il menu delle modifiche; uscendo l'auto torna in strada col muso in fuori. Provato a Galatina con l'auto spinta dal test (entrata, menu, uscita, serranda che si richiude); a Gallipoli controllato solo che la porta dia sulla strada. L'officina di Galatina è stata spostata di 9 m: prima dava su un vicolo di 1,6 m. Dentro non si cammina (si esce dal menu). Mancano bar e casa di Uccio.
+- [ ] **Pompieri**: ambulanza, auto dei Vigili e autopompa nel traffico; l'autopompa va agli incendi
+  - Scritto il 31/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; la corsa è stata provata fuori da Unity in mezzo al traffico di sei paesi: 349 arrivi e nessuna rimasta per strada, in media 38 secondi; lancia in mano, salita e discesa guardate in Blender). `World/Pompieri.cs`, `World/Fuochi.cs`, `Core/Lancia.cs`.
+  - Da guardare: sala prove, Paesino, bottone "auto in fiamme"; un'auto fatta esplodere in un vicolo di Lecce; la fine di "L'ulivo che brucia" (vengono a spegnere le braci); la fluidità col getto acceso; la sirena, se è troppo forte.
+  - Idee: il giocatore che spruzza l'acqua; incendi di sterpaglie d'estate.
 
 ## 4. Chiarezza
 
@@ -351,6 +355,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Sedicesimo giro, 31/12/2026: le prime 20 di Squinzano fatte così (`Tools/insegne_vere_giro16.py`), ne restano 56. **Non provate in gioco.** Da guardare:
     - Onda e Mare Lisciu hanno scritte senza fondo, dipende dal colore della casa;
     - di notte Il Focolare: che il fuoco non abbagli.
+  - Dal diciassettesimo al diciannovesimo giro, 31/12/2026: altre 80 (`Tools/insegne_vere_giro17.py`, `_giro18.py`, `_giro19.py`): **Squinzano è finita, 89 su 89, e Salice Salentino pure, 37 su 37**. **Non provate in gioco.** Da guardare:
+    - il muro è basso (4,0-4,6 m) per Estroso, L'Angoletto, Favoloso, Da Totò, Macio, Morso e Vino, Cibo di Strada, Da Rai, Caputone, Santuccio 1995, Il Botteghino e Mellone: che non arrivino al tetto;
+    - Fraria, Estroso, Paparo, Acqua e Tubi, Gigì, La Gente, Chiodo Fisso e Goccia a Goccia hanno scritte senza fondo, dipende dal colore della casa;
+    - di notte Valzanetti, Stile Vivo, Da Rai, Edisone, Iperforno, Luciola e La Roscia te lu Fucalire: che le luci non abbaglino.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano

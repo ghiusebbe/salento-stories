@@ -1062,6 +1062,8 @@ def _abitacolo(finali, pezzi, porte, materiale):
         for f, k in zip(p.facce, p.isola):
             if (nome, k) in acc:
                 continue
+            if p0.dati.get("fodera") == "guscio" and p.box[k][1][0] - p.box[k][0][0] < 1.5:
+                continue                                   # solo la cabina, non le righe, le fessure e le scritte che ha addosso
             c = sum(f[0], Vector()) / len(f[0])
             if max(v.y for v in f[0]) < y_av or min(v.y for v in f[0]) > y_fine or c.y > y_fine + 0.3 \
                     or c.z < z_giu - 0.06 or f[4].length < 0.5:

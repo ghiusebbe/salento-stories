@@ -40,6 +40,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 **Cutrofiano**
 - ✅ Chiesa Madre della Neve · Fornace delle ceramiche (inventata)
 **Galatina**
+- ✅ Il garage del giocatore accanto alla stazione (inventato)
+- ✅ Il garage del giocatore accanto alla stazione (inventato)
 - ✅ Santa Caterina · Chiesa Madre · Cappella di San Paolo · Piazza San Pietro · Chiesa del Carmine · Chiesa di San Biagio · Chiesa dei Battenti · Santa Maria della Grazia · Chiesa dell'Addolorata · Torre dell'Orologio · la Pupa · Monumento ai Caduti · Villetta (Piazza Cesari) · Stazione · Aeroporto militare · Bar Sport · Pasticceria · Casa di nonna Tetta
 - ❌ Chiese: Madonna della Luce, San Rocco, Anime · Teatro Tartaro
 
@@ -111,7 +113,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace · Torre del Serpe · Torre dell'Orso · Torre dell'Orte · Torre del Pizzo · Torre Sant'Emiliano · Torre del Sasso · Torre Palane · Torre Nasparo (ruderi) · Torre Specchia Grande · Torre del Ricco (ruderi) · Torre di Porto Novaglie (ruderi) · Torre dell'Omomorto · Torre Marchiello (ruderi) · Torre Pali · Torre Sinfono (ruderi) · Torre Suda · Torre San Giovanni la Pedata · Torre Sabea · Torre Vado · Torre Mozza · Torre delle Saline (ruderi) · Torre dell'Alto Lido · Torre Specchiolla · Torre Rinalda (ruderi) · Torre Chianca di Lecce (ruderi) · Torre Veneri (ruderi) · Torre Specchia Ruggeri · Torre Fiumicelli (ruderi) · Torre Santo Stefano (ruderi) · Torre Minervino · Torre Specchia di Guardia · Torre Santa Cesarea, Torre Miggiano · Torre Diso · Torre Capo Lupo · Torre di Andrano
 
 **Paesi nuovi** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`: per ora ci sono Squinzano, Frigole e San Pancrazio)
-- ❌ 22 per primi, 20 in più, 29 scelti nella seconda ricerca, 33 minori e 7 in più per San Pancrazio: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
+- ✅ Squinzano: Chiesa madre di San Nicola
+- ❌ 21 per primi, 20 in più, 29 scelti nella seconda ricerca, 33 minori e 7 in più per San Pancrazio: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
 
 **Uguali in tutti i paesi**
 - ✅ Stazione dei treni, treno e binari · Interno della sala slot e dell'officina · Barche e porti · Spiagge e bagnanti · Campi, ulivi, muretti a secco, pajare · Pezzi di case, chiese e condomini · Semafori, lampioni, panchine
@@ -126,7 +129,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Altre auto: Smalt Forbis (Smart Fortwo del 2007) · Autonera Primula (Autobianchi Primula) · Maserotti Cinqueporte (Maserati Quattroporte) · Ferruri Testadura (Ferrari Testarossa) · Lamborghina Diavulu (Lamborghini Diablo) · Chia Riu (Kia Rio 1.2) · Lata Neve 4x4 (Lada Niva) · Mitsubushi L201 (Mitsubishi L200) · Mercedez Classe Z Limousine (Mercedes Classe S)
 - ✅ Furgoni, camion e trattore: Fiet Ducatone (Fiat Ducato) · Fiet Scudetto (Fiat Scudo) · Iveko Weekly (Iveco Daily) · Iveko Mensile (Iveco Daily furgone) · OMM Gattino (OM Leoncino) · Fiet 615 da campagna (Fiat 615) · Fiet 682 Ribaltabile (Fiat 682) · Citrona Acca Pasticceria (Citroën Type H) · Piaggo Apetta Car (Piaggio Ape Car) · Lamborghina Trattore R1 (Lamborghini Trattori)
 - ✅ Moto: Piaggo Vespetta 125 (Piaggio Vespa) · Piaggo Vespetta Pizza (Piaggio Vespa) · Piaggo Ciaone 50 (Piaggio Ciao) · Ducatti 601 (Ducati 600) · Ducatti Monstro (Ducati Monster) · Gilerra Saturnu 500 (Gilera Saturno) · Moto Guzzo California (Moto Guzzi California) · Moto Guzzo Nevada (Moto Guzzi Nevada) · Aprilla Enduro 125 (Aprilia Tuareg) · Aprilla RS 501 (Aprilia RS 250) · Cagivo Mito 401 (Cagiva Mito) · Quaddo 4x4
-- ✅ Servizio: Carabinieri Gazzella · Polizia Pantera · Ambulanza 118 · Taxi Lecce · Soccorso Stradale · Vigili del Fuoco Capo Squadra
+- ✅ Servizio: Carabinieri Gazzella · Polizia Pantera · Ambulanza 118 · Taxi Lecce · Soccorso Stradale · Vigili del Fuoco Capo Squadra · Vigili del Fuoco Autopompa (Iveco EuroFire 150E27)
 - ✅ Aereo: Maccarruni M-33
 - ✅ Corriere: Autobus delle Ferrovie del Sud Estremo (Ferrovie del Sud Est) · Pullman delle Ferrovie del Sud Estremo (Ferrovie del Sud Est)
 
@@ -134,7 +137,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 194 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (11), monumenti ai caduti, pochi altri luoghi e 111 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
+| Luoghi | 195 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (11), monumenti ai caduti, pochi altri luoghi e 110 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 598 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -197,6 +200,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Galatina | Monumento ai Caduti | `galatina_caduti` | in gioco | nuovo, 22/12/2026, sulle misure di quattro foto: fante, Patria con l'insegna e quadriga sul retro scolpiti; 65.264 triangoli; non ancora visto in gioco; stimati la base, i fianchi e il retro delle statue, i nomi sulle lastre non si leggono (vedi `Tools/sorgenti/galatina_caduti/LEGGIMI.md`) |
 | Galatina | Piazza Fortunato Cesari (villetta) | `galatina_villa` | in gioco | |
 | Galatina | Stazione | `galatina_stazione` | in gioco | |
+| Galatina | Il garage del giocatore (inventato) | `galatina_garage` | da provare in Unity | nuovo, dicembre 2026: tre posti, a destra della stazione; le serrande le muove il gioco |
 | Galatina | Bar Sport (fittizio) | `galatina_bar` | in gioco | |
 | Galatina | Pasticceria De Paolis (fittizia) | `galatina_pasticceria` | in gioco | |
 | Galatina | Casa di nonna Tetta | `galatina_casa_nonna` | in gioco | |
@@ -383,6 +387,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Cutrofiano | Chiesa Madre di Santa Maria della Neve | `cutrofiano_chiesa_madre` | in gioco | nuova, 23/12/2026, misurata su due foto risolte insieme alla carta della Regione: facciata neoclassica del 1894 a due ordini con volute e vasi, portale con lo stemma del vescovo, porte verdi, rosoni a stella anche sui fianchi bianchi, campanile di 31 m con la lanterna ottagona e la cupolina di maioliche a zig zag, sagrato coi gradini e la rampa; 67.015 triangoli (22.243 da lontano); non ancora vista in gioco; stimati il retro, l'abside e la sagrestia |
 | Sogliano Cavour | Chiesa di Maria Santissima Annunziata e Municipio | `sogliano_annunziata` | in gioco | nuova, 23/12/2026, misurata su due foto risolte insieme e sulle ortofoto: facciata del 1660 a un ordine gigante, portale corinzio con la Vergine fra volute spezzate e guglie, finestrone datato con la grata, stemma dei Filomarino, due santi senza testa nelle nicchie a conchiglia; accanto la facciata bianca dell'ex convento con l'arco e le bandiere; 36.140 triangoli (5.113 da lontano); non ancora vista in gioco; stimati la torretta delle campane, il fianco e il retro |
 | Sogliano Cavour | Frantoio ipogeo (inventato), quello delle missioni | `sogliano_frantoio` | in gioco | nuovo, 25/12/2026, inventato sul modo dei frantoi sotterranei salentini: portale di pietra sulla via, cortile lastricato in cui si entra in auto, scala che scende a 4,85 m sotto terra, sala della macina col lucernario, torchi di legno, giare e pile dell'olio, stalla col focolare; casotto bianco con la scala per il terrazzo. Spostato di 5 metri nel varco fra due case; di giorno le sale hanno solo luce diffusa, di notte le lanterne; 32 mila triangoli; note in `Tools/sorgenti/sogliano_frantoio/LEGGIMI.md`; da vedere in gioco |
+| Squinzano | Chiesa madre di San Nicola | `squinzano_san_nicola` | scritto, da provare in gioco | nuova, 31/12/2026, misurata su tre foto risolte insieme, ortofoto e Carta Tecnica, nessun rilievo trovato: facciata larga 20,8 m con gli angoli smussati, pilastri quadrati con dentro la colonna tonda che spunta dagli ovali, due rosoni, portale del 1612 in pietra leccese col santo nella nicchia, contrafforti curvi, cupola ottagona, transetto a timpano mosso, campanile a due ordini di colonne con balaustra e tamburo (circa 36 m), sagrato a gradini. Fianco nord, retro e sagrestia noti solo dall'alto. Fonti in `Tools/sorgenti/squinzano_san_nicola/LEGGIMI.md` |
 | Cutrofiano | Fornace delle ceramiche (inventata), quella da cui partono cinque missioni | `cutrofiano_fornace` | in gioco | nuova, 25/12/2026, inventata sul modo delle vecchie fornaci a legna: cancello coi pumi e la tabella di maiolica, bottega coi vasi smaltati e le volte a stella, laboratorio coi torni sotto le capriate, portico ad archi, forno tondo col fuoco sotto e la camera dei vasi sopra (ci si sale e ci si entra), ciminiera di 15 m, legnaia, vasche della creta. Spostata dal centro a un campo vuoto vero all'ingresso del paese, perché cancellava un palazzo di Piazza Cavallotti; 67 mila triangoli; note in `Tools/sorgenti/cutrofiano_fornace/LEGGIMI.md`; da vedere in gioco |
 | Corsano | Chiesa dell'Immacolata | `corsano_immacolata` | in gioco | nuova, 24/12/2026, misurata su due foto risolte insieme e sulle ortofoto: facciata del Settecento a due ordini con le campate laterali che piegano indietro, lesene rosate coi triglifi e coi capitelli a volute, portale con la Madonna nell'ovale e i riccioli, finestrone a campana, San Francesco di Paola e Sant'Antonio col Bambino nelle nicchie, fastigio a volute col campanile a vela e la campana, guglie, contrafforti coi doccioni, sagrato di basole col muretto. In gioco la facciata era sul fianco nord: ora sta a est, sul sagrato, come nelle foto. 23 mila triangoli, 4 mila da lontano. Stimati il retro, il fianco sud e le finestre della navata. Non ancora vista in gioco |
 | Corsano | Chiesa di Santa Sofia | `corsano_santa_sofia` | in gioco | nuova, 24/12/2026, misurata su tre foto risolte insieme, ortofoto e Carta Tecnica: facciata romanica di pietra dorata coi due torrini, frontone con gli archetti e la loggetta a gradoni, rosone a dodici petali, portale strombato, navatelle coi contrafforti rampanti, transetto. 61 mila triangoli, 8,5 mila da lontano. Stimati il retro e il fianco ovest. Non ancora vista in gioco |
@@ -441,6 +446,7 @@ File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.js
 | Passanti | 41: `folla_uomo_01`..`15`, `folla_donna_01`..`15`, `folla_anziano_01`..`04`, `folla_anziana_01`..`04`, `folla_elegante_01`..`02`, `pescatore_02`; i sei anziani da `02` a `04` hanno la testa di modelli che sono vecchi davvero, su corpi Rocketbox (`Tools/anziani.py`, rifatti il 26/12/2026; la vedova, `folla_anziana_02`, ha cambiato faccia lo stesso giorno perché la sua l'ha presa nonna Tetta); tutti, come scagnozzi e carabinieri, hanno quattro forme del corpo (`Tools/corporature.py`); diciotto facce e i corpi sono del 26/12/2026, da vedere in gioco; sei di loro recitano nella secondaria di Tuglie, e la sposa è `folla_donna_08` col vestito bianco (`sposa_tex`, `Tools/sposa_vestito.py`) |
 | Banda del paese | 4: `bandista_01`..`04`, dai carabinieri senza fondina, radio e pistola (`Tools/banda_personaggi.py`), con la divisa bordeaux e gli alamari d'oro (`bandista_tex`); il capobanda è `bandista_04` in bianco (`capubanda_tex`). Scritti il 24/12/2026, da provare in gioco. Nella stessa missione di Casarano i due calzolai gemelli sono `pescatore_01` coi vestiti cambiati (`calzolaio_tore_tex`, `calzolaio_carminu_tex`, `Tools/casarano_vestiti.py`) |
 | Parcheggiatori e vigile | Sette vestiti nuovi su corpi che c'erano già, dipinti da `Tools/pettorine.py` (26/12/2026, da provare in gioco). Pettorina arancione: lu Capitanu (`pescatore_02`), lu Capustazione (`folla_anziano_04`), lu Manager (`folla_uomo_12`). Gialla: Pippi, Vitu e Gigi (`folla_uomo_03`, `07`, `02`). Il vigile è `carabiniere_03` con la camicia azzurra e il berretto bianco (`vigile_tex`) |
+| Vigili del Fuoco | Un corpo e due vestiti: `pompiere_01` con l'elmo nero e il caposquadra con l'elmo rosso e un'altra faccia (`pompiere_capo_tex`), tuta blu a bande gialle e argento (`Tools/pompieri_texture.py`). Scritti il 31/12/2026, da provare in gioco |
 
 Gli ultimi fatti:
 
@@ -461,9 +467,9 @@ Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py` (`--gi
 
 ## Veicoli
 
-76 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
+77 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
 
-- **Nostri, dall'officina (27)**: 401, 402, 404, 405, 408, 409, 412, 426, 427, 428, 429, 431, 436, 437, 467, 474, 481, 482, 499, 507, 523, 531, 540, 541, 580, 585, 600.
+- **Nostri, dall'officina (28)**: 401, 402, 404, 405, 408, 409, 412, 426, 427, 428, 429, 431, 436, 437, 467, 474, 481, 482, 499, 507, 523, 531, 540, 541, 573, 580, 585, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
 - **Col modello semplice**: nessuno.
@@ -478,6 +484,7 @@ Gli ultimi fatti o rifatti:
 | 523 | Gilerra Saturnu 500 | da provare in Unity | nuova, dicembre 2026, nostra (`Modelli/officina/gilerra_saturnu.py`): moto del 1952 col monocilindrico a vista, misurata su sei foto dello stesso esemplare (sagome in comune al 94-96%); 35.000 triangoli, più delle altre moto. Targa quadrata vecchia. Stimati il lato interno dei carter, quello che sta sotto il serbatoio e il cavalletto alzato |
 | 413 | Ferruri Testadura | da provare in Unity | rifatta a dicembre 2026 con "Cheetah '84" di Daniel Zhabotinsky (CC-BY 4.0); sportelli e fari a scomparsa che si aprono |
 | 451 | Lamborghina Diavulu | da provare in Unity | dicembre 2026, "Saba V12 '95" di Daniel Zhabotinsky (CC-BY 4.0); sportelli che si alzano |
+| 573 | Autopompa dei Vigili del Fuoco | da provare in Unity | nuova, 31/12/2026, nostra (`Modelli/officina/autopompa.py`): autocarro degli anni '90 con la cabina doppia e sette serrande, 7,80 x 2,50 x 3,09 m, misurato su quattro foto (`Tools/foto_simmetria.py`, errore medio 1,0-1,7 pixel). 33.300 triangoli. Dal 31/12/2026 circola nel traffico e corre agli incendi (`World/Pompieri.cs`, da provare in gioco). Stimati interni, sotto e la disposizione delle cose sul tetto (da un modellino) |
 | 541 | Lancetta Stratosfera | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_stratosfera.py`), dai disegni quotati; sportelli e fari a scomparsa che si aprono; rigenerata con guarnizioni intere; stimati interni, scarico e disegno dei cerchi |
 | 401 | Fiet Cinquino | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_cinquino.py`), quella degli anni '60 col mezzo tetto di tela, dal disegno a quattro viste; prima era il modello semplice. Targa nera. Il tettuccio è sempre chiuso. Stimati interni, sotto, carreggiate e altezza da terra |
 | 474 | Fiet Bis | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_bis.py`), dal disegno quotato a quattro viste (95,4 fianco / 94,8 fronte / 96,6 dietro / 93,8 sopra); è la vera 126, mentre la 403 che portava questo nome è la Smalt Forbis. Targa nera. 24.200 triangoli. Stimati interni, sotto, specchietto e disegno dei cerchi |
@@ -552,11 +559,10 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi". **Squi
   26/12/2026; 1 = almeno una, spesso è l'unica). "Da cercare" = nessuna categoria sua. Con una foto sola si cerca altro prima di cominciare, o si chiede all'utente.
 - Stazioni di Squinzano, San Pancrazio, Carmiano, Poggiardo, Taviano e Presicce: niente da modellare, usano quella uguale per tutti.
 
-**Per primi: 22**
+**Per primi: 21**
 
 | Paese | Luogo | Punto (lat, lon) | Foto | Note |
 |---|---|---|---|---|
-| Squinzano (**in gioco**) | Chiesa madre di San Nicola | 40.435355, 18.042944 | 4 |  |
 | Squinzano (**in gioco**) | Santuario della Santissima Annunziata | 40.440983, 18.045625 | 1 | nella categoria del paese 44 foto, ma una ventina sono scattate dallo spazio |
 | Frigole (**in gioco**) | Chiesa di Santa Maria Goretti | 40.425402, 18.241424 | da cercare | 10 foto nella categoria della borgata |
 | San Pancrazio Salentino (**in gioco**) | Chiesa dei Santi Pancrazio e Francesco d'Assisi | 40.418832, 17.839296 | 1 | la chiesa madre (1869-72), in pietra del posto: sei lesene, timpano, cupola a tamburo dietro. Facciata intera e interno nelle [foto di Terra dei Messapi](https://www.terradeimessapi.it/en/?p=175) |

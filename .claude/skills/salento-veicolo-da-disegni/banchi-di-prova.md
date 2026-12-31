@@ -395,3 +395,18 @@ Cosa ha insegnato:
 - **triangolo in tinta visto dal parabrezza** → `guscio_interno` salta le facce coi vertici tutti vicini all'arco, e dopo `alleggerisci` lo è la fiancata fra porta e
   ruota → passargli i raggi ridotti di 10 cm;
 - **vetro fatto a mano**: se il seme cade su una linea, `vetri` prende mezza auto. Il contorno si guarda sempre nell'immagine.
+
+## 25. Autopompa dei Vigili del Fuoco: un camion squadrato con le scritte, da quattro foto (31 dicembre 2026)
+
+Modello `573`, nessun disegno in rete: quattro foto (tre dello stesso mezzo) con `Tools/foto_simmetria.py`, errore medio 1,0-1,7 pixel. Scala dalla larghezza di
+legge della furgonatura. Misure in un file a parte (`autopompa_misure.py`), usato dalla ricetta e dai fogli di controllo. Triangoli: 25.900 nella zip, 33.300 nell'FBX, 3.300 da lontano.
+
+Cosa ha insegnato:
+- **scritte lette sulla foto sbagliata**: due mezzi della stessa serie hanno adesivi, fanali e corrimano in posti diversi. Forma da tutte le foto, dettagli **solo** da quelle
+  dello stesso mezzo;
+- **scritte come geometria** (lettere piene appoggiate a 1-2 mm, carattere libero in `Tools/caratteri/`): nitide da vicino e niente texture grande. Vanno spezzate sulle fessure di porte e serrande;
+- **bianco e giallo di un mezzo di servizio** → coi nomi `bianco_auto` e `giallo_taxi` il gioco li rivernicia a caso → materiali con un nome loro (`bianco_vf`, `giallo_vf`) nel campo `"materiali"`
+  e il rosso in `rosso_cc` con `"livrea": {"materiale": "rosso_cc", "fondo": [...]}`;
+- **lampeggianti**: base in `Lightbar_Base`, vetri in `Lightbar_LenteSx` e `Lightbar_LenteDx`. Il convertitore li mette sotto `Mod_Lampeggiante`, e il gioco li sa far lampeggiare;
+- **lunghezza che cresce di qualche centimetro**: il convertitore scala su `"lunghezza"`, che comprende quello che sporge (lampeggiante dietro, attacchi). Va data la misura del modello intero, letta dai triangoli;
+- **controlli veloci**: Workbench dalle stesse macchine fotografiche delle foto (4 secondi per quattro viste) a ogni giro; EEVEE solo alla fine.

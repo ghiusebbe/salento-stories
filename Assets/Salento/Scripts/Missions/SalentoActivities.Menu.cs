@@ -404,7 +404,7 @@ namespace Salento.Missions
                 if (!save.TrySpend(40)) SetStatus("Non hai abbastanza soldi!");
                 else { auto.Repair(); SetStatus("Come nuova: don Mimmo ha fatto il miracolo."); }
             }
-            Menu.Titoletto(1, "Noleggio", "escono già con le tue modifiche");
+            Menu.Titoletto(1, "Noleggio", "col motore e l'assetto che hai comprato");
             for (int i = 0; i < s_noleggi.Length; i++)
             {
                 var (modello, nome, sotto, prezzo) = s_noleggi[i];
@@ -424,11 +424,6 @@ namespace Salento.Missions
             car.nonRubata = true;
             if (save.carTurboLevel > 0 || save.carArmorLevel > 0 || save.carHandlingLevel > 0)
                 car.ApplyTuning(save.carTurboLevel, save.carArmorLevel, save.carHandlingLevel);
-            save.ApplySavedCarModules(car);
-            if (save.carPaintIdx >= 0 && save.carPaintIdx < s_paints.Length)
-                car.Paint(s_paints[save.carPaintIdx].color);
-            if (save.carWheelIdx >= 0 && save.carWheelIdx < s_wheelPaints.Length)
-                car.PaintWheels(s_wheelPaints[save.carWheelIdx].color);
             if (MissionManager.Instance != null)
                 MissionManager.Instance.ShowBigMessage(nome, $"Pronta qui fuori! Premi {Comandi.Nome(KeyCode.F)} per salire");
             ClosePanel();

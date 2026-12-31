@@ -135,6 +135,8 @@ namespace Salento.Geo
         // Insegna composta dal gioco (locali generati da Tools/genera_negozi.py senza immagine PNG)
         /// <summary>Negozio in cui si entra con l'auto dalla serranda (officine): vedi OfficinaGarage.</summary>
         public bool garage;
+        /// <summary>Serrande del garage del giocatore, "x,z,larga,alta;...": vedi GarageSerrande.</summary>
+        public string serrande;
         public string signNome;
         public string signTitolo;
         public string signMotto;

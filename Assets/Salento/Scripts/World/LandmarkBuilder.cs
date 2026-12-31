@@ -183,6 +183,8 @@ namespace Salento.World
                 }
                 if (Application.isPlaying && poi.faro != null && poi.faro.periodo > 0f)
                     LuceFaro.Crea(go.transform, poi.faro);
+                if (Application.isPlaying && !string.IsNullOrEmpty(poi.serrande))
+                    Salento.Missions.GarageSerrande.Crea(world, poi, p, r, m);
                 Fontana.Crea(go.transform, poi.fontana, m);
                 Laghi.Crea(poi.id, poi.lago, Rilievo.A(p), r, world.BuildParent, m);
                 return;
