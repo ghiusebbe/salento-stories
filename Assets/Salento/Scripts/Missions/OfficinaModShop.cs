@@ -62,7 +62,7 @@ namespace Salento.Missions
             new Category
             {
                 title = "Portapacchi", kind = Kind.Parts, yaw = 40f, pitch = 28f, dist = 1.0f, look = new Vector3(0f, 0.65f, -0.2f),
-                parts = new[] { ("Mod_Opt_Portapacchi", "Portapacchi cromato", 80) }
+                parts = new[] { ("Mod_Opt_Portapacchi", "Portapacchi cromato", 80), ("Mod_Opt_Cesto", "Portapacchi a cesto", 120) }
             },
             new Category
             {
@@ -85,7 +85,9 @@ namespace Salento.Missions
                 parts = new[]
                 {
                     ("Mod_Fascia", "Fasce paracolpi", 50), ("Mod_Bullbar", "Paracolpi davanti", 90),
-                    ("Mod_RuotaScorta", "Ruota di scorta", 45), ("Mod_Modanatura", "Modanature", 20)
+                    ("Mod_RuotaScorta", "Ruota di scorta", 45), ("Mod_Modanatura", "Modanature", 20),
+                    ("Mod_Opt_Paracolpi", "Paracolpi a tubi", 180), ("Mod_Opt_Snorkel", "Snorkel da guado", 150),
+                    ("Mod_Opt_RollBar", "Roll-bar sul cassone", 220), ("Mod_Opt_FariTetto", "Cinque fari sul tetto", 260)
                 }
             },
             new Category { title = "Prestazioni", kind = Kind.Performance, yaw = 180f, pitch = 13f, dist = 1.2f, look = new Vector3(0f, 0.45f, 0.2f) },
@@ -100,7 +102,8 @@ namespace Salento.Missions
             VehicleCustomizer.OptSpoiler, "Mod_Opt_LabbroBaule", "Mod_Opt_Visiera", "Mod_Opt_SpoilerRally", "Mod_Opt_AlaEnorme", "Mod_Opt_Portapacchi",
             VehicleCustomizer.StockSpoiler, VehicleCustomizer.OptSkirts, VehicleCustomizer.OptScoop,
             "Mod_BarreTetto", "Mod_Bagagli", "Mod_Fascia", "Mod_Bullbar", "Mod_RuotaScorta", "Mod_Modanatura",
-            "Mod_Opt_FariTondi", "Mod_Opt_QuattroFari", "Mod_Opt_Parafanghi", "Mod_Opt_Specchietti", "Mod_Opt_Lamelle", "Mod_Opt_DoppioScarico", "Mod_Opt_Aletta"
+            "Mod_Opt_FariTondi", "Mod_Opt_QuattroFari", "Mod_Opt_Parafanghi", "Mod_Opt_Specchietti", "Mod_Opt_Lamelle", "Mod_Opt_DoppioScarico", "Mod_Opt_Aletta",
+            "Mod_Opt_Paracolpi", "Mod_Opt_Snorkel", "Mod_Opt_Cesto", "Mod_Opt_RollBar", "Mod_Opt_FariTetto"
         };
 
         readonly List<Category> m_cats = new List<Category>();

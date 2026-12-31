@@ -1264,6 +1264,8 @@ def zona(auto, nome):
         return "coda"
     if nome in ("fari_tondi", "quattro_fari"):
         return "muso"
+    if nome == "cesto":
+        return "tetto"
     if nome == "portapacchi":
         return "coda" if auto.baule and sede_portapacchi(auto)[1] >= auto.baule[0] else "tetto"
     return nome
@@ -1294,7 +1296,7 @@ def per_il_gioco(auto, nome):
                 uv.append(u)
             ii.append(visti[chiave])
         tri.setdefault(me.materials[t.material_index].name, []).extend((ii[0], ii[2], ii[1]))      # il gioco è mancino: giro al contrario
-    padre = "ParaurtiAnt" if zona(auto, nome) == "muso" and "ParaurtiAnt" in auto.pezzi else ""
+    padre = "ParaurtiAnt" if zona(auto, nome) in ("muso", "paracolpi") and "ParaurtiAnt" in auto.pezzi else ""
     return {"nome": me.name, "zona": zona(auto, nome), "padre": padre, "pos": pos, "nor": nor, "uv": uv if uvs else None, "tri": list(tri.items())}
 
 

@@ -1,7 +1,7 @@
 # Officina: tanti pezzi per tante auto (progetto)
 
 Progetto discusso il 31/12/2026. **Fatto** (da provare in Unity): il garage a tre posti con le serrande (`GarageSerrande.cs`) e la
-memoria delle auto (`GarageMemoria.cs`), i pezzi della coda e quelli d'epoca in vendita da Don Mimmo. **Da fare**: Gino che porta l'auto e il
+memoria delle auto (`GarageMemoria.cs`), i pezzi della coda, quelli d'epoca e quelli da fuoristrada in vendita da Don Mimmo. **Da fare**: Gino che porta l'auto e il
 resto del catalogo.
 
 ## Cosa si vuole
@@ -47,7 +47,7 @@ scelta stona si cambia la regola.
 Un pezzo nuovo vuole la sua funzione in `CATALOGO`, la sua regola in `Auto.scelta` o `Auto.accessori`, la `zona` (due pezzi della stessa zona si
 montano uno al posto dell'altro) e la sua riga in `OfficinaModShop.cs` (prezzo, e l'elenco dei moduli da ricordare).
 
-### Fuoristrada e pickup (forme pronte, in attesa dell'ok: non ancora in vendita)
+### Fuoristrada e pickup (in gioco)
 
 | Pezzo | Auto | Regola |
 |---|---|---|
