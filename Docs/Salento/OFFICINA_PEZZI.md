@@ -84,6 +84,18 @@ Niente valigie, surf o bici: appoggiare una cosa sull'auto non è una modifica (
 
 Niente tendine al lunotto: i vetri del gioco non sono trasparenti, non si vedrebbero.
 
+### Per quasi tutte (forme pronte, in attesa dell'ok: non ancora in vendita)
+
+| Pezzo | Auto | Regola |
+|---|---|---|
+| Paraspruzzi | 401, 402, 404, 408, 419, 424, 425, 427, 436, 467, 479, 492, 507, 540, 549, 566, 585 | non sulle supercar, né dove dietro la ruota non c'è lamiera |
+| Doppio scarico | 401, 402, 403, 405, 408, 412, 419, 421, 424, 429, 445, 467, 479, 492, 529, 546, 547, 549, 550, 585 | sulla bocca di serie; non su sportive e supercar |
+| Lamelle | 402, 451, 546, 550, 551, 566 | lunotto lungo e poco curvo; sulla 466 toccherebbero lo spoiler |
+| Fendinebbia | 406, 425, 550 | solo dove il paraurti è liscio e libero: altrove cadono sulle prese d'aria |
+| *Tubi alti* | 402, 408, 419, 492, 516, 529, 540, 546, 550, 551 | al posto del doppio scarico; delle auto d'epoca solo 402 e 546, sulle altre stonano |
+
+Restano senza pezzi la 410 (allestita di serie) e i quattro mezzi di servizio.
+
 ### Come arrivano nel gioco
 
 1. `scegli`, poi `esporta`: un file per auto in `Resources/Salento/VeicoliPezzi/<id>.bytes` (formato in `Tools/pezzi_officina.py`) e il vetro dei fari.

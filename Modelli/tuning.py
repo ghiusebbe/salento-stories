@@ -51,6 +51,9 @@ HA_GIA_I_FARI = {"547"}               # quattro fari supplementari di serie
 SENZA_SPECCHIETTI = {"401"}           # tutte le altre d'epoca ne hanno già almeno uno sulla porta: sarebbero doppi
 
 
+EPOCA_DA_CORSA = {"402", "546"}        # d'epoca, ma squadrate: i tubi alti ci stanno; sulle altre stonano
+SENZA_FENDINEBBIA = {"408", "445", "466", "516", "529"}      # cadrebbero su prese d'aria o accanto ai loro
+GIA_DA_RALLY = {"410"}                # fari, allargamenti, prese d'aria, scarichi e paraspruzzi di serie
 ELEGANTI = {"405", "421", "426", "445", "580"}
 ANCHE_FUORISTRADA = {"407"}           # portellone, ma con le quattro ruote motrici
 
@@ -188,6 +191,22 @@ class Auto:
         return "epoca" if DATI[self.id].get("targa") == "nera" else None
 
     def accessori(self):
+        """I pezzi del tema dell'auto, poi quelli che vanno bene quasi a tutte."""
+        if di_servizio(self.id):
+            return []
+        if self.id in GIA_DA_RALLY:
+            return []
+        nomi, tema = self._del_tema(), self.tema()
+        comuni = [("tubi_alti", posto_tubi_alti)] if tema is None or self.id in EPOCA_DA_CORSA else []
+        if tema in (None, "famiglia", "elegante"):
+            comuni.append(("fendinebbia", posto_fendinebbia))
+        if tema in (None, "epoca", "famiglia") and DATI[self.id]["classe"] != "supercar":
+            comuni.append(("paraspruzzi", posto_paraspruzzi))
+        if tema is None:
+            comuni += [("doppio_scarico", posto_scarico), ("lamelle", posto_lamelle)]
+        return nomi + [n for n, posto in comuni if n not in nomi and posto(self)]
+
+    def _del_tema(self):
         if self.tema() == "fuoristrada":
             posti = (("paracolpi", posto_paracolpi), ("snorkel", posto_snorkel), ("cesto", posto_cesto), ("rollbar", posto_rollbar), ("fari_tetto", posto_fari_tetto))
             return [nome for nome, posto in posti if posto(self)]
@@ -813,7 +832,7 @@ def aletta(auto):
 
 def posto_lamelle(auto):
     """Il lunotto, se è abbastanza sdraiato: righe (y, z, mezza larghezza) dall'alto in basso."""
-    if "Vetro_Lunotto" not in auto.pezzi or auto.id == "541":        # la 541 le ha di serie
+    if "Vetro_Lunotto" not in auto.pezzi or auto.id in ("541", "466"):        # la 541 le ha di serie, sulla 466 toccano lo spoiler
         return None
     vetro = auto._albero(lambda n: n == "Vetro_Lunotto")
     pti = auto._punti("Vetro_Lunotto")
@@ -954,9 +973,14 @@ def parafanghi(auto):
 
 
 def posto_scarico(auto):
-    """La bocca dello scarico di serie: [(x, y, z, raggio)], una o due; None se l'auto ha già i suoi scarichi sportivi."""
+    """Le bocche dello scarico di serie, se l'auto non ha già i suoi scarichi sportivi."""
     if DATI[auto.id]["classe"] == "supercar" or (DATI[auto.id]["classe"] == "sportiva" and auto.tema() != "elegante"):
         return None
+    return bocche_scarico(auto)
+
+
+def bocche_scarico(auto):
+    """La bocca dello scarico di serie: [(x, y, z, raggio)], una o due."""
     trovati = []
     for nome in ("Scocca", "DettagliScocca"):
         if nome not in auto.pezzi:
@@ -1514,7 +1538,79 @@ def boomerang(auto):
     return p
 
 
-CATALOGO = {"archi_cromati": archi_cromati, "minigonne": minigonne, "mascotte": mascotte, "boomerang": boomerang,
+# ---- per quasi tutte --------------------------------------------------------------------------------
+def posto_fendinebbia(auto):
+    """(x, y, z, raggio) sulla faccia bassa del paraurti, dove è liscia e libera; None se l'auto li ha già."""
+    fari = [v for v in auto._punti("FariAnt") if v.y < auto.muso + 0.6] if "FariAnt" in auto.pezzi else []
+    if auto.id in SENZA_FENDINEBBIA or DATI[auto.id]["classe"] == "supercar" or any(v.z < 0.47 for v in fari):
+        return None
+    r, meglio = 0.047, None
+    for z in np.arange(0.27, 0.44, 0.02):
+        for x in np.arange(auto.larga * 0.27, auto.larga * 0.41, 0.02):
+            q = [auto.davanti(float(x) + r * 1.25 * a, float(z) + r * 1.25 * b) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (.7, .7), (-.7, .7), (.7, -.7), (-.7, -.7))]
+            if any(v is None for v in q) or max(q) - min(q) > 0.045 or min(q) > auto.muso + 0.28 or copre_targa(auto, (float(x), -float(x)), float(z), r):
+                continue
+            voto = (max(q) - min(q)) * 10 + abs(z - 0.35) + abs(x - auto.larga * 0.33)
+            if meglio is None or voto < meglio[0]:
+                meglio = (voto, (float(x), min(q), float(z), r))
+    return meglio and meglio[1]
+
+
+def fendinebbia(auto):
+    """Due fendinebbia tondi incassati nel paraurti."""
+    p = Pezzo("Mod_Opt_Fendinebbia")
+    x, y, z, r = posto_fendinebbia(auto)
+    for s in (-1, 1):
+        c0 = Vector((s * x, y - 0.010, z))
+        faro(p, c0, r, NERO)
+        p.tornito(NERO, c0, (0, 1, 0), [(r * 1.00, 0.004), (r * 1.10, 0.000), (r * 1.22, 0.004), (r * 1.25, 0.012), (r * 1.25, 0.066), (r * 1.0, 0.067)], 20)
+    return p
+
+
+def posto_tubi_alti(auto):
+    """[(x, y bocca, z bocca)], y dietro il paraurti, z in alto."""
+    if DATI[auto.id]["classe"] == "supercar" or auto.forma() == "aperta":
+        return None
+    b = bocche_scarico(auto)
+    if not b:
+        return None
+    x, y, z, _ = b[0]
+    fondo = max(v.y for n in ("Scocca", "DettagliScocca", "ParaurtiPost") if n in auto.pezzi for v in auto._punti(n))
+    return x, y, z, fondo + 0.05, auto.tetto + 0.28
+
+
+def tubi_alti(auto):
+    """Esagerato: due canne d'organo che dallo scarico salgono dietro l'auto fin sopra il tetto, come nelle corse di strada giapponesi."""
+    p = Pezzo("Mod_Opt_TubiAlti")
+    x, y, z, yf, zt = posto_tubi_alti(auto)
+    r = 0.024
+    lato = 1 if x >= 0 else -1
+    x0 = lato * max(abs(x), 0.32)                # di lato, non davanti alla targa
+    for k in (0, 1):
+        xb = x0 + lato * k * 0.062
+        alto = zt - k * 0.16
+        pend = 0.30                              # quanto si piegano all'indietro salendo
+        linea = raccorda([(x + lato * k * 0.03, y - 0.05, z), (xb, yf - 0.03, z), (xb, yf + 0.03, z + 0.03), (xb, yf + 0.03 + (alto - z) * pend, alto)], 0.09)
+        p.tubo(METALLO, linea, r, n=12)
+        d = Vector((0, pend, 1)).normalized()
+        cima = Vector(linea[-1])
+        # bocca tagliata in obliquo, nera dentro
+        n = 12
+        an = lambda c, rr, t: [c + Vector((rr * math.cos(q * math.tau / n), rr * math.sin(q * math.tau / n), t * math.sin(q * math.tau / n))) for q in range(n)]
+        p.loft(METALLO, [an(cima - d * 0.01, r, 0.0), an(cima + d * 0.05, r * 1.06, -0.035), an(cima + d * 0.05, r * 0.86, -0.030), an(cima + d * 0.02, r * 0.80, -0.02)])
+        p.loft(NERO, [an(cima + d * 0.046, r * 0.86, -0.030), an(cima + d * 0.043, r * 0.5, -0.02)])
+    # staffa sul paraurti e fascette che tengono insieme le canne
+    zs = z + 0.20
+    ys = yf + 0.03 + (zs - z) * 0.30
+    q = max((h.y for d in (0, 0.03) if (h := auto.muso_intero.ray_cast(Vector((x0 + lato * 0.03, auto.coda + 2, zs + d)), Vector((0, -1, 0)))[0]) is not None), default=yf - 0.05)
+    p.loft(NERO, [[(x0 + lato * 0.031 + a, yy, zs + b) for a, b in ((-0.05, -0.012), (0.05, -0.012), (0.05, 0.012), (-0.05, 0.012))] for yy in (q - 0.01, ys)])
+    for zz in (zs, z + (zt - z) * 0.55):
+        yy = yf + 0.03 + (zz - z) * 0.30
+        p.loft(NERO, [[(x0 + lato * 0.031 + a, yy + b, zz + d) for a, b in ((-0.062, -0.030), (0.062, -0.030), (0.062, 0.030), (-0.062, 0.030))] for d in (-0.010, 0.010)])
+    return p
+
+
+CATALOGO = {"fendinebbia": fendinebbia, "tubi_alti": tubi_alti, "archi_cromati": archi_cromati, "minigonne": minigonne, "mascotte": mascotte, "boomerang": boomerang,
             "mancorrenti": mancorrenti, "paraspruzzi": paraspruzzi, "tendalino": tendalino, "trombe": trombe,
             "paracolpi": paracolpi, "snorkel": snorkel, "cesto": cesto, "rollbar": rollbar, "fari_tetto": fari_tetto,
             "ala_enorme": ala_enorme, "spoiler_rally": spoiler_rally, "visiera": visiera, "labbro_baule": labbro_baule,
@@ -1529,6 +1625,8 @@ def zona(auto, nome):
         return "coda"
     if nome in ("fari_tondi", "quattro_fari"):
         return "muso"
+    if nome in ("doppio_scarico", "tubi_alti"):
+        return "scarico"
     if nome in ("cesto", "mancorrenti"):
         return "tetto"
     if nome == "portapacchi":
@@ -1561,7 +1659,7 @@ def per_il_gioco(auto, nome):
                 uv.append(u)
             ii.append(visti[chiave])
         tri.setdefault(me.materials[t.material_index].name, []).extend((ii[0], ii[2], ii[1]))      # il gioco è mancino: giro al contrario
-    padre = "ParaurtiAnt" if zona(auto, nome) in ("muso", "paracolpi") and "ParaurtiAnt" in auto.pezzi else ""
+    padre = "ParaurtiAnt" if zona(auto, nome) in ("muso", "paracolpi", "fendinebbia") and "ParaurtiAnt" in auto.pezzi else ""
     return {"nome": me.name, "zona": zona(auto, nome), "padre": padre, "pos": pos, "nor": nor, "uv": uv if uvs else None, "tri": list(tri.items())}
 
 
