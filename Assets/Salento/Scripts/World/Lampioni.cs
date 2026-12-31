@@ -13,9 +13,13 @@ namespace Salento.World
     public class Lampioni : MonoBehaviour
     {
         static int Luci => Salento.Core.Cellulare.Lampioni;   // 6; sul telefono 3
-        const float RaggioLuce = 16f;     // fin dove arriva la luce di un lampione (muri di fronte e piani alti compresi)
-        const int Mappa = 1024;           // pixel per lato della mappa di luce
-        const float Metro = 0.5f;         // metri per pixel: la mappa copre 512 x 512 m intorno alla telecamera
+        // 24 m e non più 16: con la formula nuova (Resources/Salento/Lampioni.cginc) la luce resta piena per metà del raggio,
+        // così le pozze di due lampioni a 25-30 m si toccano e una piazza o una facciata a 10 m ne prende ancora tanta
+        const float RaggioLuce = 24f;     // fin dove arriva la luce di un lampione (muri di fronte compresi)
+        // una cella dice solo qual è la lanterna più vicina (la posizione precisa è nei colori), quindi 1 m basta:
+        // un quarto delle celle di prima, e la mappa si ridisegna più in fretta anche col raggio più largo
+        const int Mappa = 512;            // pixel per lato della mappa di luce
+        const float Metro = 1f;           // metri per pixel: la mappa copre 512 x 512 m intorno alla telecamera
         const float Altezza = 3.3f;       // centro del vetro in Props/lampione.json (3,12-3,51 m)
         const float Portata = 60f;        // oltre, la luce si spegne piano piano (niente lampioni che "scattano")
 

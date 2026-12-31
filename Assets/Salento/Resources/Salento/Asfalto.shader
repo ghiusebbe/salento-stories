@@ -31,11 +31,7 @@ Shader "Salento/Asfalto"
         fixed4 _Color;
         fixed4 _EmissionColor;
 
-        sampler2D _SalentoLuce;       // mappa di luce dei lampioni (vista dall'alto)
-        float4 _SalentoLuceRect;      // xy = angolo in basso (x, z), zw = 1 / lato in metri
-        float4 _SalentoLuceTerra;     // x = quota base, y = escursione (G 0..1 -> quota), z = raggio della luce, w = celle per lato
-        float4 _SalentoLuceColore;    // colore e forza della luce al sodio
-        float _SalentoLampade;        // 0 giorno .. 1 notte
+        #include "Lampioni.cginc"
 
         struct Input { float2 uv_MainTex; float3 worldPos; float3 worldNormal; INTERNAL_DATA };
 
@@ -99,23 +95,7 @@ Shader "Salento/Asfalto"
             o.Alpha = c.a;
             o.Normal = UnpackScaleNormal(tex2D(_BumpMap, IN.uv_MainTex), _BumpScale);
 
-            float luce = 0;
-            if (_SalentoLampade > 0.001)
-            {
-                float2 uv = (IN.worldPos.xz - _SalentoLuceRect.xy) * _SalentoLuceRect.zw;
-                float4 L = tex2D(_SalentoLuce, uv);
-                float dentro = step(0, uv.x) * step(uv.x, 1) * step(0, uv.y) * step(uv.y, 1);
-                float raggio = _SalentoLuceTerra.z;
-                float2 cella = (floor(uv * _SalentoLuceTerra.w) + 0.5) / _SalentoLuceTerra.w;
-                float2 xz = _SalentoLuceRect.xy + cella / _SalentoLuceRect.zw + (L.ba * 2 - 1) * raggio;
-                float3 lanterna = float3(xz.x, _SalentoLuceTerra.x + L.g * _SalentoLuceTerra.y, xz.y);
-                float3 d = lanterna - IN.worldPos;
-                float dist = length(d) + 1e-3;
-                float att = saturate(1 - dist / raggio); att *= att;
-                float3 n = WorldNormalVector(IN, o.Normal);
-                float ndl = saturate((dot(n, d / dist) + 0.3) / 1.3);   // un filo di luce anche di sbieco
-                luce = L.r * att * ndl * dentro * _SalentoLampade * 2.2;
-            }
+            float luce = SalentoLampione(IN.worldPos, WorldNormalVector(IN, o.Normal));
             o.Emission = o.Albedo * _SalentoLuceColore.rgb * luce + _EmissionColor.rgb;
         }
 
