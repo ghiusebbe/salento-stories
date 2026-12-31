@@ -1,7 +1,7 @@
 # Officina: tanti pezzi per tante auto (progetto)
 
 Progetto discusso il 31/12/2026. **Fatto** (da provare in Unity): il garage a tre posti con le serrande (`GarageSerrande.cs`) e la
-memoria delle auto (`GarageMemoria.cs`), i pezzi della coda, quelli d'epoca e quelli da fuoristrada in vendita da Don Mimmo. **Da fare**: Gino che porta l'auto e il
+memoria delle auto (`GarageMemoria.cs`), i pezzi della coda, quelli d'epoca, da fuoristrada e da famiglia in vendita da Don Mimmo. **Da fare**: Gino che porta l'auto e il
 resto del catalogo.
 
 ## Cosa si vuole
@@ -59,7 +59,7 @@ montano uno al posto dell'altro) e la sua riga in `OfficinaModShop.cs` (prezzo, 
 
 La 410 ha già di serie il suo allestimento da rally: niente.
 
-### Familiari e monovolume (forme pronte, in attesa dell'ok: non ancora in vendita)
+### Familiari e monovolume (in gioco)
 
 | Pezzo | Auto | Regola |
 |---|---|---|

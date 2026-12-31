@@ -47,7 +47,8 @@ namespace Salento.Missions
             new Category
             {
                 title = "Fiancate", kind = Kind.Parts, yaw = 135f, pitch = 12f, dist = 0.95f, look = new Vector3(-0.2f, 0.35f, 0.1f),
-                parts = new[] { ("Mod_Opt_Parafanghi", "Parafanghi larghi", 280), ("Mod_Opt_Specchietti", "Specchietti cromati", 40) }
+                parts = new[] { ("Mod_Opt_Parafanghi", "Parafanghi larghi", 280), ("Mod_Opt_Specchietti", "Specchietti cromati", 40),
+                    ("Mod_Opt_Paraspruzzi", "Paraspruzzi", 40) }
             },
             new Category
             {
@@ -77,7 +78,9 @@ namespace Salento.Missions
             new Category
             {
                 title = "Tetto", kind = Kind.Parts, yaw = 215f, pitch = 32f, dist = 1.2f, look = new Vector3(0f, 0.7f, 0f),
-                parts = new[] { ("Mod_BarreTetto", "Barre portatutto", 40), ("Mod_Bagagli", "Valigie per il mare", 60), ("Mod_Opt_Aletta", "Aletta parasole", 60) }
+                parts = new[] { ("Mod_BarreTetto", "Barre portatutto", 40), ("Mod_Bagagli", "Valigie per il mare", 60), ("Mod_Opt_Aletta", "Aletta parasole", 60),
+                    ("Mod_Opt_Mancorrenti", "Barre lunghe cromate", 90), ("Mod_Opt_Tendalino", "Tendalino", 200),
+                    ("Mod_Opt_Trombe", "Trombe da arrotino", 150) }
             },
             new Category
             {
@@ -103,7 +106,8 @@ namespace Salento.Missions
             VehicleCustomizer.StockSpoiler, VehicleCustomizer.OptSkirts, VehicleCustomizer.OptScoop,
             "Mod_BarreTetto", "Mod_Bagagli", "Mod_Fascia", "Mod_Bullbar", "Mod_RuotaScorta", "Mod_Modanatura",
             "Mod_Opt_FariTondi", "Mod_Opt_QuattroFari", "Mod_Opt_Parafanghi", "Mod_Opt_Specchietti", "Mod_Opt_Lamelle", "Mod_Opt_DoppioScarico", "Mod_Opt_Aletta",
-            "Mod_Opt_Paracolpi", "Mod_Opt_Snorkel", "Mod_Opt_Cesto", "Mod_Opt_RollBar", "Mod_Opt_FariTetto"
+            "Mod_Opt_Paracolpi", "Mod_Opt_Snorkel", "Mod_Opt_Cesto", "Mod_Opt_RollBar", "Mod_Opt_FariTetto",
+            "Mod_Opt_Mancorrenti", "Mod_Opt_Tendalino", "Mod_Opt_Trombe", "Mod_Opt_Paraspruzzi"
         };
 
         readonly List<Category> m_cats = new List<Category>();
