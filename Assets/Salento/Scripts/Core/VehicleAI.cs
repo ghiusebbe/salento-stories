@@ -155,6 +155,7 @@ namespace Salento.Core
                 }
                 Salento.World.PedestrianManager.Adopt(w);
             }
+            if (Vehicle != null) Vehicle.calma = false;
             enabled = false;   // smette subito di toccare i comandi (Destroy vale solo a fine frame)
             Destroy(this);
         }
@@ -209,7 +210,11 @@ namespace Salento.Core
             if (Vehicle != null) m_lastHealth = Vehicle.Health;
         }
 
-        void OnDestroy() => ReleaseReserved();
+        void OnDestroy()
+        {
+            ReleaseReserved();
+            if (Vehicle != null) Vehicle.calma = false;
+        }
 
         void ReleaseReserved()
         {
@@ -241,6 +246,8 @@ namespace Salento.Core
         void FixedUpdate()
         {
             if (Vehicle == null) return;
+            // nel traffico normale i pali li sfiora; in fuga, all'inseguimento o appena tamponata li butta giù (Abbattibili)
+            Vehicle.calma = m_mode == Mode.Traffic && m_driver != null && Vehicle.Driver == m_driver && !m_driver.IsDead && Time.time - Vehicle.LastCrash > 4f;
 
             // Qualcun altro al volante (il giocatore l'ha rubata): via subito, altrimenti tiene il freno a mano tirato
             if (Vehicle.Driver != null && Vehicle.Driver != m_driver)
@@ -272,7 +279,7 @@ namespace Salento.Core
             {
                 // non a occhi chiusi: se dietro c'è qualcosa entro 2,5 m (un'auto in arrivo, un muro) la manovra finisce lì
                 Vector3 coda = transform.position + Vector3.up * 0.9f - transform.forward * (Vehicle.BodySize.z * 0.5f);
-                if (Physics.SphereCast(coda, 0.6f, -transform.forward, out var dietro, 2.5f, ~0, QueryTriggerInteraction.Ignore)
+                if (Physics.SphereCast(coda, 0.6f, -transform.forward, out var dietro, 2.5f, Salento.World.Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore)
                     && dietro.collider.transform.root != transform.root)
                     m_reverseUntil = -1f;
                 else
@@ -497,7 +504,7 @@ namespace Salento.Core
         {
             Vector3 c = m_net.nodes[m_cur].pos, fwd = transform.forward;
             if (Vector3.Distance(c, transform.position) > 20f) c = transform.position + fwd * 8f;
-            int n = Physics.OverlapSphereNonAlloc(c, 18f, s_vicini, ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.OverlapSphereNonAlloc(c, 18f, s_vicini, Salento.World.Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 var rb = s_vicini[i].attachedRigidbody;
@@ -610,7 +617,7 @@ namespace Salento.Core
             Vector3 d = b - a;
             float len = d.magnitude;
             if (len < 0.1f) return true;
-            int n = Physics.RaycastNonAlloc(a, d / len, s_hits, len, ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.RaycastNonAlloc(a, d / len, s_hits, len, Salento.World.Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 var c = s_hits[i].collider;
@@ -648,7 +655,7 @@ namespace Salento.Core
             // Raggio centrale leggermente ruotato verso lo sterzo (segue la curva!), primo ostacolo che non sia se stessa
             Vector3 probeDir = Quaternion.Euler(0f, m_steerSmoothed * 14f, 0f) * fwd;
             int n = Physics.BoxCastNonAlloc(origin, new Vector3(Vehicle.HalfWidth * 0.82f, 0.52f, 0.35f),
-                probeDir, s_hits, rot, lookDist, ~0, QueryTriggerInteraction.Ignore);
+                probeDir, s_hits, rot, lookDist, Salento.World.Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore);
             bool hitCenter = false;
             RaycastHit hit = default;
             for (int i = 0; i < n; i++)
@@ -696,7 +703,7 @@ namespace Salento.Core
                     // Verifica se la corsia sinistra (opposta) è libera per aggirare l'auto parcheggiata/ferma
                     Vector3 leftOrigin = origin - transform.right * (Vehicle.HalfWidth * 2.1f);
                     bool leftClear = !Physics.BoxCast(leftOrigin, new Vector3(Vehicle.HalfWidth * 0.75f, 0.5f, 0.35f),
-                        fwd, Quaternion.LookRotation(fwd), lookDist * 0.85f, ~0, QueryTriggerInteraction.Ignore);
+                        fwd, Quaternion.LookRotation(fwd), lookDist * 0.85f, Salento.World.Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore);
                     if (leftClear && (panic || pursuit || m_profile.aggression > 0.25f || (m_blockedSince > 0f && Time.time - m_blockedSince > 1.8f)))
                     {
                         Shift(-Mathf.Clamp(Vehicle.HalfWidth * 2.2f, 2.2f, 3.4f));
@@ -732,8 +739,8 @@ namespace Salento.Core
                 m_blockKind = Block.Static;
                 Vector3 rightOrigin = origin + transform.right * 1.4f;
                 Vector3 leftOrigin = origin - transform.right * 1.4f;
-                bool rightBlocked = Physics.Raycast(rightOrigin, fwd, 6f, ~0, QueryTriggerInteraction.Ignore);
-                bool leftBlocked = Physics.Raycast(leftOrigin, fwd, 6f, ~0, QueryTriggerInteraction.Ignore);
+                bool rightBlocked = Physics.Raycast(rightOrigin, fwd, 6f, Salento.World.Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore);
+                bool leftBlocked = Physics.Raycast(leftOrigin, fwd, 6f, Salento.World.Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore);
                 if (!leftBlocked && rightBlocked) Shift(-2.2f);
                 else if (!rightBlocked && leftBlocked) Shift(1.6f);
                 targetSpeed = Mathf.Min(targetSpeed, hit.distance < 2.8f ? 0f : 3.5f);
