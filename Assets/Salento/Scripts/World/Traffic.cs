@@ -24,7 +24,8 @@ namespace Salento.World
 
         readonly List<TrafficDriver> m_cars = new List<TrafficDriver>();
         readonly System.Random m_rng = new System.Random(4242);
-        float m_nextCheck;
+        float m_nextCheck, m_soccorsoAlle = -1f;    // da che ora può passare il prossimo mezzo di soccorso
+        const float SoccorsoMin = 60f, SoccorsoMax = 170f;
 
         void Update()
         {
@@ -78,28 +79,52 @@ namespace Salento.World
                 // Car.Create alza già di 0.3 m: niente salto di un metro all'arrivo
                 Vector3 pos = Rilievo.A(node.pos + right * VehicleAI.Corsia(edge));
                 if (!SalentoWorld.Instance.IsOnLand(pos)) continue;
-                int model = Chiesto > 0 ? Chiesto : VehicleCatalog.RandomParkedModel(m_rng, 410);
+                int soccorso = Chiesto > 0 || edge.width < 5f || !ToccaAlSoccorso() ? 0 : VehicleCatalog.MezzoDiSoccorso(m_rng);
+                int model = Chiesto > 0 ? Chiesto : soccorso > 0 ? soccorso : VehicleCatalog.RandomParkedModel(m_rng, 410);
                 if (!FitsAt(model, pos, Quaternion.LookRotation(dir))) continue;
-
-                try
-                {
-                    var v = Car.Create(model, pos, Quaternion.LookRotation(dir));
-
-                    int driverModel = CharacterCatalog.PickDriverModel(m_rng, driverModels);
-                    var driver = Ped.Spawn(driverModel, pos + right * 3f, Quaternion.identity, m_rng.Next());
-                    driver.EnterVehicle(v);
-
-                    var td = v.gameObject.AddComponent<TrafficDriver>();
-                    td.Init(net, from, edge.to, driver, VehicleAI.DriverProfile.Random(m_rng), m_rng.Next());
-                    m_cars.Add(td);
-                    Chiesto = 0;
-                }
-                catch (System.Exception e)
-                {
-                    Debug.LogWarning("[Salento] Traffico: auto non creata: " + e.Message);
-                }
+                if (Crea(model, from, edge.to, pos, Quaternion.LookRotation(dir)) != null) Chiesto = 0;
                 return;
             }
+        }
+
+        /// <summary>Un mezzo col suo guidatore, già in marcia sulla via da -> a. Quelli di soccorso partono con l'equipaggio e i lampeggianti accesi.
+        /// Null se non si è potuto creare.</summary>
+        public TrafficDriver Crea(int model, int da, int a, Vector3 pos, Quaternion rot)
+        {
+            try
+            {
+                var v = Car.Create(model, pos, rot);
+                var voce = VehicleCatalog.GetEntry(model);
+                bool soccorso = voce != null && voce.soccorso > 0;
+                int driverModel = soccorso && voce.equipaggio != null && voce.equipaggio.Length > 0 ? voce.equipaggio[0]
+                    : CharacterCatalog.PickDriverModel(m_rng, driverModels);
+                var driver = Ped.Spawn(driverModel, pos + rot * Vector3.right * 3f, Quaternion.identity, m_rng.Next());
+                driver.EnterVehicle(v);
+
+                var td = v.gameObject.AddComponent<TrafficDriver>();
+                td.Init(Network, da, a, driver, VehicleAI.DriverProfile.Random(m_rng), m_rng.Next());
+                m_cars.Add(td);
+                if (soccorso)
+                {
+                    v.gameObject.AddComponent<MezzoSoccorso>().Prepara(voce, driver);
+                    m_soccorsoAlle = Time.time + Mathf.Lerp(SoccorsoMin, SoccorsoMax, (float)m_rng.NextDouble());
+                }
+                return td;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[Salento] Traffico: auto non creata: " + e.Message);
+                return null;
+            }
+        }
+
+        /// <summary>Uno per volta, e mai due di fila: un'ambulanza ogni tanto si nota, un corteo no.</summary>
+        bool ToccaAlSoccorso()
+        {
+            if (m_soccorsoAlle < 0f) m_soccorsoAlle = Time.time + SoccorsoMin * 0.5f;
+            if (Time.time < m_soccorsoAlle) return false;
+            foreach (var m in MezzoSoccorso.Tutti) if (m.Car != null && m.Car.Driver == m.Autista) return false;
+            return true;
         }
 
         /// <summary>Via tutte le auto del traffico, subito.</summary>

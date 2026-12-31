@@ -464,6 +464,30 @@ namespace Salento.World
             return vietato < permesso;
         }
 
+        /// <summary>Il tratto di strada più vicino a p, entro 'max' metri e largo almeno 'larga': i suoi capi e il punto della via davanti a p.</summary>
+        public bool TrattoVicino(Vector3 p, float max, float larga, out int a, out int b, out Vector3 punto)
+        {
+            a = b = -1; punto = p;
+            p.y = 0f;
+            float meglio = max * max;
+            foreach (int id in Near(p, max + 90f))      // largo: conta la distanza dal tratto, e un tratto lungo ha i capi lontani
+            {
+                if (nodes[id].ponte) continue;
+                Vector3 da = nodes[id].pos; da.y = 0f;
+                foreach (var e in nodes[id].edges)
+                {
+                    if (e.width < larga || nodes[e.to].ponte) continue;
+                    Vector3 v = nodes[e.to].pos - da; v.y = 0f;
+                    float len2 = v.sqrMagnitude;
+                    if (len2 < 1f) continue;
+                    Vector3 q = da + v * Mathf.Clamp01(Vector3.Dot(p - da, v) / len2);
+                    float d = (q - p).sqrMagnitude + (e.contromano ? 0.01f : 0f);     // a pari distanza, il verso giusto
+                    if (d < meglio) { meglio = d; a = id; b = e.to; punto = q; }
+                }
+            }
+            return a >= 0;
+        }
+
         /// <summary>Un nodo collegato a distanza fra min e max da p (zero allocazioni per chiamata).</summary>
         public int RandomNodeAround(Vector3 p, float min, float max, System.Random rng)
         {

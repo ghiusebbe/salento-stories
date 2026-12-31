@@ -72,6 +72,7 @@ namespace Salento
             Aggiungi<FuoriMappa>(go);
             Aggiungi<ParkedVehicles>(go);
             Aggiungi<TrafficManager>(go);
+            Aggiungi<Pompieri>(go);
             Aggiungi<PedestrianManager>(go);
             Aggiungi<SalentoMinimap>(go);
             Aggiungi<SalentoGame>(go);
@@ -101,6 +102,7 @@ namespace Salento
             traffico.soloInPaese = true;
             traffico.spawnMin = 25f;
             traffico.spawnMax = 110f;
+            Aggiungi<Pompieri>(go);
             Aggiungi<PedestrianManager>(go).maxPeds = 0;
             Aggiungi<SalentoMinimap>(go);
             Aggiungi<SalentoGame>(go);
