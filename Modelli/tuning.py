@@ -5,17 +5,21 @@ Per ogni auto legge il modello del gioco (Resources/Salento/Veicoli/<id>.fbx), n
 sopra i pezzi del catalogo. Il modello dell'auto non si tocca.
 
     blender -b --python Modelli/tuning.py -- scheda 428 549 413                 # solo le misure
+    blender -b --python Modelli/tuning.py -- scegli                           # sceglie i pezzi per ogni auto: Modelli/tuning_scelte.json
     blender -b --python Modelli/tuning.py -- prova <pezzo> 428 549 ...        # costruisce il pezzo senza render
-    blender -b --python Modelli/tuning.py -- render <cartella> <pezzo> 428 [r,g,b] [vicino]   # <cartella>/<pezzo>_<id>.png
+    blender -b --python Modelli/tuning.py -- render <cartella> <pezzo> 428 [r,g,b] [vicino|dietro|fianco] [bozza]   # pezzo "scelto" = il consigliato; <cartella>/<pezzo>_<id>.png
 
 Coordinate di Blender: x a sinistra dell'auto, muso verso -y, terra a z = 0, in metri.
 """
+import json
 import math
 import os
+import subprocess
 import sys
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
@@ -27,12 +31,17 @@ GIU = Vector((0, 0, -1))
 
 # auto col tetto dentro DettagliScocca invece che nella Scocca
 TETTO_NEI_DETTAGLI = {"547"}
-# a quali auto si vende un pezzo: solo dove ha senso, non dovunque si riesca a montarlo (deciso dall'utente)
-ADATTE = {
-    # solo sportive con la coda su cui appoggiarla: sul tetto delle auto col portellone sembrava un tavolino (bocciata dall'utente)
-    "ala_enorme": {"413", "451", "541", "551", "546", "516"},
-    "spoiler_rally": {"428"},
-}
+# la forma che le misure non sanno riconoscere
+FORMA_A_MANO = {"400": "fuoristrada", "423": "fuoristrada", "422": "cassone", "543": "cassone"}
+DATI = {str(v["model"]): v for v in json.load(open(os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "veicoli.json"),
+                                                   encoding="utf-8"))["veicoli"]}
+CLASSI = ("utilitaria", "berlina", "sportiva", "supercar")
+SCELTE = os.path.join(ROOT, "Modelli", "tuning_scelte.json")
+
+
+def di_servizio(ident):
+    v = DATI[ident]
+    return v.get("targa") in ("carabinieri", "polizia", "vigili") or v["marca"].startswith("Taxi")
 
 
 class Auto:
@@ -100,6 +109,50 @@ class Auto:
                 break
         self.fine_tetto = y
 
+    def forma(self):
+        """Com'è fatta dietro: decide quali pezzi hanno senso."""
+        if self.id in FORMA_A_MANO:
+            return FORMA_A_MANO[self.id]
+        cima = max(p.z for p in self._punti("Vetro_Parabrezza")) if "Vetro_Parabrezza" in self.pezzi else self.tetto
+        if self.tetto < cima - 0.10:
+            return "aperta"
+        if self.tetto > 1.60:
+            return "monovolume"
+        if self.baule:
+            return "filante" if self.vetro_fine - self.vetro_inizio > 0.60 and self.baule[1] - self.baule[0] < 0.22 else "baule"
+        return "famigliare" if self.fine_tetto > 1.62 and self.coda - self.muso > 4.1 else "portellone"
+
+    def grinta(self):
+        """Quanto l'auto regge un pezzo esagerato: un punteggio, con i motivi."""
+        v, lunga = DATI[self.id], self.coda - self.muso
+        voci = [(v["classe"], {"utilitaria": 2, "berlina": 0, "sportiva": 3, "supercar": 5}[v["classe"]])]
+        forma = self.forma()
+        voci.append((forma, {"filante": 3, "portellone": 1, "famigliare": -3, "monovolume": -4}.get(forma, 0)))
+        if v.get("targa") == "nera":
+            voci.append(("d'epoca", -1))
+        if self.tetto < 1.30:
+            voci.append(("bassa", 1))
+        if lunga > 4.5:
+            voci.append(("lunga ed elegante", -3))
+        km = v.get("maxSpeed")
+        if km:
+            voci += [("lentissima", -3)] if km < 33 else [("lenta", -2)] if km < 36 else [("veloce", 1)] if km > 50 else []
+        return sum(n for _, n in voci), ", ".join(f"{t} {n:+d}" for t, n in voci if n)
+
+    def scelta(self):
+        """I pezzi per la coda di quest'auto, dal più adatto: il primo è quello consigliato."""
+        if di_servizio(self.id):
+            return []
+        g, forma = self.grinta()[0], self.forma()
+        suo = "Mod_Spoiler" in self.pezzi        # ha già il suo spoiler: uno discreto non serve
+        if g < 0 or forma in ("aperta", "cassone", "fuoristrada"):
+            return []
+        if forma == "portellone":
+            return (["spoiler_rally"] if g >= 3 else []) + (["visiera"] if not suo else [])
+        if forma in ("baule", "filante"):
+            return (["ala_enorme"] if g >= (3 if forma == "filante" else 4) else []) + (["labbro_baule"] if not suo else [])
+        return []
+
     def scheda(self):
         b = "%.2f..%.2f" % self.baule if self.baule else "no (portellone)"
         return (f"{self.id}: lunga {self.coda - self.muso:.2f} larga {self.larga:.2f} tetto {self.tetto:.2f} | "
@@ -130,6 +183,22 @@ class Pezzo:
     def lastra(self, mat, contorno, x, spessore):
         """Contorno (y, z) estruso lungo x, centrato su x."""
         self.loft(mat, [[(x + s * spessore / 2, y, z) for y, z in contorno] for s in (-1, 1)])
+
+    def pinna(self, mat, contorno, x, spessore, smusso=0.005):
+        """Come lastra, ma con gli spigoli smussati tutto attorno."""
+        n = len(contorno)
+        cy, cz = sum(p[0] for p in contorno) / n, sum(p[1] for p in contorno) / n
+        dentro = []
+        for i, (y, z) in enumerate(contorno):
+            ay, az = contorno[i - 1]
+            by, bz = contorno[(i + 1) % n]
+            ny, nz = bz - az, ay - by
+            l = math.hypot(ny, nz) or 1
+            if ny * (cy - y) + nz * (cz - z) < 0:
+                ny, nz = -ny, -nz
+            dentro.append((y + ny / l * smusso, z + nz / l * smusso))
+        h = spessore / 2
+        self.loft(mat, [[(x + d, y, z) for y, z in c] for d, c in ((-h, dentro), (-h + smusso, contorno), (h - smusso, contorno), (h, dentro))])
 
     def bullone(self, p, n, r=0.009, h=0.007):
         t = n.orthogonal().normalized()
@@ -245,77 +314,153 @@ def ala_enorme(auto):
     return p
 
 
-def orlo_tetto(auto, x):
-    """Dove finisce la lamiera del tetto a quell'altezza x, prima del lunotto: (y, z)."""
-    y = auto.fine_tetto - 0.12
+def arrotonda(punti, giri=2):
+    """Smussa gli angoli di una linea aperta, lasciando fermi i capi."""
+    for _ in range(giri):
+        nuovi = [punti[0]]
+        for a, b in zip(punti, punti[1:]):
+            nuovi += [(a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25), (a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75)]
+        punti = nuovi + [punti[-1]]
+    return punti
+
+
+def orlo(auto, x, y):
+    """Partendo da y, dove finisce la lamiera in piano a quella x (tetto o baule): (y, z), o None."""
     z = auto.quota(x, y)
     if z is None:
         return None
     while y < auto.coda:
-        dopo = auto.quota(x, y + 0.008)
-        if dopo is None or z - dopo > 0.012:
+        dopo = auto.quota(x, y + 0.024)
+        if dopo is None or z - dopo > 0.011:
+            # il punto esatto, a passi piccoli
+            for k in range(1, 9):
+                q = auto.quota(x, y + 0.003)
+                if q is None or z - q > 0.0022:
+                    break
+                y, z = y + 0.003, q
             return y, z
-        y, z = y + 0.008, dopo
-    return None
+        y += 0.008
+        z = auto.quota(x, y)
+        if z is None:
+            return None
+    return y, z
+
+
+class Bordo:
+    """Il bordo posteriore di tetto o baule come curva liscia e simmetrica, ricavata da tante misure (le tacche si scartano)."""
+
+    def __init__(self, auto, y, larghezza, calo=0.075):
+        meta = [o for o in (orlo(auto, 0.02 + 0.02 * k, y) for k in range(6)) if o]
+        my, mz = (float(np.median([o[c] for o in meta])) for c in (0, 1))
+        pti, x = [], 0.02
+        while x < larghezza:
+            o = orlo(auto, x, y)
+            if o and (o[1] < mz - calo or abs(o[0] - my) > 0.16):
+                if x > 0.25:
+                    break
+            elif o:
+                pti.append((x, *o))
+            x += 0.01
+        self.xw = pti[-1][0]
+        a = np.array(pti)
+        self.coef = []
+        for col in (1, 2):
+            buoni = np.ones(len(a), bool)
+            for _ in range(3):
+                m = np.stack([a[:, 0] ** e for e in (0, 2, 4)], 1)
+                k = np.linalg.lstsq(m[buoni], a[buoni, col], rcond=None)[0]
+                scarto = np.abs(m @ k - a[:, col])
+                buoni = scarto < max(0.006, 2 * float(np.median(scarto)))
+            self.coef.append(k)
+
+    def __call__(self, x):
+        return tuple(float(k[0] + k[1] * x * x + k[2] * x ** 4) for k in self.coef)
+
+
+def mensola(auto, bordo, y_fine, alza, ai_lati):
+    """Il labbro che prolunga la lamiera oltre il bordo; ai_lati = quanto resta della sporgenza ai capi (1 = tutta)."""
+    def attacco(k, q):
+        """La lamiera q metri prima del bordo; antenne, barre e fessure non contano: lì vale la pendenza normale."""
+        x = bordo.xw * min(abs(k), 10) / 10
+        ye, ze = bordo(x)
+        z = auto.quota(x, ye + q)
+        return z - ze if z is not None and -0.03 < z - ze < 0.04 else -0.17 * q
+
+    anelli = []
+    for k in range(-10, 11):
+        x = bordo.xw * k / 10
+        t = abs(k) / 10
+        ye, ze = bordo(x)
+        su = lambda q: float(np.median([attacco(k + d, q) for d in (-2, -1, 0, 1, 2)]))      # la mediana toglie le gobbe
+        resta = 1 - (1 - ai_lati) * t ** 4
+        lungo = max(0.03, (y_fine - 0.05 * t * t - ye) * resta)
+        a = alza * resta
+        sopra = [(-0.10, su(-0.10) + 0.002), (-0.06, su(-0.06) + 0.004 + 0.12 * a), (0, 0.004 + 0.25 * a), (0.35 * lungo, 0.004 + 0.33 * a),
+                 (0.70 * lungo, 0.004 + 0.50 * a), (0.92 * lungo, 0.004 + 0.80 * a), (lungo, 0.004 + a)]
+        sotto = [(lungo, a - 0.012), (0.85 * lungo, 0.45 * a - 0.004), (0.5 * lungo, 0.07 * a), (0.12 * lungo, -0.006), (-0.02, -0.014), (-0.10, su(-0.10) - 0.012)]
+        anelli.append([(x, ye + dy, ze + dz) for dy, dz in sopra + sotto])
+    return anelli
+
+
+def visiera(auto):
+    """Discreto: una visiera nel colore dell'auto che prolunga il tetto sopra il lunotto."""
+    p = Pezzo("Mod_Opt_Visiera")
+    b = Bordo(auto, auto.fine_tetto - 0.12, auto.larga / 2)
+    p.loft(VERNICE, mensola(auto, b, b(0)[0] + 0.15, 0.035, 0.35))
+    return p
+
+
+def labbro_baule(auto):
+    """Discreto: un labbro basso sul bordo del baule."""
+    p = Pezzo("Mod_Opt_LabbroBaule")
+    b = Bordo(auto, max(auto.baule[0], auto.baule[1] - 0.12), auto.larga / 2 * 0.9, 0.05)
+    p.loft(VERNICE, mensola(auto, b, b(0)[0] + 0.05, 0.060, 0.45))
+    return p
 
 
 def spoiler_rally(auto):
     """Spoiler da rally: prolunga il tetto sopra il lunotto, con due pinne che scendono sui montanti e una lama nera sopra."""
     p = Pezzo("Mod_Opt_SpoilerRally")
-    # largo quanto il tetto, finché l'orlo resta alto
-    meta = orlo_tetto(auto, 0.02)
-    xw = 0.3
-    while xw < auto.larga / 2:
-        o = orlo_tetto(auto, xw + 0.01)
-        if o is None or o[1] < meta[1] - 0.075 or abs(o[0] - meta[0]) > 0.12:
-            break
-        xw += 0.01
+    b = Bordo(auto, auto.fine_tetto - 0.12, auto.larga / 2)
+    xw, meta = b.xw, b(0)
     xs = [xw * k / 8 for k in range(-8, 9)]
-    orli = [orlo_tetto(auto, abs(x)) for x in xs]
-    # l'orlo misurato si liscia, se no le tacche della lamiera si vedono sul pezzo
-    liscio = [tuple(sum(o[c] for o in orli[max(0, i - 1):i + 2]) / len(orli[max(0, i - 1):i + 2]) for c in (0, 1)) for i in range(len(orli))]
-    liscio[0], liscio[-1] = orli[0], orli[-1]
-    y_fine = max(o[0] for o in liscio) + 0.23
-    anelli = []
-    for x, (ye, ze) in zip(xs, liscio):
-        lungo = y_fine - 0.05 * (abs(x) / xw) ** 2 - ye
-        tetto = lambda dy: auto.quota(abs(x), ye + dy) or ze
-        sopra = [(-0.10, tetto(-0.10) + 0.002 - ze), (-0.06, tetto(-0.06) + 0.012 - ze), (0, 0.020), (0.35 * lungo, 0.026), (0.70 * lungo, 0.038),
-                 (0.92 * lungo, 0.058), (lungo, 0.070)]
-        sotto = [(lungo, 0.056), (0.85 * lungo, 0.034), (0.5 * lungo, 0.006), (0.12 * lungo, -0.005), (-0.02, -0.014), (-0.10, tetto(-0.10) - 0.012 - ze)]
-        anelli.append([(x, ye + dy, ze + dz) for dy, dz in sopra + sotto])
-    p.loft(VERNICE, anelli)
+    y_fine = meta[0] + 0.23
+    p.loft(VERNICE, mensola(auto, b, y_fine, 0.066, 1))
     # lama nera sopra, tenuta dalle pinne e da due piedini
     yb, zb = y_fine - 0.13, meta[1] + 0.135
-    lama = gira(profilo_ala(0.17, 0.11), 12, yb, zb)
+    lama = gira(profilo_ala(0.18, 0.15), 12, yb, zb)
     arco = lambda x: -0.018 * (x / xw) ** 2
     p.loft(NERO, [[(x, y, z + arco(x)) for y, z in lama] for x in xs])
     for s in (-1, 1):
         x = s * xw * 0.36
-        ye, ze = orlo_tetto(auto, abs(x))
+        ye, ze = b(x)
         lungo = y_fine - ye
         p.lastra(NERO, [(ye + 0.55 * lungo, ze + 0.025), (ye + 0.93 * lungo, ze + 0.05), (yb + 0.10, zb + 0.012), (yb + 0.045, zb + 0.0)], x, 0.010)
     # pinne: seguono il montante accanto al lunotto e salgono fino alla lama
     for s in (-1, 1):
         x = s * (xw + 0.006)
-        ye, ze = liscio[0]
+        ye, ze = b(xw)
         basso = []
-        for k in range(9):
-            y = ye - 0.10 + 0.34 * k / 8
+        for k in range(69):                  # fitto: dove la coda è quasi verticale la quota scende di colpo
+            y = ye - 0.07 + 0.31 * k / 68
             z = auto.quota(abs(x), y)
-            if z is not None:
-                basso.append((y, z - 0.008))
+            if z is None:
+                continue
+            if z < ze - 0.21:                # la pinna si ferma a metà lunotto, non arriva ai fanali
+                break
+            if not basso or y - basso[-1][0] > 0.035 or basso[-1][1] - z > 0.04:
+                basso.append((y, min([z - 0.012] + [b[1] for b in basso])))
         fy, fz = basso[-1]
         zl = zb + arco(xw)
-        contorno = basso + [(fy + 0.035, fz + 0.03), (y_fine + 0.015, ze - 0.02), (y_fine + 0.065, zl + 0.035), (y_fine + 0.05, zl + 0.06),
-                            (yb - 0.01, zl + 0.028), (ye + 0.02, ze + 0.055)]
-        p.lastra(VERNICE, contorno, x, 0.016)
+        giro = [(fy, fz), (fy + 0.035, fz + 0.02), (y_fine - 0.01, ze - 0.05), (y_fine + 0.055, zl - 0.02), (y_fine + 0.085, zl + 0.062),
+                (y_fine + 0.02, zl + 0.062), (yb + 0.01, zl + 0.045), (yb - 0.05, zl - 0.02), (ye + 0.01, ze + 0.035), basso[0]]
+        p.pinna(VERNICE, basso[:-1] + arrotonda(giro)[:-1], x, 0.022)
         for y, z in ((yb + 0.05, zl + 0.012), (yb + 0.12, zl + 0.027)):
-            p.bullone(Vector((x + s * 0.008, y, z)), Vector((s, 0, 0)), 0.007, 0.005)
+            p.bullone(Vector((x + s * 0.011, y, z)), Vector((s, 0, 0)), 0.007, 0.005)
     return p
 
 
-CATALOGO = {"ala_enorme": ala_enorme, "spoiler_rally": spoiler_rally}
+CATALOGO = {"ala_enorme": ala_enorme, "spoiler_rally": spoiler_rally, "visiera": visiera, "labbro_baule": labbro_baule}
 
 
 # ---- render di controllo ----------------------------------------------------------------------------
@@ -332,7 +477,7 @@ def materiale(nome, col=None):
     return m
 
 
-def render(auto, uscita, col, vicino=None):
+def render(auto, uscita, col, vicino=None, viste=("dietro", "fianco")):
     sc = bpy.context.scene
     if "Mod_Spoiler" in auto.pezzi:         # quello di serie si smonta, come fa l'officina
         auto.pezzi["Mod_Spoiler"].hide_render = True
@@ -359,6 +504,9 @@ def render(auto, uscita, col, vicino=None):
     sc.render.engine = "BLENDER_EEVEE_NEXT"
     sc.eevee.taa_render_samples = 12
     sc.render.resolution_x, sc.render.resolution_y = 800, 520
+    if "bozza" in sys.argv:                  # piccola e veloce, per i fogli con tante auto
+        sc.eevee.taa_render_samples = 5
+        sc.render.resolution_percentage = 60
     k = (auto.coda - auto.muso) / 4.0
     if vicino:
         cam.location, cam.data.lens = vicino[0], 50
@@ -367,6 +515,8 @@ def render(auto, uscita, col, vicino=None):
         bpy.ops.render.render(write_still=True)
         return
     for nome, da, a, f in (("dietro", (3.3 * k, auto.coda + 3.9 * k, 2.1), (0, 0.35, 0.72), 44), ("fianco", (8.5, 0, 1.1), (0, 0, 0.85), 58)):
+        if nome not in viste:
+            continue
         cam.location, cam.data.lens = da, f / (1 if nome == "dietro" else k)
         cam.rotation_euler = (Vector(a) - Vector(da)).to_track_quat("-Z", "Y").to_euler()
         sc.render.filepath = f"{uscita}_{nome}.png"
@@ -378,11 +528,33 @@ def main():
     if arg[0] == "scheda":
         for i in arg[1:]:
             print("SCHEDA", Auto(i).scheda())
+    elif arg[0] == "scegli" and len(arg) == 1:      # tutte le auto, divise fra i processori
+        tutte = [i for i, v in DATI.items() if v.get("classe") in CLASSI]
+        n = max(1, min(4, os.cpu_count() or 1))
+        figli = [subprocess.Popen([bpy.app.binary_path, "-b", "--python", os.path.abspath(__file__), "--", "scegli", *tutte[k::n]],
+                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) for k in range(n)]
+        righe = [json.loads(r[7:]) for f in figli for r in f.communicate()[0].splitlines() if r.startswith("SCELTA ")]
+        righe.sort(key=lambda r: int(r["id"]))
+        mancano = set(tutte) - {r["id"] for r in righe}
+        with open(SCELTE, "w", encoding="utf-8", newline="\n") as f:
+            f.write("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in righe) + "\n]\n")
+        for r in righe:
+            print(f"{r['id']} {r['nome']:24s} {r['forma']:12s} {r['grinta']:+d}  {' / '.join(r['pezzi']) or '-':32s} ({r['perche']})", *r.get("errori", []))
+        print(f"SCELTE {len(righe)} auto, mancano {sorted(mancano)}, errori {sum(len(r.get('errori', [])) for r in righe)}")
+    elif arg[0] == "scegli":
+        for i in arg[1:]:
+            auto = Auto(i)
+            g, perche = auto.grinta()
+            r = {"id": i, "nome": f"{DATI[i]['marca']} {DATI[i].get('modello', '')}", "forma": "servizio" if di_servizio(i) else auto.forma(),
+                 "grinta": g, "perche": perche, "pezzi": auto.scelta(), "di_serie": "Mod_Spoiler" in auto.pezzi}
+            for nome in r["pezzi"]:          # un pezzo si propone solo se si riesce davvero a costruirlo
+                try:
+                    CATALOGO[nome](auto)
+                except Exception as e:
+                    r.setdefault("errori", []).append(f"{nome}: {type(e).__name__} {e}")
+            print("SCELTA " + json.dumps(r, ensure_ascii=False))
     elif arg[0] == "prova":                  # costruisce il pezzo su tante auto senza render: scheda, triangoli, ingombro
         for i in arg[2:]:
-            if i not in ADATTE[arg[1]]:
-                print("PROVA", i, "non adatta")
-                continue
             try:
                 auto = Auto(i)
                 o = CATALOGO[arg[1]](auto).oggetto(materiale)
@@ -396,6 +568,8 @@ def main():
         col = tuple(float(c) for c in arg[4].split(",")) if len(arg) > 4 else (0.55, 0.03, 0.02)
         auto = Auto(ident)
         print("SCHEDA", auto.scheda())
+        if pezzo == "scelto":                # quello che consiglia il sarto
+            pezzo = auto.scelta()[0]
         o = CATALOGO[pezzo](auto).oggetto(materiale)
         o.data.calc_loop_triangles()
         print("PEZZO", o.name, len(o.data.loop_triangles), "triangoli")
@@ -404,7 +578,8 @@ def main():
             vs = [v.co for v in o.data.vertices]
             m = Vector((0.35, sum(v.y for v in vs) / len(vs), sum(v.z for v in vs) / len(vs) - 0.08))
             vicino = (m + Vector((1.0, 1.35, 0.45)), m)
-        render(auto, os.path.join(cartella, f"{pezzo}_{ident}"), col, vicino)
+        viste = [v for v in ("dietro", "fianco") if v in arg] or ("dietro", "fianco")
+        render(auto, os.path.join(cartella, f"{arg[2]}_{ident}"), col, vicino, viste)
 
 
 if __name__ == "__main__":

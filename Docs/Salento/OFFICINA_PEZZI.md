@@ -34,11 +34,16 @@ Furgoni, camion, bus, moto, Ape, trattore e limousine per ora restano fuori.
 
 Le correzioni per le auto strane stanno nella scheda (una riga), non nel modello.
 
-Il sarto è `Modelli/tuning.py` (i comandi sono in cima al file). `prova <pezzo> <id...>` costruisce un pezzo su tante auto e stampa le misure.
-Un pezzo si vende solo alle auto a cui sta bene, non a tutte quelle su cui si riesce a montarlo (deciso dall'utente): l'elenco è `ADATTE`
-in quel file. Ala enorme, 6 auto (proposta): 413, 451, 541, 551, 546, 516.
-Mai sul tetto delle auto col portellone: provata e bocciata dall'utente, sembra un tavolino appoggiato.
-Per quelle c'è lo spoiler da rally (`spoiler_rally`): prolunga il tetto sopra il lunotto e lascia scoperto il terzo stop. Per ora provato solo sulla 428.
+Il sarto è `Modelli/tuning.py` (i comandi sono in cima al file). `scegli` misura tutte le auto in pochi secondi e scrive
+`Modelli/tuning_scelte.json`: per ognuna i pezzi adatti (il primo è il consigliato) e il motivo. **Le liste non si fanno a mano**: se una
+scelta stona si cambia la regola.
+
+- **Forma**, dalle misure: `portellone`, `baule`, `filante`, `famigliare`, `monovolume`, `aperta`; pickup e fuoristrada in `FORMA_A_MANO`.
+- **Grinta**, un punteggio: classe, forma, epoca (dalla targa), velocità, altezza e lunghezza. Alta = pezzo esagerato, media = discreto, sotto zero = niente.
+- **Pezzi della coda**: `ala_enorme` (mai sul tetto: provata e bocciata dall'utente, sembra un tavolino) e `labbro_baule` su baule e coda filante;
+  `spoiler_rally` e `visiera` col portellone. Se l'auto ha già uno spoiler suo non si propone quello discreto. Mezzi di servizio: niente.
+
+Un pezzo nuovo vuole la sua funzione in `CATALOGO` e la sua regola in `Auto.scelta`. Non sono ancora in gioco.
 
 ## Catalogo di partenza (proposta, da approvare)
 
@@ -48,7 +53,7 @@ Per quelle c'è lo spoiler da rally (`spoiler_rally`): prolunga il tetto sopra i
 | Cerchi | dalla raccolta che usiamo già | uguali per tutte; serve codice nel gioco |
 | Minigonne | sottili, sportive | seguono il fondo della carrozzeria |
 | Labbro davanti | discreto, *lungo* | segue il paraurti |
-| Alettone | labbro, sportivo, *ala enorme* (forma pronta, non ancora in gioco) | si appoggia a tetto o baule |
+| Alettone | labbro, sportivo, da rally, *ala enorme* (forme pronte, non ancora in gioco) | si appoggia a tetto o baule |
 | Cofano | presa d'aria, sfoghi | copia la lamiera del cofano |
 | Parafanghi | *allargati e imbullonati* | copiano la lamiera attorno alle ruote |
 | Assetto | ribassato, *raso terra* | serve codice nel gioco |
