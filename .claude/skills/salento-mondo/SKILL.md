@@ -101,6 +101,7 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   a piedi o in auto: lo scalino stampato deve restare sotto i 15 cm. Se è alto solo in mezzo, il terreno lì piega (lati e diagonali della griglia da 25 m): spezza il triangolo in quel punto. `muriVia`, `vieVia`, `vie` aggiustano muri e strade di OSM; `vernici` =
   colore vero delle case che si riconoscono; `posti` = parcheggi disegnati sulle chianche, senza asfalto. Un pendio liscio al posto di un
   muro si nota subito: **prima di dire che le quote sono giuste, guarda nelle foto se ci sono muri e scale**.
+- **Prima di salvare `rilievo.bytes`**: confrontalo con quello di prima. `genera_rilievo.py` ricalcola tutta la mappa e può spostare nodi lontani dal tuo luogo; per una sola `spianata` con `giro` si tengono solo i nodi del giro.
 - **Pendii senza vie né case** (Leuca): le quote di vie e case non dicono niente di quello che c'è in mezzo, e il terreno lì è inventato anche di 20 m. `python3
   Tools/altezze_ctr.py --curve <paese>` scrive le curve di livello (`ctr_cache/<paese>_curve.json`) e `"curve": true` nella voce del paese le fa usare a
   `genera_rilievo.py` e a `livelli()`; vicino alle vie misurate comanda la via. Servono anche da controprova: sono una misura diversa dal DBT.
