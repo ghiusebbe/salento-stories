@@ -2,8 +2,8 @@
 
 La cappella delle tarantate non è una chiesetta isolata, com'era nel primo modello (inventato): è una stanza al piano terra di
 **Palazzo Tondi-Vignola** (poi Congedo), corso Garibaldi. Perciò il modello è il palazzo intero, con la cappella, l'androne e la
-corte del pozzo in cui si entra. Tutto geometria (`Modelli/galatina_cappella.py`), niente foto incollate: 68.557 triangoli da
-vicino, 17.001 da lontano, 344 per le collisioni.
+corte del pozzo in cui si entra. Tutto geometria (`Modelli/galatina_cappella.py`), niente foto incollate: 119.194 triangoli da
+vicino, 17.656 da lontano, 580 per le collisioni.
 
 - **Pianta e posto**: ortofoto della Regione Puglia (SIT Puglia). Il palazzo è largo 14,8 m: è la misura che dà la scala. Altezza
   14,4 m dal DBT della Regione. Il punto in `world.json` sta 1 m davanti alla porta della cappella.
@@ -22,13 +22,25 @@ Cinque foto risolte insieme con `Tools/fotocamera_foto.py`: scarto medio 1,2-3,4
 destra e a sinistra, perché il palazzo non è simmetrico. Poi il modello è stato visto dalle stesse fotocamere: così si è ridotta
 la sporgenza dei timpani delle finestre (da 44 a 31 cm).
 
+## Interno (31 dicembre 2026)
+
+Otto foto scattate dall'utente nella cappella (non stanno nel repo). Tre inquadrano lo stesso altare, una anche la porta: risolte insieme
+coi giunti del pavimento, scarto quasi sempre sotto i 15 pixel su 2576. **La scala viene dal cotto da 20 cm**; controprova: chi fotografa ha gli
+occhi a 1,4-1,6 m e la mensa è alta 1,10. Margine circa ±5%. Numeri e fotocamere in `interno.json`.
+
+- Stanza larga 3,74 m, 5,5 m dal muro dell'altare alla controfacciata; **l'asse dell'altare è 73 cm a destra della porta**.
+- Volta a stella con l'imposta a 3,4 m, arco dell'altare largo 2,9 m col nicchione viola dietro, tribuna dei Tondi profonda 1,1 m sopra la porta.
+- Con questa scala la porta verrebbe larga 1,26 m, e 1,20 nel prospetto del pannello; nella facciata resta 1,36, come misurato sulle altre foto.
+- Il verde di Natale c'è ma è semplificato: ciuffi di foglie e un fiore chiaro sulla lastra, senza pigne.
+- La foto del 1954 appesa al muro ritrae persone vere: qui c'è un quadretto con sagome senza volto. Il cartello "vietato danzare" è accorciato
+  e senza firma; sul pannello fuori non ci sono i marchi.
+
 ## Stimati o plausibili
 
-- **Quale porta è la cappella**: quella di destra (civico 5). È una deduzione: nelle foto è l'unica aperta e ha accanto il
-  cartello della chiesa. Sull'altra (civico 9) c'è la data A.D. MDCCXCV (1795).
-- **Interno**: arredi e colori dalle foto; le misure della stanza e il punto in cui sta il pozzo dietro l'altare sono stimati.
+- **Quale porta è la cappella**: quella di destra (civico 5), confermata dal prospetto disegnato sul pannello accanto all'ingresso. Sull'altra (civico 9) c'è la data A.D. MDCCXCV (1795).
+- **Interno**: misurato (vedi sopra). Stimati: tutto quello che sta sopra la tribuna (parapetto, soffitto) e il punto in cui sta il pozzo dietro l'altare.
 - **Corte, retro, tetti**: posizione dall'ortofoto, disegno e altezze stimati.
-- **Colori della facciata**: pietra leccese delle altre chiese di Galatina, perché le foto sono in bianco e nero.
+- **Colore della facciata**: controllato sulle foto a colori dell'utente, va bene com'era.
 - **Quadro e affresco**: disegnati dallo script guardando soggetto e colori degli originali; non sono copie.
 - Vasi, sedie e testo del cartello sono arredo di tipo.
 
