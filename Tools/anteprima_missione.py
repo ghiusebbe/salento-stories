@@ -347,8 +347,8 @@ def case_del_paese(w, town, locale):
         lx, ly = locale[poi["id"]]
         if poi.get("clearRadius", 0) > 0:
             cerchi.append((lx, ly, poi["clearRadius"]))
-        if poi.get("clearArea"):
-            sagome.append([(lx + float(a), ly + float(b)) for a, b in (q.split(",") for q in poi["clearArea"].split(";"))])
+        for sagoma in filter(None, (poi.get("clearArea"), poi.get("slargo"))):
+            sagome.append([(lx + float(a), ly + float(b)) for a, b in (q.split(",") for q in sagoma.split(";"))])
     case = []
     for b in json.load(open(tp, encoding="utf-8")).get("buildings", []):
         f = b["points"]
