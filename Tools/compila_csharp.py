@@ -4,8 +4,9 @@
 Usa le librerie vere di Unity (la stessa versione di ProjectSettings/ProjectVersion.txt) e il compilatore Roslyn.
 Non avvia Unity e non serve la licenza: controlla solo che il codice si compili. Non prova il gioco.
 
-Tre passate, come fa Unity:
+Quattro passate, come fa Unity:
   gioco    gli script del gioco, come finiscono nel gioco costruito (senza UNITY_EDITOR)
+  telefono gli stessi per Android (UNITY_ANDROID): il codice solo per telefono le altre passate non lo guardano
   editor   gli stessi script visti dall'editor, poi quelli di Scripts/Editor (menu Salento, importatori)
   prove    il file delle prove automatiche (se si riesce a compilare il pacchetto delle prove di Unity)
 
@@ -39,12 +40,13 @@ def versione():
     return riga.split(":")[1].strip()            # 6000.6.3f1
 
 
-def definizioni(editor):
+def definizioni(editor, android=False):
     v = versione()
     m = re.match(r"(\d+)\.(\d+)\.(\d+)", v)
     grande, medio = int(m.group(1)), int(m.group(2))
     d = ["UNITY_%d" % grande, "UNITY_%d_%d" % (grande, medio), "UNITY_%d_%d_%s" % (grande, medio, m.group(3)),
-         "UNITY_5_3_OR_NEWER", "UNITY_STANDALONE", "UNITY_STANDALONE_WIN", "UNITY_64", "ENABLE_LEGACY_INPUT_MANAGER", "CSHARP_7_3_OR_NEWER"]
+         "UNITY_5_3_OR_NEWER", "UNITY_64", "ENABLE_LEGACY_INPUT_MANAGER", "CSHARP_7_3_OR_NEWER"]
+    d += ["UNITY_ANDROID", "ENABLE_IL2CPP"] if android else ["UNITY_STANDALONE", "UNITY_STANDALONE_WIN"]
     # UNITY_2017_1_OR_NEWER ... UNITY_6000_6_OR_NEWER
     for anno in range(2017, 2024):
         for k in range(1, 5):
@@ -145,6 +147,7 @@ def main():
 
     print("Unity %s, %d script del gioco, %d dell'editor" % (versione(), len(sorgenti(False)), len(sorgenti(True))))
     passa("gioco", csc, sorgenti(False), base + motore, definizioni(False), os.path.join(tmp, "Assembly-CSharp.dll"))
+    passa("telefono", csc, sorgenti(False), base + motore, definizioni(False, True), os.path.join(tmp, "Assembly-CSharp-android.dll"))
 
     gioco_ed = os.path.join(tmp, "Assembly-CSharp-ed.dll")
     if passa("editor1", csc, sorgenti(False), base + motore + editor, definizioni(True), gioco_ed):
