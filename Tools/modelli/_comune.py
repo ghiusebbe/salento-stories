@@ -436,8 +436,9 @@ def esporta_prop(nome, luci=()):
         mi = [m["name"] for m in materiali].index(nome_mat)
         tex = mat.get("tex") if mat else None
         if tex:
-            # materiale con texture: colore bianco (la texture dà il colore) e coordinate UV vere
-            materiali[mi]["color"] = [1, 1, 1]
+            # materiale con texture: colore bianco (la texture dà il colore), o la sua "tinta" se la vuole, e coordinate UV vere
+            if not mat.get("tinta"):
+                materiali[mi]["color"] = [1, 1, 1]
             materiali[mi]["tex"] = tex
             if mat.get("cutout"):
                 materiali[mi]["cutout"] = True

@@ -32,6 +32,8 @@ class Paesi:
         for r in self.strade:
             if self.genere.get(r["id"]) != "ferrovia":
                 self.pezzi.append((r, [tuple(r["points"][i:i + 2]) for i in range(0, len(r["points"]), 2)]))
+        f = os.path.join(RES, "rotatorie.json")
+        self.rotatorie = leggi("rotatorie.json")["rotatorie"] if os.path.exists(f) else []     # Tools/rotatorie.py
         self._rete()
 
     def nome(self, paese):

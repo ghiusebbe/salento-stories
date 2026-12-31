@@ -38,8 +38,11 @@ Assets/Salento/
   Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
   Resources/Salento/Hud/              ← icone delle armi e dei tasti, figure della missione fallita e compiuta, caratteri, radar e quadranti della HUD, cornice dei menu, ruote delle armi e della radio, telefono con facce e sfondi, logo e dipinti d'avvio (crediti in LEGGIMI.md)
   Resources/Salento/Props/            ← arredi e oggetti ripetuti in JSON leggero (alberi, vetrine, serrande, interno dell'officina)
+  Resources/Salento/fontane.json      ← pianta e acqua delle fontane vere dei paesi (lo scrive Tools/modelli/fontane.py)
   Resources/Salento/targhe.png, targhe.json ← disegni delle targhe (Tools/genera_targhe.py); targhe_veicoli.json dice dove vanno su ogni veicolo
   Resources/Salento/VeicoliLontani/   ← auto semplificate che si vedono oltre i 40 m (generate da Tools/veicoli_lontani.py)
+  Resources/Salento/VeicoliPezzi/     ← i pezzi dell'officina su misura per ogni auto (generati da Modelli/tuning.py: scegli, poi esporta)
+  Resources/Salento/VeicoliVernici/   ← le verniciature dell'officina adattate a ogni auto (generate da Modelli/verniciature.py: esporta)
   Resources/Salento/Pubblicita/       ← cartelloni (generati da Tools/genera_pubblicita.py)
   Resources/Salento/Landmarks/        ← modelli 3D dei monumenti (<id del luogo>.prefab)
   Resources/Salento/Veicoli/, Personaggi/, Persone/ ← veicoli (Modelli/veicoli.py) e personaggi CC0/MIT
@@ -60,6 +63,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   semafori.py           mette i semafori agli incroci veri (da OpenStreetMap)
   fondi_aerea.py        asfalto o pietra nelle vie del centro, dal colore della foto aerea (sorgenti/fondi_aerea.json): prima di viabilita.py
   viabilita.py          sensi unici, limiti, ZTL, svolte vietate, strisce e cartelli veri (rifà anche i semafori); --mappa disegna il paese
+  isole.py              isole delle rotatorie, spartitraffico e isolette agli incroci, ricavate dai sensi unici (correzioni in sorgenti/isole.json): dopo viabilita.py; --foto li disegna sulla foto aerea
+  rotatorie.py          rotatorie vere sulle strade fra i paesi (elenco in sorgenti/rotatorie.json, serve shapely) -> rotatorie.json; dopo: bordi_strade.py, segnali_strade.py, genera_minimappa.py, bordi_strade.py. --prova: dove ce ne starebbe una
   correggi_vie.py       sposta i punti di vie che OSM dà storti e che finirebbero contro un muro vero, coi loro cartelli (sorgenti/vie.json): dopo viabilita.py
                         (le regole dei segnali minori, delle targhe e della vernice a terra sono in segnali_minori.py)
   segnali_strade.py     cartelli, vernice e delineatori delle strade fra i paesi (segnali_strade.json)
@@ -72,6 +77,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   controlla_dialoghi.py segnala le battute da rileggere (skill salento-dialoghi); controlla_storia.py mette in fila la storia (skill salento-storia)
   genera_copione.py     rifà il copione di doppiaggio (Docs/Salento/COPIONE_DOPPIAGGIO.md) dalle missioni e dai file delle attività
   compila_csharp.py     compila il C# del gioco senza aprire Unity e dice gli errori, come la Console (sessioni cloud e GitHub); prima librerie_unity.sh
+  piazze_anello.py      segna le piazze che OSM disegna come contorno, così il traffico non ci gira attorno: dopo viabilita.py
+  prova_traffico.py     fa girare auto finte sulla rete vera con le regole del gioco e conta urti e blocchi, senza Unity (prova_traffico.cs); prima librerie_unity.sh
   librerie_unity.sh     scarica le librerie di Unity e un compilatore per compila_csharp.py (una volta per sessione cloud; niente licenza)
   scrivi_prefab.py      prefab di un monumento senza aprire Unity (sessioni cloud)
   fotocamera_foto.py    misure di un edificio dalle foto, senza errori di prospettiva
@@ -102,6 +109,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   proiezione.py         da coordinate vere a coordinate di gioco, la stessa formula di GeoProjection.cs
   genera_cartelli.py    cartelli delle superstrade e loro posizioni (cartelli.json): dopo genera_minimappa.py se cambiano le strade
   porti.py              riva vera e porti dei paesi di mare: scogli, spiagge, banchine, pontili, barche, fanali (dati in Tools/sorgenti/porti.json)
+  archi_ferrovia.py     archi dei ponti dove una strada passa sotto la ferrovia (li scrive in strade.json)
   terrapieni.py         città chiuse da mura, con fossato, ponti e porte, e la strada sulle arcate di Gallipoli (Gallipoli e Otranto vecchie), e piazze e vie su più livelli (Tuglie, Via Roma e Piazza Umberto I a Casarano, attorno al castello di Ugento) e lungomari sopra il muro della riva (Santa Maria al Bagno, piazza Malta e lungomare Marconi a Gallipoli, Leuca, Otranto, San Foca, Torre San Giovanni), anche a più piani uno sopra l'altro (porto di Castro), le cave di Melpignano coi blocchi accatastati, e il canale di Torre San Giovanni coi suoi ponti, e i due viadotti della tangenziale di Otranto, e gli scogli bassi senza muro alla quota vera (Torre Colimena, "rivaVera"); Tools/sorgenti/terrapieni.json: dopo porti.py, prima di genera_rilievo.py
   aeroporto.py          pianta della base aerea di Galatina dai dati veri (Tools/sorgenti/aeroporto): aeroporto.json e la sagoma del luogo
   pista_guerra.py       la vecchia pista di San Pancrazio: con --foto legge le lastre dalle ortofoto (Tools/sorgenti/pista_guerra), senza argomenti scrive pista_guerra.json, le texture del cemento e la sagoma del luogo
@@ -126,6 +134,9 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   modelli/leuca_faro.py  il faro di Leuca, senza Blender
   modelli/leuca_cascata.py  cascata e scalinate di Leuca, senza Blender: modello, acqua, livelli del terreno e piante (l'acqua la muove World/Cascata.cs)
   modelli/livelli.py    attrezzi per i paesi su più livelli, senza Blender: gradini, muri a filari, parapetti e facce fra un livello e l'altro; li usano casarano_scalinate.py e ugento_muri.py
+  fontane.py            mette nei paesi le fontane vere di sorgenti/fontane/fontane.json (con --controlla dice solo che cosa c'è attorno); lo usa dettagli_citta.py
+  modelli/fontane.py    (con Blender) le 41 fontane vere e la fontanina dell'Acquedotto: modelli in Props/ e acqua in fontane.json (le posa World/Fontana.Paesi.cs); statue in modelli/statue_fontana.py
+  genera_texture_fontane.py  pietre, tessere, mosaico, alghe, bronzo e ringhiere delle fontane
   modelli/arbusti.py    oleandri, lentischi e palme nane leggeri per aiuole e giardini, senza Blender
   modelli/confine.py    cantiere eterno, recinzioni e cartelli del confine della mappa, senza Blender (li posa World/Confine.cs lungo la linea `confine` di world.json)
   fbx_modello.py        rifà forme e colori di un modello dentro il suo FBX, senza Blender: nomi e prefab restano gli stessi
@@ -133,6 +144,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   modelli/palazzi.py    facciate, insegne e pezzi dei condomini (balconi, tende, panni, condizionatori...), senza Blender: li monta World/OsmTownBuilder.Palazzi.cs
   andature_100style.py  i modi di camminare e di stare fermi dal dataset 100STYLE, senza Blender: li scarica, sceglie il giro migliore, li porta sul nostro scheletro e scrive clip e andature.json
   gesti_rocketbox.py    i gesti dei dialoghi e il modo di stare fermi dalle animazioni di Microsoft Rocketbox, senza Blender: sceglie il pezzo più calmo, scrive clip, gesti.json e gli stati di Personaggio.controller
+  sale_scende.py        le mosse di chi sale e scende dall'auto, con mani e piedi agganciati allo sportello: clip Entra_Auto, Esci_Auto e _Destra, e gli stati del controller
+  anteprima_sale_scende.py  le stesse mosse su un'auto vera, in immagini (Blender)
   corporature.py        le corporature di passanti, scagnozzi e carabinieri, senza Blender: la differenza fra due corpi MakeHuman portata sui vestiti come forma dell'FBX (Corpo_*), con pancia e grosso tarati su misure di persone vere (VERE); si rilancia dopo aver rifatto un passante
   anziani.py            gli anziani (passanti, nonna Tetta, zia Filomena, za' Nunziata, donna Cesira, cummare Ndata, mesciu Chiccu), in Blender: la testa di un modello vecchio davvero (Sketchfab, voci "teste" di folla_salento.json) fusa col collo di un corpo Rocketbox, bocca che si apre coi denti, occhiali rifatti, corpo da anziano, scarpe basse, gonna più lunga; dopo genera_folla_rocketbox.py e prima di corporature.py
   anteprima_andature.py li fa vedere coi personaggi del gioco, con Blender: foglio di pose o video, col pavimento che scorre alla velocità vera
@@ -204,6 +217,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
 | **Foto dei luoghi delle missioni (in Play)** | Fogli 4×4 con le foto di tutti i posti usati dalle missioni |
 | **Controllo partita (30 s)** | Avvia il Play, chiama i Carabinieri e dopo 30 s scrive OK o FALLITO (errori in console, RAM oltre 5,5 GB, nessuna volante arrivata) |
 | **Giro di misura (circa 1 min)** | Porta Uccio nel centro di Lecce, a Galatina, in campagna e al porto di Gallipoli, misura i fotogrammi al secondo in ognuno e li scrive in `Logs/misure_fps.txt`: per confrontare prima e dopo un cambiamento |
+| **Avanzate > Scrivi l'elenco dei modelli dei monumenti** | Scrive `Resources/Salento/ingombri_modelli.json` (nomi e pianta dei modelli dei monumenti). Si fa da solo a ogni costruzione del gioco: così il gioco costruito all'avvio non carica più tutti i modelli per misurarli. Il file non sta in git; nell'editor non si usa |
 | **Verifica sistemi (Self-Test)** | Controlla che i sistemi di gioco siano a posto |
 | **Test → Prova prima missione e armi** | Prova veloce della missione 1 |
 | **Crea prefab dei monumenti dai modelli** / **Crea animazioni personaggi** | Rigenera prefab e animazioni dopo aver cambiato i modelli |

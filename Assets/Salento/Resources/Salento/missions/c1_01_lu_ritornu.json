@@ -10,7 +10,7 @@
     "y": 0
   },
   "requires": [],
-  "summary": "Uccio torna a Galatina dopo dieci anni con un borsone giallo che non è suo: mezzo milione del Ragioniere di Torino, da consegnare alla cava vecchia alle sette.",
+  "summary": "Uccio torna a Galatina dopo dieci anni con un borsone giallo che non è suo: mezzo milione del Ragioniere di Torino, da consegnare alle sette nel parcheggio del cementificio.",
   "steps": [
     {
       "type": "setHour",
@@ -143,24 +143,24 @@
     },
     {
       "type": "goto",
-      "text": "Vai alla cava vecchia di Cutrofiano: il sensale aspetta alle sette",
-      "poi": "cava_tufo",
-      "radius": 8,
+      "text": "Vai al parcheggio del cementificio: il sensale aspetta alle sette",
+      "poi": "galatina_cementificio",
+      "radius": 10,
       "offset": {
-        "x": 0,
-        "y": 0
+        "x": 273,
+        "y": 99
       }
     },
     {
       "type": "spawnPeds",
       "tag": "capo_ladri",
-      "poi": "cava_tufo",
+      "poi": "galatina_cementificio",
       "count": 1,
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": 24,
-        "y": 4
+        "x": 296,
+        "y": 93
       },
       "heading": 0,
       "mustSurvive": false,
@@ -169,13 +169,13 @@
     {
       "type": "spawnPeds",
       "tag": "ladri",
-      "poi": "cava_tufo",
+      "poi": "galatina_cementificio",
       "count": 2,
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": 28,
-        "y": 8
+        "x": 301,
+        "y": 96
       },
       "heading": 0,
       "mustSurvive": false,
@@ -266,8 +266,8 @@
               "who": "capo_ladri",
               "act": "corri",
               "offset": {
-                "x": 60,
-                "y": 20
+                "x": -8,
+                "y": 30
               }
             }
           ]

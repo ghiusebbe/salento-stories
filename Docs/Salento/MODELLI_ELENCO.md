@@ -40,6 +40,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 **Cutrofiano**
 - ✅ Chiesa Madre della Neve · Fornace delle ceramiche (inventata)
 **Galatina**
+- ✅ Il garage del giocatore accanto alla stazione (inventato)
+- ✅ Il garage del giocatore accanto alla stazione (inventato)
 - ✅ Santa Caterina · Chiesa Madre · Cappella di San Paolo · Piazza San Pietro · Chiesa del Carmine · Chiesa di San Biagio · Chiesa dei Battenti · Santa Maria della Grazia · Chiesa dell'Addolorata · Torre dell'Orologio · la Pupa · Monumento ai Caduti · Villetta (Piazza Cesari) · Stazione · Aeroporto militare · Bar Sport · Pasticceria · Casa di nonna Tetta
 - ❌ Chiese: Madonna della Luce, San Rocco, Anime · Teatro Tartaro
 
@@ -108,8 +110,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
 
 **Torri costiere** (tabella con i punti in "Da fare")
-- ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace · Torre del Serpe · Torre dell'Orso · Torre dell'Orte · Torre del Pizzo · Torre Sant'Emiliano · Torre del Sasso · Torre Palane · Torre Nasparo (ruderi) · Torre Specchia Grande · Torre del Ricco (ruderi) · Torre di Porto Novaglie (ruderi) · Torre dell'Omomorto · Torre Marchiello (ruderi) · Torre Pali · Torre Sinfono (ruderi) · Torre Suda · Torre San Giovanni la Pedata · Torre Sabea · Torre Vado · Torre Mozza · Torre delle Saline (ruderi) · Torre dell'Alto Lido · Torre Specchiolla · Torre Rinalda (ruderi) · Torre Chianca di Lecce (ruderi) · Torre Veneri (ruderi) · Torre Specchia Ruggeri · Torre Fiumicelli (ruderi) · Torre Santo Stefano (ruderi) · Torre Minervino · Torre Specchia di Guardia · Torre Santa Cesarea, Torre Miggiano · Torre Diso
-- ❌ Le altre 2 della costa, fino alla Torre di Andrano
+- ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace · Torre del Serpe · Torre dell'Orso · Torre dell'Orte · Torre del Pizzo · Torre Sant'Emiliano · Torre del Sasso · Torre Palane · Torre Nasparo (ruderi) · Torre Specchia Grande · Torre del Ricco (ruderi) · Torre di Porto Novaglie (ruderi) · Torre dell'Omomorto · Torre Marchiello (ruderi) · Torre Pali · Torre Sinfono (ruderi) · Torre Suda · Torre San Giovanni la Pedata · Torre Sabea · Torre Vado · Torre Mozza · Torre delle Saline (ruderi) · Torre dell'Alto Lido · Torre Specchiolla · Torre Rinalda (ruderi) · Torre Chianca di Lecce (ruderi) · Torre Veneri (ruderi) · Torre Specchia Ruggeri · Torre Fiumicelli (ruderi) · Torre Santo Stefano (ruderi) · Torre Minervino · Torre Specchia di Guardia · Torre Santa Cesarea, Torre Miggiano · Torre Diso · Torre Capo Lupo · Torre di Andrano
 
 **Paesi nuovi** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`: per ora ci sono Squinzano, Frigole e San Pancrazio)
 - ❌ 22 per primi, 20 in più, 29 scelti nella seconda ricerca, 33 minori e 7 in più per San Pancrazio: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
@@ -157,7 +158,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Tutti i paesi: fontane vere di piazze e ville, fontanina dell'Acquedotto | `fontana_*`, `fontanina_acquedotto` | `claude/blissful-carson-cz09t7` | 31/12/2026 |
 
 ## Fatti
 
@@ -186,6 +186,8 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Santa Cesarea Terme | Torre Santa Cesarea (Monte Saracino) | `santacesarea_torre` | scritto, da provare in gioco | nuova, 31/12/2026, com'è oggi dopo il restauro del 2013, misurata su sette foto risolte insieme (`camere.json`) e tre ortofoto: torre tonda a scarpa alta 9-11,4 m con le pietre una per una, porta sopraelevata, scaletta scoperta fino alla terrazza, parapetto coi capi di conci, finestrella, intonaco vecchio, capperi; stanza tonda, casetta, prato sul terrapieno con la ringhiera, pergole; pineta attorno e una sterrata per arrivarci |
 | Santa Cesarea Terme | Torre Miggiano | `miggiano_torre` | scritto, da provare in gioco | nuova, 31/12/2026, com'è oggi, misurata su dieci foto risolte insieme (`camere.json`, drone compreso) e tre ortofoto: torre tonda larga 11,5 m e alta 10,4 con le pietre una per una, cordone, tre bocche da cannone, due nicchie murate, parapetto con le feritoie; verso terra la breccia, da cui si vede la sala col fondo a tre facce, la scala e la terrazza; costa vera attorno, con la cala e la scogliera, e una sterrata per arrivarci |
 | Castro | Torre Diso | `castro_torre_diso` | scritto, da provare in gioco | nuova, 31/12/2026, **com'era fra il 1976 e i primi anni '90** (scelta dall'utente), misure stimate da tre foto d'epoca risolte insieme (`camere.json`) e dalle ortofoto, nessun rilievo trovato: torre quadrata di 8,3 m a scarpa in rovina, alta 5,7 m verso il mare con intonaco a brandelli, due buchi e cantonale di conci; cavità nello spigolo sud, breccia a sud-ovest, muro a secco verso la strada, pietre una per una, fichi d'India e macchia; 192.000 triangoli da vicino, 10.000 da lontano; spostata lungo la litoranea (`offset`) perché la mappa è accorciata |
+| Marittima (Diso) | Torre Capo Lupo | `diso_torre_capo_lupo` | scritto, da provare in gioco | nuova, 31/12/2026, **com'è oggi**, misure da cinque foto risolte insieme (`camere.json`) e dalle ortofoto, nessun rilievo trovato (i 9 m di diametro dei testi non tornano: sono 7,3): torre tonda a scarpa col cordone fra due fasce di conci, piano di sopra rotto verso terra con lo stipite dentellato della porta, moncone a tramontana, squarcio verso il mare, attacco della volta, terra ed erba dentro, capperi appesi. Nel gioco è 136 m più a ponente, sull'orlo del pianoro (`terrenoVero`) |
+| Andrano | Torre di Andrano (Porto di Ripa) | `andrano_torre` | scritto, da provare in gioco | nuova, 31/12/2026, com'è oggi dopo il restauro, misure da due foto risolte insieme (`camere.json`) e quattro ortofoto, nessun rilievo trovato: tronco di cono pieno largo 11,2 m alla base e alto 5, di pietrame con quattordici catene di conci (vecchi grigi, nuovi di tufo giallo, anneriti in cima), tetto piano col foro della cisterna, prato col muretto a goccia, canneto verso la strada. Nel gioco è 14 m più verso il mare (`terrenoVero`); ci arriva una sterrata dalla litoranea (`st_torre_andrano`, 585 m) |
 | Corsano | Torre Specchia Grande | `torrespecchiagrande_torre` | scritto, da provare in gioco | nuova, 29/12/2026, modellata su due foto Wikimedia Commons (`30A`, `30B`, CC BY-SA 4.0) e Wikipedia: basamento troncoconico intonacato crema caldo con cordone torico, parapetto e doccione, scala esterna elicoidale in muratura (24 gradini), casermetta quadrangolare addossata in conci chiari con finestra inferriata color ferro ruggine, portone e muretto a secco; 2.706 triangoli (1.487 da lontano, collisioni 192); stimati retro casermetta e pavimento terrazzo (vedi `Tools/sorgenti/torrespecchiagrande_torre/LEGGIMI.md`); non ancora vista in gioco |
 | Tiggiano | Torre Nasparo (ruderi) | `torrenasparo_torre` | scritto, da provare in gioco | nuova, 29/12/2026, modellata su tre foto Wikimedia Commons e Wikipedia (la tabella diceva "rudere: no", ma dalle foto è un rudere cavo): base troncoconica di 11 m, cordone torico, dime verticali, dente alto in conci dorati (~10,6 m), breccia a V invasa da vegetazione gialla e verde, muretto a secco curvo del belvedere con camminamento tangente di lastroni e scogliera calcarea; 7.250 triangoli (4.132 da lontano, collisioni 389); stimati parete interna e terreno interno (vedi `Tools/sorgenti/torrenasparo_torre/LEGGIMI.md`); non ancora vista in gioco |
 | Tricase (Marina Serra) | Torre Palane | `torrepalane_torre` | scritto, da provare in gioco | nuova, 29/12/2026, modellata con `Modelli/torri_cesareo.py` su cinque foto Wikimedia Commons e Wikipedia: base a scarpa in arenaria, cordone torico, fila fitta di beccatelli, sopraelevazione con grande caditoia sporgente e finestrella rettangolare, finestra ad arco a tutto sesto, finestrelle ribassate con inferriate leggibili, porta alla base, terrazzino con pilastrini e catene e scogliera continua sui fianchi; 10.890 triangoli (5.934 da lontano, collisioni 489); stimati fianco nord-est e cupoletta sul terrazzo (vedi `Tools/sorgenti/torrepalane_torre/LEGGIMI.md`); non ancora vista in gioco |
@@ -197,6 +199,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Galatina | Monumento ai Caduti | `galatina_caduti` | in gioco | nuovo, 22/12/2026, sulle misure di quattro foto: fante, Patria con l'insegna e quadriga sul retro scolpiti; 65.264 triangoli; non ancora visto in gioco; stimati la base, i fianchi e il retro delle statue, i nomi sulle lastre non si leggono (vedi `Tools/sorgenti/galatina_caduti/LEGGIMI.md`) |
 | Galatina | Piazza Fortunato Cesari (villetta) | `galatina_villa` | in gioco | |
 | Galatina | Stazione | `galatina_stazione` | in gioco | |
+| Galatina | Il garage del giocatore (inventato) | `galatina_garage` | da provare in Unity | nuovo, dicembre 2026: tre posti, a destra della stazione; le serrande le muove il gioco |
 | Galatina | Bar Sport (fittizio) | `galatina_bar` | in gioco | |
 | Galatina | Pasticceria De Paolis (fittizia) | `galatina_pasticceria` | in gioco | |
 | Galatina | Casa di nonna Tetta | `galatina_casa_nonna` | in gioco | |
@@ -415,6 +418,8 @@ lanterne, semaforo e aeroporto sono già nella tabella qui sopra; qui ci sono gl
 | Chiese generiche: quattro facciate e tre pezzi dei fianchi | `chiesa_*` | 7 | `chiese_piazze.py` |
 | Campanili generici | `campanile_1`, `campanile_2` | 2 | `chiese_piazze.py` |
 | Piazze: fontana, colonna votiva, monumento ai caduti generico | `fontana_piazza`, `colonna_votiva`, `monumento_caduti` | 3 | `chiese_piazze.py` |
+| Fontane vere di piazze, ville e rotonde di 19 paesi, ognuna al suo posto (31/12/2026, da provare in gioco): dieci fatte guardando foto da terra o disegni, le altre stimate dalla foto aerea, vedi `Tools/sorgenti/fontane/LEGGIMI.md` | `fontana_<paese>_*` | 41 | `fontane.py` |
+| Fontanina di ghisa dell'Acquedotto, una sola uguale dappertutto (31/12/2026, da provare in gioco) | `fontanina` | 1 | `fontane.py` |
 | Gradini davanti ai portoni | `gradini_1`, `gradini_2` | 2 | `chiese_piazze.py` |
 | Negozi e portoni: vetrine, serrande, portone | `vetrina_*`, `serranda_*`, `portone` | 5 | `vetrine.py`, `props_citta.py` |
 | Luci: lampione e lanterna a muro | `lampione`, `lanterna_muro` | 2 | `props_citta.py` |
@@ -706,8 +711,8 @@ Con le tre torri a nord (Specchiolla, Rinalda e Chianca di Lecce, già fatte) so
 
 L'utente le vuole **tutte**. Nella mappa ce ne stanno 52 ancora esistenti (50 in provincia di Lecce, 2 di Manduria):
 
-- **49 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca, Torre Uluzzo, Torre dell'Alto, Torre Inserraglio, Torre Sant'Isidoro, Torre Squillace, Torre del Serpe, Torre dell'Orso, Torre dell'Orte, Torre del Pizzo, Torre Sant'Emiliano, Torre del Sasso, Torre Palane, Torre Nasparo, Torre Specchia Grande, Torre del Ricco, Torre di Porto Novaglie, Torre dell'Omomorto, Torre Marchiello, Torre Pali, Torre Sinfono, Torre Vado, Torre Mozza, Torre Suda, Torre San Giovanni la Pedata, Torre Sabea, Torre dell'Alto Lido, Torre delle Saline, Torre Specchiolla, Torre Rinalda, Torre Chianca di Lecce, Torre Veneri, Torre Specchia Ruggeri, Torre Fiumicelli, Torre Santo Stefano, Torre Minervino, Torre Specchia di Guardia, Torre Santa Cesarea, Torre Miggiano, Torre Diso.
-- **2 da fare**, nella tabella (più Torre Montelungo, che non esiste più), in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Quelle col rilievo in scala nella tesi
+- **51 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca, Torre Uluzzo, Torre dell'Alto, Torre Inserraglio, Torre Sant'Isidoro, Torre Squillace, Torre del Serpe, Torre dell'Orso, Torre dell'Orte, Torre del Pizzo, Torre Sant'Emiliano, Torre del Sasso, Torre Palane, Torre Nasparo, Torre Specchia Grande, Torre del Ricco, Torre di Porto Novaglie, Torre dell'Omomorto, Torre Marchiello, Torre Pali, Torre Sinfono, Torre Vado, Torre Mozza, Torre Suda, Torre San Giovanni la Pedata, Torre Sabea, Torre dell'Alto Lido, Torre delle Saline, Torre Specchiolla, Torre Rinalda, Torre Chianca di Lecce, Torre Veneri, Torre Specchia Ruggeri, Torre Fiumicelli, Torre Santo Stefano, Torre Minervino, Torre Specchia di Guardia, Torre Santa Cesarea, Torre Miggiano, Torre Diso, Torre Capo Lupo, Torre di Andrano.
+- **Nessuna da fare**: resta in tabella solo Torre Montelungo, che non esiste più. Quelle col rilievo in scala nella tesi
   di Loris Palese (Pizzo, Sant'Emiliano e Sasso) sono fatte: <https://webthesis.biblio.polito.it/15043/>. La tesi ha anche il rilievo del faro di Torre San Giovanni, già in gioco: utile se si rifà.
 
 Elenco e forma da [Wikivoyage](https://it.wikivoyage.org/wiki/Torri_costiere_del_Salento) e
@@ -718,8 +723,6 @@ Per una torre quadrata si parte da `Modelli/torri_cesareo.py`; se sta su una pun
 
 | Torre | Comune | Punto (lat, lon) | Rudere | Strada | Note |
 |---|---|---|---|---|---|
-| Torre Capo Lupo | Diso (Marittima) | 39.985664, 18.408314 | sì | 60 m | pianta tonda |
-| Torre di Andrano (Porto di Ripa) | Andrano | 39.964207, 18.404801 | sì | 140 m | pianta tonda |
 | Torre Montelungo | Gagliano del Capo | 39.816174, 18.388025 | ? | 490 m | **non più esistente** secondo Wikipedia (i ruderi furono rimossi per un'abitazione privata) |
 
 Non si fanno, perché nella realtà non ci sono più: San Cataldo, Palascia e Leuca (al loro posto c'è il faro, già nel gioco), Sant'Andrea (al suo posto un faro,

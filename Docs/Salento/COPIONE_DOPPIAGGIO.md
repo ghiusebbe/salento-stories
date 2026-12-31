@@ -8,9 +8,9 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 - **Parte 2:** missioni secondarie (483 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (246 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
-- **Parte 8:** attività e telefono (390 battute), dai loro file di dati
+- **Parte 8:** attività e telefono (402 battute), dai loro file di dati
 
-**Totale:** **1558 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **1570 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -73,7 +73,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 #### `c1_01_lu_ritornu` — *Il ritorno* (*Lu ritornu*)
 
-> Uccio torna a Galatina dopo dieci anni con un borsone giallo che non è suo: mezzo milione del Ragioniere di Torino, da consegnare alla cava vecchia alle sette.
+> Uccio torna a Galatina dopo dieci anni con un borsone giallo che non è suo: mezzo milione del Ragioniere di Torino, da consegnare alle sette nel parcheggio del cementificio.
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
@@ -1883,7 +1883,7 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 > Generata da `Tools/genera_copione.py` dai file delle attività in `Assets/Salento/Resources/Salento/`: per cambiare una battuta si cambia il JSON e si rigenera.
 > Le parole fra graffe (`{a}`, `{prezzo}`...) le riempie il gioco. Dove `it` è «—» la battuta è già in italiano. Gli ID sono provvisori: seguono l'ordine del file.
 
-### Il telefono: chi risponde (`telefono.json`, 59 battute)
+### Il telefono: chi risponde (`telefono.json`, 71 battute)
 
 | ID file | Personaggio | Battuta | Traduzione (`it`) | Quando |
 |---|---|---|---|---|
@@ -1917,35 +1917,47 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 | `att_telefono_028` | Gino (al telefono) | Tieni li carabinieri a retu! Iu nu te canuscu! | Hai i carabinieri dietro! Io non ti conosco! | Gino · stelle |
 | `att_telefono_029` | Gino (al telefono) | Uccio, sta guidi. A ce te serve? | Uccio, stai guidando. A che ti serve? | Gino · auto |
 | `att_telefono_030` | Gino (al telefono) | Uccio! Stau quai! | Uccio! Sono qui! | Gino · qui |
-| `att_telefono_031` | Taxi di Lecce (al telefono) | Taxi di Lecce, dica. | — | Taxi di Lecce · normale |
-| `att_telefono_032` | Uccio | Devo andare a {dove}. | — | Taxi di Lecce · normale |
-| `att_telefono_033` | Taxi di Lecce (al telefono) | Cinque minuti e siamo lì. | — | Taxi di Lecce · normale |
-| `att_telefono_034` | Taxi di Lecce (al telefono) | Taxi di Lecce, buongiorno. | — | Taxi di Lecce · normale |
-| `att_telefono_035` | Uccio | Un taxi per {dove}. | — | Taxi di Lecce · normale |
-| `att_telefono_036` | Taxi di Lecce (al telefono) | Contanti. E l'aria condizionata è rotta. | — | Taxi di Lecce · normale |
-| `att_telefono_037` | Taxi di Lecce (al telefono) | Taxi di Lecce, dica. | — | Taxi di Lecce · senza_soldi |
-| `att_telefono_038` | Uccio | Devo andare a {dove}. | — | Taxi di Lecce · senza_soldi |
-| `att_telefono_039` | Taxi di Lecce (al telefono) | Si paga prima di salire. | — | Taxi di Lecce · senza_soldi |
-| `att_telefono_040` | Taxi di Lecce (al telefono) | Adesso non abbiamo macchine libere. | — | Taxi di Lecce · missione |
-| `att_telefono_041` | Taxi di Lecce (al telefono) | Con i lampeggianti dietro non carichiamo nessuno. | — | Taxi di Lecce · stelle |
-| `att_telefono_042` | Taxi di Lecce (al telefono) | Lei sta già guidando, si sente il motore. Quando si ferma, richiami. | — | Taxi di Lecce · auto |
-| `att_telefono_043` | Taxi di Lecce (al telefono) | Taxi di Lecce, dica. | — | Taxi di Lecce · abusivo |
-| `att_telefono_044` | Uccio | Devo andare a {dove}. | — | Taxi di Lecce · abusivo |
-| `att_telefono_045` | Taxi di Lecce (al telefono) | E la macchina sua? Ah no, quella è per lavoro. | — | Taxi di Lecce · abusivo |
-| `att_telefono_046` | Don Mimmo (al telefono) | Ce l'ài fattu, a sta machina? | Che le hai fatto, a questa macchina? | Don Mimmo · normale |
-| `att_telefono_047` | Uccio | Nienti, Don Mimmo. | Niente, Don Mimmo. | Don Mimmo · normale |
-| `att_telefono_048` | Don Mimmo (al telefono) | Spetta ddhrai. Ottanta euru, e mancu nu graffiu. | Aspetta lì. Ottanta euro, e neanche un graffio. | Don Mimmo · normale |
-| `att_telefono_049` | Don Mimmo (al telefono) | Ottanta euru, {io}. Quandu li tieni, me chiami. | Ottanta euro, {io}. Quando li hai, mi chiami. | Don Mimmo · senza_soldi |
-| `att_telefono_050` | Don Mimmo (al telefono) | Sta machina nu tene nienti. Tie tieni bisognu de n'esorcista. | Questa macchina non ha niente. Tu hai bisogno di un esorcista. | Don Mimmo · sana |
-| `att_telefono_051` | Don Mimmo (al telefono) | E la machina addù stae? | E la macchina dov'è? | Don Mimmo · niente_auto |
-| `att_telefono_052` | Don Mimmo (al telefono) | Prima spiccia. Poi me la porti. | Prima finisci. Poi me la porti. | Don Mimmo · missione |
-| `att_telefono_053` | Don Mimmo (al telefono) | Tieni li carabinieri a retu. Chiama dopu. | Hai i carabinieri dietro. Chiama dopo. | Don Mimmo · stelle |
-| `att_telefono_054` | Don Mimmo (al telefono) | {io}, stau quai. | {io}, sono qui. | Don Mimmo · qui |
-| `att_telefono_055` | Don Mimmo | Tie nu m'ài purtatu nienti. E iu nu t'aggiu vistu. | Tu non mi hai portato niente. E io non ti ho visto. | Don Mimmo · consegna |
-| `att_telefono_056` | Don Mimmo | Beddhra. Crai matina nu la canusce mancu lu patrunu. | Bella. Domani mattina non la riconosce neanche il padrone. | Don Mimmo · consegna |
-| `att_telefono_057` | Don Mimmo | Me l'ài purtata a piezzi. A piezzi te pacu. | Me l'hai portata a pezzi. A pezzi ti pago. | Don Mimmo · rovinata |
-| `att_telefono_058` | Don Mimmo | Nu suntu rriate tutte. E lu pensieru nu rria mancu iddhru. | Non sono arrivate tutte. E il pensiero non arriva neanche lui. | Don Mimmo · lista_mancante |
-| `att_telefono_059` | Don Mimmo | Tutte e tre. Quistu ete lu pensieru meu. Mo' scrivu l'addhre. | Tutte e tre. Questo è un pensiero da parte mia. Adesso scrivo le altre. | Don Mimmo · lista_finita |
+| `att_telefono_031` | Gino (al telefono) | Uccioooo! Ntorna a pede? | Uccioooo! Di nuovo a piedi? | Gino · mia |
+| `att_telefono_032` | Uccio | Me serve la machina mea. | Mi serve la mia macchina. | Gino · mia |
+| `att_telefono_033` | Gino (al telefono) | Spetta ddhrai. Te la portu iu. Fidate de mie. | Aspetta lì. Te la porto io. Fidati di me. | Gino · mia |
+| `att_telefono_034` | Gino (al telefono) | Pronto? Uccioooo! | Pronto? Uccioooo! | Gino · mia |
+| `att_telefono_035` | Uccio | La machina mea, Gino. Chianu. | La mia macchina, Gino. Piano. | Gino · mia |
+| `att_telefono_036` | Gino (al telefono) | Chianu, chianu. Mancu nu graffiu. | Piano, piano. Neanche un graffio. | Gino · mia |
+| `att_telefono_037` | Gino (al telefono) | Uccio, la machina toa stae ddhrai. Vidi bbuenu. | Uccio, la tua macchina sta lì. Guarda bene. | Gino · mia_qui |
+| `att_telefono_038` | Gino (al telefono) | Sta rriu, Uccio! Sta rriu! | Sto arrivando, Uccio! Sto arrivando! | Gino · mia_strada |
+| `att_telefono_039` | Gino | Eccu la machina toa. Mancu nu graffiu. | Ecco la tua macchina. Neanche un graffio. | Gino · mia_ecco |
+| `att_telefono_040` | Gino | La quarta l'aggiu tuccata sulu na fiata. | La quarta l'ho toccata solo una volta. | Gino · mia_ecco |
+| `att_telefono_041` | Gino | Tene la quarta, Uccio! La quarta! | Ha la quarta, Uccio! La quarta! | Gino · mia_ecco |
+| `att_telefono_042` | Gino | Mo' me ne vau a pede. Comu a tie. | Ora me ne vado a piedi. Come te. | Gino · mia_ecco |
+| `att_telefono_043` | Taxi di Lecce (al telefono) | Taxi di Lecce, dica. | — | Taxi di Lecce · normale |
+| `att_telefono_044` | Uccio | Devo andare a {dove}. | — | Taxi di Lecce · normale |
+| `att_telefono_045` | Taxi di Lecce (al telefono) | Cinque minuti e siamo lì. | — | Taxi di Lecce · normale |
+| `att_telefono_046` | Taxi di Lecce (al telefono) | Taxi di Lecce, buongiorno. | — | Taxi di Lecce · normale |
+| `att_telefono_047` | Uccio | Un taxi per {dove}. | — | Taxi di Lecce · normale |
+| `att_telefono_048` | Taxi di Lecce (al telefono) | Contanti. E l'aria condizionata è rotta. | — | Taxi di Lecce · normale |
+| `att_telefono_049` | Taxi di Lecce (al telefono) | Taxi di Lecce, dica. | — | Taxi di Lecce · senza_soldi |
+| `att_telefono_050` | Uccio | Devo andare a {dove}. | — | Taxi di Lecce · senza_soldi |
+| `att_telefono_051` | Taxi di Lecce (al telefono) | Si paga prima di salire. | — | Taxi di Lecce · senza_soldi |
+| `att_telefono_052` | Taxi di Lecce (al telefono) | Adesso non abbiamo macchine libere. | — | Taxi di Lecce · missione |
+| `att_telefono_053` | Taxi di Lecce (al telefono) | Con i lampeggianti dietro non carichiamo nessuno. | — | Taxi di Lecce · stelle |
+| `att_telefono_054` | Taxi di Lecce (al telefono) | Lei sta già guidando, si sente il motore. Quando si ferma, richiami. | — | Taxi di Lecce · auto |
+| `att_telefono_055` | Taxi di Lecce (al telefono) | Taxi di Lecce, dica. | — | Taxi di Lecce · abusivo |
+| `att_telefono_056` | Uccio | Devo andare a {dove}. | — | Taxi di Lecce · abusivo |
+| `att_telefono_057` | Taxi di Lecce (al telefono) | E la macchina sua? Ah no, quella è per lavoro. | — | Taxi di Lecce · abusivo |
+| `att_telefono_058` | Don Mimmo (al telefono) | Ce l'ài fattu, a sta machina? | Che le hai fatto, a questa macchina? | Don Mimmo · normale |
+| `att_telefono_059` | Uccio | Nienti, Don Mimmo. | Niente, Don Mimmo. | Don Mimmo · normale |
+| `att_telefono_060` | Don Mimmo (al telefono) | Spetta ddhrai. Ottanta euru, e mancu nu graffiu. | Aspetta lì. Ottanta euro, e neanche un graffio. | Don Mimmo · normale |
+| `att_telefono_061` | Don Mimmo (al telefono) | Ottanta euru, {io}. Quandu li tieni, me chiami. | Ottanta euro, {io}. Quando li hai, mi chiami. | Don Mimmo · senza_soldi |
+| `att_telefono_062` | Don Mimmo (al telefono) | Sta machina nu tene nienti. Tie tieni bisognu de n'esorcista. | Questa macchina non ha niente. Tu hai bisogno di un esorcista. | Don Mimmo · sana |
+| `att_telefono_063` | Don Mimmo (al telefono) | E la machina addù stae? | E la macchina dov'è? | Don Mimmo · niente_auto |
+| `att_telefono_064` | Don Mimmo (al telefono) | Prima spiccia. Poi me la porti. | Prima finisci. Poi me la porti. | Don Mimmo · missione |
+| `att_telefono_065` | Don Mimmo (al telefono) | Tieni li carabinieri a retu. Chiama dopu. | Hai i carabinieri dietro. Chiama dopo. | Don Mimmo · stelle |
+| `att_telefono_066` | Don Mimmo (al telefono) | {io}, stau quai. | {io}, sono qui. | Don Mimmo · qui |
+| `att_telefono_067` | Don Mimmo | Tie nu m'ài purtatu nienti. E iu nu t'aggiu vistu. | Tu non mi hai portato niente. E io non ti ho visto. | Don Mimmo · consegna |
+| `att_telefono_068` | Don Mimmo | Beddhra. Crai matina nu la canusce mancu lu patrunu. | Bella. Domani mattina non la riconosce neanche il padrone. | Don Mimmo · consegna |
+| `att_telefono_069` | Don Mimmo | Me l'ài purtata a piezzi. A piezzi te pacu. | Me l'hai portata a pezzi. A pezzi ti pago. | Don Mimmo · rovinata |
+| `att_telefono_070` | Don Mimmo | Nu suntu rriate tutte. E lu pensieru nu rria mancu iddhru. | Non sono arrivate tutte. E il pensiero non arriva neanche lui. | Don Mimmo · lista_mancante |
+| `att_telefono_071` | Don Mimmo | Tutte e tre. Quistu ete lu pensieru meu. Mo' scrivu l'addhre. | Tutte e tre. Questo è un pensiero da parte mia. Adesso scrivo le altre. | Don Mimmo · lista_finita |
 
 ### Tassista abusivo (Lecce) (`tassista.json`, 85 battute)
 

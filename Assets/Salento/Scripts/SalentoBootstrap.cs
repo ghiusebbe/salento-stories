@@ -36,7 +36,10 @@ namespace Salento
         static T Aggiungi<T>(GameObject go) where T : Component
         {
             Caricamento.SegnaPasso("Avvio: " + typeof(T).Name);
-            return go.AddComponent<T>();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var c = go.AddComponent<T>();
+            Caricamento.SegnaTempo(typeof(T).Name, sw.Elapsed.TotalSeconds);
+            return c;
         }
 
         static void AvviaSistemi(GameObject go)
@@ -63,6 +66,7 @@ namespace Salento
             Aggiungi<Lampioni>(go);
             Aggiungi<Polvere>(go);
             Aggiungi<Semafori>(go);
+            Aggiungi<Frecce>(go);
             Aggiungi<BoatManager>(go);
             Aggiungi<HangarAerei>(go);
             Aggiungi<ZonaMilitare>(go);
@@ -91,6 +95,7 @@ namespace Salento
             Aggiungi<Lampioni>(go);
             Aggiungi<Polvere>(go);
             Aggiungi<Semafori>(go);
+            Aggiungi<Frecce>(go);
             Aggiungi<ParkedVehicles>(go);
             // traffico e passanti li accende GymStanze quando si va nel paesino: nelle altre stanze starebbero fra i piedi
             var traffico = Aggiungi<TrafficManager>(go);

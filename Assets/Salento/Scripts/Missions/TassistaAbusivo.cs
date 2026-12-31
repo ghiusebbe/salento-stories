@@ -275,7 +275,7 @@ namespace Salento.Missions
         }
 
         /// <summary>Lo sportello di chi non guida.</summary>
-        static Vector3 Sportello(Car car) => car.transform.position + car.transform.right * ((car.Seat.x > 0f ? -1f : 1f) * (car.HalfWidth + 0.55f)) + car.transform.forward * car.Seat.z;
+        static Vector3 Sportello(Car car) => SaleScende.Posto(car, !SaleScende.GuidaASinistra(car));
 
         IEnumerator Monta(Ped me)
         {
@@ -287,10 +287,12 @@ namespace Salento.Missions
             lui.Heading = Vector3.zero;
             bool Regge() => lui != null && !lui.IsDead && lui.Health >= lui.MaxHealth && car != null && !car.IsWrecked && me.CurrentVehicle == car
                 && Piano(car.transform.position - ferma).sqrMagnitude < 2.5f * 2.5f;
+            float vicino = 0f;
             for (float fino = Time.time + 9f; Regge() && Time.time < fino;)
             {
                 Vector3 d = Sportello(car) - lui.transform.position;
-                if (Piano(d).sqrMagnitude < 0.8f) break;
+                if (Piano(d).sqrMagnitude < 0.8f) vicino += Time.deltaTime;
+                if (Piano(d).sqrMagnitude < 0.12f || vicino > 1f) break;       // ci è arrivato, o quasi e di più non riesce
                 lui.Movement = lui.PathDirection(Sportello(car)) * 0.9f;
                 yield return null;
             }
@@ -298,10 +300,9 @@ namespace Salento.Missions
             if (Regge())
             {
                 lui.transform.rotation = Quaternion.Euler(0f, car.transform.eulerAngles.y, 0f);
-                SalentoAudio.PlayDoor(car.transform.position);
-                car.SwingDoor(false, 1.05f);
-                lui.Gesto("Entra", 0.9f);
-                yield return new WaitForSeconds(0.8f);
+                var mossa = SaleScende.Sale(lui, car, !SaleScende.GuidaASinistra(car), false);
+                while (mossa != null && mossa.Attivo && !mossa.Pronto && Regge()) yield return null;
+                if (mossa != null && mossa.Attivo && !Regge()) mossa.enabled = false;
             }
             m_scena = null;
             if (!Regge()) { Passa(Fase.Cerca); yield break; }        // è ripartito: il cliente resta lì
@@ -413,9 +414,8 @@ namespace Salento.Missions
         IEnumerator FaiScendere(Ped lui, Car car, List<DialogueLine> righe)
         {
             m_giu = lui;                                                // se il turno finisce qui in mezzo, lo fa scendere Avanzi
-            SalentoAudio.PlayDoor(car.transform.position);
-            car.SwingDoor(false, 1.05f);
-            yield return new WaitForSeconds(0.45f);
+            if (!SaleScende.Tranquilla(car) || !car.HasDoors) SalentoAudio.PlayDoor(car.transform.position);
+            yield return null;
             m_giu = null;
             if (lui != null)
             {
@@ -431,6 +431,8 @@ namespace Salento.Missions
         /// <summary>L'ultima battuta dal marciapiede, e se ne va per i fatti suoi.</summary>
         static IEnumerator Saluta(Ped lui, List<DialogueLine> righe)
         {
+            yield return new WaitForSeconds(SaleScende.Ferma);          // finisce di scendere
+            if (lui == null || lui.IsDead) yield break;
             var me = Ped.Instance;
             if (me != null)
             {

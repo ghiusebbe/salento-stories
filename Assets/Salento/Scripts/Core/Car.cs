@@ -46,8 +46,12 @@ namespace Salento.Core
         [System.NonSerialized] public bool chiusaAChiave;
         /// <summary>Noleggiata, prestata o data da una missione: Don Mimmo non la compra (AutoSuCommissione).</summary>
         [System.NonSerialized] public bool nonRubata;
+        /// <summary>Posto nel garage del giocatore, o -1 se non è un'auto di casa (vedi GarageMemoria).</summary>
+        [System.NonSerialized] public int postoGarage = -1;
         /// <summary>Traffico che va per i fatti suoi (lo dice VehicleAI): i pali li sfiora e passa, non li abbatte.</summary>
         [System.NonSerialized] public bool calma;
+        /// <summary>Fino a quando sta passando in una breccia appena aperta in un muretto, e da quando può romperne altro (CrolloMuretti).</summary>
+        [System.NonSerialized] public float sfonda, prossimoCrollo;
         float m_explodeAt = -1f, m_nextCrashDamage;
         Ped m_lastAttacker;
         CarParts m_parts;   // sportelli, vetri, paraurti: solo sui modelli che li hanno
@@ -65,6 +69,9 @@ namespace Salento.Core
         float m_leanAngle;
         Vector3 m_bodySize;
         Transform m_visual;
+        Vector3 m_centroRuote;      // del modello, per i pezzi dell'officina
+        bool m_conRuote, m_pezziPronti;
+        Verniciatura m_disegno;     // solo sulle auto dipinte in officina
         bool m_lastBrakeLights;
         Light m_headlight;
         bool m_lightsOn;
@@ -135,6 +142,8 @@ namespace Salento.Core
             var raggi = new float[4];   // il trattore ha le ruote dietro molto più grandi di quelle davanti
             bool conRuote = FitToModel(m_visual, pos, raggi, ref s.wheelRadius, ref size);
             Vector3 centroRuote = (pos[0] + pos[1] + pos[2] + pos[3]) / 4f - Vector3.up * 0.11f;   // quello vero del modello
+            m_centroRuote = centroRuote;
+            m_conRuote = conRuote;
             if (conRuote)
             {
                 HalfWidth = size.x / 2;
@@ -208,6 +217,7 @@ namespace Salento.Core
                 side.stiffness = m_baseSideStiff;
                 w.sidewaysFriction = side;
 
+                w.excludeLayers = 1 << CrolloMuretti.Livello;     // sulle pietre cadute non ci si arrampica: le spinge il paraurti
                 m_wheels[i] = w;
                 m_wheelVisuals[i] = m_visual != null ? Deep(m_visual, "Ruota" + i) : null;
                 if (m_wheelVisuals[i] != null) m_wheelOffsets[i] = Quaternion.Inverse(transform.rotation) * m_wheelVisuals[i].rotation;
@@ -273,6 +283,13 @@ namespace Salento.Core
         /// <summary>Il modello ha gli sportelli che si aprono (le auto; non furgoni, camion e moto).</summary>
         public bool HasDoors => m_parts != null && m_parts.HasDoors;
 
+        /// <summary>Misure dello sportello davanti, a sinistra o a destra (SaleScende). Falso se il mezzo non ce l'ha.</summary>
+        public bool Sportello(bool sinistra, out float perno, out float avanti, out float bordo, out float cima)
+        {
+            perno = avanti = bordo = cima = 0f;
+            return m_parts != null && m_parts.Misure(sinistra, out perno, out avanti, out bordo, out cima);
+        }
+
         /// <summary>Apre lo sportello del guidatore (o del passeggero), che si richiude da solo dopo "hold" secondi.</summary>
         public void SwingDoor(bool driverSide = true, float hold = 0.9f)
         {
@@ -296,11 +313,12 @@ namespace Salento.Core
         {
             All.Remove(this);
             Spinte.TogliCarrozzeria(m_body);
+            Spinte.TogliCarrozzeria(m_paraurti);
         }
 
         bool m_gas;            // com'era il gas l'ultima volta che l'ha saputo Spinte
         bool m_dorme;          // auto vuota e ferma: ruote spente, il corpo rigido dorme
-        BoxCollider m_body;
+        BoxCollider m_body, m_paraurti;
         Vector3 m_velPrima, m_giroPrima;   // velocità prima del passo di fisica: un pedone investito non la deve azzerare
         bool m_investito, m_urtoSolido;    // nell'ultimo passo: ha preso una persona / ha preso anche qualcosa di duro
         float m_fermaDa = -1f;
@@ -345,6 +363,7 @@ namespace Salento.Core
             if (Dorme()) { m_velPrima = m_giroPrima = Vector3.zero; return; }
             if (!calma && m_scansati.Count > 0) TornanoSolidi();
             Abbattibili.Urta(this, m_body, Time.fixedDeltaTime);   // pali e arredi che stanno per finire sotto cadono adesso
+            CrolloMuretti.Urta(this, m_body, Time.fixedDeltaTime); // e così i muretti a secco, se la botta basta
             m_velPrima = RigidBody.linearVelocity;
             m_giroPrima = RigidBody.angularVelocity;
             float dt = Time.fixedDeltaTime;
@@ -549,6 +568,14 @@ namespace Salento.Core
             if (gR) RigidBody.AddForceAtPosition(wR.transform.up * force, wR.transform.position);
         }
 
+        /// <summary>Dove stanno i fanali di un lato (1 destra, -1 sinistra), davanti e dietro.</summary>
+        public void Fanali(int lato, out Vector3 davanti, out Vector3 dietro)
+        {
+            if (m_lontana != null) { m_lontana.Fanali(lato, out davanti, out dietro); return; }
+            float x = lato * m_bodySize.x * 0.42f, y = m_bodySize.y * 0.45f, z = m_bodySize.z * 0.5f;
+            davanti = transform.TransformPoint(new Vector3(x, y, z)); dietro = transform.TransformPoint(new Vector3(x, y, -z));
+        }
+
         void UpdateHeadlights()
         {
             bool driven = Driver != null && !IsWrecked    // giocatore, traffico e Carabinieri
@@ -660,7 +687,7 @@ namespace Salento.Core
         void OnCollisionEnter(Collision c)
         {
             float hit = c.relativeVelocity.magnitude;
-            if (hit <= 4f) return;
+            if (hit <= 4f || c.gameObject.layer == CrolloMuretti.Livello) return;     // le pietre cadute non contano: ha già contato il muretto
             // una persona si conta per conto suo e non entra nella pausa qui sotto: due pedoni presi insieme contano
             // tutti e due, e il muro dietro di loro fa ancora tutto il suo danno
             var ped = c.collider.GetComponentInParent<Ped>();
@@ -752,6 +779,35 @@ namespace Salento.Core
         /// <summary>Il pezzo che ha appena abbattuto cade senza farla inciampare.</summary>
         public void NonToccare(Collider pezzo) => Ignora(pezzo, true);
 
+        /// <summary>Le passa (o non le passa più) sopra: una pietra di muretto finita sotto l'auto.</summary>
+        public void PassaSopra(Collider pietra, bool si)
+        {
+            if (m_body != null) Physics.IgnoreCollision(m_body, pietra, si);
+            if (m_paraurti != null) Physics.IgnoreCollision(m_paraurti, pietra, si);
+        }
+
+        /// <summary>Sotto la carrozzeria c'è mezzo metro vuoto, e le pietre di un muretto ci finirebbero dentro: da quando ne ha una
+        /// vicina, il mezzo ha anche un paraurti basso che tocca solo loro.</summary>
+        public void Paraurti()
+        {
+            if (m_paraurti != null || m_body == null) return;
+            float sotto = m_body.center.y - m_body.size.y * 0.5f;
+            const float Passa = 0.2f;       // i sassi più bassi le passano sotto
+            if (sotto < Passa + 0.08f) return;
+            // il pezzo in più non deve cambiare come si guida
+            Vector3 inerzia = RigidBody.inertiaTensor;
+            Quaternion assi = RigidBody.inertiaTensorRotation;
+            var go = new GameObject("Paraurti");
+            go.transform.SetParent(transform, false);
+            m_paraurti = go.AddComponent<BoxCollider>();
+            m_paraurti.excludeLayers = ~(1 << CrolloMuretti.Livello);
+            m_paraurti.size = new Vector3(m_body.size.x * 0.96f, sotto - Passa, m_body.size.z);
+            m_paraurti.center = new Vector3(0f, (sotto + Passa) * 0.5f, m_body.center.z);
+            RigidBody.inertiaTensor = inerzia;
+            RigidBody.inertiaTensorRotation = assi;
+            Spinte.Carrozzeria(m_paraurti, RigidBody.mass, false);
+        }
+
         /// <summary>Ha buttato giù un palo o un arredo: botto, ammaccature e danno in proporzione a quanto era duro.</summary>
         public void HaAbbattuto(Vector3 punto, Vector3 verso, float forza, float duro, bool metallo)
         {
@@ -817,7 +873,18 @@ namespace Salento.Core
                 side.stiffness = HandlingLevel > 0 ? m_baseSideStiff * 1.22f : m_baseSideStiff;
                 w.sidewaysFriction = side;
             }
-            VehicleCustomizer.ApplyTuningVisuals(m_visual, TurboLevel, HandlingLevel, ArmorLevel);
+        }
+
+        /// <summary>Mette sull'auto, spenti, i pezzi che Don Mimmo ha per lei (PezziOfficina). Una volta sola; va chiamato prima di accenderli.</summary>
+        public void PreparaPezzi()
+        {
+            if (m_pezziPronti || IsWrecked || !m_conRuote) return;
+            m_pezziPronti = true;
+            string disegno = Disegno;       // i pezzi copiano la vernice dell'auto: vogliono quella semplice
+            if (disegno != "") m_disegno.Togli();
+            if (m_parts != null) m_parts.ColParaurtiDritto(() => PezziOfficina.Attacca(transform, m_visual, Model, m_centroRuote));
+            else PezziOfficina.Attacca(transform, m_visual, Model, m_centroRuote);
+            if (disegno != "") m_disegno.Metti(disegno, m_disegno.Due);
         }
 
         /// <summary>Attiva o disattiva un singolo modulo della carrozzeria (es. Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria).</summary>
@@ -837,6 +904,7 @@ namespace Salento.Core
             m_explodeAt = -1f;
             Health = MaxHealth;
             if (m_parts != null) m_parts.Restore();   // vetri nuovi, fari e paraurti a posto
+            if (m_disegno != null) m_disegno.Stendi();   // i pezzi rimessi nuovi hanno la vernice semplice
         }
 
         /// <summary>Vernicia la carrozzeria con una tinta salentina.</summary>
@@ -844,6 +912,21 @@ namespace Salento.Core
         {
             Looks.Paint(transform, color);
             if (m_lontana != null) m_lontana.Vernicia(color);
+        }
+
+        /// <summary>Per questo modello c'è questo disegno (due toni, strisce, grafiche)?</summary>
+        public bool HaDisegno(string nome) => m_conRuote && Verniciatura.Ha(Model, nome);
+
+        /// <summary>Il disegno che c'è sulla vernice ("" = tinta unita) e il suo secondo colore.</summary>
+        public string Disegno => m_disegno != null ? m_disegno.Nome : "";
+        public Color SecondoColore => m_disegno != null ? m_disegno.Due : Color.white;
+
+        /// <summary>Stende un disegno sulla vernice dell'auto; un nome vuoto rimette la tinta unita.</summary>
+        public void Decora(string nome, Color due)
+        {
+            if (IsWrecked || !m_conRuote || (m_disegno == null && string.IsNullOrEmpty(nome))) return;
+            if (m_disegno == null) m_disegno = new Verniciatura(transform, m_parts, m_lontana, Model, m_centroRuote);
+            m_disegno.Metti(nome, due);
         }
 
         /// <summary>Colore attuale della carrozzeria e dei cerchioni (l'officina li rimette se non compri).</summary>

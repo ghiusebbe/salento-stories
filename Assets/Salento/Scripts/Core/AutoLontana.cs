@@ -18,14 +18,16 @@ namespace Salento.Core
         sealed class Forma
         {
             public Mesh mesh;
+            public Vector3 davanti, dietro;      // i fanali di destra, dove lampeggiano le frecce
             public string[] materiali;   // livree e scritte dipinte: si usa il materiale dell'auto intera con quel nome
         }
 
         static readonly Dictionary<int, Forma> s_forme = new Dictionary<int, Forma>();   // null = il file non c'è
         static readonly int IdColor = Shader.PropertyToID("_Color"), IdStop = Shader.PropertyToID("_Stop");
-        static Material s_mat;
+        static Material s_mat, s_matDisegno;
 
         readonly MeshRenderer m_r;
+        Forma m_forma;
         readonly MaterialPropertyBlock m_mpb = new MaterialPropertyBlock();
 
         AutoLontana(MeshRenderer r) { m_r = r; }
@@ -65,7 +67,7 @@ namespace Salento.Core
             float soglia = Mathf.Clamp(lg.size * QualitySettings.lodBias / (Distanza * 1.1547f), 0.02f, 0.95f);
             lg.SetLODs(new[] { new LOD(soglia, interi), new LOD(0.0005f, lontani.ToArray()) });
 
-            var a = new AutoLontana(mr);
+            var a = new AutoLontana(mr) { m_forma = forma };
             Color tinta = Looks.PaintOf(car);
             a.Vernicia(tinta);
             var mpb = new MaterialPropertyBlock();
@@ -82,6 +84,27 @@ namespace Salento.Core
             Applica();
         }
 
+        /// <summary>I fanali davanti e dietro di un lato (1 destra, -1 sinistra), nel mondo.</summary>
+        public void Fanali(int lato, out Vector3 davanti, out Vector3 dietro)
+        {
+            var t = m_r.transform;
+            Vector3 a = m_forma.davanti, b = m_forma.dietro;
+            a.x *= lato; b.x *= lato;
+            davanti = t.TransformPoint(a); dietro = t.TransformPoint(b);
+        }
+
+        /// <summary>Lo spigolo di fuori dei fanali di destra: rossi = 128, gli altri = 64 (veicoli_lontani.py).</summary>
+        static Vector3 Fanale(Vector3[] v, Color32[] c, float verso, Bounds b)
+        {
+            float x = 0f;
+            for (int i = 0; i < v.Length; i++) if (v[i].z * verso > 0.3f && (c[i].a == 64 || c[i].a == 128)) x = Mathf.Max(x, v[i].x);
+            if (x < 0.1f) return new Vector3(b.extents.x * 0.8f, b.center.y, b.center.z + verso * b.extents.z);
+            float y = 0f, z = 0f; int n = 0;
+            for (int i = 0; i < v.Length; i++)
+                if (v[i].z * verso > 0.3f && v[i].x > x - 0.12f && (c[i].a == 64 || c[i].a == 128)) { y += v[i].y; z += v[i].z; n++; }
+            return new Vector3(x - 0.05f, y / n, z / n + verso * 0.03f);
+        }
+
         /// <summary>Luci di stop accese o spente.</summary>
         public void Stop(bool accese)
         {
@@ -89,10 +112,25 @@ namespace Salento.Core
             Applica();
         }
 
+        /// <summary>Le verniciature dell'officina: "riempi" scrive il disegno nel blocco del materiale, null lo toglie.</summary>
+        public void Decora(System.Action<MaterialPropertyBlock> riempi)
+        {
+            if (m_r == null || !Mio(m_r.sharedMaterial)) return;
+            if (riempi != null && s_matDisegno == null)
+                s_matDisegno = new Material(Resources.Load<Shader>("Salento/VeicoloLontanoDisegno")) { name = "auto_lontana_disegno" };
+            var mats = m_r.sharedMaterials;
+            mats[0] = riempi != null ? s_matDisegno : Materiale();
+            m_r.sharedMaterials = mats;
+            if (riempi != null) riempi(m_mpb);
+            Applica();
+        }
+
+        static bool Mio(Material m) => m != null && (m == s_mat || m == s_matDisegno);
+
         void Applica()
         {
             // un relitto è diventato tutto nero (Car.Wreck cambia i materiali): non va ricolorato
-            if (m_r != null && m_r.sharedMaterial == s_mat) m_r.SetPropertyBlock(m_mpb, 0);
+            if (m_r != null && Mio(m_r.sharedMaterial)) m_r.SetPropertyBlock(m_mpb, 0);
         }
 
         static Material Materiale()
@@ -172,8 +210,10 @@ namespace Salento.Core
                     for (int i = 0; i < t.Length; i++) t[i] = r.ReadUInt16();
                     mesh.SetTriangles(t, k);
                 }
+                mesh.RecalculateBounds();
+                Bounds bo = mesh.bounds;
                 mesh.UploadMeshData(true);   // la copia in memoria del processore non serve più
-                return new Forma { mesh = mesh, materiali = nomi };
+                return new Forma { mesh = mesh, materiali = nomi, davanti = Fanale(v, c, 1f, bo), dietro = Fanale(v, c, -1f, bo) };
             }
         }
     }
