@@ -302,10 +302,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - Satellite Pizza (Copertino) e Mare e Carta (Santa Maria): muro di 3,9 m, sono alte apposta un metro e dieci;
     - Il Compasso (Squinzano), Viti e Chiovi (Salice) e la catena di Cicli e Ricicli (Aradeo): dettagli fini, da lontano possono tremolare.
     - Le ultime 9 (Il Divano, Aquilone, Podium, Il Riccio, Pinocchio, Cocci Interi, Piuma d'Oca, Sciarmàn, Otto Decimi) sono entrate il 31/12/2026.
-  - Dodicesimo giro, 31/12/2026: Frigole tutta (10) e le prime 8 di San Pancrazio (`Tools/insegne_vere_giro12.py`). **Non provate in gioco.** Da guardare:
+  - Dodicesimo giro, 31/12/2026: Frigole tutta (10) e le prime 24 di San Pancrazio (`Tools/insegne_vere_giro12.py`). **Non provate in gioco.** Da guardare:
     - a Frigole Da Ronzinu, Uno Caffè, Racor, Fratelli Lupelli e Zio Perdi hanno il muro sotto i 4 m: che non arrivino al tetto;
     - Klarù (San Pancrazio) e i tappi di Racor non hanno fondo, dipende dal colore della casa;
     - la piccola scritta sotto il disco di Luna Nera: che si legga dalla strada.
+    - a San Pancrazio Lettere e Caffè, Il Tempio e Lo Slargo hanno il muro basso (3,9-4,6 m): che non arrivino al tetto; La Brace del Corso di notte: che la luce fra le stecche non abbagli.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
