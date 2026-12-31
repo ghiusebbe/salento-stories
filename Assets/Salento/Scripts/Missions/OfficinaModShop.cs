@@ -38,6 +38,12 @@ namespace Salento.Missions
                     ("striscia_storta", "Striscia laterale sul cofano", 80), ("strisce", "Strisce da corsa", 90), ("tetto", "Tetto a contrasto", 100),
                     ("fascia_bassa", "Fascia bassa", 100), ("due_toni", "Due toni", 150) }
             },
+            new Category
+            {
+                title = "Grafiche", kind = Kind.Disegni, yaw = 215f, pitch = 17f, dist = 1.25f, look = new Vector3(0f, 0.45f, 0f),
+                parts = new[] { ("numero", "Numero di gara", 80), ("scacchi", "Scacchi", 90), ("saetta", "Saetta", 110), ("onde", "Onde", 130),
+                    ("taranta", "Taranta sul cofano", 140), ("luminarie", "Luminarie della festa", 160), ("fiamme", "Fiamme", 200) }
+            },
             new Category { title = "Cerchi", kind = Kind.Wheels, yaw = 105f, pitch = 5f, dist = 0.62f, look = new Vector3(-0.5f, 0.22f, 0.30f) },
             new Category
             {
@@ -282,6 +288,7 @@ namespace Salento.Missions
                 case Kind.Secondo:
                     label = SalentoActivities.s_paints[i].name;
                     if (SalentoActivities.s_paints[i].color == m_paint) { right = "è il primo colore"; enabled = false; }
+                    else if (Confuso(i)) { right = "non si distingue"; enabled = false; }
                     else right = Addosso(i) ? "tuo" : Hud.Euro(PrezzoDisegno);
                     break;
                 case Kind.Disegni:
@@ -335,15 +342,18 @@ namespace Salento.Missions
         /// <summary>Il disegno intero, o solo una mano di vernice se c'è già e cambia il colore.</summary>
         int PrezzoDisegno => DisegnoScelto.id == m_disegno ? PaintCost : DisegnoScelto.price;
 
+        bool Confuso(int tinta) => Verniciatura.Confuso(m_car.Model, DisegnoScelto.id, SalentoActivities.s_paints[tinta].color);
+
         bool Addosso(int tinta) => DisegnoScelto.id == m_disegno && SalentoActivities.s_paints[tinta].color == m_secondo;
 
         /// <summary>La tinta che si stacca di più da quella dell'auto: con questa si prova un disegno prima di scegliere.</summary>
-        static int Contrasto(Color base_)
+        int Contrasto(Color base_, string disegno)
         {
             int quale = 0;
             float piu = -1f;
             for (int i = 0; i < SalentoActivities.s_paints.Length; i++)
             {
+                if (Verniciatura.Confuso(m_car.Model, disegno, SalentoActivities.s_paints[i].color)) continue;
                 float d = Mathf.Abs(SalentoActivities.s_paints[i].color.grayscale - base_.grayscale);
                 if (d > piu) { piu = d; quale = i; }
             }
@@ -436,7 +446,7 @@ namespace Salento.Missions
                 case Kind.Paint: m_car.Paint(SalentoActivities.s_paints[m_sel].color); break;
                 case Kind.Disegni:
                     if (m_sel == c.parts.Length) m_car.Decora("", m_secondo);
-                    else m_car.Decora(c.parts[m_sel].id, c.parts[m_sel].id == m_disegno ? m_secondo : SalentoActivities.s_paints[Contrasto(m_paint)].color);
+                    else m_car.Decora(c.parts[m_sel].id, c.parts[m_sel].id == m_disegno ? m_secondo : SalentoActivities.s_paints[Contrasto(m_paint, c.parts[m_sel].id)].color);
                     break;
                 case Kind.Secondo: m_car.Decora(DisegnoScelto.id, SalentoActivities.s_paints[m_sel].color); break;
                 case Kind.Wheels: m_car.PaintWheels(SalentoActivities.s_wheelPaints[m_sel].color); break;
@@ -531,7 +541,7 @@ namespace Salento.Missions
                     }
                     bool suo = cat.parts[m_sel].id == m_disegno;
                     m_scelto = m_sel;
-                    m_sel = suo ? Mathf.Max(0, System.Array.FindIndex(SalentoActivities.s_paints, p => p.color == m_secondo)) : Contrasto(m_paint);
+                    m_sel = suo ? Mathf.Max(0, System.Array.FindIndex(SalentoActivities.s_paints, p => p.color == m_secondo)) : Contrasto(m_paint, cat.parts[m_scelto].id);
                     m_userYaw = 0f;
                     Preview();
                     SalentoAudio.PlayUi("hit");
@@ -541,6 +551,7 @@ namespace Salento.Missions
                 {
                     var (name, color) = SalentoActivities.s_paints[m_sel];
                     if (color == m_paint) { Say("È il colore dell'auto: il disegno non si vedrebbe."); return; }
+                    if (Confuso(m_sel)) { Say("Con questo colore il disegno non si distingue: scegline un altro."); return; }
                     var p = DisegnoScelto;
                     if (!Addosso(m_sel))
                     {

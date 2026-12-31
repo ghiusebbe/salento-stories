@@ -432,6 +432,9 @@ def scelti(auto):
     return [n for n in nomi if n not in NO.get(auto.id, ()) and not (n == "tetto" and forma == "aperta") and area(l, n) > ABBASTANZA.get(n, 0)]
 
 
+IN_VENDITA = ("numero", "scacchi", "saetta", "onde", "taranta", "luminarie", "fiamme")      # le grafiche approvate: solo queste vanno nel gioco
+
+
 def grafiche(auto):
     """Le grafiche che stanno bene a quest'auto, dalla più adatta. Alle eleganti solo le luminarie: il resto le renderebbe ridicole."""
     if tuning.di_servizio(auto.id):
@@ -608,7 +611,7 @@ def posto(l):
 def esporta(ids):
     for i in ids:
         auto = tuning.Auto(i)
-        nomi = scelti(auto)
+        nomi = scelti(auto) + [n for n in grafiche(auto) if n in IN_VENDITA]
         if not nomi:
             continue
         l = Linee(auto)

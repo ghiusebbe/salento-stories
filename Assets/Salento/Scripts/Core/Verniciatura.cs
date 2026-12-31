@@ -68,6 +68,15 @@ namespace Salento.Core
         /// <summary>C'è questo disegno per questo modello?</summary>
         public static bool Ha(int model, string nome) => Cerca(model, nome) != null;
 
+        /// <summary>Questo secondo colore si confonderebbe col terzo, quello fisso del disegno (un numero bianco sul tondo bianco)?</summary>
+        public static bool Confuso(int model, string nome, Color due)
+        {
+            var d = Cerca(model, nome);
+            if (d == null || (d.strati < 2 && d.sopra < 2)) return false;
+            Vector4 c = d.terzo - due;
+            return new Vector3(c.x, c.y, c.z).magnitude < 0.35f;
+        }
+
         static Disegno Cerca(int model, string nome)
         {
             var m = string.IsNullOrEmpty(nome) ? null : Prendi(model);

@@ -159,7 +159,7 @@ la stende su ogni auto con le misure della scheda (fiancata, cofano, tetto, ruot
 | Tinta unita | c'è già: 8 colori |
 | Due colori | in gioco: tetto o cofano diversi, fascia bassa, due toni |
 | Strisce | in gioco: da corsa sul cofano e sul tetto, filetti sul fianco |
-| Grafiche | fiamme, onde, adesivi inventati (niente marchi veri) |
+| Grafiche | in gioco: fiamme, onde, adesivi inventati (niente marchi veri) |
 
 Le grafiche si interrompono bene su vetri, fari e ruote e seguono le porte quando si aprono.
 
@@ -189,7 +189,7 @@ Come arrivano nel gioco:
 3. Prezzi e nomi sono in `OfficinaModShop.cs`. Un disegno per volta; il secondo colore si sceglie fra le otto tinte, cambiarlo dopo costa una mano di vernice.
 4. Garage e "Riprova" ricordano disegno e secondo colore.
 
-### Grafiche (disegni pronti, in attesa dell'ok: non ancora in vendita)
+### Grafiche, primo gruppo (in gioco)
 
 Stesso file, tabella `GRAFICHE`; le regole sono in `grafiche`. Hanno due strati: il secondo colore scelto da chi gioca e un terzo fisso (oro, bianco calce).
 
@@ -203,7 +203,7 @@ Stesso file, tabella `GRAFICHE`; le regole sono in `grafiche`. Hanno due strati:
 | Taranta sul cofano | 20 | moderne, supercar, fuoristrada con un cofano lungo e senza prese d'aria |
 | Scacchi | 17 | moderne e supercar |
 
-Per metterle in vendita: aggiungerle a `esporta`, una categoria "Grafiche" in `OfficinaModShop.cs`, e togliere dall'elenco il secondo colore che si confonde col terzo.
+Una grafica nuova si vende così: `IN_VENDITA` in `verniciature.py`, `esporta`, e la riga col prezzo sotto "Grafiche" in `OfficinaModShop.cs`. Le tinte che si confondono col terzo colore il menu le esclude da solo (`Verniciatura.Confuso`).
 
 ## Regole di qualità
 
