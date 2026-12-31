@@ -378,6 +378,19 @@ namespace Salento.World
             }
         }
 
+        /// <summary>Come <see cref="AcquaVasca"/> ma quasi trasparente: il fondo a mosaico si vede, restano i riflessi e le onde.</summary>
+        public Material AcquaLimpida
+        {
+            get
+            {
+                if (m_cache.TryGetValue("acqua_limpida", out var m) && m != null) return m;
+                m = new Material(AcquaVasca) { name = "acqua_limpida" };
+                m.color = new Color(0.50f, 0.72f, 0.72f, 0.12f);
+                m_cache["acqua_limpida"] = m;
+                return m;
+            }
+        }
+
         /// <summary>Texture delle onde, che si ripete senza giunte: R e G sono la pendenza dell'acqua nei due versi
         /// (somma di onde sinusoidali con un numero intero di cicli per lato).</summary>
         static Texture2D Onde()

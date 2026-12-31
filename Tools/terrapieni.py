@@ -1448,9 +1448,8 @@ def senza(poli, buco):
     return fuori
 
 
-def sotto_i_viadotti(d, s):
-    """Le vie che passano sotto un viadotto si fermano a un palmo dai suoi fianchi, se no il gioco le porta sul piano; il pezzo di mezzo va in
-    "sottovie" (lo stende Mura.Sottovia sul terreno). Via anche gli alberi che ci stanno sotto o contro. Prima ricuce i tagli già fatti."""
+def ricuci(d):
+    """Rimette insieme le vie già divise da taglia_sotto(): così tagliarle di nuovo non cambia niente."""
     vie = d["ways"]
     for t in d.get("sottovie", []):
         q = coppie(t["points"])
@@ -1461,9 +1460,14 @@ def sotto_i_viadotti(d, s):
             # i punti messi dal taglio spariscono: la via torna quella di prima, e il taglio nuovo cade nello stesso posto
             a["points"] = piatti([p[0]] + [y for x, y, z in zip(p, p[1:], p[2:]) if y not in tagli or float(distanza([(x, z)], *y)) > 0.03] + [p[-1]])
             vie.remove(b)
-    d["sottovie"], nuove = [], []
-    fianchi = [l for v in s["viadotti"] for _, _, g in tratti_viadotto(v) for l in ((g[0], g[1]), (g[3], g[2]))]
-    for w in vie:
+    d["sottovie"] = []
+
+
+def taglia_sotto(d, fianchi):
+    """Le vie che passano sotto un viadotto o un ponte si fermano a un palmo dai suoi fianchi, se no il gioco le porta sul piano; il pezzo di mezzo
+    va in "sottovie" (lo stende Mura.Sottovia su quello che c'è sotto)."""
+    nuove = []
+    for w in d["ways"]:
         q = coppie(w["points"])
         metri = np.concatenate([[0], np.cumsum([math.dist(a, b) for a, b in zip(q, q[1:])])])
         tagli = []
@@ -1475,7 +1479,7 @@ def sotto_i_viadotti(d, s):
                     tagli.append((metri[i] + t * math.dist(a, b), 0.15 + w["width"] / 2 * math.sqrt(1 - min(seno, 1.0) ** 2) / seno))
         tagli.sort()
         if len(tagli) % 2 or tagli and w["kind"] == "rail":
-            raise SystemExit(f"viadotti: la via {w['kind']} che parte da {q[0]} non passa da parte a parte")
+            raise SystemExit(f"la via {w['kind']} che parte da {q[0]} non passa sotto da parte a parte")
 
         def tratto(da, a):
             capo = lambda m: tuple(round(float(np.interp(m, metri, [p[i] for p in q])), 2) for i in (0, 1))
@@ -1483,10 +1487,19 @@ def sotto_i_viadotti(d, s):
         da = 0.0
         for (u, x), (v, y) in zip(tagli[::2], tagli[1::2]):
             nuove.append(dict(w, points=piatti(tratto(da, u - x))))
-            d["sottovie"].append({"kind": w["kind"], "name": w.get("name", ""), "width": w["width"], "points": piatti(tratto(u - x, v + y))})
+            d["sottovie"].append(dict({"kind": w["kind"], "name": w.get("name", ""), "width": w["width"], "points": piatti(tratto(u - x, v + y))},
+                                      **{k: w[k] for k in ("senso", "limite") if w.get(k)}))
             da = v + y
         nuove.append(dict(w, points=piatti(tratto(da, metri[-1]))) if tagli else w)
     d["ways"] = nuove
+
+
+def sotto_i_viadotti(d, s):
+    """Taglia le vie che passano sotto un viadotto e toglie gli alberi che ci stanno sotto o contro."""
+    ricuci(d)
+    fianchi = [l for v in s["viadotti"] for _, _, g in tratti_viadotto(v) for l in ((g[0], g[1]), (g[3], g[2]))]
+    taglia_sotto(d, fianchi)
+    nuove = d["ways"]
     giri = [g for v in s["viadotti"] for _, _, g in tratti_viadotto(v)]
     piante = [d["piante"][i:i + 4] for i in range(0, len(d.get("piante", [])), 4)]
     restano = [p for p in piante if not any(bool(dentro(g, *p[1:3])) or float(distanza(list(zip(g, g[1:] + g[:1])), *p[1:3])) < p[3] / 2 + 0.3 for g in giri)]
@@ -1521,12 +1534,14 @@ def sistema_sottopassi(nome, s):
         for w in [w for w in d["ways"] if math.dist(w["points"][:2], v["primo"]) < 0.3 and w["kind"] == v.get("genere", w["kind"])]:
             w.update({k: v[k] for k in ("width", "marciapiede") if k in v})
     tolte = tagliate = via = 0
+    ricuci(d)
     for v in s["sottopassi"]:
         ss, quale = prepara(trincea(v))
         k = len(ss)                                    # lo scavo è l'ultimo strato: quale() lo dà solo dove non c'è un ponte sopra
         giro = [tuple(p) for p in v["sinistra"]] + [tuple(p) for p in v["destra"][::-1]]
         bocche = [(tuple(v["sinistra"][i]), tuple(v["destra"][i])) for i in (0, -1)]
         bordi = [l[:2] for t in ss for l in t["seg"] if l[2] != PORTA]
+        muri_veri = [l[:2] for t in ss for l in t["seg"] if l[2] not in (PORTA, ARCATA)]
         vie = []
         for w in d["ways"]:
             q = coppie(w["points"])
@@ -1537,7 +1552,7 @@ def sistema_sottopassi(nome, s):
             if w["kind"] in ("footway", "path", "steps", "pedestrian"):
                 tolte += 1
                 continue
-            if any(incrocio(a, b, *l) is not None for a, b in zip(q, q[1:]) for l in bordi):
+            if any(incrocio(a, b, *l) is not None for a, b in zip(q, q[1:]) for l in muri_veri):
                 print(f"  ATTENZIONE {nome}, sottopasso {v['nome']}: {w.get('name') or w['kind']} da {q[0]} attraversa un muro")
             pezzi, pezzo = [], [q[0]]
             for a, b in zip(q, q[1:]):
@@ -1576,13 +1591,37 @@ def sistema_sottopassi(nome, s):
             via += pezzi != [q]
             muri += [m] if pezzi == [q] else [dict(m, points=piatti(p)) for p in pezzi]
         d["muri"] = muri
+        fianchi = [tuple(map(tuple, p[l])) for p in v.get("ponti", []) for l in ("sinistra", "destra")]
+        if fianchi and any(incrocio(a, b, *l) is not None for w in d["ways"] if w["kind"] != "rail" for q in [coppie(w["points"])] for a, b in zip(q, q[1:]) for l in fianchi):
+            taglia_sotto(d, fianchi)
+        # spartitraffico e isolette dove adesso c'è lo scavo; cartelli piantati nello scavo o sul muro: più stretti, o via
+        prima = len(d.get("isole", []))
+        d["isole"] = [i for i in d.get("isole", []) if not any(cade(*p) for a, b in zip(coppie(i["points"]), coppie(i["points"])[1:])
+                                                               for p in [(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u) for u in np.linspace(0, 1, 9)])]
+        via += prima - len(d["isole"])
+        strade = [(a, b, w["width"]) for w in d["ways"] if w["kind"] not in ("rail", "footway", "path", "steps") for q in [coppie(w["points"])] for a, b in zip(q, q[1:])]
+        for g in d.get("segnali", []):
+            tiene = []
+            for i in range(0, len(g["p"]), 5):
+                x, y, verso, largo, alto = g["p"][i:i + 5]
+                r = math.radians(verso)
+                pali = lambda m: [(x + math.cos(r) * m * l, y - math.sin(r) * m * l) for l in (-0.5, 0.5)]
+                if any(cade(*p) for p in pali(abs(largo))):
+                    vera = min(strade, key=lambda t: float(distanza([t[:2]], x, y)))[2]
+                    largo = math.copysign(min(abs(largo), vera), largo)
+                    if any(cade(*p, 0.2) for p in pali(abs(largo))):
+                        via += 1
+                        continue
+                tiene += [x, y, verso, largo, alto]
+            g["p"] = tiene
+        d["segnali"] = [g for g in d.get("segnali", []) if g["p"]]
         for b in d["buildings"]:
             q = [p for p, r in zip(coppie(b["points"]), coppie(b["points"])[1:] + coppie(b["points"])[:1]) if p != r]
             vicino = min(min(float(distanza(bordi, *p)) for p in q), min(float(distanza(list(zip(q, q[1:] + q[:1])), *p)) for l in bordi for p in l))
             if vicino < 0.5 or any(quale(*p) == k for p in q):
                 print(f"  ATTENZIONE {nome}, sottopasso {v['nome']}: una casa a {vicino:.1f} m dal muro in {q[0]}")
     json.dump(d, open(percorso, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(f"{nome}: sottopassi scavati {len(s['sottopassi'])}, {tagliate} vie tagliate alle bocche, {tolte} vialetti e {via} fra arredi, posti auto e muretti tolti")
+    print(f"{nome}: sottopassi scavati {len(s['sottopassi'])}, {tagliate} vie tagliate alle bocche, {tolte} vialetti e {via} fra arredi, cartelli, posti auto e muretti tolti, {len(d['sottovie'])} vie sotto un ponte")
 
 
 def sistema_strati(nome, s):

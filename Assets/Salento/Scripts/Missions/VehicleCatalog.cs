@@ -30,6 +30,8 @@ namespace Salento.Missions
         public string modello;
         public string ispirato_a;
         public int peso;
+        public int soccorso;      // mezzo di soccorso: ogni tanto passa nel traffico coi lampeggianti accesi, e questo è il suo peso fra i mezzi di soccorso
+        public int[] equipaggio;  // chi c'è a bordo (modelli di personaggi.json), prima chi guida; se manca guida uno qualsiasi
         public string tipo;   // auto (se vuoto), moto, ape, furgone, camion, bus, trattore
         public string classe; // profilo fisico in "classi" (es. utilitaria, berlina, sportiva, supercar...)
         public int valore;    // come quello della classe, per i mezzi che valgono di più o di meno
@@ -66,7 +68,7 @@ namespace Salento.Missions
     {
         static Dictionary<int, VehicleEntry> s_byModel;
         static Dictionary<string, VehicleClassSpec> s_classes;
-        static List<VehicleEntry> s_parked;
+        static List<VehicleEntry> s_parked, s_soccorso;
 
         static void Load()
         {
@@ -74,6 +76,7 @@ namespace Salento.Missions
             s_byModel = new Dictionary<int, VehicleEntry>();
             s_classes = new Dictionary<string, VehicleClassSpec>();
             s_parked = new List<VehicleEntry>();
+            s_soccorso = new List<VehicleEntry>();
 
             var ta = Resources.Load<TextAsset>("Salento/veicoli");
             if (ta == null) return;
@@ -95,6 +98,7 @@ namespace Salento.Missions
                     {
                         s_parked.Add(v);
                     }
+                    if (v.soccorso > 0) s_soccorso.Add(v);
                 }
             }
         }
@@ -158,6 +162,21 @@ namespace Salento.Missions
                 x -= v.peso;
             }
             return fallback;
+        }
+
+        /// <summary>Un'ambulanza, l'autopompa o l'auto dei Vigili del Fuoco, secondo i pesi "soccorso"; 0 se non ce n'è.</summary>
+        public static int MezzoDiSoccorso(System.Random rng)
+        {
+            Load();
+            int tot = 0;
+            foreach (var v in s_soccorso) tot += v.soccorso;
+            int x = tot > 0 ? rng.Next(tot) : 0;
+            foreach (var v in s_soccorso)
+            {
+                if (x < v.soccorso) return v.model;
+                x -= v.soccorso;
+            }
+            return 0;
         }
     }
 }

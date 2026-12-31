@@ -229,9 +229,9 @@ namespace Salento.Core
             if (s_modo != Modo.Piedi) { s_mira = false; s_corri = false; }
             else if (s_mira)
             {
-                // il pulsante della mira c'è solo con un'arma da fuoco e fuori dall'acqua: senza pulsante la mira non resta accesa
+                // il pulsante della mira c'è solo con un'arma che si punta e fuori dall'acqua: senza pulsante la mira non resta accesa
                 var io = Ped.Instance;
-                if (io == null || io.IsSwimming || !Weapons.IsFirearm(io.Weapon)) s_mira = false;
+                if (io == null || io.IsSwimming || !Weapons.SiPunta(io.Weapon)) s_mira = false;
             }
             if (s_corri) Tieni(KeyCode.LeftShift);
         }
@@ -309,7 +309,7 @@ namespace Salento.Core
             else modo = Modo.Piedi;
 
             bool mani = !PlayerController.RuotaAperta && !PlayerController.TelefonoAperto;       // se no niente spari, salti, corsa
-            bool arma = io != null && Weapons.IsFirearm(io.Weapon);
+            bool arma = io != null && Weapons.SiPunta(io.Weapon);
             bool finestrino = modo == Modo.Auto && Weapons.CanDriveBy(io.Weapon) && !io.CurrentVehicle.ShowsDriver;
             bool sali = Time.frameCount - s_invitoSali <= 1;
             int firma = (int)modo | (mani ? 8 : 0) | (arma ? 16 : 0) | (finestrino ? 32 : 0) | (sali ? 64 : 0) | (io != null && io.IsSwimming ? 128 : 0)

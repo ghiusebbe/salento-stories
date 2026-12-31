@@ -73,6 +73,7 @@ namespace Salento
             Aggiungi<FuoriMappa>(go);
             Aggiungi<ParkedVehicles>(go);
             Aggiungi<TrafficManager>(go);
+            Aggiungi<Pompieri>(go);
             Aggiungi<PedestrianManager>(go);
             Aggiungi<SalentoMinimap>(go);
             Aggiungi<SalentoGame>(go);
@@ -103,6 +104,7 @@ namespace Salento
             traffico.soloInPaese = true;
             traffico.spawnMin = 25f;
             traffico.spawnMax = 110f;
+            Aggiungi<Pompieri>(go);
             Aggiungi<PedestrianManager>(go).maxPeds = 0;
             Aggiungi<SalentoMinimap>(go);
             Aggiungi<SalentoGame>(go);
@@ -364,7 +366,7 @@ namespace Salento
             // all'avvio si riparte con in mano l'arma che si aveva (Gino solo con la mazza: non spara)
             if (riparti.HasValue) ped.Weapon = riparti.Value.arma;
             else if (!rinascita && save != null && save.equippedWeapon != 0 && save.HasWeapon(save.equippedWeapon)
-                && (save.playerModel != 7 || !Weapons.Get(save.equippedWeapon).IsFirearm))
+                && (save.playerModel != 7 || !Weapons.SiPunta(save.equippedWeapon)))
                 ped.Weapon = save.equippedWeapon;
             ped.gameObject.AddComponent<PlayerController>();
             Ped.Instance = ped;

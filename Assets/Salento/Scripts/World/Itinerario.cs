@@ -35,6 +35,8 @@ namespace Salento.World
         float m_fuori, m_curva;         // metri dalla sua corsia; e a che punto era l'ultima svolta stretta
         bool m_storta;                  // appena uscita da una svolta stretta
         int m_attende = -1; float m_attesaDa = -1f, m_ora;
+        readonly List<int> m_rotta = new List<int>();   // di corsa a un intervento: i nodi obbligati che non sono ancora in m_nodi
+        float m_arrivo;                                 // e a che punto fermarsi, contato come m_percorsi
 
         public Itinerario(RoadNetwork net, int id, System.Random rng) { m_net = net; m_id = id; m_rng = rng; }
 
@@ -49,7 +51,7 @@ namespace Salento.World
         public void Parti(int da, int a)
         {
             Lascia();
-            m_nodi.Clear(); m_vie.Clear();
+            m_nodi.Clear(); m_vie.Clear(); m_rotta.Clear();
             m_prima = m_cede = m_fermati = m_attende = -1;
             m_percorsi = m_lungo = 0f;
             m_storta = false;
@@ -57,6 +59,27 @@ namespace Salento.World
             m_nodi.Add(da); m_nodi.Add(a); m_vie.Add(e);
             Riempi();
         }
+
+        /// <summary>Dopo il prossimo nodo si passa da questi, in ordine; ci si ferma tanti metri prima dell'ultimo. Falso se fra due non c'è una via.</summary>
+        public bool Segui(List<int> rotta, float primaDellUltimo)
+        {
+            Lascia();
+            m_nodi.RemoveRange(2, m_nodi.Count - 2); m_vie.RemoveRange(1, m_vie.Count - 1);
+            m_cede = m_fermati = m_attende = -1;
+            m_rotta.Clear();
+            m_arrivo = m_percorsi + Lunga(0) - primaDellUltimo;
+            for (int i = 0, da = A; i < rotta.Count; da = rotta[i++])
+            {
+                if (!m_net.TryGetEdge(da, rotta[i], out _)) { m_rotta.Clear(); Riempi(); return false; }
+                m_rotta.Add(rotta[i]);
+                m_arrivo += (Piano(m_net.nodes[rotta[i]].pos) - Piano(m_net.nodes[da].pos)).magnitude;
+            }
+            Riempi();
+            return true;
+        }
+
+        /// <summary>Metri di strada a dove deve fermarsi (<see cref="Segui"/>).</summary>
+        public float Mancano => m_arrivo - m_percorsi - m_lungo;
 
         public override string ToString() => !Valido ? "-" : $"{Da}>{A}>{(m_nodi.Count > 2 ? m_nodi[2] : -1)} larga {Via.width:0.0} unico {Via.unico} anello {Via.rotatoria} a {m_lungo:0.0} di {Lunga(0):0.0}, tiene {m_tiene.Count}";
 
@@ -74,8 +97,10 @@ namespace Salento.World
             for (int i = 0; i < m_vie.Count; i++) metri += Lunga(i);
             while (m_nodi.Count < 24 && (m_nodi.Count < 4 || metri < Orizzonte + 40f))
             {
-                int k = m_nodi.Count - 1, n = m_net.PickNextNode(m_nodi[k - 1], m_nodi[k], m_rng);
-                for (int prova = 0; prova < 5 && TornaIndietro(k, n); prova++) n = m_net.PickNextNode(m_nodi[k - 1], m_nodi[k], m_rng);
+                bool obbligato = m_rotta.Count > 0;
+                int k = m_nodi.Count - 1, n = obbligato ? m_rotta[0] : m_net.PickNextNode(m_nodi[k - 1], m_nodi[k], m_rng);
+                if (obbligato) m_rotta.RemoveAt(0);
+                for (int prova = 0; prova < 5 && !obbligato && TornaIndietro(k, n); prova++) n = m_net.PickNextNode(m_nodi[k - 1], m_nodi[k], m_rng);
                 if (n == m_nodi[k] || !m_net.TryGetEdge(m_nodi[k], n, out var e)) break;
                 m_nodi.Add(n); m_vie.Add(e);
                 metri += Lunga(m_vie.Count - 1);
@@ -316,6 +341,32 @@ namespace Salento.World
                 vmax = Mathf.Min(vmax, Precedenze.Verso(Precedenze.InCurva(Gradi(i), Lunga(i - 1), Lunga(i), m_net.nodes[m_nodi[i]].IsIntersection) * 1.35f, d - 4f, 4f));
             return vmax;
         }
+
+        /// <summary>Di corsa a un intervento (<see cref="Segui"/>): niente semafori né precedenze, ma agli incroci guarda, e quelli che ha davanti
+        /// se li prende: il traffico che sente la sirena aspetta.</summary>
+        public float Corsa(float ora)
+        {
+            Aspetta = false;
+            m_ora = ora;
+            for (int i = 0; i < m_tiene.Count; i++) if (m_tiene[i].metri >= 0f) m_net.Tieni(m_tiene[i].nodo, m_id, ora);
+            float vmax = Mathf.Min(Svelta(0), Precedenze.Verso(0f, Mancano - 0.8f, 2f)), d = Lunga(0) - m_lungo;
+            for (int i = 1; i < m_vie.Count && d < 90f; d += Lunga(i), i++)
+            {
+                var nodo = m_net.nodes[m_nodi[i]];
+                float v = Mathf.Min(Precedenze.InCurva(Gradi(i), Lunga(i - 1), Lunga(i), nodo.IsIntersection), InTondo(i)) * 1.15f;
+                if (nodo.IsIntersection) v = Mathf.Min(v, 9f);
+                vmax = Mathf.Min(vmax, Precedenze.Verso(v, d - 4f, 3f));
+                vmax = Mathf.Min(vmax, Precedenze.Verso(Svelta(i), d, 3f));
+                if (!nodo.ATurno || d > 45f || d > Mancano + 8f) continue;
+                bool suo = Tiene(m_nodi[i]);
+                m_net.Occupa(m_nodi[i], m_id, m_nodi[i - 1], m_nodi[i + 1], 99, ora);
+                if (!suo) m_tiene.Add((m_nodi[i], -1f));
+            }
+            return vmax;
+        }
+
+        /// <summary>A sirena accesa si corre anche dove il limite è basso; nelle strettoie no.</summary>
+        float Svelta(int i) => m_vie[i].width < 4.5f && !m_vie[i].unico ? 7f : Mathf.Clamp(m_vie[i].speed * 1.35f, 11f, 21f);
 
         bool Tiene(int nodo) { for (int i = 0; i < m_tiene.Count; i++) if (m_tiene[i].nodo == nodo) return true; return false; }
 

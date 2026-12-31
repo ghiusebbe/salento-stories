@@ -160,6 +160,8 @@ namespace Salento.Core
             Register("shotgun",  () => SynthShot(0.32f, 150f, 38f, 1.00f, 9f));
             Register("smg",      () => SynthShot(0.09f, 280f, 80f, 0.65f, 26f));
             Register("rifle",    () => SynthShot(0.28f, 180f, 45f, 0.95f, 11f));
+            Register("spoletta", () => SynthTone(0.06f, 3100f, 2500f, 0.30f));
+            Register("rimbalzo", () => SynthThud(0.07f, 430f, 190f, 0.55f));
             Register("cannone",  () => SynthShot(0.24f, 125f, 34f, 1.00f, 15f));
             Register("punch",    () => SynthThud(0.11f, 130f, 42f, 0.75f));
             Register("bat",      () => SynthThud(0.15f, 190f, 65f, 0.85f));
@@ -202,6 +204,7 @@ namespace Salento.Core
             Register("crepitio", () => SynthCrepitio(0.9f));
             Register("pietre",   () => SynthPietre(1.9f));
             Register("siren",    () => SynthItalianSirenLoop(1.2f));
+            Register("sirena_soccorso", () => SynthSirenaSoccorso());
             Register("jet",      () => SynthJetLoop(1.6f));
             Register("allarme",  () => SynthAllarmeLoop(4f));
 
@@ -501,6 +504,12 @@ namespace Salento.Core
             Instance.Play3D("shotgun", pos, 1f, 0.42f);
             Instance.Play3D("crash", pos, 0.95f, 0.7f);
         }
+
+        /// <summary>La spoletta della granata che salta via.</summary>
+        public static void PlaySpoletta(Vector3 pos) => Instance?.Play3D("spoletta", pos, 0.5f, UnityEngine.Random.Range(0.95f, 1.05f));
+
+        /// <summary>La granata che batte per terra o contro un muro; forza in m/s.</summary>
+        public static void PlayRimbalzo(Vector3 pos, float forza) => Instance?.Play3D("rimbalzo", pos, Mathf.Clamp(forza / 14f, 0.12f, 0.8f), UnityEngine.Random.Range(0.9f, 1.15f));
 
         /// <summary>Colpo di cannone che scoppia: da lontano non si sente, e allora non occupa una voce.</summary>
         public static void PlayScoppietto(Vector3 pos)
@@ -1289,6 +1298,27 @@ namespace Salento.Core
             }
             for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i] * Mathf.Clamp01((float)(n - i) / SampleRate * 6f), -1f, 1f);
             return MakeClip("pietre", data);
+        }
+
+        /// <summary>La sirena di ambulanze e Vigili del Fuoco com'è scritta nel D.M. 17 ottobre 1980: due note, 392 e 660 Hz, in un giro di 3 secondi
+        /// (una lunga, tre colpi brevi, e da capo).</summary>
+        static AudioClip SynthSirenaSoccorso()
+        {
+            const float basso = 392.142857f, alto = 660f;        // il basso è ritoccato di un soffio: così il giro finisce a onda intera e non schiocca
+            float[] dura = { 1f / 3f, 1f / 18f, 1f / 18f, 1f / 18f, 1f / 3f, 1f / 18f, 1f / 18f, 1f / 18f };
+            int n = 3 * SampleRate, k = 0;
+            var data = new float[n];
+            float fine = dura[0];
+            double fase = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (k < 7 && i >= fine * n) fine += dura[++k];
+                float p = 2f * Mathf.PI * (float)fase;
+                float s = Mathf.Sin(p) * 0.55f + Mathf.Sin(p * 2f) * 0.26f + Mathf.Sin(p * 3f) * 0.17f + Mathf.Sin(p * 4f) * 0.09f + Mathf.Sin(p * 5f) * 0.05f;
+                data[i] = Mathf.Clamp(s * 0.55f, -1f, 1f);
+                fase = (fase + (k % 2 == 0 ? basso : alto) / SampleRate) % 1.0;
+            }
+            return MakeClip("sirena_soccorso", data);
         }
 
         static AudioClip SynthItalianSirenLoop(float dur)

@@ -130,7 +130,10 @@ namespace Salento.World
                     if (!Drivable.Contains(w.kind)) continue;
                     var pts = new List<Vector3>();
                     for (int i = 0; i + 1 < w.points.Count; i += 2) pts.Add(c + new Vector3(w.points[i] + shift.x, 0, w.points[i + 1] + shift.y));
-                    net.AddPolyline(world, new List<Vector3> { pts[0], pts[pts.Count - 1] }, TownSpeed(w.kind), w.width, TownPriority(w.kind), true);
+                    if (w.senso < 0) pts.Reverse();
+                    float v = TownSpeed(w.kind);
+                    if (w.limite > 0) v = Mathf.Min(v, w.limite / 3.6f);
+                    net.AddPolyline(world, new List<Vector3> { pts[0], pts[pts.Count - 1] }, v, w.width, TownPriority(w.kind), true, false, w.senso != 0);
                     foreach (var p in new[] { pts[0], pts[pts.Count - 1] }) net.nodes[net.NodeAt(p, true)].ponte = true;
                 }
                 var sv = osm.svolte;
@@ -674,6 +677,30 @@ namespace Salento.World
                     else permesso = Mathf.Min(permesso, fuori);
                 }
             return vietato < permesso;
+        }
+
+        /// <summary>Il tratto di strada più vicino a p, entro 'max' metri e largo almeno 'larga': i suoi capi e il punto della via davanti a p.</summary>
+        public bool TrattoVicino(Vector3 p, float max, float larga, out int a, out int b, out Vector3 punto)
+        {
+            a = b = -1; punto = p;
+            p.y = 0f;
+            float meglio = max * max;
+            foreach (int id in Near(p, max + 90f))      // largo: conta la distanza dal tratto, e un tratto lungo ha i capi lontani
+            {
+                if (nodes[id].ponte) continue;
+                Vector3 da = nodes[id].pos; da.y = 0f;
+                foreach (var e in nodes[id].edges)
+                {
+                    if (e.width < larga || nodes[e.to].ponte) continue;
+                    Vector3 v = nodes[e.to].pos - da; v.y = 0f;
+                    float len2 = v.sqrMagnitude;
+                    if (len2 < 1f) continue;
+                    Vector3 q = da + v * Mathf.Clamp01(Vector3.Dot(p - da, v) / len2);
+                    float d = (q - p).sqrMagnitude + (e.contromano ? 0.01f : 0f);     // a pari distanza, il verso giusto
+                    if (d < meglio) { meglio = d; a = id; b = e.to; punto = q; }
+                }
+            }
+            return a >= 0;
         }
 
         /// <summary>Un nodo collegato a distanza fra min e max da p (zero allocazioni per chiamata).</summary>

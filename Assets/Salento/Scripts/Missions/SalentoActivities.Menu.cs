@@ -336,6 +336,7 @@ namespace Salento.Missions
         {
             (0, "Pugni", "Sempre pronti: 12 danni", 0), (336, "Mazza", "Colpo secco da vicino: 28 danni", 50), (346, "Pistola", "Precisa, a media distanza: 22 danni", 250),
             (350, "Doppietta", "Da vicino non perdona: 80 danni", 600), (352, "Mitraglietta", "Raffica rapidissima: 10 danni a colpo", 1200), (357, "Fucile da caccia", "Lunga distanza: 75 danni", 1500),
+            (Weapons.Granata, "Granata", "Scoppia dopo tre secondi: fino a 160 danni", 2000),
         };
 
         /// <summary>Quanto costa un'arma in ferramenta.</summary>

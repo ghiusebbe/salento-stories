@@ -4,13 +4,13 @@ Disegna le texture delle fontane vere (Tools/modelli/fontane.py): pietra, conci,
 niente foto. Quasi tutte sono chiare: il colore lo dà la tinta del materiale, così una pietra sola fa il marmo rosa, il calcare e il cemento.
 
     python3 Tools/genera_texture_fontane.py            # riscrive Textures/props/fontane_*.png e i loro .meta
+    python3 Tools/genera_texture_fontane.py acanto     # solo queste (il nome della funzione)
 """
 import os
 import random
 import re
 
 import numpy as np
-from PIL import Image
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 DOVE = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento", "Textures", "props")
@@ -36,6 +36,7 @@ def rumore(h, w, passo, ottave=3):
 
 
 def salva(nome, rgb, alfa=None):
+    from PIL import Image                                       # qui e non in cima: fontane.py prende onda_acanto da dentro Blender, che pillow non ce l'ha
     a = np.clip(rgb, 0, 1)
     if a.ndim == 2:
         a = np.repeat(a[..., None], 3, 2)
@@ -170,6 +171,113 @@ def ringhiera_nera():
     salva("fontane_ringhiera_nera", np.ones((h, w, 1)) * np.array([0.13, 0.13, 0.14]), m.astype(float))
 
 
+def cocci_gallipoli():
+    """il fondo della vasca di piazza Carducci a Gallipoli: un mare di creature a cocci di ceramica, dieci metri di lato, nord in alto. Disegnato qui a
+    macchie, guardando la foto da terra raddrizzata sul piano: posti e colori sono quelli, i contorni sono semplificati."""
+    n, lato = 512, 10.0
+    def ovale(cx, cy, rx, ry, gradi=0):
+        c, s = np.cos(np.radians(gradi)), np.sin(np.radians(gradi))
+        return lambda x, y: (((x - cx) * c + (y - cy) * s) / rx) ** 2 + (((y - cy) * c - (x - cx) * s) / ry) ** 2 < 1
+    def giro(*p):
+        def f(x, y):
+            si = np.zeros(x.shape, bool)
+            for (ax, ay), (bx, by) in zip(p, p[1:] + p[:1]):
+                if ay != by:
+                    si ^= ((ay > y) != (by > y)) & (x < (bx - ax) * (y - ay) / (by - ay) + ax)
+            return si
+        return f
+    def raggi(cx, cy, r, gradi, largo):
+        def f(x, y):
+            d, m = np.hypot(x - cx, y - cy), np.zeros(x.shape, bool)
+            for g in gradi:
+                a = np.radians(g)
+                lungo, lontano = (x - cx) * np.cos(a) + (y - cy) * np.sin(a), abs((y - cy) * np.cos(a) - (x - cx) * np.sin(a))
+                m |= (lungo > 0) & (lontano < largo)
+            return m & (d < r)
+        return f
+    righe = giro((-4.6, -2.0), (-3.6, -2.5), (-2.4, -3.3), (-2.5, -4.0), (-3.4, -4.0))
+    verde, celadon, turchese, rosso, scuro = (92, 188, 84), (176, 210, 190), (84, 190, 192), (140, 56, 40), (54, 58, 60)
+    macchie = [(ovale(-4.3, 3.0, 1.25, 1.7), celadon), (ovale(1.0, 3.6, 2.7, 0.8), (174, 188, 92)), (ovale(-0.6, 3.9, 0.9, 0.5), (188, 196, 104)), (ovale(3.6, 3.0, 0.8, 1.0), (196, 176, 140)),
+               (ovale(-3.9, 1.1, 0.95, 0.6), turchese), (ovale(-2.3, 1.3, 1.0, 0.5), turchese), (ovale(-0.9, 1.8, 0.9, 0.45), turchese), (ovale(0.4, 0.6, 1.0, 1.1), (128, 190, 172)),
+               (ovale(2.6, -0.6, 1.9, 1.1), (134, 196, 186)), (ovale(4.2, 1.0, 0.8, 1.2), (146, 196, 170)),
+               (giro((-4.4, 1.9), (-3.5, 3.0), (-3.2, 2.5), (-2.2, 1.7), (-2.1, 1.25), (-3.0, 1.2), (-3.9, 1.55)), rosso),
+               (ovale(-2.9, 4.0, 0.40, 0.17, 125), verde), (ovale(-2.3, 4.2, 0.35, 0.15, 95), verde), (ovale(-1.6, 4.0, 0.38, 0.16, 60), verde),
+               (ovale(-2.2, 3.0, 1.22, 1.15), verde), (ovale(-2.2, 3.0, 0.98, 0.92), (166, 216, 200)), (raggi(-2.2, 2.75, 1.0, (15, 62, 100, 140, 185, 230, 300), 0.10), verde),
+               (ovale(-3.1, 0.4, 0.9, 0.6), (110, 142, 66)), (ovale(-1.2, 1.25, 0.95, 0.40), (190, 196, 88)),
+               (ovale(-4.0, 0.75, 0.30, 0.17), scuro), (giro((-4.2, 0.75), (-4.5, 1.0), (-4.5, 0.5)), scuro), (ovale(-4.0, -1.0, 0.38, 0.18, 20), (30, 108, 172)), (giro((-4.3, -1.1), (-4.6, -0.9), (-4.6, -1.4)), (30, 108, 172)),
+               (ovale(-2.4, -0.6, 0.7, 0.22, -20), (150, 80, 54)), (ovale(-1.7, -1.4, 0.95, 0.78), (222, 146, 60)), (ovale(-1.75, -1.4, 0.45, 0.36), (170, 184, 172)), (ovale(-0.9, -0.6, 0.6, 0.2, 35), (222, 146, 60)),
+               (ovale(-1.6, -2.6, 1.45, 0.75), (86, 88, 84)), (ovale(-3.2, -2.0, 0.6, 0.42), celadon), (ovale(-3.4, -2.45, 0.32, 0.14, -30), verde),
+               (lambda x, y: righe(x, y), rosso), (lambda x, y: righe(x, y) & (np.sin((x * 0.8 - y * 0.6) * 11) > 0.35), (120, 122, 108)),
+               (ovale(-1.5, -3.75, 1.2, 0.5, -8), (176, 154, 104)), (ovale(1.0, -1.0, 1.0, 1.15), (148, 206, 124)), (ovale(1.4, -2.45, 1.3, 0.62), celadon),
+               (giro((0.1, -3.4), (1.3, -2.95), (2.4, -3.05), (2.4, -3.45), (1.2, -3.3), (0.3, -3.75)), (152, 46, 42)),
+               (ovale(3.2, 0.1, 1.05, 0.42), (204, 172, 88)), (ovale(2.6, -1.3, 0.9, 0.42), (200, 160, 108)), (ovale(2.6, 2.1, 1.3, 0.62), scuro), (ovale(3.7, 1.55, 0.95, 0.20, -25), scuro),
+               (ovale(2.0, 2.15, 0.27, 0.21), (222, 232, 220)), (ovale(0.8, 2.35, 0.75, 0.40), (162, 106, 78)), (ovale(0.0, 1.85, 0.26, 0.22), (226, 140, 60)), (ovale(3.3, -3.2, 0.95, 0.75), (140, 182, 92)),
+               (ovale(0.0, -4.2, 0.35, 0.3), scuro), (ovale(0.3, -4.1, 0.2, 0.2), (222, 232, 220))]
+    # ogni coccio è la zona più vicina al suo seme; prende il colore della macchia dove sta il seme
+    k = 58
+    semi = (np.stack(np.meshgrid(np.arange(k), np.arange(k)), -1) + R.uniform(0.12, 0.88, (k, k, 2))) / k * lato - lato / 2
+    px = (np.arange(n) + 0.5) / n * lato - lato / 2
+    X, Y = np.meshgrid(px, px)
+    i, j = ((Y + lato / 2) / lato * k).astype(int), ((X + lato / 2) / lato * k).astype(int)
+    d1, d2, chi = np.full((n, n), 9.0), np.full((n, n), 9.0), np.zeros((n, n), int)
+    for a in (-2, -1, 0, 1, 2):
+        for b in (-2, -1, 0, 1, 2):
+            ii, jj = np.clip(i + a, 0, k - 1), np.clip(j + b, 0, k - 1)
+            if a or b:
+                d = np.where((ii == i + a) & (jj == j + b), np.hypot(X - semi[ii, jj, 0], Y - semi[ii, jj, 1]), 9.0)
+            else:
+                d = np.hypot(X - semi[ii, jj, 0], Y - semi[ii, jj, 1])
+            meglio = d < d1
+            d2 = np.where(meglio, d1, np.minimum(d2, d))
+            chi, d1 = np.where(meglio, ii * k + jj, chi), np.minimum(d1, d)
+    base = np.array([(176, 168, 140), (160, 162, 142), (198, 190, 164), (150, 158, 130)], float)[R.choice(4, k * k, p=[.4, .25, .2, .15])]
+    t, quale = base[chi], np.zeros((n, n), int)
+    for v, (dentro, tinta) in enumerate(macchie):
+        m = dentro(X, -Y)
+        t[m], quale[m] = tinta, v + 1
+    t = (t * R.uniform(0.82, 1.14, (k * k, 1))[chi] + R.uniform(-9, 9, (k * k, 3))[chi]) / 255
+    fuga = np.clip(1 - (d2 - d1) / 0.026, 0, 1)
+    for asse in (0, 1):
+        fuga = np.maximum(fuga, (quale != np.roll(quale, 1, asse)) * 1.0)       # attorno a ogni creatura la fuga gira intera
+    fuga = fuga[..., None]
+    salva("fontane_cocci_gallipoli", t * (1 - 0.62 * fuga) + np.array([0.70, 0.70, 0.62]) * 0.30 * fuga)
+
+
+def sbarre():
+    """ringhiera di ferro nero a sbarre dritte, una ogni 13 centimetri (0,52 x 0,78 m per giro): piazza Carducci a Gallipoli."""
+    h, w = 96, 64
+    y, x = np.mgrid[0:h, 0:w] + 0.5
+    X, Y = x / w * 0.52, (1 - y / h) * 0.78
+    m = (abs(Y - 0.762) < 0.017) | (abs(Y - 0.075) < 0.012)
+    for c in (0.065, 0.195, 0.325, 0.455):
+        m |= (abs(X - c) < 0.0085) & (Y > 0.075)
+    salva("fontane_sbarre", np.ones((h, w, 1)) * np.array([0.13, 0.13, 0.14]), m.astype(float))
+
+
+def onda_acanto(X, Y):
+    """le foglie d'acanto del tamburo di Gallipoli: X da -0,5 a 0,5 (il gambo è a 0, gli archi ai due capi), Y da 0 a 1. Rende (quanto sporge, quanto è cavo)."""
+    lontano, apre = np.hypot(X * 1.15, Y + 0.03), np.arctan2(abs(X) * 1.15, Y + 0.03)
+    piega = apre - 0.62 * lontano ** 1.4                                # le nervature partono fitte dal gambo e si aprono piegandosi in fuori
+    creste = np.abs(np.sin(np.pi * (piega * 4.3 + 0.5))) ** 0.6
+    cavo = np.clip((piega - 0.74) / 0.10, 0, 1) * np.clip((0.62 - Y) / 0.12, 0, 1)
+    bordo = np.clip((0.5 - abs(X)) / 0.05, 0.25, 1)                     # dove si toccano le punte di due foglie
+    return (0.30 + 0.70 * creste) * bordo * np.clip(lontano / 0.22, 0.55, 1) * (1 - cavo), cavo
+
+
+def acanto():
+    h, w = 96, 128
+    y, x = np.mgrid[0:h, 0:w] + 0.5
+    X, Y = x / w - 0.5, 1 - y / h
+    piega, cavo = onda_acanto(X + 0.012 * np.sin(Y * 9), Y)
+    g = (0.60 + 0.42 * piega) * grana(h, w) + 0.05 * (rumore(h, w, 32) - 0.5)
+    sporco = np.clip((rumore(h, w, 32) - 0.45) * 1.6 + 0.9 * (0.35 - Y), 0, 1)[..., None] * 0.5 + 0.35 * cavo[..., None]
+    t = g[..., None] * np.array([1.0, 0.985, 0.95])
+    salva("fontane_acanto", t * (1 - sporco) + t * np.array([0.62, 0.54, 0.40]) * sporco)
+
+
 if __name__ == "__main__":
-    for f in (pietra, conci, tessere, alga, bronzo, marmo_bruno, ghisa, ringhiera, mosaico, ringhiera_nera):
-        f()
+    import sys
+    tutte = (pietra, conci, tessere, alga, bronzo, marmo_bruno, ghisa, ringhiera, mosaico, ringhiera_nera, cocci_gallipoli, sbarre, acanto)
+    for f in tutte:
+        if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
+            f()

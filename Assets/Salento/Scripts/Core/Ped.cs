@@ -343,7 +343,7 @@ namespace Salento.Core
 
         public void SyncWeaponVisual()
         {
-            int desired = (IsSwimming || IsInCraft || ManiLibere) ? 0 : Weapon;
+            int desired = (IsSwimming || IsInCraft || ManiLibere || (Weapon == Weapons.Granata && Time.time < m_manoVuotaFino)) ? 0 : Weapon;
             if (m_visualWeapon == desired) return;
             m_visualWeapon = desired;
             Weapons.AttachVisual(transform, desired);
@@ -359,6 +359,7 @@ namespace Salento.Core
         void Update()
         {
             SyncWeaponVisual();
+            if (m_apreLaMano > 0f && Time.time >= m_apreLaMano) ApreLaMano();
             // il giocatore si riprende piano se per un po' nessuno lo tocca (il cibo resta il modo veloce)
             if (this == Instance && !IsDead && Health < MaxHealth && Time.time - m_ultimoDanno > AttesaRipresa)
                 Health = Mathf.Min(MaxHealth, Health + RipresaAlSecondo * Time.deltaTime);
@@ -600,7 +601,8 @@ namespace Salento.Core
 
         /// <summary>Spara (o tira un pugno/mazzata) verso dir. Restituisce false se l'arma non è ancora pronta.</summary>
         /// <param name="driveBy">Sparo dal finestrino: vale solo seduti in auto e solo con armi che lo permettono (Weapons.CanDriveBy).</param>
-        public bool Fire(Vector3 dir, bool driveBy = false)
+        /// <param name="bersaglio">Per le armi che si tirano: dove deve arrivare. Senza, lontano quanto si può verso dir.</param>
+        public bool Fire(Vector3 dir, bool driveBy = false, Vector3? bersaglio = null)
         {
             if (IsDead || IsInBoat || IsInPlane || IsSwimming || Time.time < m_nextShot) return false;
             if (IsInVehicle && (!driveBy || !Weapons.CanDriveBy(Weapon) || CurrentVehicle.ShowsDriver)) return false;
@@ -621,6 +623,7 @@ namespace Salento.Core
 
             // dal finestrino il colpo parte all'altezza del vetro (la propria auto non ferma il colpo: stesso root)
             Vector3 from = transform.position + Vector3.up * AltezzaArma;
+            if (w.DaLancio) { AlzaIlBraccio(bersaglio ?? from + dir * w.range); return true; }
             SalentoAudio.PlayShot(Weapon, from);
 
             // 1) Corpo a corpo (Pugni, Mazza): colpisce in modo affidabile chiunque sia nel cono frontale
@@ -771,6 +774,46 @@ namespace Salento.Core
             s_damage.Clear();
             if (playerHitAny && this == Instance) Weapons.RecordPlayerHit(playerKilledAny);
             return true;
+        }
+
+        // ---- la granata: il braccio si alza, la mano si apre dopo un attimo, e resta vuota finché non se ne può tirare un'altra
+        const float SiApre = 0.31f;        // a 0,37 s della clip OverhandThrow, che lo stato "Lancio" fa andare a 1,2 volte (PersonaAnimator)
+        static readonly int S_Lancio = Animator.StringToHash("Lancio");
+        float m_apreLaMano, m_manoVuotaFino;
+        Vector3 m_lancioDove;
+
+        void AlzaIlBraccio(Vector3 dove)
+        {
+            InGuardia();
+            m_lancioDove = dove;
+            m_apreLaMano = Time.time + SiApre;
+            // solo busto e braccia: si tira anche camminando
+            if (m_anim != null && m_anim.layerCount > 1 && m_anim.HasState(1, S_Lancio)) m_anim.CrossFadeInFixedTime(S_Lancio, 0.08f, 1);
+            SalentoAudio.PlaySpoletta(transform.position + Vector3.up * 1.4f);
+        }
+
+        /// <summary>Dov'è la mano destra quando si apre (misurato sulla clip), per chi tira verso 'avanti'; se in mezzo c'è un muro, al di qua.</summary>
+        public Vector3 ManoCheTira(Vector3 avanti)
+        {
+            avanti.y = 0f;
+            avanti = avanti.sqrMagnitude > 0.001f ? avanti.normalized : transform.forward;
+            Vector3 spalla = transform.position + Vector3.up * (Basso ? 0.95f : 1.45f);
+            Vector3 mano = transform.position + Vector3.up * (Basso ? 1.15f : 1.66f) + Vector3.Cross(Vector3.up, avanti) * 0.48f + avanti * 0.26f;
+            if (Physics.Linecast(spalla, mano, out var h, Salento.World.Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore) && h.collider.transform.root != transform.root)
+                mano = Vector3.Lerp(spalla, h.point, 0.7f);
+            return mano;
+        }
+
+        void ApreLaMano()
+        {
+            m_apreLaMano = 0f;
+            if (IsInCraft) return;
+            m_manoVuotaFino = m_nextShot - 0.2f;
+            SyncWeaponVisual();
+            // colpito col braccio alzato: gli cade ai piedi, e scoppia lo stesso
+            bool gliCade = IsDead || ATerra || IsSwimming;
+            Vector3 mano = ManoCheTira(m_lancioDove - transform.position);
+            Granata.Tira(mano, gliCade ? Vector3.up : Granata.Velocita(mano, m_lancioDove, transform.forward, Weapons.Get(Weapons.Granata).lancio), this);
         }
 
         static readonly Dictionary<Ped, float> s_damage = new Dictionary<Ped, float>();

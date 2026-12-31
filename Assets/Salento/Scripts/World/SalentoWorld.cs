@@ -1775,6 +1775,7 @@ namespace Salento.World
                 tutte.Add((new RoadData { id = "terrapieno", width = t.larga }, Superstrada.Tratto(t.line, Mathf.Max(0f, t.s - t.mezza),
                     Mathf.Min(Superstrada.Lunga(t.line), t.s + t.mezza), 1e6f).ConvertAll(z => new Vector2(z.c.x, z.c.z))));
             tutte.AddRange(Rotatorie.Ingombri());
+            VieFuoriDalCerchio(tutte);
             foreach (var (road, line) in tutte)
             {
                 m_roadMaxHalfWidth = Mathf.Max(m_roadMaxHalfWidth, road.width * 0.5f);
@@ -1790,6 +1791,30 @@ namespace Salento.World
                             if (!m_roadGrid.TryGetValue(k, out var l)) m_roadGrid[k] = l = new List<(Vector2, Vector2, RoadData)>();
                             l.Add((line[i], line[i + 1], road));
                         }
+                }
+            }
+        }
+
+        /// <summary>Le vie dei paesi che escono dal loro cerchio (le rotatorie al bordo, le corsie che raggiungono la strada fra i paesi): anche lì
+        /// niente alberi, campi e muretti.</summary>
+        void VieFuoriDalCerchio(List<(RoadData road, List<Vector2> line)> tutte)
+        {
+            foreach (var t in Data.towns)
+            {
+                if (!m_osmTowns.TryGetValue(t.id, out var osm) || osm.ways == null) continue;
+                var c = m_townCenters[t.id];
+                Vector2 citta = new Vector2(c.x, c.z), centro = citta + Projection.RealMetersBetween(t.lat, t.lon, osm.centerLat, osm.centerLon);
+                foreach (var w in osm.ways)
+                {
+                    if (!RoadNetwork.Carrabile(w.kind)) continue;
+                    RoadData via = null;
+                    for (int i = 0; i + 3 < w.points.Count; i += 2)
+                    {
+                        Vector2 a = centro + new Vector2(w.points[i], w.points[i + 1]), b = centro + new Vector2(w.points[i + 2], w.points[i + 3]);
+                        if (Mathf.Max(Zona.Fuori(t.radius, t.lobi, a - citta), Zona.Fuori(t.radius, t.lobi, b - citta)) < 0f) continue;
+                        via ??= new RoadData { id = "via", width = w.width };
+                        tutte.Add((via, new List<Vector2> { a, b }));
+                    }
                 }
             }
         }

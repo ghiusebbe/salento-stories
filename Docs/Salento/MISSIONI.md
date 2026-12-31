@@ -156,6 +156,7 @@ e cambiali nei JSON se un personaggio non "somiglia" al ruolo.
 | Uomini di Scrascia | 124–127 | | Doppietta | 350 |
 | Ladri e teppisti | 21, 28, 29 | | Apetta | 600 |
 | | | | Fucile da caccia | 357 |
+| | | | Granata (solo a chi gioca: i nemici non la sanno tirare) | 342 |
 | Secondaria di Tuglie: sposa, sposo, testimone, suocera, comare, vecchio delle macchine | 906–911 | | Mitraglietta | 352 |
 | Secondaria di Casarano: i due calzolai gemelli (912 Tore, 913 Carminu), 914 Damianu, 915 capubanda, 916–918 musicisti della banda | 912–918 | | | |
 | Secondarie di Noha e di Tricase: zia Filomena / za' Nunziata | 928 / 929 | | | |

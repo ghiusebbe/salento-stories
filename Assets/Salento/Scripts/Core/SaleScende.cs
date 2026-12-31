@@ -58,7 +58,7 @@ namespace Salento.Core
             var p = new Vector3(lato * (perno + DaCerniera), 0f, bordo - DaBordo);
             // il sedile vero rispetto a quello della clip
             float sedile = Mathf.Max(0.25f, Mathf.Abs(car.Seat.x));
-            scarto = new Vector3(lato * (sedile - (perno + DaCerniera - BacinoX)), Mathf.Clamp(cima - Alto, -0.2f, 0.7f),
+            scarto = new Vector3(lato * (sedile - (perno + DaCerniera - BacinoX)), Mathf.Clamp(cima - Alto, -0.2f, 1.4f),
                 Mathf.Clamp(avanti - DaCernieraZ - (p.z + BacinoZ), -0.4f, 0.1f));      // sulle quattro porte lo sportello è corto e il sedile sta più indietro del suo bordo
             return p;
         }

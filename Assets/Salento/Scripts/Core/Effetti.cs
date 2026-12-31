@@ -143,7 +143,8 @@ namespace Salento.Core
         // ------------------------------------------------------------------ effetti istantanei
 
         /// <summary>Esplosione di un veicolo: palla di fuoco, scintille e una vampata di fumo nero.</summary>
-        public static void Esplosione(Vector3 centro)
+        /// <param name="quanto">1 = un'auto che salta in aria.</param>
+        public static void Esplosione(Vector3 centro, float quanto = 1f)
         {
             if (!Vicino(centro, DistanzaColonna)) return;   // dal jet si spara da lontano
             Prepara();
@@ -153,9 +154,9 @@ namespace Salento.Core
                 d.y = Mathf.Abs(d.y) * 0.8f;
                 var p = new ParticleSystem.EmitParams
                 {
-                    position = centro + d * 1.1f,
+                    position = centro + d * (1.1f * quanto),
                     velocity = d * Random.Range(1.5f, 4f) + Vector3.up * Random.Range(0.5f, 2f),
-                    startSize = Random.Range(3.2f, 5.2f),
+                    startSize = Random.Range(3.2f, 5.2f) * quanto,
                     startLifetime = Random.Range(1.1f, 1.7f),
                     startColor = Color.white,
                     rotation = Random.Range(0f, 360f),
@@ -166,9 +167,9 @@ namespace Salento.Core
             for (int i = 0; i < 6; i++)
             {
                 float g = Random.Range(0.07f, 0.14f);
-                Fumo(centro + Random.insideUnitSphere * 1.5f + Vector3.up * 0.8f,
+                Fumo(centro + Random.insideUnitSphere * (1.5f * quanto) + Vector3.up * 0.8f,
                      Random.insideUnitSphere * 1.5f + Vector3.up * Random.Range(2f, 3.5f),
-                     Random.Range(4f, 6f), Random.Range(3.5f, 5f), new Color(g, g, g, 0.9f));
+                     Random.Range(4f, 6f) * quanto, Random.Range(3.5f, 5f), new Color(g, g, g, 0.9f));
             }
             for (int i = 0; i < 34; i++)
             {

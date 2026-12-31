@@ -781,8 +781,8 @@ namespace Salento.World
                 for (int j = 0; j < nv; j++) Faccia(mb, P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), Vector3.up, 0f, 1f);
         }
 
-        /// <summary>Il pezzo di una via che passa sotto un viadotto, steso sul terreno: le altre le posa MeshBatcher, che lì le porterebbe sul
-        /// piano. Comincia e finisce dove si ferma la via (Tools/terrapieni.py, sotto_i_viadotti).</summary>
+        /// <summary>Il pezzo di una via che passa sotto un viadotto, o in uno scavo sotto un ponte, steso su quello che c'è lì: le altre le posa MeshBatcher, che lì le porterebbe sul
+        /// piano. Comincia e finisce dove si ferma la via (Tools/terrapieni.py, taglia_sotto).</summary>
         static void Sottovia(OsmWay w, Vector3 centro, MeshBatcher piano, SalentoMaterials mats)
         {
             float sotto = 0f;
@@ -796,7 +796,7 @@ namespace Salento.World
                 if (lungo < 0.01f) continue;
                 Vector2 d = (b - a) / lungo, r = new Vector2(d.y, -d.x) * (w.width * 0.5f);
                 int n = Mathf.CeilToInt(lungo / 1.5f);
-                Vector3 P(int j, int l) { Vector2 p = Vector2.Lerp(a, b, j / (float)n) + r * l; return new Vector3(p.x, Rilievo.QuotaBassa(p.x, p.y) + alto, p.y); }
+                Vector3 P(int j, int l) { Vector2 p = Vector2.Lerp(a, b, j / (float)n) + r * l; return new Vector3(p.x, Rilievo.QuotaSotto(p.x, p.y) + alto, p.y); }
                 for (int j = 0; j < n; j++)
                     for (int l = -1; l < 1; l++)
                     {
@@ -816,9 +816,10 @@ namespace Salento.World
             var navm = new MeshBuilder();
             float lungo = ((sin.a - sin.da).magnitude + (des.a - des.da).magnitude) * 0.5f;
             const float Pila = 1.5f, Spalla = 0.7f;
-            // sopra un binario in trincea (Galatone) il fondo qui sotto non lo fa nessun altro
-            if (sotto > 0 && Rilievo.Terrapieni[sotto - 1].genere == Rilievo.Terrapieno.Sottopasso) SuoloSotto(muro, sin, des, sotto, 0f, 1f, 0.3f);
-            int archi = Mathf.Max(1, Mathf.RoundToInt(lungo / 7.5f));
+            // sopra una trincea (Galatone, Viale Japigia a Lecce) il fondo qui sotto non lo fa nessun altro; una volta sola, niente pile in mezzo alla strada
+            bool trincea = sotto > 0 && Rilievo.Terrapieni[sotto - 1].genere == Rilievo.Terrapieno.Sottopasso;
+            if (trincea) SuoloSotto(muro, sin, des, sotto, 0f, 1f, 0.3f);
+            int archi = trincea ? 1 : Mathf.Max(1, Mathf.RoundToInt(lungo / 7.5f));
             float luce = (lungo - 2f * Spalla - (archi - 1) * Pila) / archi;
             Vector2 asse = (sin.a - sin.da).normalized, fuoriSin = new Vector2(asse.y, -asse.x);
             if (Vector2.Dot(fuoriSin, sin.da - des.da) < 0f) fuoriSin = -fuoriSin;

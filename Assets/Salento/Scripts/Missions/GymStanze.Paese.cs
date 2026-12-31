@@ -7,7 +7,7 @@ namespace Salento.Missions
     /// <summary>La Gym: i bottoni del paesino e dell'autorimessa, il traffico che si accende solo lì, e quanto ci si mette a seminare i Carabinieri.</summary>
     public partial class GymStanze
     {
-        const int AutoInGiro = 7, Passanti = 16;
+        const int AutoInGiro = 7, Passanti = 16, AutoDaBruciare = 540;
 
         Gym.Stanza m_paesino;
         TrafficManager m_traffico;
@@ -15,6 +15,7 @@ namespace Salento.Missions
         bool m_paeseAcceso, m_sportelli;
         float m_ricercatoDa = -1f;      // da quando si hanno stelle; -1 = nessuna, o tolte da un bottone e non seminando
         int m_stelleMax;
+        Car m_incendiata;
 
         void BottonePaese(string quale, Vector3 p)
         {
@@ -35,7 +36,24 @@ namespace Salento.Missions
                         Di(WantedSystem.Blocco(Gym.V(blocco.a), (Gym.V(blocco.a) - Gym.V(blocco.da)).normalized)
                             ? "Il posto di blocco è sul corso, dopo il semaforo: prendi un'auto" : "Il posto di blocco c'è già, o lì c'è un'auto in mezzo", Hud.Tufo, 5f));
                     break;
+                case "incendio":
+                    var incendio = Gym.Leggi().prove.Find(x => x.id == "incendio");
+                    Metti(p, 1.4f, "Un'auto in fiamme: arrivano i pompieri", () => Incendia(Gym.V(incendio.a)));
+                    break;
             }
+        }
+
+        /// <summary>Un'auto in mezzo alla via che prende fuoco e scoppia: dopo pochi secondi la sirena (World/Pompieri.cs).</summary>
+        void Incendia(Vector3 dove)
+        {
+            if (m_incendiata != null)
+            {
+                if (m_incendiata.IsBurning || Fuochi.Accesi.Contains(m_incendiata)) { Di("Sta già bruciando: aspetta i pompieri", Hud.Tufo, 4f); return; }
+                Destroy(m_incendiata.gameObject);
+            }
+            m_incendiata = Car.Create(AutoDaBruciare, Rilievo.A(dove), Quaternion.identity);
+            m_incendiata.Damage(m_incendiata.Health + 1f);
+            Di("L'auto in fondo alla via scoppia fra poco: stai lontano e aspetta la sirena", Hud.Tufo, 6f);
         }
 
         void GuardaPaesino(Ped ped)

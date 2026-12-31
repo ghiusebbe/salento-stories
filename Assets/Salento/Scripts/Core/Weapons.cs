@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Salento.Core
 {
     /// <summary>
-    /// Armi del Salento: 0 pugni, 336 mazza, 346 pistola, 350 doppietta, 352 mitraglietta, 357 fucile da caccia.
+    /// Armi del Salento: 0 pugni, 336 mazza, 346 pistola, 350 doppietta, 352 mitraglietta, 357 fucile da caccia, 342 granata.
     /// Include modelli 3D leggeri attaccati alla mano destra del personaggio, scia proiettile, lampo di bocca
     /// e feedback hitmarker per l'HUD.
     /// </summary>
@@ -24,13 +24,23 @@ namespace Salento.Core
             public float blast;
             /// <summary>Solo per i colpi che scoppiano: quante volte vale il danno contro auto e moto.</summary>
             public float vehicles;
-            public bool IsFirearm => range > 3f;
+            /// <summary>Si tira a mano: a quanti metri al secondo parte al massimo (0 = non si tira).</summary>
+            public float lancio;
+            /// <summary>Secondi da quando lascia la mano a quando scoppia.</summary>
+            public float miccia;
+            public bool DaLancio => lancio > 0f;
+            public bool IsFirearm => range > 3f && !DaLancio;
+            /// <summary>Si punta: mirino, visuale sulla spalla e, col tocco, il pulsante della mira.</summary>
+            public bool SiPunta => IsFirearm || DaLancio;
         }
 
         /// <summary>Il cannone del jet (Core/Cannone): non si porta in mano, quindi non è in Order.</summary>
         public const int Cannone = 900;
 
-        public static readonly int[] Order = { 0, 336, 346, 350, 352, 357 };
+        /// <summary>Si tira, non si spara (Core/Granata).</summary>
+        public const int Granata = 342;
+
+        public static readonly int[] Order = { 0, 336, 346, 350, 352, 357, Granata };
 
         static readonly Dictionary<int, Weapon> s_list = new Dictionary<int, Weapon>
         {
@@ -40,12 +50,15 @@ namespace Salento.Core
             { 350, new Weapon { name = "Doppietta",        damage = 16, range = 24f,  interval = 0.95f, pellets = 5, spread = 0.065f, recoil = 3.4f, shake = 0.70f } },
             { 352, new Weapon { name = "Mitraglietta",     damage = 10, range = 48f,  interval = 0.09f, pellets = 1, spread = 0.032f, recoil = 0.45f, shake = 0.30f } },
             { 357, new Weapon { name = "Fucile da caccia", damage = 75, range = 150f, interval = 1.15f, pellets = 1, spread = 0.004f, recoil = 2.8f, shake = 0.60f } },
+            // chi ha 100 di vita muore entro due metri e mezzo e oltre i sette non sente niente; una sotto un'auto (1000 di vita) la incendia. 17,5 m/s = una trentina di metri
+            { Granata, new Weapon { name = "Granata", damage = 160, range = 32f, interval = 1.6f, pellets = 1, blast = 7f, vehicles = 6.5f, lancio = 17.5f, miccia = 3.2f } },
             // due colpi per una persona, quattro per incendiare un'auto (1000 di vita), tre per un jet fermo
             { Cannone, new Weapon { name = "Cannone", damage = 90, range = 900f, interval = 0.08f, pellets = 1, spread = 0.003f, shake = 0.22f, blast = 3.5f, vehicles = 3f } },
         };
 
         public static Weapon Get(int id) => s_list.TryGetValue(id, out var w) ? w : s_list[346];
         public static bool IsFirearm(int id) => Get(id).IsFirearm;
+        public static bool SiPunta(int id) => Get(id).SiPunta;
 
         /// <summary>Dal finestrino dell'auto si spara solo con pistola e mitraglietta (con doppietta e fucile non ci si gira).</summary>
         public static bool CanDriveBy(int id) => id == 346 || id == 352;
@@ -63,17 +76,26 @@ namespace Salento.Core
 
         static Material s_tracerMat;
 
+        /// <summary>Per le linee sottili: la scia dei colpi, quella della granata, l'arco del lancio.</summary>
+        public static Material MaterialeScia
+        {
+            get
+            {
+                if (s_tracerMat == null)
+                {
+                    var sh = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Standard");
+                    s_tracerMat = new Material(sh) { color = new Color(1f, 0.92f, 0.52f, 0.9f) };
+                }
+                return s_tracerMat;
+            }
+        }
+
         /// <summary>Scia del proiettile, visibile per un attimo.</summary>
         public static void Tracer(Vector3 from, Vector3 to)
         {
-            if (s_tracerMat == null)
-            {
-                var sh = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Standard");
-                s_tracerMat = new Material(sh) { color = new Color(1f, 0.92f, 0.52f, 0.9f) };
-            }
             var go = new GameObject("Sparo");
             var lr = go.AddComponent<LineRenderer>();
-            lr.sharedMaterial = s_tracerMat;
+            lr.sharedMaterial = MaterialeScia;
             lr.startWidth = 0.035f;
             lr.endWidth = 0.012f;
             lr.positionCount = 2;
@@ -154,6 +176,12 @@ namespace Salento.Core
                     Part(PrimitiveType.Cube, root, new Vector3(0f, 0.025f, 0.11f), new Vector3(0.048f, 0.075f, 0.34f), Quaternion.identity, dark);
                     Part(PrimitiveType.Cube, root, new Vector3(0f, -0.075f, 0.14f), new Vector3(0.030f, 0.15f, 0.042f), Quaternion.Euler(10f, 0f, 0f), metal);
                     Part(PrimitiveType.Cube, root, new Vector3(0f, -0.045f, -0.01f), new Vector3(0.032f, 0.10f, 0.048f), Quaternion.Euler(15f, 0f, 0f), dark);
+                    break;
+                case Granata: // nel palmo, con le dita attorno (posto guardato in Blender, sulla mano di Uccio)
+                    Salento.Core.Granata.Modello(root);
+                    if (hand == null) break;
+                    root.localPosition = new Vector3(-0.044f, 0.076f, 0.002f);
+                    root.localRotation = Quaternion.Euler(-90f, 0f, 0f);
                     break;
                 default: // 357 Fucile da caccia (~98 cm totali)
                     Part(PrimitiveType.Cube, root, new Vector3(0f, -0.01f, -0.16f), new Vector3(0.042f, 0.082f, 0.28f), Quaternion.Euler(6f, 0f, 0f), wood);

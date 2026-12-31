@@ -450,10 +450,10 @@ namespace Salento.Missions
             if (Hud.Posa(Hud.Posto.Comandi, ref r, 0)) Hud.Riga(testo, W * 0.5f, r.y + 24f * u, 22f * u, Hud.Tufo, 0.5f);
         }
 
-        /// <summary>Il mirino in mezzo allo schermo: a piedi con un'arma da fuoco, in auto quando si mira dal finestrino.</summary>
+        /// <summary>Il mirino in mezzo allo schermo: a piedi con un'arma che si punta, in auto quando si mira dal finestrino.</summary>
         static void DisegnaMirino(Ped me, float W, float H, float u)
         {
-            if (me == null || me.IsDead || !Weapons.IsFirearm(me.Weapon)) return;
+            if (me == null || me.IsDead || !Weapons.SiPunta(me.Weapon)) return;
             bool finestrino = me.IsInVehicle && !me.CurrentVehicle.ShowsDriver && Comandi.MiraDalMezzo && !PlayerController.TelefonoAperto && Weapons.CanDriveBy(me.Weapon);      // tasto destro, o il pulsante dello sparo sullo schermo
             if (!finestrino && (me.IsInCraft || me.IsSwimming)) return;
             if (Hud.Adesso && Hud.Occupa(Hud.Posto.Mirino, new Rect(W * 0.5f - 32f * u, H * 0.5f - 32f * u, 64f * u, 64f * u)))

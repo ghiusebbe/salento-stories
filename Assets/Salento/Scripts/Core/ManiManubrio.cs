@@ -33,7 +33,8 @@ namespace Salento.Core
             "DEF-f_ring.01", "DEF-f_ring.02", "DEF-f_ring.03", "DEF-f_pinky.01", "DEF-f_pinky.02", "DEF-f_pinky.03",
             "DEF-thumb.01", "DEF-thumb.02", "DEF-thumb.03"
         };
-        const int GambaD = 5, GambaS = 9, Corpo = 13, Braccio = 18, Indice = 3, Medio = 6, Mignolo = 12, Pollice = 15;
+        const int GambaD = 5, GambaS = 9, Corpo = 13, Indice = 3, Medio = 6, Mignolo = 12, Pollice = 15;
+        internal const int Braccio = 18;
 
         Ped m_ped;
         Animator m_anim;
@@ -90,20 +91,29 @@ namespace Salento.Core
             if (anim == null) return;
             System.Array.Clear(m_ossa, 0, m_ossa.Length);
             foreach (var t in anim.GetComponentsInChildren<Transform>())
+                for (int i = 0; i < Corpo; i++) if (t.name == s_corpo[i]) m_ossa[i] = t;
+            m_complete = TrovaBraccia(anim, m_ossa, Corpo);
+            for (int i = 0; i < Corpo; i++) m_complete &= m_ossa[i] != null;
+            if (!m_complete) return;   // altro scheletro: resta la clip
+            m_culling = anim.cullingMode;
+            anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;   // la posa si calcola sulla clip: deve essere quella di adesso
+        }
+
+        /// <summary>Le ossa del braccio destro in ossa[da..], quelle del sinistro subito dopo (Braccio per ciascuno). Falso se ne manca una.</summary>
+        internal static bool TrovaBraccia(Animator anim, Transform[] ossa, int da)
+        {
+            foreach (var t in anim.GetComponentsInChildren<Transform>())
             {
                 if (!t.name.StartsWith("DEF-")) continue;
-                for (int i = 0; i < Corpo; i++) if (t.name == s_corpo[i]) m_ossa[i] = t;
                 for (int i = 0; i < Braccio; i++)
                 {
                     if (t.name.Length != s_braccio[i].Length + 2 || !t.name.StartsWith(s_braccio[i])) continue;
-                    if (t.name.EndsWith(".R")) m_ossa[Corpo + i] = t;
-                    else if (t.name.EndsWith(".L")) m_ossa[Corpo + Braccio + i] = t;
+                    if (t.name.EndsWith(".R")) ossa[da + i] = t;
+                    else if (t.name.EndsWith(".L")) ossa[da + Braccio + i] = t;
                 }
             }
-            m_complete = true;
-            foreach (var o in m_ossa) if (o == null) { m_complete = false; return; }   // altro scheletro: resta la clip
-            m_culling = anim.cullingMode;
-            anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;   // la posa si calcola sulla clip: deve essere quella di adesso
+            for (int i = 0; i < Braccio * 2; i++) if (ossa[da + i] == null) return false;
+            return true;
         }
 
         void Lascia()
@@ -203,9 +213,15 @@ namespace Salento.Core
 
         void Mano(int b, float lato, Vector3 interno, Vector3 esterno, Vector3 destra, Vector3 su, Vector3 avanti)
         {
-            Transform spalla = m_ossa[b], gomito = m_ossa[b + 1], mano = m_ossa[b + 2], medio = m_ossa[b + Medio];
             interno.x *= lato; esterno.x *= lato;
-            Vector3 capo = transform.TransformPoint(interno), punta = transform.TransformPoint(esterno);
+            Stringi(m_ossa, b, lato, transform.TransformPoint(interno), transform.TransformPoint(esterno), destra, su, avanti);
+        }
+
+        /// <summary>Porta la mano del braccio che comincia in o[b] a stringere la barra che va da capo a punta, col palmo di traverso; il gomito resta
+        /// in basso e in fuori. lato = 1 la destra, -1 la sinistra. Va rifatto a ogni fotogramma, sopra l'animazione. Lo usa anche Lancia.</summary>
+        internal static void Stringi(Transform[] o, int b, float lato, Vector3 capo, Vector3 punta, Vector3 destra, Vector3 su, Vector3 avanti)
+        {
+            Transform spalla = o[b], gomito = o[b + 1], mano = o[b + 2], medio = o[b + Medio];
             Vector3 barra = (punta - capo).normalized, centro = (capo + punta) / 2f, s = spalla.position;
             float l1 = Vector3.Distance(s, gomito.position), l2 = Vector3.Distance(gomito.position, mano.position);
             float palmoLungo = Vector3.Distance(mano.position, medio.position);
@@ -230,32 +246,32 @@ namespace Salento.Core
             Gira(gomito, Quaternion.FromToRotation(mano.position - gomito.position, polso - gomito.position));
 
             // metà della torsione la fa l'avambraccio, se no il polso si strizza
-            Quaternion q = GiraMano(b, lato, dita, palmo);
+            Quaternion q = GiraMano(o, b, lato, dita, palmo);
             Vector3 asse = (polso - piega).normalized;
-            Vector3 nocche = m_ossa[b + Indice].position - m_ossa[b + Mignolo].position;
+            Vector3 nocche = o[b + Indice].position - o[b + Mignolo].position;
             float torsione = Vector3.SignedAngle(Vector3.ProjectOnPlane(nocche, asse), Vector3.ProjectOnPlane(q * nocche, asse), asse);
             Gira(gomito, Quaternion.AngleAxis(torsione * 0.5f, asse));
-            Gira(mano, GiraMano(b, lato, dita, palmo));
+            Gira(mano, GiraMano(o, b, lato, dita, palmo));
 
             Vector3 traverso = Vector3.Cross(dita, palmo).normalized;
             for (int f = Indice; f < Pollice; f += 3)
             {
-                Punta(b + f, Verso(dita, palmo, 40f));
-                Punta(b + f + 1, Verso(dita, palmo, 115f));
-                Gira(m_ossa[b + f + 2], Quaternion.AngleAxis(60f, traverso));
+                Punta(o, b + f, Verso(dita, palmo, 40f));
+                Punta(o, b + f + 1, Verso(dita, palmo, 115f));
+                Gira(o[b + f + 2], Quaternion.AngleAxis(60f, traverso));
             }
             // il pollice passa sotto la manopola e risale davanti
             Vector3 sotto = dita * 0.95f + palmo * 0.25f;
-            Punta(b + Pollice, dita * 0.6f - barra * 0.45f + palmo * 0.65f);
-            Punta(b + Pollice + 1, sotto);
-            Gira(m_ossa[b + Pollice + 2], Quaternion.FromToRotation(sotto, dita - palmo));
+            Punta(o, b + Pollice, dita * 0.6f - barra * 0.45f + palmo * 0.65f);
+            Punta(o, b + Pollice + 1, sotto);
+            Gira(o[b + Pollice + 2], Quaternion.FromToRotation(sotto, dita - palmo));
         }
 
         /// <summary>La rotazione che porta la mano, com'è adesso, con le dita e il palmo nelle direzioni volute.</summary>
-        Quaternion GiraMano(int b, float lato, Vector3 dita, Vector3 palmo)
+        static Quaternion GiraMano(Transform[] o, int b, float lato, Vector3 dita, Vector3 palmo)
         {
-            Vector3 f = m_ossa[b + Medio].position - m_ossa[b + 2].position;
-            Vector3 p = lato * Vector3.Cross(f, m_ossa[b + Indice].position - m_ossa[b + Mignolo].position);
+            Vector3 f = o[b + Medio].position - o[b + 2].position;
+            Vector3 p = lato * Vector3.Cross(f, o[b + Indice].position - o[b + Mignolo].position);
             return Quaternion.LookRotation(dita, palmo) * Quaternion.Inverse(Quaternion.LookRotation(f, p));
         }
 
@@ -263,7 +279,7 @@ namespace Salento.Core
             dita * Mathf.Cos(gradi * Mathf.Deg2Rad) + palmo * Mathf.Sin(gradi * Mathf.Deg2Rad);
 
         /// <summary>Gira l'osso i perché il successivo stia nella direzione voluta.</summary>
-        void Punta(int i, Vector3 verso) =>
-            Gira(m_ossa[i], Quaternion.FromToRotation(m_ossa[i + 1].position - m_ossa[i].position, verso));
+        static void Punta(Transform[] o, int i, Vector3 verso) =>
+            Gira(o[i], Quaternion.FromToRotation(o[i + 1].position - o[i].position, verso));
     }
 }

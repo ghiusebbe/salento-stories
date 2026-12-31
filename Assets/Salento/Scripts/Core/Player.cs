@@ -159,15 +159,22 @@ namespace Salento.Core
             m_ped.Heading = aiming ? f : Vector3.zero;
 
             if (!Input.GetMouseButton(0)) FollowCamera.SwallowClick = false;
+            var arma = Weapons.Get(m_ped.Weapon);
             if (Comandi.Fuoco && maniLibere && Comandi.ClicDiGioco)
             {
                 // mira dove guarda il centro dello schermo (ignorando il giocatore stesso)
                 Vector3 from = transform.position + Vector3.up * m_ped.AltezzaArma;
                 Vector3 aim = FindCrosshairTarget(cam);
-                if (Weapons.IsFirearm(m_ped.Weapon)) aim = AiutoMira(cam, aim, from, m_ped);
+                if (arma.IsFirearm) aim = AiutoMira(cam, aim, from, m_ped);
                 Vector3 dir = aim - from;
-                if (!aiming && !Weapons.IsFirearm(m_ped.Weapon)) dir = transform.forward;
-                m_ped.Fire(dir.normalized);
+                if (!aiming && !arma.SiPunta) dir = transform.forward;
+                m_ped.Fire(dir.normalized, bersaglio: aim);
+            }
+            // con la granata in mano, chi mira vede l'arco che farà
+            if (aiming && arma.DaLancio && maniLibere && !m_ped.IsSwimming && !m_ped.ATerra)
+            {
+                Vector3 dove = FindCrosshairTarget(cam), mano = m_ped.ManoCheTira(dove - transform.position);
+                ArcoLancio.Mostra(mano, Granata.Velocita(mano, dove, f, arma.lancio), transform);
             }
         }
 
@@ -198,15 +205,18 @@ namespace Salento.Core
             return aim;
         }
 
+        static readonly RaycastHit[] s_mirino = new RaycastHit[64];
+
         Vector3 FindCrosshairTarget(Camera cam)
         {
             var ray = new Ray(cam.transform.position, cam.transform.forward);
-            var hits = Physics.RaycastAll(ray, 200f, ~0, QueryTriggerInteraction.Ignore);
+            var hits = s_mirino;
+            int quanti = Physics.RaycastNonAlloc(ray, hits, 200f, ~0, QueryTriggerInteraction.Ignore);
             float bestD = float.MaxValue;
             Vector3 bestP = ray.origin + ray.direction * 200f;
             // conta solo ciò che sta davanti al giocatore: tra camera e Uccio c'è roba alle sue spalle
             float minD = Vector3.Dot(transform.position + Vector3.up * m_ped.AltezzaArma - ray.origin, ray.direction) + 0.3f;
-            for (int i = 0; i < hits.Length; i++)
+            for (int i = 0; i < quanti; i++)
             {
                 if (hits[i].collider.transform.root == transform.root) continue;
                 if (hits[i].distance < minD) continue;
@@ -237,7 +247,7 @@ namespace Salento.Core
         void HandleWeaponSwitch()
         {
             if (RuotaAperta) return;
-            // Tasti 1..6: selezione diretta arma posseduta
+            // Tasti 1..7: selezione diretta arma posseduta
             for (int i = 0; i < Weapons.Order.Length; i++)
             {
                 if (!Comandi.Giu(KeyCode.Alpha1 + i)) continue;
@@ -525,9 +535,9 @@ namespace Salento.Core
                 m_pitch = Mathf.Lerp(m_pitch, targetPitch, Time.deltaTime * (jet != null ? 6f : 3.5f));
             }
 
-            // zoom di mira solo con armi da fuoco, mai da morto
+            // zoom di mira solo con quello che si punta (armi da fuoco, granata), mai da morto
             bool aiming = !inCraft && !ped.IsSwimming && !ped.IsDead && !PlayerController.UiOpen
-                && Comandi.Mira && !PlayerController.TelefonoAperto && Weapons.IsFirearm(ped.Weapon);
+                && Comandi.Mira && !PlayerController.TelefonoAperto && Weapons.SiPunta(ped.Weapon);
             float activeYaw = lookBack ? m_yaw + 180f : m_yaw;
             Quaternion rot = Quaternion.Euler(m_pitch, activeYaw, 0);
 

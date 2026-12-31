@@ -247,6 +247,8 @@ namespace Salento.Geo
         public string specchio;
         /// <summary>Altezza del pelo dell'acqua.</summary>
         public float acqua;
+        /// <summary>Acqua trasparente, che lascia vedere un fondo disegnato o il lastricato bagnato. Se no è quella verde-azzurra di tutte le vasche.</summary>
+        public bool limpida;
         /// <summary>Punti degli ugelli: "x,d;x,d;...".</summary>
         public string getti;
         /// <summary>Altezza della bocca degli ugelli.</summary>

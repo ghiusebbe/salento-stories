@@ -64,7 +64,7 @@ namespace Salento.World
             if (s_alone == null) s_alone = Effetti.Materiale("alone", true);
 
             m_specchio = Specchio(dati.raggio + 0.02f, Punti(dati.specchio, 2));
-            Pezzo("acqua", m_specchio, m.AcquaVasca, new Vector3(0f, dati.acqua, 0f));
+            Pezzo("acqua", m_specchio, dati.limpida ? m.AcquaLimpida : m.AcquaVasca, new Vector3(0f, dati.acqua, 0f));
 
             // un getto lanciato in alto: sale di "alto", poi cade fino all'acqua, sempre allargandosi
             const float g = 9.81f;

@@ -65,7 +65,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   viabilita.py          sensi unici, limiti, ZTL, svolte vietate, strisce e cartelli veri (rifà anche i semafori); --mappa disegna il paese
   isole.py              isole delle rotatorie, spartitraffico e isolette agli incroci, ricavate dai sensi unici (correzioni in sorgenti/isole.json): dopo viabilita.py; --foto li disegna sulla foto aerea
   rotatorie.py          rotatorie vere sulle strade fra i paesi (elenco in sorgenti/rotatorie.json, serve shapely) -> rotatorie.json; dopo: bordi_strade.py, segnali_strade.py, genera_minimappa.py, bordi_strade.py. --prova: dove ce ne starebbe una
-  correggi_vie.py       sposta i punti di vie che OSM dà storti e che finirebbero contro un muro vero, coi loro cartelli (sorgenti/vie.json): dopo viabilita.py
+  correggi_vie.py       sposta i punti di vie che OSM dà storti e che finirebbero contro un muro vero, coi loro cartelli, e allunga quelle tagliate al bordo del paese fino alla strada fra i paesi (sorgenti/vie.json): dopo viabilita.py; poi isole.py, terrapieni.py, bordi_strade.py e segnali_strade.py con --solo-attacchi
                         (le regole dei segnali minori, delle targhe e della vernice a terra sono in segnali_minori.py)
   segnali_strade.py     cartelli, vernice e delineatori delle strade fra i paesi (segnali_strade.json)
   rete_paesi.py         quale paese si raggiunge da ogni uscita e a quanti km veri: lo usano i cartelli di direzione
@@ -115,7 +115,9 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   pista_guerra.py       la vecchia pista di San Pancrazio: con --foto legge le lastre dalle ortofoto (Tools/sorgenti/pista_guerra), senza argomenti scrive pista_guerra.json, le texture del cemento e la sagoma del luogo
   genera_gym.py         le stanze di prova (GYM.md): gym.json, gym_paesino.json, le texture a quadretti e la pianta per il radar
   anteprima_gym.py      le stesse stanze in 3D e le loro foto (Blender)
+  livree_nitide.py      livree di Gazzella, Pantera, ambulanza, taxi e Vigili del Fuoco ridisegnate a forme piene (poi Modelli/veicoli_esterni.py -- <id>)
   avieri_divisa.py      divisa mimetica degli avieri, ridipinta su quella dei carabinieri
+  pompieri_texture.py   tuta ed elmo dei Vigili del Fuoco (nero, e rosso per il caposquadra), ridipinti sul pompiere di Microsoft Rocketbox
   sposa_vestito.py      vestito bianco della sposa di Tuglie, ridipinto su quello di una passante
   banda_personaggi.py   musicisti della banda (bandista_01..04.fbx), dai carabinieri senza fondina, radio e pistola
   casarano_vestiti.py   divisa della banda e del capobanda, e i gilet dei due calzolai di Casarano
@@ -135,8 +137,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   modelli/leuca_cascata.py  cascata e scalinate di Leuca, senza Blender: modello, acqua, livelli del terreno e piante (l'acqua la muove World/Cascata.cs)
   modelli/livelli.py    attrezzi per i paesi su più livelli, senza Blender: gradini, muri a filari, parapetti e facce fra un livello e l'altro; li usano casarano_scalinate.py e ugento_muri.py
   fontane.py            mette nei paesi le fontane vere di sorgenti/fontane/fontane.json (con --controlla dice solo che cosa c'è attorno); lo usa dettagli_citta.py
-  modelli/fontane.py    (con Blender) le 41 fontane vere e la fontanina dell'Acquedotto: modelli in Props/ e acqua in fontane.json (le posa World/Fontana.Paesi.cs); statue in modelli/statue_fontana.py
-  genera_texture_fontane.py  pietre, tessere, mosaico, alghe, bronzo e ringhiere delle fontane
+  modelli/fontane.py    (con Blender) le 43 fontane vere e la fontanina dell'Acquedotto: modelli in Props/ e acqua in fontane.json (le posa World/Fontana.Paesi.cs); statue in modelli/statue_fontana.py
+  genera_texture_fontane.py  pietre, tessere, mosaici, foglie d'acanto, alghe, bronzo e ringhiere delle fontane
   modelli/arbusti.py    oleandri, lentischi e palme nane leggeri per aiuole e giardini, senza Blender
   modelli/confine.py    cantiere eterno, recinzioni e cartelli del confine della mappa, senza Blender (li posa World/Confine.cs lungo la linea `confine` di world.json)
   fbx_modello.py        rifà forme e colori di un modello dentro il suo FBX, senza Blender: nomi e prefab restano gli stessi
@@ -171,6 +173,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   pettorine.py          (con Blender) dipinge sui vestiti la pettorina dei parcheggiatori e la divisa del vigile
   stemmi_radio.py       i loghi delle stazioni radio, in smalto come gli stemmi delle marche (Resources/Salento/Hud)
   icone_armi.py         (con Blender) fotografa un modello d'arma per la sua icona
+  granata_icona.py      (con Blender) la granata, con le stesse misure di Core/Granata.Forma.cs che la costruisce nel gioco, per la sua icona e le anteprime
   genera_effetti.py     texture di fumo, fuoco, esplosione, lampo dello sparo, scintille e acqua delle fontane (Resources/Salento/Effetti)
   sagome_da_proiezioni.py  profili di una carrozzeria da un disegno in proiezione ortogonale (per Modelli/officina)
   genera_texture_suoli.py  strade, pavimenti, muretti a secco, tufo, pietra leccese, tetti e prato, con il rilievo

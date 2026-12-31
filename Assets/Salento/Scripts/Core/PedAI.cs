@@ -81,6 +81,15 @@ namespace Salento.Core
             me.IsRunOn = false;
             me.IsCrouching = false;
 
+            // una granata lì accanto: altro che sparare, via di corsa
+            if (mode != Mode.Idle && !fermo && Granata.DaScansare(me, out Vector3 via))
+            {
+                me.Movement = me.PathDirection(transform.position + via * 9f);
+                me.IsRunOn = true;
+                m_sawTarget = false;
+                return;
+            }
+
             switch (mode)
             {
                 case Mode.Idle:

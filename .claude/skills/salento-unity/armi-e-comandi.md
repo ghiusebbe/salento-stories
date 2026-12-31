@@ -12,6 +12,9 @@ se l'utente non l'ha chiesto, ma dillo se c'entrano con il difetto.
 - Le armi sono dati (`damage`, `range`, `interval`, `pellets`, `spread`). Per bilanciare, calcola la tabella dei
   **secondi per uccidere**: `(colpi necessari − 1) × interval`, per ogni arma contro la vita dei bersagli. Si corregge
   la tabella, non un numero alla volta; il colpo alla testa vale ×1,75.
+- **Che arma è** si chiede alla struttura, non al numero: `IsFirearm` spara, `DaLancio` si tira (ha `lancio` e `miccia`), `SiPunta` è una delle due
+  (mirino, visuale sulla spalla, pulsante della mira col tocco). Un'arma nuova in `Order` prende da sola il tasto e lo spicchio della ruota; vogliono
+  la mano la voce in ferramenta (`s_armi`), l'icona (`Tools/genera_hud.py armi`), la chiave `ChiaveArmiProva` (se no chi ha già una partita non la riceve).
 - **Cadenza indipendente dagli FPS**: il colpo successivo si programma con `prossimo += interval`, non con
   `prossimo = adesso + interval`, che butta via il resto del frame. La mitraglietta (0,09 s) a 30 FPS perderebbe colpi.
 - **Terza persona**: un raggio dalla camera trova il punto mirato, poi il colpo parte dalla canna verso quel punto,

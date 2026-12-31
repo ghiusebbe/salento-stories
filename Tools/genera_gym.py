@@ -687,11 +687,13 @@ def paesino():
         "svolte": svolte, "natura": {"cella": cella, "lato": lato, "tratti": tratti},
     })
     # appena dentro, a destra, fra il muro e la via: i bottoni e due auto per scappare (il posto di blocco è 70 m più avanti)
-    for i, (g, t) in enumerate((("stella_1", "una stella"), ("stella_3", "tre stelle"), ("blocco", "posto di blocco"))):
+    # l'auto in fiamme è su Via di Ponente oltre il corso: dai bottoni si vede, e l'autopompa ci arriva da qualsiasi parte
+    for i, (g, t) in enumerate((("stella_1", "una stella"), ("stella_3", "tre stelle"), ("blocco", "posto di blocco"), ("incendio", "auto in fiamme"))):
         s.bottone(g, t, 3.2, 49.5 - i * 3.4, 90)
     for i, model in enumerate((540, 462)):
         s.mezzo(model, 3.2, 33 - i * 5, 0)
     s.prova("blocco", "blocco", 3, "stelle", True, (31, 0, 60), (75, 0, 60))        # chi scappa va da ponente a levante: il blocco è sul corso
+    s.prova("incendio", "incendio", 1, "auto", True, (3.2, 0, 39.3), (9.6, 0, 74))
     return s
 
 

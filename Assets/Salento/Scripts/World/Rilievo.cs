@@ -228,6 +228,13 @@ namespace Salento.World
         /// <summary>Quota di uno strato, anche dove non è il primo (il fossato sotto un ponte, il piede di un muro).</summary>
         public static float QuotaStrato(float x, float z, int strato) => strato == 0 ? QuotaBassa(x, z) : s_terrapieni[strato - 1].Quota(x, z);
 
+        /// <summary>Quota di quello che passa sotto un ponte o un viadotto: il fondo dello scavo, se c'è, o il terreno.</summary>
+        public static float QuotaSotto(float x, float z)
+        {
+            foreach (var t in s_terrapieni) if (!t.ponte && t.Dentro(x, z)) return t.Quota(x, z);
+            return QuotaBassa(x, z);
+        }
+
         /// <summary>Attorno al punto il terreno è tutto alla quota di quello strato? Se no in mezzo c'è il filo di un muro, e un oggetto
         /// messo lì resterebbe metà sopra e metà sotto.</summary>
         public static bool StessoPiano(float x, float z, int strato, float raggio)

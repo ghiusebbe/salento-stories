@@ -101,7 +101,7 @@ namespace Salento.Editor
             Check(target2.MyPed.IsDead, $"doppietta a 6m: {shot} colpi, HP={target2.MyPed.Health}");
 
             // 7. Visual di tutte le armi + missione giveWeapon registra il possesso
-            int[] weaps = { 336, 346, 350, 352, 357 };
+            int[] weaps = { 336, 346, 350, 352, 357, Weapons.Granata };
             foreach (int id in weaps)
             {
                 uccio.Weapon = id;
@@ -118,7 +118,7 @@ namespace Salento.Editor
             uccio.Weapon = 336;
             save.OwnWeapon(336);
             Check(save.HasWeapon(336) && !save.HasWeapon(346), "giveWeapon 336 registrato, 346 no");
-            Check(Weapons.Order.Length == 6, "6 armi nel ciclo Q/1-6");
+            Check(Weapons.Order.Length == 7, "7 armi nel ciclo Q/1-7");
 
             Log(s_failed == 0 ? "TUTTI I TEST PASSATI" : $"{s_failed} TEST FALLITI");
             if (s_failed > 0) EditorApplication.Exit(1);
