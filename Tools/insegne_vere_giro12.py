@@ -362,7 +362,7 @@ def f():
     for s in (-1, 1):
         scatola(2.84, .014, .010, ott, 0, s * .193, z - .001, .002)
     scritta("LUNA NERA", ITALIANA, 0, .012, z, 2.40, .235, ott, d=.012, stacco=.0, grasso=.0065, spazio=.06)
-    piatta("moda donna · uomo", JOSEFINO, 0, -.330, .0905, .88, .084, pittura("crema", .02))
+    piatta("moda donna · uomo", JOSEFINO, 0, -.330, .0905, .74, .078, pittura("crema", .02))
 
 
 costruisci_tutte()
