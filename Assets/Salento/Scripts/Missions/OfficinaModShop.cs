@@ -6,13 +6,13 @@ namespace Salento.Missions
 {
     /// <summary>
     /// Officina "alla GTA": ci entri al volante, la telecamera gira attorno alla macchina e a sinistra c'è il menu
-    /// a categorie (verniciatura, cerchi, alettoni, fari, parafanghi, scarico, tetto, prestazioni...). Ogni auto vede solo i pezzi che ha.
+    /// a categorie (verniciatura, disegni, cerchi, alettoni, fari, parafanghi, scarico, tetto, prestazioni...). Ogni auto vede solo i pezzi che ha.
     /// Scorrendo le voci il pezzo o il colore si vede subito sull'auto; si paga solo quando si conferma.
     /// La apre e la disegna SalentoActivities (tasto E in officina mentre si è in macchina).
     /// </summary>
     public sealed class OfficinaModShop
     {
-        enum Kind { Repair, Paint, Wheels, Parts, Performance, Doors, Exit }
+        enum Kind { Repair, Paint, Disegni, Secondo, Wheels, Parts, Performance, Doors, Exit }
 
         sealed class Category
         {
@@ -31,6 +31,13 @@ namespace Salento.Missions
         {
             new Category { title = "Riparazione", kind = Kind.Repair },
             new Category { title = "Verniciatura", kind = Kind.Paint, yaw = 215f, pitch = 15f, dist = 1.25f, look = new Vector3(0f, 0.45f, 0f) },
+            new Category
+            {
+                title = "Due colori e strisce", kind = Kind.Disegni, yaw = 215f, pitch = 17f, dist = 1.25f, look = new Vector3(0f, 0.45f, 0f),
+                parts = new[] { ("filetto", "Filetto sottile", 50), ("banda", "Banda bassa sulla fiancata", 60), ("cofano", "Cofano scuro da rally", 70),
+                    ("striscia_storta", "Striscia laterale sul cofano", 80), ("strisce", "Strisce da corsa", 90), ("tetto", "Tetto a contrasto", 100),
+                    ("fascia_bassa", "Fascia bassa", 100), ("due_toni", "Due toni", 150) }
+            },
             new Category { title = "Cerchi", kind = Kind.Wheels, yaw = 105f, pitch = 5f, dist = 0.62f, look = new Vector3(-0.5f, 0.22f, 0.30f) },
             new Category
             {
@@ -98,6 +105,9 @@ namespace Salento.Missions
             new Category { title = "Esci dall'officina", kind = Kind.Exit },
         };
 
+        /// <summary>Si apre scegliendo un disegno: le tinte per il secondo colore. Non sta nell'elenco delle categorie.</summary>
+        static readonly Category s_secondo = new Category { title = "Secondo colore", kind = Kind.Secondo, yaw = 215f, pitch = 17f, dist = 1.25f, look = new Vector3(0f, 0.45f, 0f) };
+
         // i pezzi della coda prima del lip di serie: SetModule li rende esclusivi, e nel ripristino conta l'ordine
         internal static IReadOnlyList<string> ModuleIds => s_moduleIds;
         static readonly string[] s_moduleIds =
@@ -118,7 +128,9 @@ namespace Salento.Missions
         SalentoSave m_save;
         string m_title = "";
         int m_cat = -1, m_rootSel, m_sel;
-        Color m_paint, m_wheel;
+        Color m_paint, m_wheel, m_secondo;
+        string m_disegno = "";              // quello pagato; "" = tinta unita
+        int m_scelto = -1;                  // il disegno di cui si sta scegliendo il secondo colore, -1 = nessuno
         bool m_doorsOpen;
         float m_openedAt, m_orbit, m_userYaw;
         Rect m_fuori;                       // lo schermo accanto al pannello: col tocco, lì un dito gira la telecamera
@@ -127,6 +139,8 @@ namespace Salento.Missions
         float m_msgUntil;
 
         public bool Active => m_car != null;
+
+        Category Aperta => m_scelto >= 0 ? s_secondo : m_cats[m_cat];
 
         public void Open(string shopTitle, Car car, SalentoSave save)
         {
@@ -153,6 +167,9 @@ namespace Salento.Missions
             }
             m_paint = car.CurrentPaint;
             m_wheel = car.CurrentWheelPaint;
+            m_disegno = car.Disegno;
+            m_secondo = car.SecondoColore;
+            m_scelto = -1;
             car.PreparaPezzi();
             SnapshotModules();
 
@@ -160,8 +177,9 @@ namespace Salento.Missions
             foreach (var c in s_all)
             {
                 if (c.kind == Kind.Doors && !car.HasDoors) continue;
-                if (c.kind != Kind.Parts) { m_cats.Add(c); continue; }
-                var suoi = System.Array.FindAll(c.parts, p => car.HasVisualModule(p.id));
+                if (c.kind != Kind.Parts && c.kind != Kind.Disegni) { m_cats.Add(c); continue; }
+                bool disegni = c.kind == Kind.Disegni;
+                var suoi = System.Array.FindAll(c.parts, p => disegni ? car.HaDisegno(p.id) : car.HasVisualModule(p.id));
                 if (suoi.Length > 0)
                     m_cats.Add(new Category { title = c.title, kind = c.kind, parts = suoi, yaw = c.yaw, pitch = c.pitch, dist = c.dist, look = c.look });
             }
@@ -197,6 +215,7 @@ namespace Salento.Missions
         {
             m_car.Paint(m_paint);
             m_car.PaintWheels(m_wheel);
+            m_car.Decora(m_disegno, m_secondo);
             RestoreModules();
         }
 
@@ -218,10 +237,12 @@ namespace Salento.Missions
         int RowCount()
         {
             if (m_cat < 0) return m_cats.Count;
-            var c = m_cats[m_cat];
+            var c = Aperta;
             switch (c.kind)
             {
-                case Kind.Paint: return SalentoActivities.s_paints.Length;
+                case Kind.Paint:
+                case Kind.Secondo: return SalentoActivities.s_paints.Length;
+                case Kind.Disegni: return c.parts.Length + 1;      // l'ultima voce è la tinta unita
                 case Kind.Wheels: return SalentoActivities.s_wheelPaints.Length;
                 case Kind.Parts: return c.parts.Length;
                 case Kind.Performance: return 5;
@@ -251,12 +272,27 @@ namespace Salento.Missions
                 }
                 return;
             }
-            var cat = m_cats[m_cat];
+            var cat = Aperta;
             switch (cat.kind)
             {
                 case Kind.Paint:
                     label = SalentoActivities.s_paints[i].name;
                     right = m_paint == SalentoActivities.s_paints[i].color ? "tua" : Hud.Euro(PaintCost);
+                    break;
+                case Kind.Secondo:
+                    label = SalentoActivities.s_paints[i].name;
+                    if (SalentoActivities.s_paints[i].color == m_paint) { right = "è il primo colore"; enabled = false; }
+                    else right = Addosso(i) ? "tuo" : Hud.Euro(PrezzoDisegno);
+                    break;
+                case Kind.Disegni:
+                    if (i == cat.parts.Length)
+                    {
+                        label = "Tinta unita";
+                        right = m_disegno == "" ? "tua" : "togli il disegno";
+                        break;
+                    }
+                    label = cat.parts[i].label;
+                    right = cat.parts[i].id == m_disegno ? "tuo · cambia colore" : Hud.Euro(cat.parts[i].price);
                     break;
                 case Kind.Wheels:
                     label = SalentoActivities.s_wheelPaints[i].name;
@@ -294,6 +330,26 @@ namespace Salento.Missions
             }
         }
 
+        (string id, string label, int price) DisegnoScelto => m_cats[m_cat].parts[m_scelto];
+
+        /// <summary>Il disegno intero, o solo una mano di vernice se c'è già e cambia il colore.</summary>
+        int PrezzoDisegno => DisegnoScelto.id == m_disegno ? PaintCost : DisegnoScelto.price;
+
+        bool Addosso(int tinta) => DisegnoScelto.id == m_disegno && SalentoActivities.s_paints[tinta].color == m_secondo;
+
+        /// <summary>La tinta che si stacca di più da quella dell'auto: con questa si prova un disegno prima di scegliere.</summary>
+        static int Contrasto(Color base_)
+        {
+            int quale = 0;
+            float piu = -1f;
+            for (int i = 0; i < SalentoActivities.s_paints.Length; i++)
+            {
+                float d = Mathf.Abs(SalentoActivities.s_paints[i].color.grayscale - base_.grayscale);
+                if (d > piu) { piu = d; quale = i; }
+            }
+            return quale;
+        }
+
         bool ModuleOn(string id)
         {
             for (int i = 0; i < s_moduleIds.Length; i++)
@@ -309,6 +365,7 @@ namespace Salento.Missions
                 {
                     case Kind.Repair: return "Vetri nuovi, fari, paraurti e motore: come uscita dalla fabbrica.";
                     case Kind.Paint: return "Otto tinte salentine. La vedi addosso prima di pagare.";
+                    case Kind.Disegni: return "Fatti sulle linee della tua auto. Il secondo colore lo scegli tu.";
                     case Kind.Wheels: return "La finitura dei cerchioni.";
                     case Kind.Performance: return "Motore, assetto e carrozzeria: valgono per tutti i mezzi che porti qui.";
                     case Kind.Doors: return "Per guardare gli interni.";
@@ -316,7 +373,8 @@ namespace Salento.Missions
                     default: return "Scorri i pezzi: quello evidenziato si vede subito sull'auto.";
                 }
             }
-            if (m_cats[m_cat].kind != Kind.Performance) return "Lo vedi già addosso: paghi solo se confermi.";
+            if (Aperta.kind == Kind.Disegni) return m_sel < Aperta.parts.Length ? "Conferma per scegliere il secondo colore: paghi solo dopo." : "Via il disegno, resta il colore dell'auto.";
+            if (Aperta.kind != Kind.Performance) return "Lo vedi già addosso: paghi solo se confermi.";
             if (m_sel < 3) return "+18% di coppia e +16% di velocità massima a ogni livello.";
             return m_sel == 3 ? "+25% di tenuta in curva, baricentro basso, +30% di frenata." : "Regge quasi il doppio e sente il 35% in meno gli urti.";
         }
@@ -372,10 +430,15 @@ namespace Salento.Missions
 
         void Preview()
         {
-            var c = m_cats[m_cat];
+            var c = Aperta;
             switch (c.kind)
             {
                 case Kind.Paint: m_car.Paint(SalentoActivities.s_paints[m_sel].color); break;
+                case Kind.Disegni:
+                    if (m_sel == c.parts.Length) m_car.Decora("", m_secondo);
+                    else m_car.Decora(c.parts[m_sel].id, c.parts[m_sel].id == m_disegno ? m_secondo : SalentoActivities.s_paints[Contrasto(m_paint)].color);
+                    break;
+                case Kind.Secondo: m_car.Decora(DisegnoScelto.id, SalentoActivities.s_paints[m_sel].color); break;
                 case Kind.Wheels: m_car.PaintWheels(SalentoActivities.s_wheelPaints[m_sel].color); break;
                 case Kind.Parts:
                     RestoreModules();
@@ -388,10 +451,21 @@ namespace Salento.Missions
         void Back()
         {
             if (m_cat < 0) { Close(); return; }
-            RevertPreview();
-            m_cat = -1;
+            if (m_scelto >= 0) TornaAiDisegni();
+            else
+            {
+                RevertPreview();
+                m_cat = -1;
+            }
             m_userYaw = 0f;
             SalentoAudio.PlayUi("hit");
+        }
+
+        void TornaAiDisegni()
+        {
+            m_sel = m_scelto;
+            m_scelto = -1;
+            Preview();
         }
 
         void Confirm()
@@ -429,7 +503,7 @@ namespace Salento.Missions
                 return;
             }
 
-            var cat = m_cats[m_cat];
+            var cat = Aperta;
             switch (cat.kind)
             {
                 case Kind.Paint:
@@ -443,6 +517,42 @@ namespace Salento.Missions
                     bool persi = !mine && Salento.Core.WantedSystem.Riverniciata();
                     Bought(mine ? $"Tinta {name} ridata." : persi ? $"Riverniciata in {name}: i Carabinieri non ti riconoscono più."
                                 : $"Riverniciata in {name}! Sembra uscita dalla fabbrica.");
+                    break;
+                }
+                case Kind.Disegni:
+                {
+                    if (m_sel == cat.parts.Length)
+                    {
+                        if (m_disegno == "") { Say("È già a tinta unita."); return; }
+                        m_disegno = "";
+                        m_car.Decora("", m_secondo);
+                        Bought("Via il disegno: è tornata a tinta unita.");
+                        break;
+                    }
+                    bool suo = cat.parts[m_sel].id == m_disegno;
+                    m_scelto = m_sel;
+                    m_sel = suo ? Mathf.Max(0, System.Array.FindIndex(SalentoActivities.s_paints, p => p.color == m_secondo)) : Contrasto(m_paint);
+                    m_userYaw = 0f;
+                    Preview();
+                    SalentoAudio.PlayUi("hit");
+                    break;
+                }
+                case Kind.Secondo:
+                {
+                    var (name, color) = SalentoActivities.s_paints[m_sel];
+                    if (color == m_paint) { Say("È il colore dell'auto: il disegno non si vedrebbe."); return; }
+                    var p = DisegnoScelto;
+                    if (!Addosso(m_sel))
+                    {
+                        int prezzo = PrezzoDisegno;
+                        if (!m_save.TrySpend(prezzo)) { Say($"Servono {Hud.Euro(prezzo)}!"); return; }
+                        m_disegno = p.id;
+                        m_secondo = color;
+                        m_car.Decora(m_disegno, m_secondo);
+                        m_save.Store();
+                    }
+                    Bought($"{p.label} in {name}: fatto a mano, tutto nastro e pazienza!");
+                    TornaAiDisegni();
                     break;
                 }
                 case Kind.Wheels:
@@ -513,7 +623,7 @@ namespace Salento.Missions
             Vector3 size = m_car.BodySize;
             float len = Mathf.Max(2f, size.z);
             FollowCamera.ShowroomTarget = m_car.transform;
-            if (m_cat < 0 || m_cats[m_cat].dist <= 0f)
+            if (m_cat < 0 || Aperta.dist <= 0f)
             {
                 if (!Input.GetMouseButton(1) && Time.unscaledTime >= m_ditoFino) m_orbit += Time.unscaledDeltaTime * 9f;   // giro lento attorno all'auto
                 FollowCamera.ShowroomYaw = m_orbit + m_userYaw;
@@ -522,7 +632,7 @@ namespace Salento.Missions
                 FollowCamera.ShowroomLook = new Vector3(0f, size.y * 0.45f, 0f);
                 return;
             }
-            var c = m_cats[m_cat];
+            var c = Aperta;
             FollowCamera.ShowroomYaw = c.yaw + m_userYaw;
             FollowCamera.ShowroomPitch = c.pitch;
             FollowCamera.ShowroomDist = len * c.dist + 1.4f;
@@ -540,11 +650,11 @@ namespace Salento.Missions
             const float sotto = 120f;       // spazio per la spiegazione, che va a capo
             string auto = VehicleCatalog.GetName(m_car.Model) ?? "Il tuo mezzo";
             // sopra dove sei, sotto cosa guardi: l'auto, o la categoria aperta
-            var r = Menu.ApriFianco(m_cat < 0 ? auto : m_cats[m_cat].title, m_cat < 0 ? m_title : auto, 540f, 310f + n * 54f + sotto);
+            var r = Menu.ApriFianco(m_cat < 0 ? auto : Aperta.title, m_cat < 0 ? m_title : auto, 540f, 310f + n * 54f + sotto);
             float riga = Mathf.Min(54f * u, (r.height - sotto * u) / n);
             m_fuori = Rect.MinMaxRect(r.xMax + 88f * u, 0f, Screen.width, Screen.height);      // oltre il bordo del legno
             bool tocco = Tocco.Attivo;
-            var colori = m_cat < 0 ? null : m_cats[m_cat].kind == Kind.Paint ? SalentoActivities.s_paints : m_cats[m_cat].kind == Kind.Wheels ? SalentoActivities.s_wheelPaints : null;
+            var colori = m_cat < 0 ? null : Aperta.kind is Kind.Paint or Kind.Secondo ? SalentoActivities.s_paints : Aperta.kind == Kind.Wheels ? SalentoActivities.s_wheelPaints : null;
             int cliccata = -1;
             for (int i = 0; i < n; i++)
             {
@@ -565,7 +675,7 @@ namespace Salento.Missions
             if (!Salento.Core.Comandi.UsaPad) Hud.Testo(tocco ? "Col dito sull'auto giri la telecamera" : "Il tasto destro del mouse gira la telecamera", new Rect(r.x + 4f * u, r.yMax - 38f * u, r.width - 8f * u, 32f * u), 22f * u, Menu.Ferma);
 
             // il pannello è stretto: prima i due tasti che servono, le frecce solo se c'è posto
-            bool conferma = Menu.Comando(KeyCode.Return, m_cat < 0 ? "Apri" : "Monta"), indietro = Menu.Comando(KeyCode.Escape, m_cat < 0 ? "Esci" : "Indietro");
+            bool conferma = Menu.Comando(KeyCode.Return, m_cat < 0 || Aperta.kind == Kind.Disegni ? "Apri" : "Monta"), indietro = Menu.Comando(KeyCode.Escape, m_cat < 0 ? "Esci" : "Indietro");
             Menu.ComandoScegli();
             // anche col mouse: un clic sceglie, il secondo conferma. In fondo, perché l'elenco può cambiare o l'officina chiudersi
             if (cliccata >= 0)

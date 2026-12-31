@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import genera_gym  # noqa: E402
 import pezzi_officina  # noqa: E402
 import veicoli_lontani  # noqa: E402
+import vernici_officina  # noqa: E402
 import zona  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
 
@@ -932,6 +933,25 @@ def main():
                 errors.append(f"VeicoliPezzi/{n}.bytes: '{p['nome']}' non è in vendita in OfficinaModShop.cs")
     if pezzi_vecchi:
         warnings.append("pezzi dell'officina vecchi: Modelli/tuning.py -- scegli, poi -- esporta (" + " ".join(pezzi_vecchi) + ")")
+
+    # --- verniciature dell'officina (Modelli/verniciature.py esporta): fatte sul modello che c'è adesso, tutte in vendita da Don Mimmo
+    vernici_vecchie = []
+    for n in sorted(scelte):
+        path = os.path.join(vernici_officina.USCITA, n + ".bytes")
+        if not os.path.exists(path):
+            continue
+        try:
+            d = vernici_officina.leggi(path)
+        except Exception as e:
+            errors.append(f"VeicoliVernici/{n}.bytes: non si legge ({e})")
+            continue
+        if d["impronta"] != veicoli_lontani.impronta(os.path.join(veicoli_lontani.VEICOLI, n + ".fbx")):
+            vernici_vecchie.append(n)
+        for x in d["disegni"]:
+            if f'("{x["nome"]}"' not in menu:
+                errors.append(f"VeicoliVernici/{n}.bytes: '{x['nome']}' non è in vendita in OfficinaModShop.cs")
+    if vernici_vecchie:
+        warnings.append("verniciature dell'officina vecchie: blender -b --python Modelli/verniciature.py -- esporta " + " ".join(vernici_vecchie))
 
     # --- auto_commissione.json: la lista di Don Mimmo deve trovare sempre tre auto diverse, anche tolte le tre dell'ultima volta (Missions/ListaAuto.cs)
     try:

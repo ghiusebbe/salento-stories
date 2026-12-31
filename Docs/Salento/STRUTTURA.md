@@ -41,6 +41,7 @@ Assets/Salento/
   Resources/Salento/targhe.png, targhe.json ← disegni delle targhe (Tools/genera_targhe.py); targhe_veicoli.json dice dove vanno su ogni veicolo
   Resources/Salento/VeicoliLontani/   ← auto semplificate che si vedono oltre i 40 m (generate da Tools/veicoli_lontani.py)
   Resources/Salento/VeicoliPezzi/     ← i pezzi dell'officina su misura per ogni auto (generati da Modelli/tuning.py: scegli, poi esporta)
+  Resources/Salento/VeicoliVernici/   ← le verniciature dell'officina adattate a ogni auto (generate da Modelli/verniciature.py: esporta)
   Resources/Salento/Pubblicita/       ← cartelloni (generati da Tools/genera_pubblicita.py)
   Resources/Salento/Landmarks/        ← modelli 3D dei monumenti (<id del luogo>.prefab)
   Resources/Salento/Veicoli/, Personaggi/, Persone/ ← veicoli (Modelli/veicoli.py) e personaggi CC0/MIT

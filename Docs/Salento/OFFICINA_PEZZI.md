@@ -157,13 +157,13 @@ la stende su ogni auto con le misure della scheda (fiancata, cofano, tetto, ruot
 | Verniciatura | Esempi |
 |---|---|
 | Tinta unita | c'è già: 8 colori |
-| Due colori | tetto o cofano diversi, fascia bassa |
-| Strisce | da corsa sul cofano e sul tetto, filetti sul fianco |
+| Due colori | in gioco: tetto o cofano diversi, fascia bassa, due toni |
+| Strisce | in gioco: da corsa sul cofano e sul tetto, filetti sul fianco |
 | Grafiche | fiamme, onde, adesivi inventati (niente marchi veri) |
 
 Le grafiche si interrompono bene su vetri, fari e ruote e seguono le porte quando si aprono.
 
-### Due colori e strisce (disegni pronti, in attesa dell'ok: non ancora nel gioco)
+### Due colori e strisce (in gioco)
 
 `Modelli/verniciature.py`. Per ogni auto legge linea dei finestrini, spalla, base del parabrezza, inizio del baule, ruote e porte, e fa una
 sagoma di lato o dall'alto che si proietta sulla sola lamiera verniciata. Le regole sono in `scelti`: 45 auto, esclusi i mezzi di servizio.
@@ -179,7 +179,15 @@ sagoma di lato o dall'alto che si proietta sulla sola lamiera verniciata. Le reg
 | Banda bassa sulla fiancata | 17 | moderne e supercar |
 | Filetto sottile | 10 | famiglia ed eleganti; non sul furgone 425 |
 
-Nel gioco: uno shader per la carrozzeria dipinta (e lo stesso disegno sull'auto vista da lontano), solo sulle auto verniciate così.
+Come arrivano nel gioco:
+
+1. `verniciature.py -- esporta [id...]` scrive `Resources/Salento/VeicoliVernici/<id>.bytes` (formato in `Tools/vernici_officina.py`): va rilanciato quando
+   cambia il modello di un'auto; il validatore avvisa.
+2. `Core/Verniciatura.cs` stende il disegno **solo** sull'auto dipinta: un materiale solo per tutte (`Carrozzeria.shader`), con colori e fogli nel blocco di
+   ogni pezzo. Il disegno si calcola sull'auto chiusa e dritta, quindi segue sportelli e paraurti; prende anche i pezzi montati.
+   Oltre i 40 metri lo disegna `VeicoloLontanoDisegno.shader`, con la stessa funzione (`Verniciatura.cginc`).
+3. Prezzi e nomi sono in `OfficinaModShop.cs`. Un disegno per volta; il secondo colore si sceglie fra le otto tinte, cambiarlo dopo costa una mano di vernice.
+4. Garage e "Riprova" ricordano disegno e secondo colore.
 
 ## Regole di qualità
 

@@ -12,6 +12,8 @@ namespace Salento.Missions
         public bool piena;
         public int modello;
         public Color tinta, cerchi;
+        public string disegno = "";                        // Verniciatura: vuoto = tinta unita
+        public Color secondo;
         public List<string> moduli = new List<string>();   // "Mod_Opt_Spoiler:1"
     }
 
@@ -131,6 +133,8 @@ namespace Salento.Missions
             posto.tinta = car.CurrentPaint;
             posto.cerchi = car.CurrentWheelPaint;
             posto.moduli = LeggiModuli(car);
+            posto.disegno = car.Disegno;
+            posto.secondo = car.SecondoColore;
             if (JsonUtility.ToJson(posto) != prima) save.Store();
         }
 
@@ -151,6 +155,7 @@ namespace Salento.Missions
             car.Paint(posto.tinta);
             car.PaintWheels(posto.cerchi);
             MontaModuli(car, posto.moduli);
+            car.Decora(posto.disegno, posto.secondo);
         }
     }
 }

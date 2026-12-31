@@ -7,9 +7,10 @@ neri restano fuori da soli. Nella sagoma non ci sono colori ma la distanza dal b
 anche con pochi punti, e il filetto che lo segue si ricava dalla stessa immagine.
 
     blender -b --python Modelli/verniciature.py -- misure 428 549
+    blender -b --python Modelli/verniciature.py -- esporta [id...]     # senza id: tutte le auto; scrive i file per il gioco
     blender -b --python Modelli/verniciature.py -- render <cartella> <disegno> <id> <r,g,b> <r,g,b> [dietro|fianco|davanti] [bozza]
 """
-import math
+import json
 import os
 import sys
 
@@ -19,8 +20,11 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tuning  # noqa: E402
+import vernici_officina  # noqa: E402
+import veicoli_lontani  # noqa: E402
 
 LUNGO, ALTO, LARGO = 512, 256, 256        # punti della sagoma: lungo l'auto, in altezza, in larghezza
+CALCE = (237, 237, 233)                   # il bianco del filetto sul bordo
 SFUMA = 0.04                              # metri fra il bordo e il valore estremo
 
 
@@ -299,6 +303,39 @@ def vernicia(l, nome, uno, due, filo=(0.85, 0.85, 0.82)):
         nt.links.new(colore, b.inputs["Base Color"])
 
 
+def per_il_gioco(l, nome):
+    """Un disegno nel formato di Tools/vernici_officina.py."""
+    _, vista, fianchi, riga = DISEGNI[nome]
+    foglio = np.round(sagoma(l, nome) * 255).astype(np.uint8).tobytes()
+    return {"nome": nome, "segni": (vernici_officina.LATO if vista == "lato" else vernici_officina.ALTO) | (vernici_officina.SOLO_FIANCHI if fianchi else 0),
+            "riga": riga / (2 * SFUMA), "terzo": CALCE, "lato": [foglio] if vista == "lato" else [], "alto": [foglio] if vista == "alto" else []}
+
+
+def posto(l):
+    """Dal centro delle ruote, nelle coordinate del gioco, ai fogli (il primo e l'ultimo punto cadono a metà del loro quadretto)."""
+    c = sum((l.auto.pezzi[f"Ruota{k}"].matrix_world.translation for k in range(4)), Vector()) / 4
+
+    def retta(q, m, punti):
+        return ((q * (punti - 1) + 0.5) / punti, m * (punti - 1) / punti)
+    lungo, largo = l.y1 - l.y0, 2 * l.mezza + 0.1
+    return (*retta((c.y - l.y0) / lungo, -1 / lungo, LUNGO), *retta(c.z / l.z1, 1 / l.z1, ALTO), *retta((c.x - l.mezzo + largo / 2) / largo, -1 / largo, LARGO))
+
+
+def esporta(ids):
+    for i in ids:
+        auto = tuning.Auto(i)
+        nomi = scelti(auto)
+        if not nomi:
+            continue
+        l = Linee(auto)
+        path = os.path.join(vernici_officina.USCITA, i + ".bytes")
+        os.makedirs(vernici_officina.USCITA, exist_ok=True)
+        vernici_officina.scrivi(path, veicoli_lontani.impronta(os.path.join(tuning.VEICOLI, i + ".fbx")), posto(l), LUNGO, ALTO, [per_il_gioco(l, n) for n in nomi])
+        veicoli_lontani.scrivi_meta(path)
+        print("ESPORTA", i, *nomi, os.path.getsize(path) // 1024, "KB", flush=True)
+    veicoli_lontani.scrivi_meta(vernici_officina.USCITA)
+
+
 def _nodo(nt, tipo, **k):
     n = nt.nodes.new("ShaderNode" + tipo)
     for a, v in k.items():
@@ -313,6 +350,8 @@ def main():
             l = Linee(tuning.Auto(i))
             print("MISURE", i, f"mezzo {l.mezzo:.2f} vetro {l.vetro_ant:.2f} (base {l.base_vetro:.2f}) tetto fino a {l.tetto_fine:.2f} di {l.y1:.2f} | cintura {l.cint[0]:.2f}..{l.cint[-1]:.2f}"
                   f" spalla {l.spalla[20]:.2f} {l.spalla[LUNGO // 2]:.2f} {l.spalla[-20]:.2f} | assi {l.asse_ant:.2f} {l.asse_post:.2f} raggio {l.raggio:.2f} porta {l.sotto_porta:.2f}")
+    elif arg[0] == "esporta":
+        esporta(arg[1:] or [r["id"] for r in json.load(open(tuning.SCELTE, encoding="utf-8")) if not tuning.di_servizio(r["id"])])
     elif arg[0] == "render":
         cartella, nome, ident = arg[1:4]
         uno, due = (tuple(float(c) for c in a.split(",")) for a in arg[4:6])

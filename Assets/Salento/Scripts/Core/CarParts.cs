@@ -344,6 +344,16 @@ namespace Salento.Core
             if (storto) Pose(m_front);
         }
 
+        /// <summary>La posizione del pezzo rispetto a quello che lo regge, con sportelli chiusi, fari giù e paraurti dritti.</summary>
+        public Matrix4x4 ARiposo(Transform t)
+        {
+            foreach (var d in m_doors) if (d.t == t) return Matrix4x4.TRS(t.localPosition, d.rest, t.localScale);
+            foreach (var l in m_lamps) if (l.t == t) return Matrix4x4.TRS(t.localPosition, l.rest, t.localScale);
+            if (m_front != null && m_front.t == t) return Matrix4x4.TRS(m_front.restPos, m_front.restRot, t.localScale);
+            if (m_rear != null && m_rear.t == t) return Matrix4x4.TRS(m_rear.restPos, m_rear.restRot, t.localScale);
+            return Matrix4x4.TRS(t.localPosition, t.localRotation, t.localScale);
+        }
+
         /// <summary>Relitto: via tutti i vetri, sportelli sgangherati.</summary>
         public void WreckAll()
         {

@@ -333,6 +333,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - In moto si sta seduti sulla sella con le mani strette sulle manopole e i piedi sulle pedane (chinati in avanti sulle sportive) e in curva piegano insieme moto, ruote e pilota.
 - Officina come in GTA: arrivi al volante, la serranda si alza ed entri; dentro la telecamera gira attorno all'auto e scegli vernice, cerchi, alettoni e motore vedendoli prima di pagare.
   - Quarantaquattro auto hanno pezzi fatti su misura, e ognuna vede solo i suoi: ali e spoiler sulle sportive, sulle auto d'epoca fari in più, parafanghi larghi, lamelle, aletta parasole, doppio scarico e portapacchi cromato; su fuoristrada e pickup paracolpi a tubi, snorkel, cesto, roll-bar e fari sul tetto; su familiari e monovolume barre, paraspruzzi, tendalino e trombe da arrotino; sulle eleganti cromature, minigonne, mascotte e antenna a boomerang; su molte altre paraspruzzi, fendinebbia, lamelle, doppio scarico e tubi alti fin sopra il tetto. Restano solo su quell'auto; lasciandola in garage si ritrova così.
+  - Oltre alla tinta unita ci sono otto verniciature a due colori fatte sulle linee di ogni auto (due toni, tetto a contrasto, fascia bassa, strisce da corsa, cofano scuro, banda, filetto...): prima il disegno, poi il secondo colore.
 - In mare si nuota e si guidano gozzi e motoscafi.
 
 ### Aeroporto militare
@@ -363,7 +364,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - **Ferramenta/armeria**, **officina e garage**, **taglie**.
 - **Treno**, nelle stazioni: si sceglie il paese, si paga il biglietto (4 € più 70 centesimi al chilometro) e si arriva, con l'orologio avanti del tempo del viaggio.
 - A piedi l'officina ripara e noleggia; le modifiche si fanno entrando con l'auto (dentro c'è un'officina vera: ponte a due colonne, banchi, gomme, fusti d'olio, il calendario del ricambista e in fondo l'insegna dell'officina).
-- **Il tuo garage** (a destra della stazione di Galatina): tre posti con le serrande che si alzano quando arrivi. L'auto che ci lasci diventa tua e il gioco ricorda i suoi colori e i suoi pezzi. Pezzi e verniciature restano solo sull'auto su cui li monti.
+- **Il tuo garage** (a destra della stazione di Galatina): tre posti con le serrande che si alzano quando arrivi. L'auto che ci lasci diventa tua e il gioco ricorda i suoi colori, i suoi disegni e i suoi pezzi. Pezzi e verniciature restano solo sull'auto su cui li monti.
 - Corse a tempo tra paesi (**L** su auto e moto).
 - **Auto su commissione**: dopo *Cavallo di ritorno* Don Mimmo manda sul telefono una [lista di tre mezzi](hud/lista_don_mimmo.jpg) da rubare, con paese, via e prezzo.
   - Due sono parcheggiati nella loro via e hanno l'antifurto: se qualcuno ti vede, prendi una stella. Il terzo gira per il paese, guidato da qualcuno. Da vicino una freccia dice qual è; vale qualunque mezzo rubato di quel modello.

@@ -67,6 +67,7 @@ namespace Salento.Core
         Transform m_visual;
         Vector3 m_centroRuote;      // del modello, per i pezzi dell'officina
         bool m_conRuote, m_pezziPronti;
+        Verniciatura m_disegno;     // solo sulle auto dipinte in officina
         bool m_lastBrakeLights;
         Light m_headlight;
         bool m_lightsOn;
@@ -773,8 +774,11 @@ namespace Salento.Core
         {
             if (m_pezziPronti || IsWrecked || !m_conRuote) return;
             m_pezziPronti = true;
+            string disegno = Disegno;       // i pezzi copiano la vernice dell'auto: vogliono quella semplice
+            if (disegno != "") m_disegno.Togli();
             if (m_parts != null) m_parts.ColParaurtiDritto(() => PezziOfficina.Attacca(transform, m_visual, Model, m_centroRuote));
             else PezziOfficina.Attacca(transform, m_visual, Model, m_centroRuote);
+            if (disegno != "") m_disegno.Metti(disegno, m_disegno.Due);
         }
 
         /// <summary>Attiva o disattiva un singolo modulo della carrozzeria (es. Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria).</summary>
@@ -794,6 +798,7 @@ namespace Salento.Core
             m_explodeAt = -1f;
             Health = MaxHealth;
             if (m_parts != null) m_parts.Restore();   // vetri nuovi, fari e paraurti a posto
+            if (m_disegno != null) m_disegno.Stendi();   // i pezzi rimessi nuovi hanno la vernice semplice
         }
 
         /// <summary>Vernicia la carrozzeria con una tinta salentina.</summary>
@@ -801,6 +806,21 @@ namespace Salento.Core
         {
             Looks.Paint(transform, color);
             if (m_lontana != null) m_lontana.Vernicia(color);
+        }
+
+        /// <summary>Per questo modello c'è questo disegno (due toni, strisce, grafiche)?</summary>
+        public bool HaDisegno(string nome) => m_conRuote && Verniciatura.Ha(Model, nome);
+
+        /// <summary>Il disegno che c'è sulla vernice ("" = tinta unita) e il suo secondo colore.</summary>
+        public string Disegno => m_disegno != null ? m_disegno.Nome : "";
+        public Color SecondoColore => m_disegno != null ? m_disegno.Due : Color.white;
+
+        /// <summary>Stende un disegno sulla vernice dell'auto; un nome vuoto rimette la tinta unita.</summary>
+        public void Decora(string nome, Color due)
+        {
+            if (IsWrecked || !m_conRuote || (m_disegno == null && string.IsNullOrEmpty(nome))) return;
+            if (m_disegno == null) m_disegno = new Verniciatura(transform, m_parts, m_lontana, Model, m_centroRuote);
+            m_disegno.Metti(nome, due);
         }
 
         /// <summary>Colore attuale della carrozzeria e dei cerchioni (l'officina li rimette se non compri).</summary>
