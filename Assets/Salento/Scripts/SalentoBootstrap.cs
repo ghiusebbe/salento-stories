@@ -338,7 +338,7 @@ namespace Salento
             bool rinascita = m_respawnInTown;   // dall'ospedale o dalla caserma si esce a mani nude
             if (m_respawnInTown && m_hospitalTown != null)
             {
-                pos = world.GetTownCenter(m_hospitalTown);
+                pos = world.GetTownArrival(m_hospitalTown);
                 m_paid = save != null ? Mathf.Min(m_rilasciato ? Multa : HospitalCost, save.money) : 0;
                 if (m_paid > 0) save.AddMoney(-m_paid);
                 m_bannerUntil = Time.time + 4f;
