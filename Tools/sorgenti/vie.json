@@ -77,7 +77,12 @@
   "casarano": [
     {"da": [107.0, 20.1], "a": [109.9, 17.9], "perche": "Annunziata: via Bonifacio IX passava sugli ultimi gradini della scalinata, si passa in mezzo fra i gradini e la casa di fronte"},
     {"da": [118.6, 10.4], "a": [115.9, 10.7], "perche": "come sopra, spigolo di mezzogiorno della facciata"},
-    {"allunga": [-22.0, 999.8], "fino": [[-22, 1014], [-14.26, 1029.97]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
+    {"strada": "sp_cutrofiano_casarano", "capo": [-7.73, 1058.73], "perche": "passava in mezzo alla rotatoria"},
+    {"nuova": [[-16.8, 1028.1], [-19.0, 1030.0], [-21.6, 1031.1], [-24.5, 1031.3], [-27.7, 1030.4], [-30.4, 1028.3], [-32.1, 1025.5], [-32.7, 1022.2], [-32.0, 1018.9], [-30.2, 1016.1], [-27.5, 1014.1], [-24.9, 1013.4], [-22.1, 1013.4], [-19.5, 1014.3], [-17.3, 1015.9], [-15.5, 1018.7], [-14.7, 1021.9], [-15.2, 1025.2], [-16.8, 1028.1]], "largo": 7, "kind": "tertiary", "nome": "", "perche": "rotatoria vera al bordo del paese, tagliata da OSM"},
+    {"nuova": [[-16.8, 1028.1], [-10, 1043], [-7.7, 1058.7]], "largo": 4.8, "kind": "tertiary", "nome": "Via Alto Adige", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[-7.7, 1058.7], [-14.5, 1046], [-24.5, 1031.3]], "largo": 4.8, "kind": "tertiary", "nome": "Via Alto Adige", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[-27.5, 1014.1], [-22.0, 999.8]], "largo": 4.8, "kind": "tertiary", "nome": "Via Alto Adige", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[-15.6, 999.9], [-15.5, 1008], [-17.3, 1015.9]], "largo": 4.8, "kind": "tertiary", "nome": "Via Alto Adige", "perche": "rotatoria vera, l'imbocco"}
   ],
   "nardo": [
     {"da": [241.3, 293.0], "a": [241.9, 292.6], "perche": "Sant'Antonio da Padova: Via San Giovanni sfiorava le transenne del sagrato, si passa in mezzo fra la chiesa e le case di fronte"},
@@ -94,7 +99,12 @@
     {"allunga": [-468.7, -939.6], "fino": [[-497.02, -958.24]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
   ],
   "salice": [
-    {"allunga": [536.5, -61.8], "fino": [[549, -69], [561.04, -86.55]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
+    {"strada": "sp_salice_lecce", "capo": [639.46, -39.15], "perche": "passava in mezzo alla rotatoria"},
+    {"nuova": [[604.8, -73.7], [602.9, -67.2], [599.4, -61.6], [593.3, -56.4], [585.9, -53.5], [577.9, -53.2], [570.2, -55.6], [563.8, -60.3], [559.2, -66.9], [557.3, -73.5], [557.3, -80.5], [559.2, -87.1], [564.1, -94.1], [571.1, -98.9], [579.4, -100.9], [587.8, -100.0], [595.4, -96.2], [601.2, -90.0], [604.4, -82.1], [604.8, -73.7]], "largo": 9, "kind": "tertiary", "nome": "", "perche": "rotatoria vera al bordo del paese, tagliata da OSM"},
+    {"nuova": [[604.8, -73.7], [621, -65], [639.5, -39.1]], "largo": 4.8, "kind": "tertiary", "nome": "", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[639.5, -39.1], [617, -56], [599.4, -61.6]], "largo": 4.8, "kind": "tertiary", "nome": "", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[559.2, -66.9], [548, -62.5], [536.5, -61.8]], "largo": 4.8, "kind": "tertiary", "nome": "", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[535.3, -71.1], [547, -77.5], [559.2, -87.1]], "largo": 4.8, "kind": "tertiary", "nome": "", "perche": "rotatoria vera, l'imbocco"}
   ],
   "corigliano": [
     {"allunga": [-366.7, 204.8], "fino": [[-380, 210.5], [-392, 204], [-405, 196], [-422.66, 189.67]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}

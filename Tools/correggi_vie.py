@@ -61,7 +61,10 @@ def accorcia(paese, dati, id, capo):
         for a, b in zip(p, p[1:]):
             s.append(s[-1] + math.dist(a, b))
         da, a = (s[j], s[-1]) if j < len(p) / 2 else (0.0, s[j])
-        assert not any(r.get(k) for k in ("ponti", "rialzi")), "da spostare anche i ponti"
+        assert not any(r.get(k) for k in ("rialzi", "incroci")), "da spostare anche rialzi e incroci"
+        if r.get("ponti"):                                 # [metri dall'inizio, mezza luce, ...]
+            assert all(da < m < a for m in r["ponti"][::2]), "il ponte resterebbe fuori"
+            r["ponti"] = [round(v - da, 1) if i % 2 == 0 else v for i, v in enumerate(r["ponti"])]
         r["points"] = [n for q in (p[j:] if da else p[:j + 1]) for n in q]
         bordi = []
         for lato, tipo, m, n in zip(*[iter(r.get("bordi", []))] * 4):      # in metri dall'inizio della strada
