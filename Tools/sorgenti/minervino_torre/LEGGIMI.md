@@ -9,7 +9,8 @@ le foto del 2008 (rotta) e quelle con l'intonaco liscio del primo restauro non v
 - `offset` di 55,5 m verso terra: la mappa accorciata metterebbe la torre a metà del pendio. Per rifare il controllo con la foto aerea va tolto un momento.
 - `spianata` a 52 m con `giro`: il ripiano (vero: circa 60 m sul mare). In `rilievo.bytes` sono stati scritti **solo i suoi 6 nodi**: rilanciando
   `genera_rilievo.py` per intero cambiavano altri 1.180 nodi lontani da qui (31/12/2026), da guardare a parte.
-- Non c'è una strada che ci arrivi: nel gioco la litoranea passa a quasi 1 km.
+- Strada: `st_torre_minervino` (1,1 km), si stacca dalla sterrata di Torre Sant'Emiliano e va lungo la costa, fra 26 e 52 m di quota. Dalla litoranea, che passa
+  sull'altopiano a 105 m, la discesa sarebbe stata del 23%. Anche qui in `rilievo.bytes` ci sono solo i nodi accanto alla strada.
 
 ## Fonti (foto tenute fuori dal repo, solo riferimento)
 Rilievi e piante con misure non trovati (cercati il 31/12/2026). Descrizione e storia: [Torri Costiere del Salento](https://torricostieredelsalento.com/torre-minervino/)

@@ -136,6 +136,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   della scogliera. Dalla finestra si vede il mare.
   Lungo la stessa sterrata, sul pianoro, c'è la **Torre dell'Orte**: un fortino quadrato, largo e basso, coi cespugli che pendono dai muri, la stalla addossata e il vecchio recinto.
 - Più a sud, fra Punta Palascia e Porto Badisco, una sterrata lascia la litoranea e finisce a pochi passi dalla **Torre Sant'Emiliano**: tonda, di pietra, squarciata in alto e scavata alla base, sul ciglio della rupe.
+- Poco prima della fine di quella sterrata se ne stacca un'altra che segue la costa verso sud, a mezza altezza sul mare, fino alla **Torre Minervino**: un cono di pietrame coi capperi fra le pietre, la porta rotta in cui ci si ripara e la cima in pendenza, sull'orlo della scogliera.
 - Sul ciglio della Serra, sopra la litoranea fra Castro e Tricase Porto, una sterrata e un sentiero arrivano alla **Torre del Sasso**: quadrata, mezza crollata, con la finestrella ad arco da cui si vede il cielo. Sul mucchio di pietre si sale a piedi.
 - Sotto la litoranea ionica, a ponente di Leuca, una sterrata a tornante scende fino a **Torre Vado**: tonda, intonacata, con le finestre ad arco e i merli, dentro un cortile col muro merlato e i fichi d'India.
 - Nella marina di Ugento una via si stacca dalla litoranea e passa accanto a **Torre Mozza**: tonda, consumata dal mare, con la cima rotta e l'edera addosso, in mezzo a un giardinetto col vialetto rosso.
