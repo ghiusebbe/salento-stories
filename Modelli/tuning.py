@@ -27,10 +27,11 @@ GIU = Vector((0, 0, -1))
 
 # auto col tetto dentro DettagliScocca invece che nella Scocca
 TETTO_NEI_DETTAGLI = {"547"}
-# auto a cui un pezzo non si vende: pickup e fuoristrada (niente baule né portellone adatto), mezzi di servizio
-SERVIZIO = {"414", "415", "420", "544"}
-FUORISTRADA = {"400", "422", "423", "543"}
-ESCLUSE = {"ala_enorme": SERVIZIO | FUORISTRADA}
+# a quali auto si vende un pezzo: solo dove ha senso, non dovunque si riesca a montarlo (deciso dall'utente)
+ADATTE = {
+    "ala_enorme": {"466", "516", "405", "551", "540", "413", "451", "541",      # sportive e supercar
+                   "428", "406", "436", "408", "546", "419"},                   # le piccole da elaborare
+}
 
 
 class Auto:
@@ -308,8 +309,8 @@ def main():
             print("SCHEDA", Auto(i).scheda())
     elif arg[0] == "prova":                  # costruisce il pezzo su tante auto senza render: scheda, triangoli, ingombro
         for i in arg[2:]:
-            if i in ESCLUSE.get(arg[1], ()):
-                print("PROVA", i, "esclusa")
+            if i not in ADATTE[arg[1]]:
+                print("PROVA", i, "non adatta")
                 continue
             try:
                 auto = Auto(i)

@@ -35,7 +35,8 @@ Furgoni, camion, bus, moto, Ape, trattore e limousine per ora restano fuori.
 Le correzioni per le auto strane stanno nella scheda (una riga), non nel modello.
 
 Il sarto è `Modelli/tuning.py` (i comandi sono in cima al file). `prova <pezzo> <id...>` costruisce un pezzo su tante auto e stampa le misure.
-L'ala enorme riesce su 40 auto; escluse 4 di servizio (414, 415, 420, 544) e 4 fra pickup e fuoristrada (400, 422, 423, 543).
+Un pezzo si vende solo alle auto a cui sta bene, non a tutte quelle su cui si riesce a montarlo (deciso dall'utente): l'elenco è `ADATTE`
+in quel file. Ala enorme, 14 auto (proposta): 466, 516, 405, 551, 540, 413, 451, 541, 428, 406, 436, 408, 546, 419.
 
 ## Catalogo di partenza (proposta, da approvare)
 
