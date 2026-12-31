@@ -259,7 +259,7 @@ namespace Salento.World
                     : area.kind == "parcheggio" ? mats.Asfalto : mats.PratoDi(pts[0]);
                 // le piazze a chianche stanno sotto l'asfalto, come le vie del centro (lastricate prima)
                 float y = area.kind == "piazza" ? ChiancheY + 0.004f : 0.068f;
-                if (area.pietra == 0) Flat(props.Get(m), pts, y);
+                if (area.pietra == 0) FlatColBuco(world, props.Get(m), pts, y);
                 if (area.kind == "parco")
                 {
                     PlantTrees(world, pts, props, buildings, mats, rng, natura);
@@ -2766,6 +2766,45 @@ namespace Salento.World
             }
             foreach (int idx in PolygonUtil.Triangulate(poly))
                 mb.triangles.Add(start + idx);
+        }
+
+        /// <summary>Come Flat, ma lascia il buco sopra gli scavi (la piazza del paese copriva l'anfiteatro di Lecce):
+        /// vicino a uno scavo i triangoli si spezzano fino a 2 m e quelli che lo toccano non vengono stesi.</summary>
+        static void FlatColBuco(SalentoWorld world, MeshBuilder mb, List<Vector3> pts, float y)
+        {
+            var poly = new List<Vector2>(pts.Count);
+            foreach (var p in pts) poly.Add(new Vector2(p.x, p.z));
+            if (poly.Count > 3 && (poly[0] - poly[poly.Count - 1]).sqrMagnitude < 0.01f) poly.RemoveAt(poly.Count - 1);
+            Vector2 min = poly[0], max = poly[0];
+            foreach (var p in poly) { min = Vector2.Min(min, p); max = Vector2.Max(max, p); }
+            if (!world.ScavoVicino(min, max)) { Flat(mb, pts, y); return; }
+
+            void Pezzo(Vector2 a, Vector2 b, Vector2 c)
+            {
+                float ab = (b - a).sqrMagnitude, bc = (c - b).sqrMagnitude, ca = (a - c).sqrMagnitude;
+                float lungo = Mathf.Max(ab, Mathf.Max(bc, ca));
+                bool vicino = world.ScavoVicino(Vector2.Min(a, Vector2.Min(b, c)), Vector2.Max(a, Vector2.Max(b, c)));
+                if (vicino && lungo > 4f)
+                {
+                    // il lato più lungo diventa ab, senza cambiare il verso del triangolo
+                    if (bc >= ab && bc >= ca) { var t = a; a = b; b = c; c = t; }
+                    else if (ca >= ab && ca >= bc) { var t = a; a = c; c = b; b = t; }
+                    Vector2 m = (a + b) * 0.5f;
+                    Pezzo(a, m, c);
+                    Pezzo(m, b, c);
+                    return;
+                }
+                if (vicino && (world.InScavo(a) || world.InScavo(b) || world.InScavo(c) || world.InScavo((a + b + c) / 3f))) return;
+                foreach (var p in new[] { a, b, c })
+                {
+                    mb.triangles.Add(mb.vertices.Count);
+                    mb.vertices.Add(new Vector3(p.x, y, p.y));
+                    mb.normals.Add(Vector3.up);
+                    mb.uvs.Add(p * 0.16f);
+                }
+            }
+            var tri = PolygonUtil.Triangulate(poly);
+            for (int i = 0; i + 2 < tri.Count; i += 3) Pezzo(poly[tri[i]], poly[tri[i + 1]], poly[tri[i + 2]]);
         }
 
         static void PlantTrees(SalentoWorld world, List<Vector3> pts, MeshBatcher deco, MeshBatcher solid, SalentoMaterials mats, System.Random rng, Natura natura)
