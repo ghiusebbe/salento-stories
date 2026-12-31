@@ -29,8 +29,8 @@ GIU = Vector((0, 0, -1))
 TETTO_NEI_DETTAGLI = {"547"}
 # a quali auto si vende un pezzo: solo dove ha senso, non dovunque si riesca a montarlo (deciso dall'utente)
 ADATTE = {
-    "ala_enorme": {"466", "516", "405", "551", "540", "413", "451", "541",      # sportive e supercar
-                   "428", "406", "436", "408", "546", "419"},                   # le piccole da elaborare
+    # solo sportive con la coda su cui appoggiarla: sul tetto delle auto col portellone sembrava un tavolino (bocciata dall'utente)
+    "ala_enorme": {"413", "451", "541", "551", "546", "516"},
 }
 
 
