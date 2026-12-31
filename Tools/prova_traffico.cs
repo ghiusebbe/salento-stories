@@ -32,6 +32,10 @@ namespace Salento.World
                 switch (t[0])
                 {
                     case "P": net.AddPolyline(null, Punti(9), N(1), N(2), (int)N(3), t[4] == "1", t[5] == "1", t[6] == "1", t[7] == "1"); break;
+                    case "B":      // sotto un ponte
+                        net.AddPolyline(null, Punti(9), N(1), N(2), (int)N(3), true, false, t[6] == "1", false);
+                        foreach (var q in Punti(9)) net.nodes[net.NodeAt(q, true)].ponte = true;
+                        break;
                     case "A": net.AgganciaRampa(Punti(1)); break;
                     case "E": net.LinkEndToTown(null, Punti(1)[0], 90f); break;
                     case "S":
@@ -107,6 +111,13 @@ namespace Salento.World
         static string Dove(IEnumerable<Vector3> l) => string.Join(" ", l.GroupBy(p => (Mathf.RoundToInt(p.x / 12f) * 12, Mathf.RoundToInt(p.z / 12f) * 12))
             .OrderByDescending(q => q.Count()).Take(6).Select(q => $"({q.Key.Item1},{q.Key.Item2})x{q.Count()}"));
 
+        /// <summary>Una passa sotto il ponte (nodi "ponte" di RoadNetwork, o ci sta per entrare) e l'altra le va di traverso, sopra: non si vedono e non si toccano.</summary>
+        static bool Livelli(RoadNetwork net, Auto a, Auto b)
+        {
+            bool Sotto(Auto x) => x.via.Da >= 0 && (net.nodes[x.via.Da].ponte || net.nodes[x.via.A].ponte);
+            return (Sotto(a) || Sotto(b)) && Mathf.Abs(Vector3.Dot(a.muso, b.muso)) < 0.8f;
+        }
+
         static Esito Zona(RoadNetwork net, string nome, Vector3 centro, float raggio, float minuti, int quante, int seme)
         {
             const float dt = 0.05f;
@@ -149,7 +160,7 @@ namespace Salento.World
                     for (float s = Auto.Mezza + 0.3f; s < fin + Auto.Mezza && chi == null; s += 1f)
                     {
                         Vector3 p = c.via.Punto(c.pos, s);
-                        foreach (var x in auto) if (x != c && (x.pos - p).sqrMagnitude < 16f && x.Da(p) < Auto.Larga * 0.85f) { chi = x; o.spazio = s - Auto.Mezza; o.davanti = Vector3.Dot(x.muso, c.muso) * x.v; break; }
+                        foreach (var x in auto) if (x != c && !Livelli(net, x, c) && (x.pos - p).sqrMagnitude < 16f && x.Da(p) < Auto.Larga * 0.85f) { chi = x; o.spazio = s - Auto.Mezza; o.davanti = Vector3.Dot(x.muso, c.muso) * x.v; break; }
                     }
                     float voluta = c.via.Velocita(o);
                     if (chi != null) voluta = Mathf.Min(voluta, Precedenze.InCoda(o.spazio, o.davanti, c.v, 1f));
@@ -168,7 +179,7 @@ namespace Salento.World
                 }
                 for (int i = 0; i < auto.Count; i++)
                     for (int j = i + 1; j < auto.Count; j++)
-                        if ((auto[i].pos - auto[j].pos).sqrMagnitude < 25f && auto[i].Tocca(auto[j]) && urti.TryAdd((auto[i].id, auto[j].id), auto[i].pos) && Dettagli)
+                        if ((auto[i].pos - auto[j].pos).sqrMagnitude < 25f && !Livelli(net, auto[i], auto[j]) && auto[i].Tocca(auto[j]) && urti.TryAdd((auto[i].id, auto[j].id), auto[i].pos) && Dettagli)
                             lock (Console.Out) foreach (var x in new[] { auto[i], auto[j] })
                                 Console.WriteLine($"{nome} {ora:0.0} urto ({x.pos.x - centro.x:0.0},{x.pos.z - centro.z:0.0}) muso {Mathf.Atan2(x.muso.x, x.muso.z) * Mathf.Rad2Deg:0} v {x.v:0.0} fuori asse {(x.via.Punto(x.pos, 0f) - x.pos).magnitude:0.0} via {x.via}");
                 for (int i = auto.Count - 1; i >= 0; i--)

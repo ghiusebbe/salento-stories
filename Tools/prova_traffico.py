@@ -40,7 +40,7 @@ def esporta(fuori):
             if l>0: v=min(v,l/3.6) if l<=50 else min(l/3.6,20)
             o.write(f"P {v:.2f} {w.get('width',7)-w.get('stalli',0):.2f} {pr(w['kind'])} 1 0 {int(s!=0)} {int(w.get('ztl',0)!=0)} {t['id']} {f(p)}\n")
         for w in d.get('sottovie',[]):
-            if w['kind'] in D: p=q(w['points']); o.write(f"P {sp(w['kind'])} {w['width']} {pr(w['kind'])} 1 0 0 0 {t['id']} {f([p[0],p[-1]])}\n")
+            if w['kind'] in D: p=q(w['points'])[::-1 if w.get('senso',0)<0 else 1]; o.write(f"B {min(sp(w['kind']),(w.get('limite') or 999)/3.6):.2f} {w['width']} {pr(w['kind'])} 1 0 {int(w.get('senso',0)!=0)} 0 {t['id']} {f([p[0],p[-1]])}\n")
         sv=q(d.get('svolte',[]))
         for i in range(0,len(sv)-2,3): o.write('S '+f(sv[i:i+3])+'\n')
         for s in d.get('segnali',[]):
