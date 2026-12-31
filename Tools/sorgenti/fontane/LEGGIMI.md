@@ -22,7 +22,7 @@ riservati, e si sono solo guardate.
 
 | Fontana | Che cosa si vede | Che cosa resta stimato |
 |---|---|---|
-| `fontana_nardo_diaz` | guscio di cemento a stella col mosaico, sei zampe, vaschette ai piedi, vasca, un getto per spicchio | il catino in cima (si vede solo dall'alto); misure da una foto risolta con la fotocamera, più l'aerea |
+| `fontana_nardo_diaz` | guscio di cemento a stella col mosaico, sei zampe, vaschette ai piedi, vasca, un getto per spicchio; i faretti a led col vetro violetto, puntati sulla fontana: ai piedi delle zampe, sul bordo interno, sugli ugelli | il catino in cima (si vede solo dall'alto); quanto è forte la luce di notte (nessuna foto notturna); misure da una foto risolta con la fotocamera, più l'aerea |
 | `fontana_nardo_settembre` | la capasa sul dado di pietra, vasca, aiuola, ringhiera | le piante |
 | `fontana_galatone_itria` | vasca bianca, tronco di piramide coi leoni, coppa, getti | altezza dei gradoni |
 | `fontana_corigliano_sannicola` | vasca, piedistallo col mascherone, coppa, statua (foto piccola) | la figura: si legge la posa, non il viso né che cosa tiene; i getti dai mascheroni |

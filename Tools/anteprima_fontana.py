@@ -238,7 +238,31 @@ def acqua(f, notte=False):
             F.punto(x + r * c, d + r * s, f["acqua"] + 0.006, 0.5 + c / 2, 0.5 + s / 2, 0.8)
         F.punto(x, d, f["acqua"] + 0.006, 0.5, 0.5, 0.8)
         F.f += [(o + i, o + (i + 1) % 20, o + 20) for i in range(20)]
+    for x, d, z, r in voci(f, "lampade"):                                 # il bagliore dei faretti: tre quadretti incrociati
+        for a, b in (((r, 0, 0), (0, r, 0)), ((r, 0, 0), (0, 0, r)), ((0, r, 0), (0, 0, r))):
+            o = len(F.v)
+            for u, v in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                F.punto(*(q + a[k] * (2 * u - 1) + b[k] * (2 * v - 1) for k, q in enumerate((x, d, z))), u, v, 0.7)
+            F.f.append((o, o + 1, o + 2, o + 3))
     F.chiudi("fontana_aloni", alone)
+    if f.get("acceso"):                                                   # quello che i faretti illuminano: la sua texture sommata a sé stessa
+        mt = materiale("fontana_acceso", faro, os.path.join(REPO, "Assets/Salento/Resources/Salento/Textures", f["accesoTex"] + ".png"))
+        n, l = mt.node_tree.nodes, mt.node_tree.links
+        per, somma, luce = n.new("ShaderNodeMix"), n.new("ShaderNodeAddShader"), next(x for x in n if x.type == "EMISSION")
+        per.data_type, per.blend_type = "RGBA", "MULTIPLY"
+        per.inputs[0].default_value, per.inputs[7].default_value = 1, (*faro, 1)
+        l.new(next(x for x in n if x.type == "TEX_IMAGE").outputs["Color"], per.inputs[6])
+        l.new(per.outputs[2], luce.inputs[0])
+        l.new(next(x for x in n if x.type == "VERTEX_COLOR").outputs[0], luce.inputs[1])
+        l.new(luce.outputs[0], somma.inputs[0])
+        l.new(next(x for x in n if x.type == "BSDF_TRANSPARENT").outputs[0], somma.inputs[1])
+        l.new(somma.outputs[0], next(x for x in n if x.type == "OUTPUT_MATERIAL").inputs[0])
+        F, punti, file = Forma(), voci(f, "acceso"), f["accesoFile"]
+        for k, (x, d, z, u, v, forza) in enumerate(punti):
+            F.punto(x, d, z, u, v, forza)
+            if k % 5 and k // 5 % file:
+                F.f.append((k, k - 1, k - 6, k - 5))
+        F.chiudi("fontana_acceso", mt)
     luci = voci(f, "luce") or [(fari[0][0], fari[0][1], f["acqua"] + 0.2, f["raggio"] * 1.9)]
     for x, d, z, portata in luci:
         luce = bpy.data.objects.new("fontana_faro", bpy.data.lights.new("fontana_faro", "POINT"))

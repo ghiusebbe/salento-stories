@@ -11,7 +11,7 @@ mettono lo dice Tools/sorgenti/fontane/fontane.json; nei paesi le porta Tools/fo
     blender -b --python Tools/modelli/fontane.py -- fontana_nardo_diaz fontanina   # solo queste
     ... -- fontana_nardo_diaz --anteprima <cartella>                               # le disegna e basta, dall'alto e da terra, con l'acqua
     ... -- fontana_nardo_diaz --vista <file.png> 7,268,2,-2,20,900,1200            # dal punto di una foto: distanza dal centro, da che parte (gradi
-                                                                                   # da est), altezza degli occhi, quota guardata, lente, pixel
+                                                                                   # da est), altezza degli occhi, quota guardata, lente, pixel; con `notte` in fondo, coi fari accesi
 
 Scrive Resources/Salento/Props/<id>.json (il modello) e la voce in Resources/Salento/fontane.json (l'acqua, letta da World/Fontana.Paesi.cs).
 """
@@ -84,8 +84,10 @@ MAT = {
     "ferro_nero": (None, (38, 38, 40), (1, 1)),
     "ringhiera_nera": ("props/fontane_ringhiera_nera", (255, 255, 255), (0.48, 0.82)),
     "cono": (None, (176, 118, 58), (1, 1)),
+    "acciaio": (None, (152, 149, 144), (1, 1)),
+    "vetro_led": (None, (206, 176, 255), (1, 1)),
 }
-SENZA_URTI = ("bronzo", "ottone", "metallo", "cono", "ferro_nero")                             # col nome "deco_" il gioco non ci fa collisioni: sono in mezzo all'acqua
+SENZA_URTI = ("bronzo", "ottone", "metallo", "cono", "ferro_nero", "acciaio", "vetro_led")                             # col nome "deco_" il gioco non ci fa collisioni: sono in mezzo all'acqua
 P = {}          # materiale: vertici, facce, uv per angolo, lisce
 W = {}          # l'acqua della fontana in lavorazione
 
@@ -340,6 +342,25 @@ def coppa(r, z, zf, mat="pietra", gambo=0.16, lati=20, x=0.0, y=0.0, zoccolo=Tru
 
 def ugello(x, y, z, r=0.028, da=None):
     tornito("metallo", x, y, [(r * 1.5, (da if da is not None else z - 0.12)), (r * 1.5, z - 0.05), (r, z - 0.05), (r, z)], 6, False)
+
+
+def faretto(x, y, z, verso, su, r=0.055, lungo=0.20, appoggio=None):
+    """faretto a led puntato: corpo d'acciaio con la ghiera, il vetro chiaro in cima, la staffa. (x, y, z) = il fondo del corpo; `verso` e `su` = da che
+    parte guarda (gradi da est, e sopra l'orizzonte); `appoggio` = dove la staffa si fissa. Di notte si vede acceso."""
+    a, b = math.radians(verso), math.radians(su)
+    d = (math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b))
+    q = [(x + d[0] * t, y + d[1] * t, z + d[2] * t) for t in (0, lungo * 0.10, lungo * 0.74, lungo * 0.75, lungo)]
+    tubo("acciaio", q, [r * 0.72, r, r, r * 1.16, r * 1.16], 10)
+    e = (-math.sin(a), math.cos(a), 0.0)
+    g = (d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0])
+    c = tuple(q[4][k] + d[k] * 0.003 for k in range(3))
+    facce("vetro_led", [tuple(c[k] + r * 0.98 * (e[k] * math.cos(TAU * j / 12) + g[k] * math.sin(TAU * j / 12)) for k in range(3)) for j in range(12)], [tuple(range(12))])
+    W["lampade"].append((c[0], -c[1], c[2], r * 4))
+    if appoggio:                                                          # staffa a forcella: due bracci dal perno in mezzo al corpo
+        m = tuple(x0 + d[k] * lungo * 0.45 for k, x0 in enumerate((x, y, z)))
+        for s in (-1, 1):
+            tubo("acciaio", [tuple(m[k] + e[k] * s * r * 1.15 for k in range(3)), tuple(appoggio[k] + e[k] * s * r * 1.15 for k in range(3))], 0.009, 4)
+        tubo("acciaio", [tuple(appoggio[k] + e[k] * s * r * 1.5 for k in range(3)) for s in (-1, 1)], 0.012, 4)
 
 
 def maschera(mat, r, lato, z, gradi, g):
@@ -805,8 +826,6 @@ def fontana_nardo_diaz():
         for s in (-1, 1):                                                 # le due sponde della vaschetta, che si aprono verso fuori
             p, q = gira([(5.04, s * 0.48), (5.99, s * 0.82)], a)
             blocco("intonaco", (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, -0.3, math.dist(p, q), 0.08, 0.57, math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])))
-        x, y = gira([(5.80, 0)], a)[0]                                     # il faretto tondo ai piedi, posato sulle tessere
-        tornito("metallo", x, y, [(0.055, 0.07), (0.055, 0.38), (0.064, 0.39), (0.064, 0.43)], 10, False)
 
     # il guscio: quota della pelle e mezza larghezza della zampa (gradi) secondo la distanza dal centro
     def quota(r):
@@ -824,6 +843,11 @@ def fontana_nardo_diaz():
         k = min(119, int(r / 0.05))
         a, b = lungo[round(k * 0.05, 2)], lungo[round((k + 1) * 0.05, 2)]
         return a + (b - a) * (r / 0.05 - k)
+
+    def tessera(a, r, q):
+        """coordinate del mosaico: dritte lungo ogni zampa, e un pezzo diverso del disegno per ognuna."""
+        k = zampe.index(a)
+        return r * math.sin(math.radians(q)) / 1.40 + k * 23 / 64, metri(r * math.cos(math.radians(q))) / 1.40 + k * 37 / 64
     for a in zampe:
         n, v, sotto, uv = 7, [], [], []
         for r, g in raggi:
@@ -832,10 +856,26 @@ def fontana_nardo_diaz():
                 x, y = r * math.cos(math.radians(a + q)), r * math.sin(math.radians(a + q))
                 v.append((x, y, quota(r)))
                 sotto.append((x, y, quota(r) - 0.30))
-                uv.append((r * math.sin(math.radians(q)) / 1.40 + zampe.index(a) * 23 / 64, metri(r * math.cos(math.radians(q))) / 1.40 + zampe.index(a) * 37 / 64))
+                uv.append(tessera(a, r, q))
         giro = [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1) for i in range(len(raggi) - 1) for j in range(n - 1)]
         facce("mosaico", v, giro, True, uv)
         facce("intonaco", sotto, [g[::-1] for g in giro], True)
+    # i faretti a led: uno ai piedi di ogni zampa, puntato in su lungo il mosaico; uno piccolo sul bordo interno della vasca, verso la cupola
+    for a in zampe:
+        def sopra(r, alto):                                               # punto della zampa, sollevato dalle tessere
+            i = math.atan(3 * 2.20 * r * r / 6.02 ** 3)
+            return (*gira([(r + alto * math.sin(i), 0)], a)[0], quota(r) + alto * math.cos(i))
+        p = sopra(5.78, 0.10)
+        faretto(*p, a + 180, 46, 0.055, 0.20, sopra(5.71, 0.012))
+        tubo("ferro_nero", [p, sopra(5.90, 0.05), (*gira([(5.93, 0.12)], a)[0], quota(5.93) + 0.03), (*gira([(5.93, 0.30)], a)[0], 0.085), (*gira([(5.70, 0.42)], a)[0], 0.085)], 0.011, 5, False)
+        # di notte il mosaico si schiarisce, tanto ai piedi e sempre meno verso la cupola: stesse coordinate delle tessere, un dito più su
+        for r, g, l in ((5.62, 2.2, .55), (5.40, 2.5, 1.0), (5.05, 3.3, 1.0), (4.65, 4.2, .88), (4.25, 5.1, .72), (3.80, 6.3, .56), (3.30, 8.5, .40), (2.90, 11.8, .27), (2.50, 17.5, .15), (2.05, 25.0, .06), (1.60, 29.0, 0)):
+            for j, k in ((-1, .45), (-.5, .85), (0, 1), (.5, .85), (1, .45)):
+                q = math.radians(g * j)
+                x, y = r * math.cos(math.radians(a) + q), r * math.sin(math.radians(a) + q)
+                W["acceso"].append((x, -y, quota(r) + 0.025, *tessera(a, r, g * j), l * k))
+        x, y = gira([(4.62, 0.62)], a)[0]
+        faretto(x, y, 0.60, a + 180, 28, 0.035, 0.09, (*gira([(4.65, 0.62)], a)[0], 0.58))
     # la costola liscia lungo ogni bordo: dal piede di una zampa su fino alla cupola e giù al piede di quella accanto
     for a in zampe:
         bordo = [(r, a + g) for r, g in larga[::-1]] + [(r, a + 60 - g) for r, g in larga[1:]]
@@ -860,6 +900,11 @@ def fontana_nardo_diaz():
         ugello(x, y, 0.72, 0.022, 0.62)
         zampillo(x, y, 0.72, 1.15, 0.13)
         faro(x, y, 1.3)
+        u, v = gira([(0.13, 0)], a + 30 + 90)[0]                          # il faretto agganciato all'ugello, puntato sullo zampillo
+        faretto(x + u, y + v, 0.52, a + 30 - 90, 74, 0.032, 0.11, (x + u * .4, y + v * .4, 0.54))
+    W["coloreFari"] = (0.80, 0.68, 1.0)                                   # i vetri dei led si vedono violetti nella foto
+    W["accesoTex"], W["accesoFile"] = "props/fontane_mosaico", 11
+    W["luce"] = [(0.0, 0.0, 1.0, 9.0)]                                    # il chiarore sotto il guscio
     acqua(4.65, 0.46)
 
 
@@ -1394,7 +1439,7 @@ def _involucro(punti):
 def costruisci(nome, scrivi=True):
     P.clear()
     W.clear()
-    W.update(raggio=0.0, acqua=0.0, specchio=[], specchi=[], zampilli=[], archi=[], veli=[], fari=[], altre=[])
+    W.update(raggio=0.0, acqua=0.0, specchio=[], specchi=[], zampilli=[], archi=[], veli=[], fari=[], lampade=[], acceso=[], altre=[])
     nuova_scena()
     FONTANE[nome]()
     tri = 0
@@ -1429,18 +1474,22 @@ def costruisci(nome, scrivi=True):
     voce = {"id": nome, "ingombro": round(max(math.hypot(p[0], p[1]) for p in punti), 2), "alto": round(max(p[2] for p in punti), 2), "fondo": round(W.get("fondo", 0.05), 3),
             "pianta": testo([(x, -y) for x, y in pianta]), "acqua": []}
     principale = {"raggio": W["raggio"], "acqua": W["acqua"]}
-    for c in ("specchio", "specchi", "zampilli", "archi", "veli", "fari"):
+    for c in ("specchio", "specchi", "zampilli", "archi", "veli", "fari", "lampade", "acceso"):
         if W[c]:
             principale[c] = testo(W[c])
     if W.get("coloreFari"):
         principale["coloreFari"] = testo([W["coloreFari"]])
+    if W["acceso"]:
+        principale["accesoTex"], principale["accesoFile"] = W["accesoTex"], W["accesoFile"]
+    if W.get("luce"):
+        principale["luce"] = testo(W["luce"])
     if W["raggio"] > 0:
         voce["acqua"].append(principale)
     voce["acqua"] += [{**a, "specchio": testo(a["specchio"])} for a in W["altre"]]
     return voce
 
 
-def anteprima(nome, voce, cartella, mezzo, vista=None):
+def anteprima(nome, voce, cartella, mezzo, vista=None, notte=False):
     """dall'alto (nord in su, `mezzo` metri per parte) e da terra, con l'acqua ferma a un istante; o solo da un punto scelto (`vista`)."""
     import anteprima_fontana
     from mathutils import Vector
@@ -1459,7 +1508,7 @@ def anteprima(nome, voce, cartella, mezzo, vista=None):
             l.new(im.outputs["Alpha"], n["Principled BSDF"].inputs["Alpha"])
             m.surface_render_method = "DITHERED"
     for a in (voce or {}).get("acqua", []):
-        anteprima_fontana.acqua({"ugello": a["acqua"] + .05, "alto": .3, "largo": .3, **a})
+        anteprima_fontana.acqua({"ugello": a["acqua"] + .05, "alto": .3, "largo": .3, **a}, notte)
     sc = bpy.context.scene
     alto = max((o.matrix_world @ Vector(c)).z for o in sc.objects if o.type == "MESH" and not o.name.startswith("fontana_") for c in o.bound_box)
     raggio = voce["ingombro"] if voce else 0.5
@@ -1475,6 +1524,10 @@ def anteprima(nome, voce, cartella, mezzo, vista=None):
     sc.world.use_nodes = True
     sc.world.node_tree.nodes["Background"].inputs[0].default_value = (.50, .64, .85, 1)
     sc.world.node_tree.nodes["Background"].inputs[1].default_value = .75
+    if notte:
+        sole.data.energy, sole.data.color = 0.10, (.6, .7, 1)
+        sc.world.node_tree.nodes["Background"].inputs[0].default_value = (.03, .045, .09, 1)
+        sc.world.node_tree.nodes["Background"].inputs[1].default_value = .8
     sc.render.engine = "BLENDER_EEVEE_NEXT"
     sc.eevee.taa_render_samples = 8
     sc.view_settings.view_transform = "Standard"
@@ -1516,6 +1569,8 @@ if __name__ == "__main__":
         k = arg.index("--vista")
         cartella, vista = os.path.abspath(arg[k + 1]), [float(q) for q in arg[k + 2].split(",")]
         del arg[k:k + 3]
+    notte = "notte" in arg
+    arg = [a for a in arg if a != "notte"]
     nomi = [a for a in arg if a in FONTANE] or list(FONTANE)
     sbagliati = [a for a in arg if a not in FONTANE and a not in ("--anteprima", cartella)]
     if sbagliati:
@@ -1530,7 +1585,7 @@ if __name__ == "__main__":
         if voce:
             voci[nome] = voce
         if cartella:                                                      # così le anteprime si possono lanciare in tante insieme
-            anteprima(nome, voce, cartella, MEZZO.get(nome), vista)
+            anteprima(nome, voce, cartella, MEZZO.get(nome), vista, notte)
     if cartella:
         sys.exit(0)
     ordine = [n for n in FONTANE if n in voci]

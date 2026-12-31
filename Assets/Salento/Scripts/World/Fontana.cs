@@ -22,16 +22,16 @@ namespace Salento.World
         static readonly Color LuceGiorno = new Color(0.96f, 0.98f, 1f), LuceNotte = new Color(0.50f, 0.72f, 0.66f);
         static readonly Color Faro = new Color(0.62f, 1f, 0.86f);
 
-        static Material s_velo, s_alone;
+        static Material s_velo, s_alone, s_acceso;
 
         FontanaData m_dati;
         Transform[] m_getti;
         Mesh m_specchio;
-        Forma m_aloni;
+        Forma m_aloni, m_acceso;
         readonly List<Forma> m_acque = new List<Forma>();              // tutto quello che scorre: cambia colore con l'ora
         readonly List<GameObject> m_scorre = new List<GameObject>();   // e si spegne da lontano
         Color m_faro = Faro, m_notte = LuceNotte;
-        Renderer m_disegnoAloni;
+        Renderer m_disegnoAloni, m_disegnoAcceso;
         Light[] m_luci = new Light[0];
         AudioSource m_suono;
         Transform m_cam;
@@ -97,6 +97,7 @@ namespace Salento.World
                 }
                 m_aloni = Aloni(fari);
                 m_disegnoAloni = Pezzo("aloni", m_aloni.Chiudi("fontana_aloni"), s_alone, new Vector3(0f, dati.acqua + 0.006f, 0f)).GetComponent<Renderer>();
+                Acceso();
                 var luci = Punti(dati.luce, 4);
                 if (luci.Count == 0) luci.Add(new[] { fari[0][0], fari[0][1], dati.acqua + 0.2f, dati.raggio * 1.9f });
                 m_luci = new Light[luci.Count];
@@ -131,6 +132,7 @@ namespace Salento.World
         {
             foreach (var f in m_acque) SalentoWorld.SafeDestroy(f.mesh);
             if (m_aloni != null) SalentoWorld.SafeDestroy(m_aloni.mesh);
+            if (m_acceso != null) SalentoWorld.SafeDestroy(m_acceso.mesh);
             if (m_specchio != null) SalentoWorld.SafeDestroy(m_specchio);
             if (m_specchi != null) SalentoWorld.SafeDestroy(m_specchi);
         }
@@ -181,6 +183,7 @@ namespace Salento.World
             float buio = Mathf.Clamp01(Shader.GetGlobalFloat("_SalentoLampade"));      // lo stesso crepuscolo dei lampioni
             if (Mathf.Abs(buio - m_buio) > 0.02f || (buio != m_buio && (buio == 0f || buio == 1f))) Colora(buio);
             if (m_disegnoAloni != null) m_disegnoAloni.enabled = vicino && buio > 0.02f;
+            if (m_disegnoAcceso != null) m_disegnoAcceso.enabled = vicino && buio > 0.02f;
             foreach (var l in m_luci) l.enabled = vicino && buio > 0.02f;
 
             bool siSente = dist < SiSenteDa && m_acque.Count > 0;      // un laghetto fermo non fa rumore
@@ -226,6 +229,7 @@ namespace Salento.World
             foreach (var f in m_acque) f.Colora(m_colore, 1f);
             if (m_aloni == null) return;
             m_aloni.Colora(m_faro, buio);
+            if (m_acceso != null) m_acceso.Colora(m_faro, buio);
             foreach (var l in m_luci) l.intensity = 1.8f * buio;
         }
 
@@ -353,7 +357,44 @@ namespace Salento.World
                     if (k < n) f.Faccia(o + n, o + (k + 1) % n, o + k);
                 }
             }
+            // bagliore di ogni faretto: tre quadretti incrociati, che si vede da ogni parte. La mesh è posata sul pelo dell'acqua
+            int primo = fari.Count * (n + 1);
+            foreach (var l in Punti(m_dati.lampade, 4))
+                for (int piano = 0; piano < 3; piano++, primo += 4)
+                {
+                    var c = new Vector3(l[0], l[2] - m_dati.acqua - 0.006f, -l[1]);
+                    Vector3 a = (piano == 2 ? Vector3.forward : Vector3.right) * l[3], b = (piano == 0 ? Vector3.forward : Vector3.up) * l[3];
+                    f.Punto(c - a - b, new Vector2(0f, 0f), 0.7f);
+                    f.Punto(c + a - b, new Vector2(1f, 0f), 0.7f);
+                    f.Punto(c - a + b, new Vector2(0f, 1f), 0.7f);
+                    f.Punto(c + a + b, new Vector2(1f, 1f), 0.7f);
+                    f.Faccia(primo, primo + 2, primo + 1);
+                    f.Faccia(primo + 1, primo + 2, primo + 3);
+                }
             return f;
+        }
+
+        /// <summary>Quello che i faretti illuminano di notte: la texture del modello che si somma a sé stessa, quindi le tessere si schiariscono e non spariscono.</summary>
+        void Acceso()
+        {
+            const int colonne = 5;
+            var punti = Punti(m_dati.acceso, 6);
+            int striscia = colonne * m_dati.accesoFile;
+            if (m_dati.accesoFile < 2 || punti.Count < striscia) return;
+            if (s_acceso == null)
+            {
+                s_acceso = Effetti.Materiale("alone", true);
+                var tex = Resources.Load<Texture2D>("Salento/Textures/" + m_dati.accesoTex);
+                if (tex != null) s_acceso.mainTexture = tex;
+            }
+            m_acceso = new Forma();
+            for (int i = 0; i + striscia <= punti.Count; i += striscia)
+            {
+                for (int k = i; k < i + striscia; k++)
+                    m_acceso.Punto(new Vector3(punti[k][0], punti[k][2], -punti[k][1]), new Vector2(punti[k][3], punti[k][4]), punti[k][5]);
+                m_acceso.Rete(colonne - 1, m_dati.accesoFile - 1);
+            }
+            m_disegnoAcceso = Pezzo("acceso", m_acceso.Chiudi("fontana_acceso"), s_acceso, Vector3.zero).GetComponent<Renderer>();
         }
 
         /// <summary>"a,b;a,b;..." con almeno "quanti" numeri per voce; le voci sbagliate si saltano.</summary>

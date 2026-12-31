@@ -68,6 +68,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - **Manca**: rifare con le foto da terra le 31 stimate dalla sola foto aerea. L'elenco è in `Tools/sorgenti/fontane/LEGGIMI.md`; in rete non si trovano: le foto le deve fare l'utente (bastano col telefono: di fronte e di lato).
   - **Manca**: la fontana della rotatoria di via Aldo Moro a Nardò, citata in un articolo e assente da OpenStreetMap: serve il punto preciso.
     - Da guardare in gioco: ogni fontana poggia a terra; si scavalca il muretto e si esce dalla vasca; l'acqua si muove e di notte i fari si accendono; niente alberi, lampioni o auto dentro; i passanti ci girano attorno; fotogrammi al secondo in piazza.
+    - Nardò, piazza Diaz, di notte: i faretti schiariscono il mosaico dai piedi in su (campi `lampade` e `acceso`, `Fontana.Acceso`), senza sfarfallio sulle tessere.
     - Nardò (piazza Diaz) e Gallipoli (rotonda) stanno in mezzo alla strada finché non arrivano le rotonde vere.
     - A Maglie sono state tolte tre case finte che erano le fontane stesse: alcune case comuni del paese possono avere cambiato colore.
   - Fatta per prima la **Fontana di Piazza Mazzini a Lecce**, `lecce_fontana_mazzini` (31/12/2026, sessione cloud, **non provata in gioco**).

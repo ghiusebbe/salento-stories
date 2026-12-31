@@ -177,7 +177,7 @@ def problemi_acqua(f, di_paese=False):
         if getti and f["ugello"] <= f["acqua"]:
             return ["gli ugelli della fontana sono sott'acqua"]
         # fontane a più vasche (World/Fontana.Coppe.cs): quanti numeri per voce, e niente acqua che cade in su
-        quanti = {"specchi": 4, "zampilli": 5, "archi": 7, "veli": 5, "luce": 4, "coloreFari": 3}
+        quanti = {"specchi": 4, "zampilli": 5, "archi": 7, "veli": 5, "luce": 4, "coloreFari": 3, "lampade": 4, "acceso": 6}
         storte = [c for c, n in quanti.items() if any(len(v) != n for v in voci(c))]
         if storte:
             return [f"fontana, voci con troppi o pochi numeri in {', '.join(storte)}"]
@@ -185,6 +185,9 @@ def problemi_acqua(f, di_paese=False):
             return ["fontana senza acqua che scorre (getti, zampilli, veli o archi)"]
         if any(v[2] <= v[4] for v in voci("veli")) or any(a[2] + a[6] <= a[5] or a[6] < 0 for a in voci("archi")):
             return ["un velo o un arco della fontana cade più in alto di dove parte"]
+        if f.get("acceso") and (f.get("accesoFile", 0) < 2 or len(voci("acceso")) % (5 * f["accesoFile"])
+                                or not os.path.exists(os.path.join(RES_ROOT, "Salento", "Textures", str(f.get("accesoTex")) + ".png"))):
+            return ["quello che i faretti illuminano (\"acceso\") non fa strisce intere da cinque punti, o manca la sua texture"]
         if len(voci("luce")) > 4:
             return ["la fontana ha più di quattro luci"]
         if any(z[2] <= f["acqua"] or z[3] <= 0 or z[4] <= 0 for z in voci("zampilli")):
