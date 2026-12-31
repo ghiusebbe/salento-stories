@@ -3,6 +3,7 @@
 Sposta i punti delle vie che OpenStreetMap disegna storti (Tools/sorgenti/vie.json): sotto un arco stretto bastano due metri per
 mandare le auto contro il pilone. Dove serve toglie anche le righe dipinte a terra e sposta i cartelli finiti sotto l'arco. Un punto comune a più vie si sposta in tutte, così la strada resta unita.
 Dove OSM fa un gomito al posto di una curva larga ci mette i punti giusti ('giro').
+Dove una via vera passa sotto a un'altra, e nel gioco no, ci mette gli incroci ('incrocia'), se no le auto si passano attraverso.
 Corregge anche le vie disegnate troppo larghe ('larghezza'), i marciapiedi stimati troppo larghi ('marciapiede') e apre nei muri di cinta il passaggio di un cancello fatto dal modello ('varco').
 
 Si può rilanciare quante volte si vuole; va rilanciato dopo aver reimportato il paese (dopo viabilita.py).
@@ -35,6 +36,50 @@ def varco(muri, a, b):
                 return "aperto"
     capi = [tuple(m["points"][j:j + 2]) for m in muri for j in (0, len(m["points"]) - 2)]
     return "già aperto" if all(any(math.dist(c, r) < 0.6 for c in capi) for r in (a, b)) else None
+
+
+STRADE = {"primary", "secondary", "tertiary", "unclassified", "residential", "living_street"}
+
+
+def taglia(p, q, centro, raggio):
+    """se due vie si tagliano lì attorno senza un punto in comune ce lo mette, in tutte e due. Un taglio per volta."""
+    for i in range(0, len(p) - 3, 2):
+        for j in range(0, len(q) - 3, 2):
+            (ax, ay, bx, by), (cx, cy, dx, dy) = p[i:i + 4], q[j:j + 4]
+            det = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx)
+            if abs(det) < 1e-9:
+                continue
+            t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / det
+            u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / det
+            punto = [round(ax + (bx - ax) * t, 1), round(ay + (by - ay) * t, 1)]
+            if 0 < t < 1 and 0 < u < 1 and math.dist(punto, centro) < raggio and min(math.dist(punto, e) for e in ((ax, ay), (bx, by), (cx, cy), (dx, dy))) > 0.2:
+                p[i + 2:i + 2] = punto
+                q[j + 2:j + 2] = punto
+                return True
+    return False
+
+
+def solo_dritti(dati, nome, centro, raggio):
+    """dal vero sono due livelli: fra una via e l'altra non si svolta"""
+    svolte = dati.setdefault("svolte", [])
+    gia = {tuple(svolte[i:i + 6]) for i in range(0, len(svolte), 6)}
+    vicini = {}                                            # punto -> [(via, punto prima o dopo)]
+    for k, via in enumerate(dati["ways"]):
+        if via["kind"] not in STRADE:
+            continue
+        p = [tuple(via["points"][i:i + 2]) for i in range(0, len(via["points"]), 2)]
+        for a, b in zip(p, p[1:]):
+            vicini.setdefault(a, []).append((k, b))
+            vicini.setdefault(b, []).append((k, a))
+    for q, l in vicini.items():
+        if math.dist(q, centro) > raggio or not any(dati["ways"][k]["name"] == nome for k, _ in l):
+            continue
+        for k, da in l:
+            for h, a in l:
+                sua, mia = dati["ways"][h]["name"] == nome, dati["ways"][k]["name"] == nome
+                if sua != mia and (*da, *q, *a) not in gia:
+                    svolte += [*da, *q, *a]
+                    gia.add((*da, *q, *a))
 
 
 def main():
@@ -91,6 +136,17 @@ def main():
                         via["points"] = [n for q in p[:i + 1] + mezzo + p[j:] for n in q]
                         break
                 print(f"{paese} giro {capi}: {esito}")
+                continue
+            if "incrocia" in v:                            # le vie che passano sopra o sotto a questa, qui alla stessa quota: un punto in comune
+                fatti, ancora = 0, True
+                while ancora:
+                    ancora = False
+                    for via in (w for w in dati["ways"] if w["name"] == v["incrocia"]):
+                        for altra in dati["ways"]:
+                            if altra is not via and altra["kind"] in STRADE and taglia(via["points"], altra["points"], v["attorno"], v["raggio"]):
+                                fatti, ancora = fatti + 1, True
+                solo_dritti(dati, v["incrocia"], v["attorno"], v["raggio"])
+                print(f"{paese} incrocia {v['incrocia']}: {fatti} incroci" + ("" if fatti else " (già a posto)"))
                 continue
             if "varco" in v:
                 print(f"{paese} varco {v['varco']}: {varco(dati['muri'], v['varco'][:2], v['varco'][2:]) or 'ATTENZIONE: muro non trovato'}")

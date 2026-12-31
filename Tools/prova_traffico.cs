@@ -129,7 +129,7 @@ namespace Salento.World
                     d.Normalize();
                     var c = new Auto { id = prossimo++, muso = d, via = via, fattore = 0.84f + 0.32f * (float)rng.NextDouble() };
                     c.pos = da + d * 3f + c.Destra * Itinerario.Corsia(via.Via);
-                    if (auto.Any(x => (x.pos - c.pos).magnitude < 14f)) { via.Lascia(); continue; }
+                    if (auto.Any(x => (x.pos - c.pos).magnitude < 14f || Precedenze.TagliaLaStrada(c.pos, d, x.pos, x.muso * x.v))) { via.Lascia(); continue; }
                     auto.Add(c);
                 }
                 foreach (var c in auto)

@@ -91,7 +91,7 @@ namespace Salento.World
                 Vector3 pos = Rilievo.A(node.pos + right * VehicleAI.Corsia(edge));
                 if (!SalentoWorld.Instance.IsOnLand(pos)) continue;
                 int model = Chiesto > 0 ? Chiesto : VehicleCatalog.RandomParkedModel(m_rng, 410);
-                if (!FitsAt(model, pos, Quaternion.LookRotation(dir))) continue;
+                if (!FitsAt(model, pos, Quaternion.LookRotation(dir)) || ArrivaQualcuno(pos, dir.normalized)) continue;
 
                 try
                 {
@@ -112,6 +112,15 @@ namespace Salento.World
                 }
                 return;
             }
+        }
+
+        /// <summary>Sta arrivando un'auto del traffico, o chi gioca, che se la troverebbe ferma davanti?</summary>
+        bool ArrivaQualcuno(Vector3 pos, Vector3 dir)
+        {
+            foreach (var c in m_cars)
+                if (c != null && c.Vehicle != null && c.Vehicle.RigidBody != null && Precedenze.TagliaLaStrada(pos, dir, c.transform.position, c.Vehicle.RigidBody.linearVelocity)) return true;
+            var sua = Ped.Instance != null ? Ped.Instance.CurrentVehicle : null;
+            return sua != null && sua.RigidBody != null && Precedenze.TagliaLaStrada(pos, dir, sua.transform.position, sua.RigidBody.linearVelocity);
         }
 
         /// <summary>Via tutte le auto del traffico, subito.</summary>

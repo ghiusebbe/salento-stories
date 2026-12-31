@@ -1,6 +1,8 @@
 {
   "_note": "Punti di vie da spostare: OSM li dà storti di un paio di metri e un'auto finirebbe contro un muro vero. 'da' = punto come sta nel file del paese (metri dal centro), 'a' = punto giusto. 'senzaVernice' = [x, y, raggio]: lì niente righe e frecce a terra. 'cartelli' = punto dei cartelli da portare in 'a'. 'larghezza' = un punto di una via (che non si sposta), con in 'a' quanto è larga davvero. 'marciapiede' = nome di una via, con in 'a' i metri giusti per lato. 'varco' = [xa, ya, xb, yb]: apre il muro di cinta fra quei due punti (senza, il gioco toglierebbe un lato intero del muro o ne lascerebbe uno davanti alla porta). Lo applica Tools/correggi_vie.py.",
   "tricase": [
+    {"da": [525.6, -161.9], "a": [526.6, -158.6], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
+    {"da": [-546.6, 60.7], "a": [-546.2, 64.8], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
     {"da": [495.1, 123.3], "a": [496.0, 125.3], "perche": "Porta Terra: l'arco sta accanto alla chiesa, la strada di OSM passava nel pilone verso Palazzo Gallone"},
     {"da": [498.8, 118.4], "a": [500.8, 118.3], "perche": "Porta Terra, uscita su piazza Pisanelli"},
     {"da": [492.0, 127.7], "a": [490.2, 128.2], "perche": "davanti alla Chiesa Madre: la strada di OSM sfiora i gradini del sagrato"},
@@ -8,6 +10,8 @@
     {"senzaVernice": [497.7, 120.0, 8], "perche": "sotto l'arco si passa uno alla volta, sulle chianche: niente corsie e frecce dipinte"}
   ],
   "lecce": [
+    {"da": [1025.9, 449.4], "a": [1025.2, 451.0], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
+    {"incrocia": "Viale Japigia", "attorno": [987, 436], "raggio": 14, "perche": "dal vero passa in un sottopasso sotto Via del Mare; finché nel gioco il sottopasso non c'è, è un incrocio a raso"},
     {"da": [607.8, -616.0], "a": [607.2, -617.2], "perche": "Torre del Parco: il viale passa sotto due archi, la carreggiata a sud sfiorava il pilastro in mezzo"},
     {"da": [627.3, -625.1], "a": [626.8, -626.3], "perche": "come sopra, dall'altra parte della terrazza"},
     {"cartelli": [612.1, -618.0], "a": [597.3, -612.2], "perche": "le frecce per Otranto, Gallipoli, centro e ospedale stavano sotto l'arco: vanno prima"},
@@ -33,5 +37,11 @@
   ],
   "nardo": [
     {"da": [241.3, 293.0], "a": [241.9, 292.6], "perche": "Sant'Antonio da Padova: Via San Giovanni sfiorava le transenne del sagrato, si passa in mezzo fra la chiesa e le case di fronte"}
+  ],
+  "sanfoca": [
+    {"da": [406.5, -332.2], "a": [407.5, -331.0], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
+  ],
+  "otranto": [
+    {"da": [-485.9, -930.8], "a": [-489.0, -929.2], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
   ]
 }
