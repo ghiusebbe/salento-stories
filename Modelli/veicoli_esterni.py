@@ -67,6 +67,8 @@ REGOLE = [
     (r"bumper_?front", "ParaurtiAnt", None),
     (r"bumper_?rear", "ParaurtiPost", None),
     (r"spoiler", "Mod_Spoiler", None),
+    (r"lightbar_lentesx", "LenteSx", None),          # le lenti a parte dei lampeggianti fatti in officina
+    (r"lightbar_lentedx", "LenteDx", None),
     (r"lightbar|copstuff", "Mod_Lampeggiante", None),
     (r"interior", "Interni", None),
     (r"numberplate", "Targhe", "targa"),
@@ -1188,6 +1190,11 @@ def costruisci(voce):
             e.location = src.location
             bpy.context.scene.collection.objects.link(e)
             finali.append(e)
+
+    lenti = [o for o in finali if o.name in ("LenteSx", "LenteDx")]      # figlie della base: in sirena il gioco le accende una per volta
+    for o in lenti:
+        o.parent = next(b for b in finali if b.name == "Mod_Lampeggiante")
+        finali.remove(o)
 
     scocca = next(o for o in finali if o.name == "Scocca")
     if not any(o.name == "Targhe" for o in finali) and voce.get("ruote") != 2:      # lo scooter ha già la sua dietro, dipinta
