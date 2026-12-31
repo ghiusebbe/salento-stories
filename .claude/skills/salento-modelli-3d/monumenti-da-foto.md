@@ -299,3 +299,5 @@ da destra prima di modellarlo sulla faccia. Esempio riuscito: Torre Rinalda (`Mo
 capo sul rilievo dopo quattro giri a occhio sulle foto.
 
 - **Muro di tinte diverse che dal vero è uno solo** → colori presi da zone al sole e in ombra → un solo materiale e una sola tinta, campionata da una foto ravvicinata in luce morbida; le differenze le fanno ombre, rientri e grana.
+- **Rudere senza forma regolare** (muri rotti, buchi, macerie): si descrive come un volume (`corpo(x, z, d)`, positivo dentro la pietra), se ne ricava la pelle e la si riveste di pietre. Se le pietre sembrano un mosaico → misure troppo uguali: variarle da 0,55 a 1,5, dividere lo spazio in proporzione e tirare indietro quelle che sporgono dagli spigoli. Esempio: `Modelli/castro_torre_diso.py`.
+- **Suolo irregolare dentro o attorno a un modello**: gli urti a scatole piatte fanno affondare i piedi → un tappeto a maglie larghe alla stessa quota di quello che si vede (`tappeto()` in `castro_torre_diso.py`).
