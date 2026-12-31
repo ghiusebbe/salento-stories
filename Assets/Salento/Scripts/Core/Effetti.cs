@@ -260,6 +260,23 @@ namespace Salento.Core
             }
         }
 
+        /// <summary>Un muretto a secco che crolla fra a e b: la polvere chiara della pietra e della terra che c'era in mezzo.</summary>
+        public static void Polverone(Vector3 a, Vector3 b, Vector3 velocita, float forza)
+        {
+            if (!Vicino((a + b) * 0.5f, 130f)) return;
+            Prepara();
+            float luce = Mathf.Lerp(1f, 0.30f, Mathf.Clamp01(Shader.GetGlobalFloat("_SalentoLampade")));     // di notte non deve brillare
+            int n = Mathf.RoundToInt(Mathf.Lerp(4f, 15f, forza));
+            for (int i = 0; i < n; i++)
+            {
+                float g = luce * Random.Range(0.90f, 1.05f);
+                Fumo(Vector3.Lerp(a, b, Random.value) + Vector3.up * Random.Range(0f, 0.5f) + Random.insideUnitSphere * 0.25f,
+                     velocita * Random.Range(0.05f, 0.4f) + new Vector3(Random.Range(-0.7f, 0.7f), Random.Range(0.3f, 1.1f), Random.Range(-0.7f, 0.7f)),
+                     Random.Range(1.1f, 2.1f) * Mathf.Lerp(0.6f, 1.2f, forza), Random.Range(1.2f, 2.6f),
+                     new Color(0.80f * g, 0.75f * g, 0.65f * g, Mathf.Lerp(0.3f, 0.6f, forza)));
+            }
+        }
+
         /// <summary>
         /// Una goccia che si stacca da uno zampillo e il cerchio che fa cadendo, "sotto" metri più giù, sul pelo dell'acqua.
         /// luce = colore dell'acqua a quell'ora (il particellare non sente le luci della scena).
