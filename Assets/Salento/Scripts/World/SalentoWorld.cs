@@ -520,6 +520,8 @@ namespace Salento.World
                 var poi = monumentiFuori[im];
                 string nome = !string.IsNullOrEmpty(poi.name) ? poi.name : poi.id;
                 Segna($"Monumenti e torri ({im + 1}/{monumentiFuori.Count}): {nome}", 0.62f + 0.08f * (im + 1) / Mathf.Max(1, monumentiFuori.Count));
+                // le torri e gli altri luoghi fatti solo del loro modello: in gioco ci sono solo da vicino, come i paesi
+                if (Application.isPlaying && SoloModello(poi)) { m_fuori.Add(new LuogoFuori { poi = poi }); continue; }
                 if (aPassi) yield return null;
                 LandmarkBuilder.Build(this, poi, m_poiPositions[poi.id], m_poiRotations[poi.id], buildings, props, Materials);
             }
@@ -557,6 +559,8 @@ namespace Salento.World
             Lap("collider");
 
             if (Application.isPlaying && Confine.Attivo) gameObject.AddComponent<Confine>().Init(this);      // reti e muri, attorno alla camera
+            if (Application.isPlaying && m_fuori.Count > 0 && TryGetPoi(Data.startPoi, out var partenza, out _))
+                CaricaLuoghiAttorno(partenza, CaricaLuoghi);
             IsBuilt = true;
             Segna("Mondo pronto", 1f);
             Debug.Log($"[Salento] Mappa '{Data.name}' generata: {Data.towns.Count} paesi, {Data.roads.Count} strade, {Data.pois.Count} luoghi, scala {scale}; tempi:{tempi}");
@@ -600,6 +604,90 @@ namespace Salento.World
                     if (m_jobTown != t) { RunJob(float.MaxValue); StartJob(t); }
                     RunJob(float.MaxValue);
                 }
+            CaricaLuoghiAttorno(p, Mathf.Max(distance, 150f));
+        }
+
+        // ------------------------------------------------------------------ torri e luoghi fuori dai paesi, solo da vicino
+
+        class LuogoFuori { public PoiData poi; public Transform root; public MeshBatcher solid, deco; }
+        /// <summary>I luoghi fuori dai paesi fatti solo del loro modello (le torri della costa): caricati entro
+        /// <see cref="CaricaLuoghi"/> metri, scaricati oltre <see cref="ScaricaLuoghi"/>. Prima stavano tutti in memoria, sempre.</summary>
+        readonly List<LuogoFuori> m_fuori = new List<LuogoFuori>();
+        float m_prossimiLuoghi, m_pulisciA = -1f;
+
+        /// <summary>Poco oltre la nebbia (900 m; sul telefono 600): una torre compare già dentro la foschia.</summary>
+        static float CaricaLuoghi => 1000f * Salento.Core.Cellulare.Vista;
+        static float ScaricaLuoghi => CaricaLuoghi + 350f;
+
+        /// <summary>Un luogo fuori paese che è solo il suo modello: niente arredi, acqua, fari, cambi delle missioni o terreno
+        /// scavato, che lasciano in giro cose da togliere una per una. Gli altri restano costruiti all'avvio.</summary>
+        bool SoloModello(PoiData poi) =>
+            poi.landmark == "torre" && HasLandmarkPrefab(poi) && string.IsNullOrEmpty(poi.arredi) && string.IsNullOrEmpty(poi.muretti)
+            && (poi.cambi == null || poi.cambi.Count == 0) && string.IsNullOrEmpty(poi.scavo) && string.IsNullOrEmpty(poi.lastricato)
+            && string.IsNullOrEmpty(poi.slargo) && !poi.inMare
+            && (poi.faro == null || poi.faro.periodo <= 0f) && (poi.fontana == null || poi.fontana.raggio <= 0f)
+            && (poi.lago == null || string.IsNullOrEmpty(poi.lago.giro)) && (poi.cascata == null || string.IsNullOrEmpty(poi.cascata.acqua));
+
+        static float Piano(Vector3 a, Vector3 b) { a.y = b.y = 0f; return (a - b).magnitude; }
+
+        /// <summary>Carica subito i luoghi fuori paese entro <paramref name="distanza"/> m (avvio, teletrasporto, rinascita).</summary>
+        void CaricaLuoghiAttorno(Vector3 p, float distanza)
+        {
+            foreach (var l in m_fuori)
+                if (l.root == null && Piano(m_poiPositions[l.poi.id], p) < distanza) CaricaLuogo(l);
+        }
+
+        void CaricaLuogo(LuogoFuori l)
+        {
+            var root = new GameObject("Luogo " + l.poi.id).transform;
+            root.SetParent(m_root, false);
+            l.root = root;
+            // pezzi piccoli creati in gioco: mesh e collisioni pronte subito, senza la coda dei paesi
+            l.solid = new MeshBatcher(root, "Edifici", true) { Subito = true };
+            l.deco = new MeshBatcher(root, "Dettagli", false);
+            var padreDiPrima = m_buildParent;
+            int diPrima = PropInstancer.Owner;
+            m_buildParent = root;
+            PropInstancer.Owner = Hash("luogo " + l.poi.id);
+            try
+            {
+                LandmarkBuilder.Build(this, l.poi, m_poiPositions[l.poi.id], m_poiRotations[l.poi.id], l.solid, l.deco, Materials);
+                l.solid.Flush();
+                l.deco.Flush();
+            }
+            finally { m_buildParent = padreDiPrima; PropInstancer.Owner = diPrima; }
+        }
+
+        void ScaricaLuogo(LuogoFuori l)
+        {
+            var root = l.root;
+            l.root = null;
+            SalentoAtmosphere.Interni.RemoveAll(x => x.Item1 == null || x.Item1.IsChildOf(root));
+            PropInstancer.RemoveOwner(Hash("luogo " + l.poi.id));
+            foreach (var m in l.solid.Meshes) SafeDestroy(m);
+            foreach (var m in l.deco.Meshes) SafeDestroy(m);
+            l.solid = l.deco = null;
+            SafeDestroy(root.gameObject);
+            LandmarkBuilder.DimenticaOpachi();
+            // RAM: modello e immagini della torre lasciata. Costa uno scatto: una volta sola, poco dopo, anche se ne escono tre di fila
+            if (m_pulisciA < 0f) m_pulisciA = Time.time + 5f;
+        }
+
+        /// <summary>Due volte al secondo: via i luoghi lontani, dentro il più vicino che manca (uno per volta).</summary>
+        void SeguiLuoghi(Vector3 p)
+        {
+            if (m_pulisciA >= 0f && Time.time >= m_pulisciA && m_jobTown == null) { m_pulisciA = -1f; Resources.UnloadUnusedAssets(); }
+            if (m_fuori.Count == 0 || Time.time < m_prossimiLuoghi) return;
+            m_prossimiLuoghi = Time.time + 0.5f;
+            LuogoFuori vicino = null;
+            float quanto = CaricaLuoghi, via = ScaricaLuoghi;
+            foreach (var l in m_fuori)
+            {
+                float d = Piano(m_poiPositions[l.poi.id], p);
+                if (l.root != null) { if (d > via) ScaricaLuogo(l); }
+                else if (d < quanto) { quanto = d; vicino = l; }
+            }
+            if (vicino != null) CaricaLuogo(vicino);
         }
 
         // costruzione a fette: un paese alla volta, qualche millisecondo per fotogramma
@@ -911,6 +999,7 @@ namespace Salento.World
                 : (Camera.main != null ? Camera.main.transform : null);
             if (focus == null) return;
             Vector3 p = focus.position;
+            SeguiLuoghi(p);
             if (m_jobTown != null)
             {
                 // dentro il paese ancora vuoto (es. teletrasporto): fette più grosse, deve comparire presto

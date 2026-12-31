@@ -286,17 +286,99 @@ namespace Salento.World
             }
         }
 
-        public Mesh ToMesh(string name)
+        /// <param name="stretti">vertici stretti (vedi sotto): per le mesh che nessuno rilegge, cioè quasi tutto il mondo generato.
+        /// Chi poi ne rilegge normali e coordinate (i pali che cadono, le forme degli arredi) le chiede larghe, come sono sempre state.</param>
+        public Mesh ToMesh(string name, bool stretti = false)
         {
             var mesh = new Mesh { name = name };
             if (vertices.Count > 65000)
                 mesh.indexFormat = IndexFormat.UInt32;
-            mesh.SetVertices(vertices);
-            mesh.SetNormals(normals);
-            mesh.SetUVs(0, uvs);
+            if (stretti && Strette && normals.Count == vertices.Count && uvs.Count == vertices.Count)
+            {
+                int n = vertices.Count;
+                var punti = Banco(ref s_punti, n);
+                for (int i = 0; i < n; i++)
+                {
+                    Vector3 nn = normals[i];
+                    punti[i] = new Punto { p = vertices[i], nx = Stretta(nn.x), ny = Stretta(nn.y), nz = Stretta(nn.z), uv = uvs[i] };
+                }
+                mesh.SetVertexBufferParams(n, s_forma);
+                mesh.SetVertexBufferData(punti, 0, 0, n);
+                if (s_punti.Length > BancoTenuto) s_punti = new Punto[0];
+            }
+            else
+            {
+                mesh.SetVertices(vertices);
+                mesh.SetNormals(normals);
+                mesh.SetUVs(0, uvs);
+            }
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        // ---- vertici stretti: la normale in 4 byte invece di 12 (a 127 gradini per asse la luce non cambia a occhio).
+        // Un vertice del mondo generato passa da 32 a 24 byte, quelli a tinta piatta da 28 a 20: sono milioni per paese.
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        struct Punto { public Vector3 p; public sbyte nx, ny, nz, nw; public Vector2 uv; }
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        struct PuntoTinto { public Vector3 p; public sbyte nx, ny, nz, nw; public Color32 c; }
+
+        static readonly VertexAttributeDescriptor[] s_forma =
+        {
+            new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
+            new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4),
+            new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2),
+        };
+        static readonly VertexAttributeDescriptor[] s_formaTinta =
+        {
+            new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
+            new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4),
+            new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4),
+        };
+        const int BancoTenuto = 131072;     // oltre, il banco di lavoro non si tiene (3 MB)
+        static Punto[] s_punti = new Punto[0];
+        static PuntoTinto[] s_tinti = new PuntoTinto[0];
+        static int s_strette = -1;
+
+        /// <summary>La scheda video accetta le normali strette? (sì ovunque da anni; se no, i vertici restano larghi come prima)</summary>
+        static bool Strette
+        {
+            get
+            {
+                if (s_strette < 0)
+                    s_strette = SystemInfo.SupportsVertexAttributeFormat(VertexAttributeFormat.SNorm8, 4)
+                        && SystemInfo.SupportsVertexAttributeFormat(VertexAttributeFormat.UNorm8, 4) ? 1 : 0;
+                return s_strette == 1;
+            }
+        }
+
+        static sbyte Stretta(float v) => (sbyte)Mathf.RoundToInt(Mathf.Clamp(v, -1f, 1f) * 127f);
+
+        static T[] Banco<T>(ref T[] banco, int n)
+        {
+            if (banco.Length < n) banco = new T[Mathf.NextPowerOfTwo(n)];
+            return banco;
+        }
+
+        /// <summary>Scrive in una mesh posizioni, normali e tinte (i pezzi a tinta piatta delle case da lontano), a vertici stretti se si può.</summary>
+        public static void ScriviTinta(Mesh mesh, List<Vector3> v, List<Vector3> nrm, List<Color32> c)
+        {
+            if (!Strette || nrm.Count != v.Count || c.Count != v.Count)
+            {
+                mesh.SetVertices(v); mesh.SetNormals(nrm); mesh.SetColors(c);
+                return;
+            }
+            int n = v.Count;
+            var punti = Banco(ref s_tinti, n);
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 nn = nrm[i];
+                punti[i] = new PuntoTinto { p = v[i], nx = Stretta(nn.x), ny = Stretta(nn.y), nz = Stretta(nn.z), c = c[i] };
+            }
+            mesh.SetVertexBufferParams(n, s_formaTinta);
+            mesh.SetVertexBufferData(punti, 0, 0, n);
+            if (s_tinti.Length > BancoTenuto) s_tinti = new PuntoTinto[0];
         }
     }
 
@@ -373,7 +455,7 @@ namespace Salento.World
                 go.isStatic = true;
                 var mesh = new Mesh { name = go.name };
                 if (z.v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-                mesh.SetVertices(z.v); mesh.SetNormals(z.n); mesh.SetColors(z.c); mesh.SetTriangles(z.t, 0);
+                MeshBuilder.ScriviTinta(mesh, z.v, z.n, z.c); mesh.SetTriangles(z.t, 0);
                 mesh.UploadMeshData(true);
                 Meshes.Add(mesh);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -547,7 +629,7 @@ namespace Salento.World
             go.transform.SetParent(m_parent, false);
             if (m_name == "Dettagli") go.layer = LayerDettagli;
             go.isStatic = true;
-            var mesh = b.ToMesh(go.name);
+            var mesh = b.ToMesh(go.name, !m_staccabile && !Leggibile);
             Meshes.Add(mesh);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
