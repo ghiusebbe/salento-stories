@@ -1,7 +1,7 @@
 # Officina: tanti pezzi per tante auto (progetto)
 
 Progetto discusso il 31/12/2026. **Fatto** (da provare in Unity): il garage a tre posti con le serrande (`GarageSerrande.cs`) e la
-memoria delle auto (`GarageMemoria.cs`), i pezzi della coda, quelli d'epoca, da fuoristrada, da famiglia ed eleganti in vendita da Don Mimmo. **Da fare**: Gino che porta l'auto e il
+memoria delle auto (`GarageMemoria.cs`), i pezzi della coda, quelli d'epoca, da fuoristrada, da famiglia, eleganti e per quasi tutte in vendita da Don Mimmo. **Da fare**: Gino che porta l'auto e il
 resto del catalogo.
 
 ## Cosa si vuole
@@ -84,11 +84,11 @@ Niente valigie, surf o bici: appoggiare una cosa sull'auto non è una modifica (
 
 Niente tendine al lunotto: i vetri del gioco non sono trasparenti, non si vedrebbero.
 
-### Per quasi tutte (forme pronte, in attesa dell'ok: non ancora in vendita)
+### Per quasi tutte (in gioco)
 
 | Pezzo | Auto | Regola |
 |---|---|---|
-| Paraspruzzi | 401, 402, 404, 408, 419, 424, 425, 427, 436, 467, 479, 492, 507, 540, 549, 566, 585 | non sulle supercar, né dove dietro la ruota non c'è lamiera |
+| Paraspruzzi | 402, 404, 408, 419, 424, 425, 427, 436, 467, 479, 492, 507, 540, 549, 566, 585 | non sulle supercar, né dove dietro la ruota non c'è lamiera; sulla 401 bucherebbero i parafanghi larghi |
 | Doppio scarico | 401, 402, 403, 405, 408, 412, 419, 421, 424, 429, 445, 467, 474, 479, 492, 529, 546, 547, 549, 550, 585 | sulla bocca di serie; non su sportive e supercar |
 | Lamelle | 402, 451, 546, 550, 551, 566 | lunotto lungo e poco curvo; sulla 466 toccherebbero lo spoiler |
 | Fendinebbia | 406, 425, 550 | solo dove il paraurti è liscio e libero: altrove cadono sulle prese d'aria |

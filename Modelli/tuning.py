@@ -200,7 +200,7 @@ class Auto:
         comuni = [("tubi_alti", posto_tubi_alti)] if tema is None or self.id in EPOCA_DA_CORSA else []
         if tema in (None, "famiglia", "elegante"):
             comuni.append(("fendinebbia", posto_fendinebbia))
-        if tema in (None, "epoca", "famiglia") and DATI[self.id]["classe"] != "supercar":
+        if tema in (None, "epoca", "famiglia") and self.id != "401" and DATI[self.id]["classe"] != "supercar":
             comuni.append(("paraspruzzi", posto_paraspruzzi))
         if tema is None:
             comuni += [("doppio_scarico", posto_scarico), ("lamelle", posto_lamelle)]

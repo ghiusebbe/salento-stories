@@ -42,7 +42,7 @@ namespace Salento.Missions
             new Category
             {
                 title = "Fari", kind = Kind.Parts, yaw = 205f, pitch = 8f, dist = 0.7f, look = new Vector3(0f, 0.32f, 0.4f),
-                parts = new[] { ("Mod_Opt_FariTondi", "Due fari tondi", 70), ("Mod_Opt_QuattroFari", "Quattro fari da rally", 160) }
+                parts = new[] { ("Mod_Opt_FariTondi", "Due fari tondi", 70), ("Mod_Opt_QuattroFari", "Quattro fari da rally", 160), ("Mod_Opt_Fendinebbia", "Fendinebbia tondi", 70) }
             },
             new Category
             {
@@ -58,7 +58,7 @@ namespace Salento.Missions
             new Category
             {
                 title = "Scarico", kind = Kind.Parts, yaw = 24f, pitch = 5f, dist = 0.55f, look = new Vector3(0f, 0.18f, -0.42f),
-                parts = new[] { ("Mod_Opt_DoppioScarico", "Doppio scarico cromato", 130) }
+                parts = new[] { ("Mod_Opt_DoppioScarico", "Doppio scarico cromato", 130), ("Mod_Opt_TubiAlti", "Tubi alti fin sopra il tetto", 180) }
             },
             new Category
             {
@@ -108,7 +108,8 @@ namespace Salento.Missions
             "Mod_Opt_FariTondi", "Mod_Opt_QuattroFari", "Mod_Opt_Parafanghi", "Mod_Opt_Specchietti", "Mod_Opt_Lamelle", "Mod_Opt_DoppioScarico", "Mod_Opt_Aletta",
             "Mod_Opt_Paracolpi", "Mod_Opt_Snorkel", "Mod_Opt_Cesto", "Mod_Opt_RollBar", "Mod_Opt_FariTetto",
             "Mod_Opt_Mancorrenti", "Mod_Opt_Tendalino", "Mod_Opt_Trombe", "Mod_Opt_Paraspruzzi",
-            "Mod_Opt_ArchiCromati", "Mod_Opt_MinigonneCromo", "Mod_Opt_Mascotte", "Mod_Opt_Boomerang"
+            "Mod_Opt_ArchiCromati", "Mod_Opt_MinigonneCromo", "Mod_Opt_Mascotte", "Mod_Opt_Boomerang",
+            "Mod_Opt_TubiAlti", "Mod_Opt_Fendinebbia"
         };
 
         readonly List<Category> m_cats = new List<Category>();
