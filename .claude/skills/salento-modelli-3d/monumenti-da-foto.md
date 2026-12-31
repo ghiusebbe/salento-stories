@@ -159,6 +159,10 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
 89. **Cerca il rilievo del restauro**: imprese e studi pubblicano piante, prospetti e sezioni nella pagina del lavoro ("restauro <monumento> impresa"). Un rilievo dice fianchi, retro e campanile che nessuna foto mostra: cercalo prima di stimare, e controlla la scala su almeno due foto.
 90. **Edificio in pendio**: un livello di terreno suo, nascosto dentro i muri (`terrapieni.json`, come "cattedrale, sotto il pavimento" a Ugento), così `Rilievo.Spiana` spiana solo quello e le vie attorno restano in discesa. I muri scendono sotto il terreno più basso; le porte laterali si controllano sulla quota del gioco, non su quella vera (a Ugento la scala è diventata lunga il doppio).
 91. **Prima di cominciare, a metà lavoro e prima di consegnare** `bash Tools/modelli_in_corso.sh`: un'altra sessione può fare lo stesso monumento (è successo a Ugento e due volte a Copertino). Regole in `SKILL.md`, "Tenere traccia".
+92. **Interno da foto fatte dentro**: i giunti del pavimento sono la griglia per risolvere le camere e la mattonella (20 cm il cotto comune) dà la scala;
+    controprova: occhi del fotografo a 1,4-1,7 m. In `togli_nascoste` la zona da tenere comprende anche nicchie e armadi a muro, se no spariscono i loro muri.
+93. **Cartelli con i fogli storti o a strisce da lontano**: la semplificazione sposta un angolo del foglio dietro la cornice. Materiale della carta in
+    `ob["lod1_via"]` e al suo posto un rettangolo con `scultura.lontano` (che senza `lod1_via` non viene aggiunto).
 
 ## 3. Costruire, nell'ordine
 
