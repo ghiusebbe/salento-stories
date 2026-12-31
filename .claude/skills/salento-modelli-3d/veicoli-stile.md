@@ -120,11 +120,11 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   ritaglia e rimette a misura ogni vista (`Modelli/veicoli_esterni/dipinto_<id>_*.png`). Nel JSON:
   `"livrea": {"materiale": ..., "dipinto": "veicoli_esterni/dipinto_<id>", "retro": [rgb]}`: ogni faccia di
   carrozzeria prende i colori dalla vista verso cui guarda; muso e coda il colore pieno `retro`.
-  Fatti così: Gazzella 414, Pantera 415, ambulanza 416, taxi 420. Manda all'utente **un file solo**, non dodici.
+  Fatti così: Gazzella 414, Pantera 415, ambulanza 416, taxi 420, Vigili del Fuoco 544. Manda all'utente **un file solo**, non dodici.
 - **Scritte e righe sgranate** (l'utente l'ha visto sulla Gazzella, 31/12/2026) → il dipinto è a 200 px/m e lo script ne buttava via metà →
   si ridisegna a forme piene **sopra** il dipinto, stesse posizioni e stesso carattere (non il nostro font): modello `Tools/livree_nitide.py`,
   500 px/m, viste riempite del colore dell'auto anche fuori dalla sagoma. Una scritta vicina a muso o coda va tenuta dentro le facce
-  del fianco: quelle girate oltre 45 gradi prendono il colore pieno `retro` e la tagliano. Fatte 414, 415, 416, 420; la 544 (Vigili del Fuoco) è ancora col dipinto piccolo.
+  del fianco: quelle girate oltre 45 gradi prendono il colore pieno `retro` e la tagliano. Fatte tutte e cinque: 414, 415, 416, 420, 544.
 - **Macchie di colore sotto lampeggiante, insegna, specchietti, maniglie** → il dipinto è fatto su una foto del modello intero: i pezzi che sporgono
   restano stampati anche sulla lamiera dietro → nel ridisegno si lasciano fuori; si guarda quali punti usa davvero la carrozzeria (le UV) prima di copiare.
 - `Modelli/veicoli.py` salta gli id che stanno in `veicoli_esterni.json`.

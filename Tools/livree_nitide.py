@@ -1,4 +1,5 @@
-"""Livree dipinte ridisegnate a forme piene, 500 px per metro: Gazzella (414), Pantera (415), ambulanza (416), taxi (420).
+"""Livree dipinte ridisegnate a forme piene, 500 px per metro: Gazzella (414), Pantera (415), ambulanza (416), taxi (420),
+auto dei Vigili del Fuoco (544).
 
 Le aveva dipinte Nano Banana su viste piccole (Tools/livree_viste.py, 200 px/m): in gioco lettere e strisce venivano sgranate.
 Qui posizioni, inclinazioni e colori sono quelli dei dipinti, misurati sulle viste di allora (nella storia di git,
@@ -10,7 +11,7 @@ Gazzella: "112" un po' più piccolo e avanti, perché sul bordo dietro veniva ta
 
 Tutte le misure qui sotto sono in pixel delle viste di partenza: 200 = 1 metro. Si disegna il fianco sinistro (muso a sinistra);
 il destro è lo specchio, con le scritte dritte.
-Uso (Pillow + numpy):  python3 Tools/livree_nitide.py [414 415 416 420]   ->  Modelli/veicoli_esterni/dipinto_<id>_{sinistra,destra,sopra}.png
+Uso (Pillow + numpy):  python3 Tools/livree_nitide.py [414 415 416 420 544]   ->  Modelli/veicoli_esterni/dipinto_<id>_{sinistra,destra,sopra}.png
 Poi:  blender -b --python Modelli/veicoli_esterni.py -- <id>   e i passi di veicoli-stile.md (targa, stemma, versione da lontano)."""
 import json
 import os
@@ -281,11 +282,64 @@ def taxi_sopra(v):
     due_lati(v, 210, [rett(73, 447.5, 87, 455)], NERO)
 
 
+# ---- 544, auto dei Vigili del Fuoco --------------------------------------------------------------------
+ROSSO_VF, BIANCO_VF, CROMO, FILO_CROMO = (203, 16, 46), (248, 248, 247), (179, 181, 181), (128, 126, 126)
+
+
+def vigili_fianco(v):
+    # tetto, montanti davanti e dietro: tutto quello che sta sopra la linea dei vetri
+    v.forma([(355, 153.5), (366, 145), (363, 143), (446, 71), (446, 40), (840, 40), (862, 70.3), (941, 138), (896, 147), (881, 151.2), (380, 151.6),
+             (376, 153.5)], BIANCO_VF)
+    v.linea([(378, 152.5), (466, 72), (560, 71), (827, 70.2), (891, 146)], 2, CROMO)                          # cornice dei vetri
+    v.linea([(464, 74.4), (556, 73.6)], 3.2, CROMO)
+    v.forma([(553, 72.5), (560, 72.5), (549.5, 152.4), (543, 152.4)], NERO)                                  # montante fra le due porte
+    v.forma(rett(70, 187.4, 369.6, 212.4), BIANCO_VF)
+    v.forma(rett(660, 187.4, 958, 212.4), BIANCO_VF)
+    porte = [smussa([(347.5, 160), (341.5, 182), (340.5, 212), (345, 243), (349, 262)], 2) + [(349.5, 273)],
+             smussa([(544, 153), (542, 180), (541, 212), (543.5, 235), (547.5, 261)], 2),
+             smussa([(705, 154), (706.5, 180), (704, 188), (690, 198), (677.5, 211), (670, 224), (665, 245), (662, 260)], 2)]
+    v.velo(porte, quanto=0.84)
+    v.forma(rett(316, 261.8, 676, 300), CROMO)                                                               # sottoporta
+    v.linea([(318, 261.8), (674, 261.8)], 1.2, FILO_CROMO)
+    # profili dei passaruota: il pieno arriva dentro la ruota, dove la carrozzeria non c'è
+    davanti = [(158, 259), (166.3, 212.6), (182.5, 199.6), (213.5, 191.6), (263.5, 193), (284, 198.6), (300, 213), (305.5, 218), (321.5, 262), (321.5, 273)]
+    dietro = [(669, 273), (679.6, 226), (683.8, 215.5), (689, 212), (702.5, 202.2), (736, 197.3), (766, 199.8), (778, 202), (792, 201.7), (805.3, 212.6),
+              (811.3, 218), (825, 258)]
+    for profilo in (davanti, dietro):
+        v.forma(profilo + [(profilo[-1][0], 300), (profilo[0][0], 300)], CROMO)
+        v.linea(profilo, 1.3, FILO_CROMO)
+    for x in (505, 665):                                                                                     # maniglie
+        v.tondo(x, 172.7, x + 28.4, 179.2, 1.2, (194, 190, 189))
+    v.forma(rett(124.5, 222.6, 149.6, 228.8), (46, 14, 18))                                                  # luce di lato
+    v.forma([(60, 213), (89.8, 213), (97, 256), (60, 256)], CROMO)                                          # paraurti che girano sul fianco
+    v.forma(rett(60, 221, 87.6, 225), NERO)
+    v.forma(rett(950.8, 225.6, 985, 254), CROMO)
+    v.forma(rett(953, 229, 985, 236.6), NERO)
+    v.scritta("VIGILI DEL FUOCO", riquadro("VIGILI DEL FUOCO", 376.4, 188.4, 653.6, 211.8), BIANCO_VF)
+    v.scritta("115", riquadro("115", 882, 160.2, 925.4, 181.2), BIANCO_VF, senza_piede=True)
+
+
+def vigili_sopra(v):
+    v.velo([[(66.5, 664), (67, 931), (206, 943), (345, 931), (345.5, 664)], [(104, 680), (123, 935), (129, 957)], [(308, 680), (289, 935), (283, 957)]], quanto=0.86)
+    v.forma([(88, 171.5), (324, 171.5), (324, 577), (206, 598), (88, 577)], BIANCO_VF)
+    due_lati(v, 206, [[(95, 555), (91.5, 561), (60, 629), (54, 655), (52.5, 672), (62, 658.6), (67, 655), (94.5, 577.5), (100, 570)],      # montanti
+                      [(57, 292), (64, 292), (96, 336), (96, 343), (90, 341), (66, 318), (57, 317)], [(62, 127), (68, 134), (66, 137), (62, 137)]], BIANCO_VF)
+    due_lati(v, 206, [[(74, 639), (90, 639), (90, 668), (66.5, 656.5)]], VETRO)
+    due_lati(v, 206, [rett(70, 476.5, 81, 482.5)], NERO)
+    v.linea([(84.6, 83.2), (327.4, 83.2), (305.5, 163), (106.5, 163), (84.6, 83.2)], 2, CROMO)               # cornice del lunotto
+    v.linea([(66, 657.6), (100, 673.4), (150, 681), (206, 683.6), (262, 681), (312, 673.4), (346, 657.6)], 1.8, CROMO)
+    for lato in (1, -1):                                                                                     # filo cromato sotto i vetri
+        for punti in ([(65.6, 137), (62.2, 291)], [(62.2, 322), (62.2, 474)], [(61.8, 490), (61.8, 612)]):
+            v.linea([(206 - lato * (206 - x), y) for x, y in punti], 1.8, CROMO)
+    v.scritta("VIGILI DEL FUOCO", riquadro("VIGILI DEL FUOCO", 128, 916.4, 284, 930), BIANCO_VF)
+
+
 LIVREE = {  # misure del fianco e della vista dall'alto, colore della carrozzeria (lo stesso di "retro" in veicoli_esterni.json), disegni
     "414": ((834, 364), (442, 834), BLU_CC, gazzella_fianco, gazzella_sopra),
     "415": ((992, 358), (459, 992), AZZURRO, pantera_fianco, pantera_sopra),
     "416": ((1119, 557), (555, 1119), BIANCO_118, ambulanza_fianco, ambulanza_sopra),
     "420": ((980, 397), (420, 980), BIANCO_TAXI, taxi_fianco, taxi_sopra),
+    "544": ((1026, 348), (412, 1026), ROSSO_VF, vigili_fianco, vigili_sopra),
 }
 
 
