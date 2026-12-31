@@ -542,8 +542,35 @@ namespace Salento.Missions
             // sta facendo la missione con te: se è qui te lo dice a voce, se no ha altro da fare
             if (mm.NelCast(c.nome, out var lui))
                 return lui != null && (lui.transform.position - ped.transform.position).sqrMagnitude < 40f * 40f ? "qui" : null;
-            if (WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0) return "stelle";
             bool missione = mm.ActiveMission != null, gratis = Telefono.Gratis(c, mm.Save);
+            if (c.fa == "copre")
+            {
+                // con le stelle le toglie, a tanto l'una e fino a tre; senza, per qualche minuto non te le fa prendere
+                var w = WantedSystem.Instance;
+                if (w == null || missione) return "missione";
+                int stelle = w.Stars, conto = gratis ? 0 : c.costo * Mathf.Max(1, stelle);
+                if (stelle > 3 || ZonaMilitare.Allarme) return "troppe";
+                if (stelle == 0 && WantedSystem.Coperto) return "gia";
+                if (mm.Save.money < conto) return "senza_soldi";
+                dopo = () =>
+                {
+                    if (conto > 0 && !mm.Save.TrySpend(conto)) return;
+                    if (stelle > 0)
+                    {
+                        WantedSystem.ClearWanted(subito: false);
+                        m_nota = "Non ti cercano più";
+                        m_notaSotto = "Le pattuglie se ne vanno";
+                    }
+                    else
+                    {
+                        WantedSystem.Copri(c.minuti * 60f);
+                        m_nota = "Coperto per " + c.minuti + " minuti";
+                        m_notaSotto = "Non diventi ricercato";
+                    }
+                };
+                return stelle > 0 ? "normale" : "prima";
+            }
+            if (WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0) return "stelle";
             Vector3? punto = c.fa == "taxi" ? m_puntoTaxi : null;
             int costo = gratis ? 0 : punto.HasValue ? CostoTaxi(c, SalentoActivities.KmFinoA(punto.Value)) : citta != null ? CostoTaxi(c, citta) : c.costo;
             bool Paga() => costo == 0 || mm.Save.TrySpend(costo);

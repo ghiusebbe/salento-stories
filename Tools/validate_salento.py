@@ -1190,7 +1190,8 @@ def main():
     try:
         tel = json.load(open(os.path.join(ROOT, "telefono.json"), encoding="utf-8"))
         servono = {"consiglio": "normale casa niente missione stelle qui", "auto": "normale gratis senza_soldi stelle auto qui mia mia_qui mia_strada mia_ecco",
-                   "taxi": "normale senza_soldi missione stelle auto abusivo", "ripara": "normale senza_soldi sana niente_auto missione stelle qui"}
+                   "taxi": "normale senza_soldi missione stelle auto abusivo", "ripara": "normale senza_soldi sana niente_auto missione stelle qui",
+                   "copre": "normale prima gia troppe senza_soldi missione qui"}
         facce = {}
         for f in tel["facce"]:
             if f["chi"] in facce:
@@ -1205,6 +1206,8 @@ def main():
             for campo in ("da", "sparisce", "torna", "gratisDa", "lista"):
                 if c.get(campo) and c[campo] not in missions:
                     errors.append(f"{chi}: '{campo}' è la missione '{c[campo]}', che non esiste")
+            if c.get("fa") == "copre" and not (c.get("costo", 0) > 0 and c.get("minuti", 0) > 0):
+                errors.append(f"{chi}: 'copre' vuole 'costo' (a stella) e 'minuti' (quanto dura la copertura)")
             if c.get("torna") and not c.get("sparisce"):
                 errors.append(f"{chi}: 'torna' senza 'sparisce'")
             if c.get("fa") not in servono:

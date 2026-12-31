@@ -235,6 +235,51 @@
           { "speaker": "Don Mimmo", "text": "Tutte e tre. Quistu ete lu pensieru meu. Mo' scrivu l'addhre.", "it": "Tutte e tre. Questo è un pensiero da parte mia. Adesso scrivo le altre." }
         ] }
       ]
+    },
+    {
+      "id": "commissaria",
+      "nome": "La commissaria",
+      "breve": "Commissaria",
+      "che": "Ti toglie i carabinieri",
+      "costo": 200,
+      "minuti": 5,
+      "fa": "copre",
+      "soloUccio": true,
+      "da": "c2_08_la_legalita",
+      "sparisce": "c3_02_lassatu_pe_muertu",
+      "torna": "c4_03_lu_portavalori",
+      "risposte": [
+        { "quando": "normale", "righe": [
+          { "speaker": "La commissaria (al telefono)", "text": "De Paolis. Sento le sirene fin da qui." },
+          { "speaker": "{io}", "text": "Me le tolga." },
+          { "speaker": "La commissaria (al telefono)", "text": "La legalità costa. Duecento a stella. Fatto." }
+        ] },
+        { "quando": "normale", "righe": [
+          { "speaker": "La commissaria (al telefono)", "text": "Ancora lei. Quante sono, stavolta?" },
+          { "speaker": "{io}", "text": "Troppe." },
+          { "speaker": "La commissaria (al telefono)", "text": "Duecento l'una. Le pattuglie le richiamo io." }
+        ] },
+        { "quando": "prima", "righe": [
+          { "speaker": "La commissaria (al telefono)", "text": "De Paolis. Non la cerca nessuno." },
+          { "speaker": "{io}", "text": "Ancora no." },
+          { "speaker": "La commissaria (al telefono)", "text": "Previdente. Duecento, e per un po' i miei guardano dall'altra parte." }
+        ] },
+        { "quando": "gia", "righe": [
+          { "speaker": "La commissaria (al telefono)", "text": "Ha già pagato, De Paolis. Si goda i suoi minuti." }
+        ] },
+        { "quando": "troppe", "righe": [
+          { "speaker": "La commissaria (al telefono)", "text": "Con tutto quel rumore non posso farci niente. Fino a tre stelle, De Paolis. Oltre, se la sbrighi lei." }
+        ] },
+        { "quando": "senza_soldi", "righe": [
+          { "speaker": "La commissaria (al telefono)", "text": "La legalità costa, De Paolis. E lei non ce li ha." }
+        ] },
+        { "quando": "missione", "righe": [
+          { "speaker": "La commissaria (al telefono)", "text": "Ha da fare, mi pare. Prima finisca." }
+        ] },
+        { "quando": "qui", "righe": [
+          { "speaker": "La commissaria (al telefono)", "text": "Sono qui davanti a lei, De Paolis. Metta via quel telefono." }
+        ] }
+      ]
     }
   ]
 }
