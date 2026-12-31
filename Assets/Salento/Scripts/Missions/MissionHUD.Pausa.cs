@@ -142,7 +142,7 @@ namespace Salento.Missions
             }
             // la Gym è un'altra mappa: per entrare e uscire il gioco si chiude e si riapre
             int gym = Menu.Prossima - n;
-            if (Riga(m_sicuro == Conferma.Gym ? (Gym.Attiva ? "Sì, torna" : "Sì, vai") : Gym.Attiva ? "Torna al Salento" : "Gym: le stanze di prova", "Il gioco si chiude e si riapre", Hud.Panna)
+            if (Riga(m_sicuro == Conferma.Gym ? (Gym.Attiva ? "Sì, torna" : "Sì, vai") : Gym.Attiva ? "Torna al Salento" : "Gym: le stanze di prova", Application.isMobilePlatform ? "Il gioco si riapre lì; se resta chiuso, toccalo tu" : "Il gioco si chiude e si riapre", Hud.Panna)
                 && Sicuro(Conferma.Gym) && !Gym.Riavvia(!Gym.Attiva)) m_gymNo = true;
             int esci = Menu.Prossima - n;
             if (Riga(m_sicuro == Conferma.Esci ? "Sì, esci" : "Esci dal gioco", "La partita si salva da sola", Hud.Panna) && Sicuro(Conferma.Esci)) EsciDalGioco();

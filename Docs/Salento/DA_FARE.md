@@ -41,6 +41,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Manca: scelta diretta dell'arma, vibrazione. Le scritte delle missioni ("premi {E}") si adattano al pad dal 14/12/2026 (`Comandi.Testo`); da guardare se ne restano nei dialoghi.
 - [ ] **Touch**: comandi a schermo per il cellulare (rimandato: deciso il 13/12/2026, per ora non si fa)
 - [ ] **Gym**: stanze di prova per le meccaniche, in una mappa piccola separata dal Salento
+  - Su Android non si apriva (segnalato dall'utente il 31/12/2026): il riavvio era quello di Windows. Ora chiede ad Android di riaprire l'app (`Gym.RiavviaAndroid`). Compila; **da provare su un telefono**, andata e ritorno.
   - Chiesta dall'utente il 25/12/2026, che non ha ancora Unity. Piano, misure e foto in [GYM.md](GYM.md).
   - Tutte e tre le tappe (dodici stanze) scritte il 25/12/2026, stanze e codice: compila, **non provate in gioco**. Si apre dalla pausa. Che cosa guardare: [GYM.md](GYM.md#che-cosa-è-stato-provato).
   - [ ] Farsi costruire il gioco dal sito di Unity e provarla sul PC: progetto preparato il 25/12/2026, mai costruito. Passi in [PROVE_CLOUD.md](PROVE_CLOUD.md).
