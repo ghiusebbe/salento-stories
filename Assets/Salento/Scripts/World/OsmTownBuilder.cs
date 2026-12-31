@@ -36,7 +36,8 @@ namespace Salento.World
         public float x, y;
         /// <summary>Solo "paraurti": da che parte finisce il binario, in gradi (0 = nord, 90 = est).</summary>
         public float verso;
-        /// <summary>Solo "monumento" (Tools/monumenti.py, natura_paesi.py): caduti, statua, busto, stele, croce, colonna, obelisco, scultura, targa. Vuoto = stele.</summary>
+        /// <summary>Solo "monumento" (Tools/monumenti.py, natura_paesi.py): caduti, statua, busto, stele, croce, colonna, obelisco, scultura, targa. Vuoto = stele.
+        /// "fontana" (Tools/fontane.py): il nome del suo modello, vedi Fontana.Paesi.cs. Vuoto = una fontana che non ha ancora il suo.</summary>
         public string forma;
     }
 
@@ -1753,6 +1754,10 @@ namespace Salento.World
             roadSegs.AddRange(StradeVicine(world, new Vector2(center.x, center.z), radius * 1.2f));
             world.TownRoadSegs[paese] = roadSegs;   // al posto di quelle di prima: il paese si ricarica ogni volta che ci si torna
 
+            var fontane = new List<Fontana.Posto>();
+            foreach (var o in data.oggetti)
+                if (o.kind == "fontana" && Fontana.Posto.Di(o.forma, new Vector2(center.x + o.x + shift.x, center.z + o.y + shift.y)) is Fontana.Posto posto) fontane.Add(posto);
+
             // griglie per i controlli di FreePoint; oltre questi margini si torna a controllare tutto
             const float GridBuildingMargin = 2.5f, GridRoadMargin = 1f;
             var buildingGrid = new CellGrid();
@@ -1883,7 +1888,8 @@ namespace Salento.World
                 return world.IsOnLand(p)
                     && !world.IsInsidePoiClearance(p2, 1.2f)
                     && !InsideAnyBuilding(p2, buildingPolys, buildingMargin, buildingMargin <= GridBuildingMargin ? buildingGrid.At(p2) : null)
-                    && !OnAnyRoad(p2, roadMargin);
+                    && !OnAnyRoad(p2, roadMargin)
+                    && !fontane.Exists(f => f.Copre(p2, 0.6f));
             }
 
             // Lungomari e città murate: l'arredo di una via resta sul piano della via. Se cade sul filo del muro o al di là, metà
@@ -2083,12 +2089,12 @@ namespace Salento.World
                 }
             }
 
-            // al centro delle piazze grandi senza un monumento vero: fontana, colonna votiva o niente
-            // (Tools/modelli/chiese_piazze.py), con un blocco di pietra nascosto dentro la base per la collisione
+            // al centro delle piazze più grandi senza un monumento vero, ogni tanto una colonna votiva (Tools/modelli/chiese_piazze.py), con un
+            // blocco di pietra nascosto dentro la base per la collisione. Fontane inventate mai: ci sono solo quelle vere (Fontana.Paesi.cs)
             void CentroPiazza(List<Vector2> poly2)
             {
                 float area = Mathf.Abs(PolygonUtil.SignedArea(poly2));
-                if (area < 700f || !lib.Has("fontana_piazza")) return;
+                if (area < 700f || !lib.Has("colonna_votiva")) return;
                 foreach (var o in data.oggetti)
                     if ((o.kind == "fontana" || o.kind == "monumento")
                         && PolygonUtil.Contains(poly2, new Vector2(center.x + o.x + shift.x, center.z + o.y + shift.y))) return;
@@ -2100,12 +2106,9 @@ namespace Salento.World
                 if (!PolygonUtil.Contains(poly2, c) || !FreePoint(p, 3.5f, 3.5f) || TooClose(furniture, c, 25f)) return;
                 double r = rng.NextDouble();
                 float yaw = rng.Next(4) * 90f;
-                if (r >= 0.65) return;   // i monumenti ai caduti sono solo quelli veri, dai dati del paese
-                string nome = area >= 2500f && r < 0.35 ? "colonna_votiva" : "fontana_piazza";
-                lib.AddInstanced(nome, p + Vector3.up * ChiancheY, yaw, Vector3.one, 700f, true);
-                var blocco = solid.Get(mats.PietraLeccese);
-                if (nome == "fontana_piazza") blocco.AddBox(p, new Vector3(3.6f, 0.75f, 3.6f), yaw);
-                else blocco.AddBox(p, new Vector3(1.8f, 3.3f, 1.8f), yaw);
+                if (area < 2500f || r >= 0.35) return;   // i monumenti ai caduti sono solo quelli veri, dai dati del paese
+                lib.AddInstanced("colonna_votiva", p + Vector3.up * ChiancheY, yaw, Vector3.one, 700f, true);
+                solid.Get(mats.PietraLeccese).AddBox(p, new Vector3(1.8f, 3.3f, 1.8f), yaw);
                 furniture.Add(c);
                 lamps.Add(c);
             }
@@ -2313,6 +2316,9 @@ namespace Salento.World
                 if ((++no & 15) == 0) yield return null;   // NearestRoad scorre tutte le vie: a Lecce sono secondi
                 Vector3 p = center + new Vector3(o.x + shift.x, 0f, o.y + shift.y);
                 var p2 = new Vector2(p.x, p.z);
+                // una fontana vera va al suo posto anche in mezzo a una rotatoria, dove "libero" direbbe di no
+                // (sopra l'isola, che è rialzata: se no il suo lastricato spunta nella vasca)
+                if (o.kind == "fontana" && Fontana.Posa(o.forma, p + Vector3.up * AltezzaIsola(data, o.x, o.y), Lib(mats), solid, props, world.BuildParent, mats)) { furniture.Add(p2); continue; }
                 if (!free(p, 0.3f, 0f) || (o.kind != "monumento" && Natura.SuSentiero(data, o.x, o.y))) continue;
                 if (banchine.Exists(b => PolygonUtil.Contains(b, p2))) p += Vector3.up * Ferrovia.AltoMarciapiede;
                 switch (o.kind)
@@ -2342,18 +2348,14 @@ namespace Salento.World
                         Lib(mats).AddInstanced("monumento_caduti", p + Vector3.up * ChiancheY, 0f, Vector3.one * 0.8f, 700f, true);
                         solid.Get(mats.PietraLeccese).AddBox(p, new Vector3(1.5f, 3.2f, 1.5f), 0f);   // nascosto nel dado: ci si sbatte contro
                         furniture.Add(p2); break;
-                    case "fontana":
-                        mbStone.AddCylinder(p, 1.9f, 0.55f, 14);
-                        props.Get(mats.Mare).AddCylinder(p + Vector3.up * 0.5f, 1.65f, 0.02f, 14);
-                        mbStone.AddCylinder(p + Vector3.up * 0.5f, 0.35f, 1.3f, 8, 0.22f);
-                        mbStone.AddCylinder(p + Vector3.up * 1.8f, 0.7f, 0.18f, 10, 0.5f);
-                        furniture.Add(p2); break;
                     case "fontanella":
-                        // fontanina in ghisa
-                        props.Arredi.Get(mats.Ferro).AddCylinder(p, 0.22f, 1.15f, 8, 0.16f);
-                        props.Arredi.Get(mats.Ferro).AddBox(p + Vector3.up * 0.75f + Vector3.forward * 0.2f, new Vector3(0.06f, 0.06f, 0.25f), 0f);
-                        Abbattibili.Add(Abbattibili.Tipo.Fontanella, p, 0.2f, 1.15f, 0.4f, 0.4f);
+                    {
+                        // la fontanina in ghisa dell'Acquedotto, uguale dappertutto (Tools/modelli/fontane.py), col rubinetto verso la via
+                        float yaw = NearestRoad(p2, 30f, out _, out _, out var q) ? Mathf.Atan2(p2.x - q.x, p2.y - q.y) * Mathf.Rad2Deg : 0f;
+                        Lib(mats).AddInstanced("fontanina", p, yaw, Vector3.one, 300f);
+                        Abbattibili.Add(Abbattibili.Tipo.Fontanella, p, 0.2f, 1.28f, 0.4f, 0.4f);
                         furniture.Add(p2); break;
+                    }
                     case "monumento":
                         // basamento e stele in pietra leccese
                         mbStone.AddBox(p, new Vector3(1.6f, 0.5f, 1.6f), 0f);
@@ -2640,6 +2642,8 @@ namespace Salento.World
             {
                 var p = new Vector2(center.x + o.x + shift.x, center.z + o.y + shift.y);
                 siepi.Evita(p, p, o.kind == "fontana" || o.kind == "monumento" ? 3f : 1.2f);
+                if (o.kind == "fontana" && Fontana.Posto.Di(o.forma, p) is Fontana.Posto posto)
+                    foreach (var q in posto.giro) siepi.Evita(p, q, 1.2f);
             }
             foreach (var m in data.muri)
             {

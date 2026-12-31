@@ -25,6 +25,8 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 
 1. Pianta da OSM e ortofoto. **Controlla la larghezza OSM della facciata sull'ortofoto**: a San Domenico era 13,7 m contro 17,2 m, con l'asse spostato di 2,3 m.
 2. Dalla categoria di Commons servono: una foto di fronte, una da lontano, una di lato, più fianco, retro, campanile e primi piani delle sculture. Se non bastano dillo subito.
+   **La foto aerea da sola non basta mai**: dall'alto un guscio ad archi alto due metri sembra un disegno per terra, e i cespugli attorno sembrano il bordo della vasca (fontana di piazza Diaz a Nardò, rifatta da capo).
+   Prima cerca una foto da terra, anche piccola: articoli su restauri e guasti ("fontana spenta", "riattivata"), concorsi, pagine del Comune. Se non c'è, il modello è una stima: scrivilo e chiedi la foto all'utente.
 3. **Controlla che cos'è davvero**: la Cappella di San Paolo era stata fatta come chiesetta isolata, invece è una stanza dentro un palazzo. Leggi una guida e cerca l'ingresso sulla foto aerea prima di disegnare. Se sta dentro un isolato, il suo rettangolo va tolto da `towns/<paese>.json`, ruotato con la strada (come in `Tools/sorgenti/galatina_cappella/LEGGIMI.md`).
 4. Le foto stanno nello scratchpad. Nel repo vanno solo le misure e l'elenco con autori e licenze (`LEGGIMI.md`).
 
