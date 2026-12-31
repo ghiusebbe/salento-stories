@@ -498,6 +498,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Stesso punto sbagliato nella secondaria della pensione (`s_corigliano_pensione`): arrivo, figlio e Maresciallo ora stanno in strada davanti al cancello del castello.
   - Controllati così i 381 punti di tutte le missioni (case, muri, modelli e fossati in pianta, senza i dislivelli): dagli altri si raggiunge una strada a piedi. Il validatore ora segnala chi cade in un fossato.
   - Da guardare: le due missioni dall'inizio alla fine.
+- [ ] **Cappella di San Paolo, interno rifatto sulle foto (31/12)**: da provare in gioco. Da guardare: si entra dalla porta blu e si arriva all'altare passando a sinistra dei banchi; la stanza non è troppo buia; niente erba o strada che spunta dal pavimento.
 - [ ] **Case della mappa dentro i monumenti: Cappella di San Paolo a Galatina, Piazza Duomo a Lecce, campanile di Otranto**
   - Corretto il 24/12/2026 in una sessione cloud, **non provato in gioco** (costruito fuori da Unity e guardato, prima e dopo).
   - Cappella di San Paolo: dal 23/12 due case comuni stavano dentro Palazzo Tondi-Vignola e nascondevano l'altare, l'androne e la corte. Ora il luogo ha la pianta del palazzo in `world.json` (`clearArea`) e nessuna importazione può rimettercele.
