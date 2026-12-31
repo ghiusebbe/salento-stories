@@ -35,22 +35,28 @@ H = 5.52            # mezzo lato al piede
 S = 0.07            # quanto rientra ogni metro di muro
 T = 1.70            # spessore dei muri
 ZF = 4.40           # pavimento del primo piano
+RIALZO = 6.1        # le macerie di volta rimaste, con la ringhiera sopra
 FONDO = -0.9
 SEME = 1568
 
 # profilo della cima di ogni faccia: (u, z), u da sinistra a destra guardando la faccia; letto dalle foto
 PROFILI = (
-    [(-5.6, 8.15), (-3.5, 8.25), (-2.7, 7.2), (-1.2, 6.1), (0.0, 5.6), (0.8, 4.8), (1.6, 4.5), (5.6, 4.35)],
+    [(-5.6, 8.15), (-3.5, 8.25), (-2.7, 7.2), (-1.2, 6.25), (-0.4, 6.1), (0.2, 5.95), (0.5, 5.4), (0.8, 4.8), (1.6, 4.5), (5.6, 4.35)],
     [(-5.6, 4.35), (-4.0, 4.6), (-3.0, 5.4), (-1.0, 5.8), (0.8, 6.3), (2.0, 6.85), (5.6, 6.9)],
     [(-5.6, 6.9), (-4.2, 7.3), (-3.5, 8.3), (-2.2, 10.9), (0.0, 11.6), (1.9, 11.55), (3.3, 11.2), (5.6, 11.0)],
     [(-5.6, 11.0), (-4.4, 10.8), (-0.4, 9.5), (2.8, 8.6), (5.6, 8.15)],
 )
-# vani: (u0, u1, z0, z1)
-VANI = ([(-0.6, 0.55, 4.45, 5.75)], [(-0.3, 0.55, 0.0, 2.5)], [], [(0.5, 0.72, 6.5, 7.9), (-3.0, -2.8, 6.0, 6.8)])
+# vani: (u0, u1, z0, z1); quello a sud-ovest è un passaggio a volta dentro il muro, aperto dal crollo
+VANI = ([(-0.36, 0.34, 4.5, 5.7)], [(-0.3, 0.55, 0.0, 2.5)], [], [(0.5, 0.72, 6.5, 7.9), (-3.0, -2.8, 6.0, 6.8)])
 
 # il pietrame a facce aperte ha un materiale suo, se no kit.build ne gira il verso a caso
 PELLE = m.SE + "_pelle"
 kit.COLORS[PELLE], kit.TILE[PELLE] = kit.COLORS[m.SE], 2.0
+
+
+# l'ombra dentro il passaggio
+OMBRA = m.BU + "_ombra"
+kit.COLORS[OMBRA], kit.TILE[OMBRA] = (0.22, 0.17, 0.11), 2.0
 
 
 def profilo(k, u):
@@ -86,26 +92,42 @@ def sasso(mat, x, z, d, r, caso, schiaccia=0.7):
             + [list(range(2 * n, 3 * n)), list(range(n))[::-1]])
 
 
+def arco(u):
+    """la volta del passaggio: a tutto sesto, col raggio pari a mezza luce."""
+    u0, u1, _, z1 = VANI[0][0]
+    c, r = (u0 + u1) / 2, (u1 - u0) / 2
+    return z1 - r + math.sqrt(max(0.0, r * r - (u - c) ** 2))
+
+
 def muro(k):
     caso = random.Random(SEME + 13 * k)
     passo = 0.31
     n = int(math.ceil(2 * H / passo))
     tagli = sorted({round(-H + 2 * H * i / n, 3) for i in range(n + 1)} | {q for v in VANI[k] for q in v[:2]})
+    if k == 0:                                                  # tagli fitti: la volta deve venire tonda
+        u0, u1 = VANI[0][0][:2]
+        tagli = sorted(set(tagli) | {round(u0 + (u1 - u0) * i / 10, 3) for i in range(1, 10)})
     tagli = [x for i, x in enumerate(tagli) if i == 0 or x - tagli[i - 1] > 0.02]
     for a, b in zip(tagli, tagli[1:]):
         u = (a + b) / 2
         cima = profilo(k, u)
         if -H + 0.5 < u < H - 0.5:
             cima = round((cima + caso.uniform(-0.14, 0.12)) / 0.25) * 0.25      # corsi rotti a gradini
+            if k == 0 and -0.9 < u < 1.0:
+                cima = profilo(k, u)                                    # accanto al passaggio niente denti
         fori = sorted((v[2], v[3]) for v in VANI[k] if v[0] - 0.01 < u < v[1] + 0.01)
+        if k == 0 and fori:
+            fori = [(fori[0][0], arco(u))]
         z = FONDO
         mat = m.SE if k == 3 else m.PO                             # a nord-ovest è pietrame grezzo; una tinta per muro, se no fa le righe
         for z0, z1 in fori:
+            if k == 0:                                          # il buio in fondo al passaggio
+                box(m.BU, a, b, z0, z1, -S * z0 - 1.0, -S * z0 - 0.95)
             if z0 > z:
                 colonna(mat, a, b, z, min(z0, cima))
             z = z1
         if cima > z + 0.05:
-            if k != 3 and cima > ZF + 0.3:
+            if k != 3 and cima > ZF + 0.3 and not (k == 0 and -0.9 < u < 1.0):
                 colonna(mat, a, b, z, max(z, cima - 0.9))
                 colonna(m.PC, a, b, max(z, cima - 0.9), cima)
             else:
@@ -115,11 +137,36 @@ def muro(k):
             for _ in range(3):
                 d = caso.uniform(-T + 0.2, -S * cima - 0.2)
                 sasso(caso.choice((m.SE, m.PC, m.PI)), u + caso.uniform(-0.15, 0.15), cima - 0.02, d, caso.uniform(0.08, 0.22), caso)
+    if k == 0:
+        passaggio(caso)
+        return
     for u0, u1, z0, z1 in VANI[k]:                              # fondo scuro e architrave
         f = -S * z0 - 0.13                                      # quasi a filo: di sbieco si devono vedere
         box(m.BU, u0 - 0.02, u1 + 0.02, z0 - 0.02, z1 + 0.02, f - 0.05, f)
         box(m.CI, u0 - 0.12, u1 + 0.12, z1, z1 + 0.22, -S * z1 - 0.35, -S * z1 + 0.02)
         box(m.PE if z0 < 0.1 else m.CI, u0 - 0.06, u1 + 0.06, z0 - 0.15, z0, -S * max(z0, 0) - 0.5, -S * max(z0, 0) + 0.06)
+
+
+def passaggio(caso):
+    """il passaggio nello spessore del muro, con la bocca rotta: pietre intorno alla volta, più crollate a destra."""
+    u0, u1, z0, z1 = VANI[0][0]
+    c, r = (u0 + u1) / 2, (u1 - u0) / 2
+    imposta = z1 - r
+    for i in range(9):                                          # pietre rotte intorno alla volta
+        t = math.pi * (i + 0.5) / 9
+        u, z = c - (r + 0.08) * math.cos(t), imposta + (r + 0.08) * math.sin(t)
+        sasso(caso.choice((m.PO, m.PO, m.SE)), u, z, -S * z - 0.07, caso.uniform(0.07, 0.11), caso, 1.0)
+    d = -S * z0
+    for x0, x1 in ((u0, u0 + 0.015), (u1 - 0.015, u1)):         # dentro è in ombra
+        box(OMBRA, x0, x1, z0, imposta, d - 0.95, d - 0.22)
+    for i in range(10):
+        a, b = u0 + (u1 - u0) * i / 10, u0 + (u1 - u0) * (i + 1) / 10
+        box(OMBRA, a, b, min(arco(a), arco(b)) - 0.02, max(arco(a), arco(b)), d - 0.95, d - 0.22)
+    box(OMBRA, u0, u1, z0, z0 + 0.015, d - 0.95, d - 0.45)
+    for za, zb in ((z0 + 0.05, z0 + 0.45), (z0 + 0.47, imposta - 0.02)):     # lo stipite sinistro, di conci
+        box(m.PO, u0 - 0.2, u0, za, zb, -S * za - 0.4, -S * za + 0.03)
+    for u, z in ((u1 + 0.04, z1 - 0.1), (u1 + 0.2, z1 - 0.3), (u1 + 0.12, z1 + 0.05), (u1 + 0.05, z1 - 0.55), (c - 0.05, z0 - 0.02)):
+        sasso(caso.choice((m.PO, m.SE)), u, z, -S * z - 0.14, caso.uniform(0.09, 0.14), caso, 1.0)
 
 
 def rappezzi(k):
@@ -188,22 +235,42 @@ def interno():
     for _ in range(150):                                        # macerie sul pavimento, più alte verso il fondo
         u, d = caso.uniform(-H + T, H - T), caso.uniform(-2 * H + T, -T)
         sasso(caso.choice((m.SE, m.PC, m.PN)), u, ZF, d, caso.uniform(0.12, 0.42 if d < -H else 0.28), caso)
-    box(m.PC, -H + T, H - T, ZF, 6.2, -2 * H + T, -H + 0.5)                   # gradone del fondo, sotto la ringhiera
+    pianta = [(-H + T, -2 * H + T), (-H + T, -2.4), (-1.5, -2.45), (2.6, -2.85), (3.2, -5.0), (3.3, -2 * H + T)]   # il rialzo sotto la ringhiera
+    n = len(pianta)
+    kit.add(m.PC, [kit.P(x, z, d) for z in (ZF, RIALZO) for x, d in pianta],
+            [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)] + [list(range(n))[::-1], list(range(n, 2 * n))])
+    for (xa, da), (xb, db) in zip(pianta[1:5], pianta[2:]):     # il bordo è di pietre rotte, non un taglio netto
+        for i in range(14):
+            f = caso.random()
+            sasso(caso.choice((m.SE, m.PC, m.PI)), xa + (xb - xa) * f, caso.uniform(ZF + 0.2, RIALZO - 0.15), da + (db - da) * f, caso.uniform(0.14, 0.32), caso)
     # il pilastro con la nicchia, verso il muro di nord-est
     for u0, u1, z0, z1, d0, d1 in ((-2.3, -1.6, 5.1, 8.6, -8.3, -7.1), (-0.5, 0.3, 5.1, 8.6, -8.3, -7.1), (-1.6, -0.5, 7.7, 8.6, -8.3, -7.1), (-1.6, -0.5, 5.1, 7.7, -8.3, -8.0)):
         box(m.PO, u0, u1, z0, z1, d0, d1)
     box(m.CI, -2.45, 0.45, 8.6, 8.8, -8.4, -7.0)
     for _ in range(12):
         sasso(m.SE, caso.uniform(-2.2, 0.2), 8.8, caso.uniform(-8.2, -7.2), caso.uniform(0.12, 0.25), caso)
-    # ringhiera
-    z0, d = 6.2, -H + 0.4
-    for u0, u1, dd in ((-2.6, 3.3, d),):
-        u = u0
-        while u <= u1:
-            box(m.FE, u, u + 0.03, z0, z0 + 1.05, dd, dd + 0.03)
-            u += 0.17
-        box(m.FE, u0, u1, z0 + 1.02, z0 + 1.07, dd - 0.005, dd + 0.035)
-        box(m.FE, u0, u1, z0 + 0.12, z0 + 0.16, dd, dd + 0.03)
+    ringhiera()
+
+
+def ringhiera():
+    """sul bordo del rialzo, a tre lati: davanti e a destra come nelle foto, a sinistra per chiuderla."""
+    z0 = RIALZO
+    giro = [(-3.0, -6.9), (-3.0, -2.5), (-1.5, -2.6), (2.5, -3.0), (3.0, -4.9), (3.05, -7.0)]
+    for (xa, da), (xb, db) in zip(giro, giro[1:]):
+        lungo = math.hypot(xb - xa, db - da)
+        nx, nd = -(db - da) / lungo * 0.02, (xb - xa) / lungo * 0.02
+
+        def sbarra(f, g, za, zb):
+            a, b = (xa + (xb - xa) * f, da + (db - da) * f), (xa + (xb - xa) * g, da + (db - da) * g)
+            pianta = [(a[0] - nx, a[1] - nd), (b[0] - nx, b[1] - nd), (b[0] + nx, b[1] + nd), (a[0] + nx, a[1] + nd)]
+            quattro_lati = [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [3, 2, 1, 0], [4, 5, 6, 7]]
+            kit.add(m.FE, [kit.P(x, z, d) for z in (za, zb) for x, d in pianta], quattro_lati)
+        n = int(lungo / 0.17)
+        for i in range(n + 1):
+            f = i / n
+            sbarra(max(0.0, f - 0.015 / lungo), min(1.0, f + 0.015 / lungo), z0, z0 + 1.05)
+        sbarra(0.0, 1.0, z0 + 1.0, z0 + 1.06)
+        sbarra(0.0, 1.0, z0 + 0.12, z0 + 0.17)
 
 
 quadri = []
@@ -285,6 +352,7 @@ def texture():
         m.BU: rumore(0.05, 0.0), m.FE: rumore(0.06, 0.0), m.VI: rumore(0.20, 0.05), m.VF: rumore(0.18, 0.0), m.RO: rumore(0.12, 0.03), m.CE: rumore(0.08, 0.01)})
     img[m.SE] = pietrame(m.SE, 14, SEME, prefisso="trin_")
     img[PELLE] = img[m.SE]
+    img[OMBRA] = scultura.pietre_texture("trin_", SEME, {OMBRA: rumore(0.12, 0.03)})[OMBRA]
     return img
 
 

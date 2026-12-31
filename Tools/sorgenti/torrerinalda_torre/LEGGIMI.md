@@ -16,7 +16,11 @@ Rudere di una torre costiera quadrata del XVI secolo, sulla spiaggia di Torre Ri
 ## Misure (tre foto risolte insieme, scarto 5-7 pixel; `camere.json`)
 - Lato al piede 11,0 m, muri a scarpa.
 - Cima rotta: spigolo ovest 8,1 m, sud 4,35, est 6,9, nord 11, punta del muro di fondo circa 11,5.
-- Porticina a sud-est alta 2,5 m, finestra a sud-ovest fra 4,45 e 5,75 m, feritoia a nord-ovest fra 6,5 e 7,9 m.
+- Porticina a sud-est alta 2,5 m, feritoia a nord-ovest fra 6,5 e 7,9 m.
+- A sud-ovest non c'è una finestra: è un passaggio a volta largo 0,7 m (fra 4,5 e 5,7 m) nello spessore del muro, aperto
+  dal crollo (lettura delle foto, senza rilievo).
+- Ringhiera a circa 7,1 m, sul bordo di un rialzo di macerie a 6,1 m: davanti e a destra ricavata da due foto
+  (proiettate su un piano), il lato sinistro aggiunto per chiuderla.
 
 ## Stimato
 - Interno (pavimento, gradone, pilastro con la nicchia, macerie), spessore dei muri, lato nord-est (nessuna foto
