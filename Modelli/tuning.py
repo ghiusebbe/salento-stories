@@ -178,6 +178,31 @@ class Auto:
                  ("portapacchi", lambda a: DATI[a.id]["classe"] != "supercar" and sede_portapacchi(a)))
         return [nome for nome, posto in posti if posto(self)]
 
+    def isole(self, nome):
+        """I pezzi staccati di un oggetto, ognuno come tabella di punti."""
+        o = self.pezzi[nome]
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.transform(o.matrix_world)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+        visti, fuori = set(), []
+        for v in bm.verts:
+            if v in visti:
+                continue
+            visti.add(v)
+            pila, isola = [v], []
+            while pila:
+                w = pila.pop()
+                isola.append(w.co[:])
+                for e in w.link_edges:
+                    u = e.other_vert(w)
+                    if u not in visti:
+                        visti.add(u)
+                        pila.append(u)
+            fuori.append(np.array(isola))
+        bm.free()
+        return fuori
+
     def scheda(self):
         b = "%.2f..%.2f" % self.baule if self.baule else "no (portellone)"
         return (f"{self.id}: lunga {self.coda - self.muso:.2f} larga {self.larga:.2f} tetto {self.tetto:.2f} | "
@@ -893,27 +918,48 @@ def parafanghi(auto):
 
 
 def posto_scarico(auto):
-    """Sotto la coda, al centro: (y del fondo della coda, quota di sotto)."""
-    if DATI[auto.id]["classe"] in ("sportiva", "supercar"):          # hanno già i loro scarichi doppi
+    """La bocca dello scarico di serie: [(x, y, z, raggio)], una o due; None se l'auto ha già i suoi scarichi sportivi."""
+    if DATI[auto.id]["classe"] in ("sportiva", "supercar"):
         return None
-    pti = [p for n in ("Scocca", "ParaurtiPost") if n in auto.pezzi for p in auto._punti(n)]
-    fondo = max(p.y for p in pti)
-    q = [p.z for p in pti if p.y > fondo - 0.16 and abs(p.x) < 0.35]
-    return (fondo, min(q)) if q and min(q) > 0.20 else None
+    trovati = []
+    for nome in ("Scocca", "DettagliScocca"):
+        if nome not in auto.pezzi:
+            continue
+        for isola in auto.isole(nome):
+            lo, hi = isola.min(axis=0), isola.max(axis=0)
+            capo = isola[isola[:, 1] > hi[1] - 0.025]
+            c0, larghi = (capo.min(axis=0) + capo.max(axis=0)) / 2, capo.max(axis=0) - capo.min(axis=0)
+            if hi[1] < auto.coda - 0.25 or c0[2] > 0.36 or max(larghi[0], larghi[2]) > 0.10 or min(larghi[0], larghi[2]) < 0.018:
+                continue                         # lontano dalla coda, troppo alto, troppo grosso o non tondo
+            if hi[1] - lo[1] < 0.05 or (abs(c0[0]) < 0.10 and nome == "Scocca"):
+                continue                         # anelli e ganci di traino
+            trovati.append((float(c0[0]), float(hi[1]), float(c0[2]), float(max(larghi[0], larghi[2]) / 2)))
+    bocche = []
+    for t in sorted(trovati, key=lambda t: -t[1]):         # di pezzi sovrapposti resta quello più indietro
+        if all(abs(t[0] - q[0]) > 0.10 for q in bocche):
+            bocche.append(t)
+    return bocche[:2] or None
 
 
 def doppio_scarico(auto):
-    """Marmitta sportiva nera di traverso sotto la coda, con due terminali cromati."""
+    """Terminale sportivo: due tubi cromati sottili, tagliati in obliquo, infilati con una fascetta sullo scarico di serie."""
     p = Pezzo("Mod_Opt_DoppioScarico")
-    y, z = posto_scarico(auto)
-    r = 0.052
-    zc = z - 0.018
-    p.tornito(NERO, (-0.24, y - 0.17, zc), (1, 0, 0), [(r * 0.7, 0), (r, 0.02), (r, 0.46), (r * 0.7, 0.48)], 12)
-    for x in (-0.055, 0.055):
-        R, i = 0.030, 0.024
-        c0 = Vector((x, y - 0.15, zc - 0.012))
-        p.tornito(METALLO, c0, (0, 1, -0.05), [(R * 0.8, 0), (R * 0.8, 0.09), (R, 0.10), (R, 0.215), (i, 0.216), (i, 0.15)], 12)
-        p.tornito(NERO, c0, (0, 1, -0.05), [(i * 1.02, 0.149), (i * 1.02, 0.160)], 12)
+    bocche = posto_scarico(auto)
+    fondo = max(v.y for n in ("Scocca", "ParaurtiPost") if n in auto.pezzi for v in auto._punti(n))
+    R, n = 0.021, 14
+    for x, y, z, r0 in bocche:
+        fine = max(y + 0.07, fondo + 0.015)
+        r1 = max(r0, 0.017) + 0.005
+        p.tornito(METALLO, (x, y - 0.055, z), (0, 1, 0), [(r1 * 0.9, 0), (r1, 0.004), (r1, 0.052), (R * 1.35, 0.075), (R * 0.9, 0.082)], n)
+        p.tornito(NERO, (x, y - 0.035, z), (0, 1, 0), [(r1, 0), (r1 + 0.004, 0.002), (r1 + 0.004, 0.016), (r1, 0.018)], n)      # fascetta
+        for s in (-1, 1):
+            def anello(t, r, taglio=0.0, dentro=0.0):
+                cx = x + s * (R + 0.004) * min(1, 0.35 + t * 2.2)
+                cy, cz = y + (fine - y) * t - dentro, z - 0.010 * t * t
+                return [(cx + r * math.cos(k * math.tau / n), cy + taglio * math.sin(k * math.tau / n), cz + r * math.sin(k * math.tau / n)) for k in range(n)]
+            p.loft(METALLO, [anello(0, R * 0.9), anello(0.3, R), anello(0.6, R), anello(0.86, R), anello(0.97, R, 0.010), anello(1, R * 1.07, 0.012),
+                             anello(1, R * 0.90, 0.012, 0.001)])
+            p.loft(NERO, [anello(1, R * 0.90, 0.012, 0.0005), anello(1, R * 0.80, 0.010, 0.004), anello(1, R * 0.74, 0.0, 0.030)])
     return p
 
 

@@ -83,7 +83,7 @@ Con questi hanno qualcosa anche le 20 auto a cui il sarto oggi non dà niente (i
 | `lamelle` | sul lunotto | lunotto piccolo o dritto (sembrano graffi), Stratosfera (di serie) |
 | `specchietti` | cromati, sui parafanghi | parafango troppo inclinato |
 | `parafanghi` *(esagerato)* | allargati e imbullonati, sulle quattro ruote | passaruota coperto |
-| `doppio_scarico` | al centro sotto la coda | sportive e supercar (di serie) |
+| `doppio_scarico` | due tubi sottili tagliati in obliquo, infilati sulla bocca dello scarico di serie (mai un blocco nuovo al centro: bocciato) | sportive e supercar (di serie) |
 | `portapacchi` | sul baule lungo e in piano, se no sul tetto | scoperte senza baule adatto, supercar |
 
 La valigia è stata tolta: **un oggetto appoggiato non è una modifica** (deciso dall'utente). In officina si montano uno al posto dell'altro: fari tondi e
