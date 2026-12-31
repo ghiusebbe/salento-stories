@@ -173,6 +173,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Viabilità e segnaletica
 
+- Rotatorie con l'isola in mezzo, spartitraffico fra le corsie e isolette agli incroci dove stanno davvero nei paesi, col cordolo, l'erba e gli alberi dei viali.
 - Sensi unici, rotatorie, limiti, ZTL, divieti di sosta e svolte vietate veri (OpenStreetMap) in tutti i paesi, rispettati dal traffico, che si ferma agli stop e dà la precedenza.
 - Cartelli italiani ai loro posti, 118 tipi: stop, precedenze, divieti, limiti, sosta con gli orari, scuole, dossi, ZTL, parcheggi, inizio e fine del paese.
 - Indicazioni agli incroci grandi coi paesi vicini e i km veri, targhe di marmo coi nomi delle vie e numeri civici, passi carrabili, specchi.

@@ -53,6 +53,9 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 - [ ] **Rotonde e spartitraffico**: nelle strade quasi tutti quelli veri mancano (segnalato dall'utente il 31/12/2026)
   - Vanno messi dove sono nella realtà: le rotonde con l'isola in mezzo, gli spartitraffico fra le corsie. I sensi di marcia delle rotatorie vengono già da OpenStreetMap, ma questo non basta a vederle in strada.
+  - 31/12/2026, sessione cloud, **non provato in gioco**: fatte quelle dentro i paesi (`Tools/isole.py`, `OsmTownBuilder.Isole.cs`): 75 isole di rotatorie, 137 spartitraffico e 187 isolette agli incroci, col cordolo rialzato, erba o lastricato, e 521 alberi sui viali che li hanno. Controllate una per una sulla foto aerea del 2019; le correzioni a mano sono in `Tools/sorgenti/isole.json`.
+  - Da guardare: il traffico che gira nelle rotatorie senza salire sul cordolo; le isolette dove la strada è stretta; i viali alberati di Lecce, Otranto e Tricase; fluidità a Lecce.
+  - Manca: le rotatorie sulle strade **fra** un paese e l'altro (serve scaricare da OpenStreetMap dove sono), e i gambi della rotatoria grande di Aradeo, che hanno le isolette nella realtà ma non nel gioco.
 - [ ] **Fontane vere**: vanno messe quelle che esistono davvero, col loro aspetto e al loro posto (chiesto dall'utente il 31/12/2026)
 - [ ] **Altezze di terreni e palazzi**: vanno fatte corrette, come nella realtà (chiesto dall'utente il 31/12/2026)
 
