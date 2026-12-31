@@ -27,7 +27,7 @@ namespace Salento.World
     /// <summary>
     /// Segnaletica stradale: cartelli e pannelli scritti su palo, targhe sui muri, linee, frecce e scritte sull'asfalto, posti auto,
     /// delineatori. Posizioni da Tools/viabilita.py (paesi) e Tools/segnali_strade.py (strade fra i paesi), disegni da
-    /// Tools/genera_segnali.py. Tutto finisce nelle mesh unite; qui restano solo le linee di stop e precedenza, per il traffico.
+    /// Tools/genera_segnali.py. Tutto finisce nelle mesh unite; qui restano solo le linee di stop e precedenza e le strisce, per il traffico.
     /// </summary>
     public static class Segnaletica
     {
@@ -64,9 +64,27 @@ namespace Salento.World
         static Dictionary<string, Segno> s_segni, s_terra;
         static readonly Dictionary<char, int> s_lettere = new Dictionary<char, int>();
         static Elenco s_elenco;
-        static readonly Dictionary<string, List<Linea>> s_linee = new Dictionary<string, List<Linea>>();
+        static readonly Dictionary<string, List<Linea>> s_linee = new Dictionary<string, List<Linea>>(), s_strisce = new Dictionary<string, List<Linea>>();
 
-        public static void Clear(string paese) => s_linee.Remove(paese);
+        public static void Clear(string paese) { s_linee.Remove(paese); s_strisce.Remove(paese); }
+
+        /// <summary>Metri dal muso al centro delle strisce pedonali davanti; infinito se non ce ne sono entro 30.</summary>
+        public static float Strisce(Vector3 muso, Vector3 avanti, out Vector3 centro, out float mezza)
+        {
+            float best = float.PositiveInfinity;
+            centro = default; mezza = 0f;
+            foreach (var l in s_strisce.Values)
+                foreach (var b in l)
+                {
+                    float dx = b.p.x - muso.x, dz = b.p.z - muso.z;
+                    if (dx * dx + dz * dz > 900f) continue;
+                    // la direzione scritta è uno dei due versi della via: valgono tutti e due
+                    var verso = avanti.x * b.verso.x + avanti.z * b.verso.z < 0f ? -b.verso : b.verso;
+                    float d = Semafori.Davanti(b.p, verso, b.mezza, muso, avanti, 30f);
+                    if (d < best) { best = d; centro = b.p; mezza = b.mezza; }
+                }
+            return best;
+        }
 
         /// <summary>Metri dal muso alla linea di stop o precedenza davanti; infinito se non c'è.</summary>
         public static float Davanti(Vector3 muso, Vector3 avanti, out Vector3 linea, out bool stop)
@@ -107,6 +125,7 @@ namespace Salento.World
         {
             Carica();
             var linee = s_linee[data.town] = new List<Linea>();
+            var attraversa = s_strisce[data.town] = new List<Linea>();
             var bianco = props.Get(mats.Faro);
             int fatti = 0;
             foreach (var tipo in data.segnali)
@@ -120,6 +139,7 @@ namespace Salento.World
                     float larga = Mathf.Abs(tipo.p[i + 3]);
                     if (tipo.k == "strisce")
                     {
+                        attraversa.Add(new Linea { p = p, verso = verso, mezza = larga * 0.5f });
                         // larghe mezzo metro, una ogni metro, lunghe 3 m nel verso della via
                         for (float t = -larga * 0.5f + 0.5f; t <= larga * 0.5f - 0.4f; t += 1f)
                             Rettangolo(bianco, p + destra * t, verso, destra, 0.5f, 3f, Vernice);

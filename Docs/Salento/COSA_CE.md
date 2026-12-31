@@ -206,6 +206,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - **Mappa grande** a tutto schermo col tasto Tab, disegnata dal gioco coi dati veri: si ingrandisce verso il puntatore con la rotellina (o Q/E) e si trascina col mouse. Più ti avvicini più cose compaiono, da tutto il Salento a 160 m: campi, vie coi nomi, case, giardini, barche ai moli, botteghe. Vedi [il centro di Galatina](mappa_centro.png).
 - Sulla mappa ci sono icone per missioni, attività, tamburelli, stazioni e monumenti, con un elenco cliccabile che ti porta alla più vicina.
 - **Traffico** con auto guidate dall'IA sulle strade vere e **pedoni** che passeggiano sui marciapiedi dei paesi.
+- Le auto rispettano le precedenze come nel Codice: via principale, destra, chi gira a sinistra aspetta, chi è in rotatoria passa. Rallentano prima delle curve, mettono la freccia, si fermano alle strisce se qualcuno attraversa, suonano a chi si pianta in mezzo alla strada e in superstrada sorpassano i lenti.
+- Il traffico cambia con l'ora: pieno la mattina e la sera, poco nella controra, quasi niente di notte.
 - I passanti commentano in dialetto quello che succede (il tempo, la sera, la tua macchina) e protestano se li sfiori o li urti con l'auto.
 - I passanti sono persone vere come i protagonisti (Microsoft Rocketbox, 41 facce diverse, con la faccia animata), e fra loro non girano più copie dei personaggi della storia.
 - Sei sono **anziani veri**, con facce da ottant'anni e il corpo curvo: la vedova in nero con gli occhiali, la nonna col foulard a fiori, quella col golf lilla, il contadino con la coppola e i baffi bianchi, uno in camicia e cravatta, uno col golf a rombi.
