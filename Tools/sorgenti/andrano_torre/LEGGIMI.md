@@ -5,8 +5,8 @@ resta il tronco di cono della base, restaurato, dentro un prato chiuso da un mur
 
 ## Posizione
 - Vera: `39.964207, 18.404801` (combacia con le ortofoto dal 2006 al 2023, entro un metro). `heading` 270: d positivo guarda levante, verso la strada e il mare.
-- Nel gioco è spostata di (+22; +6) m, sul punto più piano della fascia bassa: quota circa 3,8 m, il terreno cala di circa 2 m da un capo all'altro del prato. `terrenoVero`: niente viene
-  spianato e `rilievo.bytes` non è cambiato; muretto, erba e canne seguono `terreno.json`.
+- Nel gioco è spostata di (+14; +6) m, sul punto più piano della fascia bassa, col muretto a 10 m dalla riva (la costa accorciata lì è vicinissima: più a est il muretto toccherebbe l'acqua): quota circa 4 m, il terreno cala di circa 2,8 m da un capo all'altro del prato. `terrenoVero`: niente viene
+  spianato, `rilievo.bytes` è cambiato solo lungo la sterrata (se si ricalcola tutto il rilievo, i nodi entro 46 m dalla torre vanno tenuti com'erano); muretto, erba e canne seguono `terreno.json`.
 
 ## Fonti (foto tenute fuori dal repo, solo riferimento)
 Rilievi e piante non trovati (cercati il 31/12/2026). Notizie e foto (anni '70 e 2020): [Torri Costiere del Salento](https://torricostieredelsalento.com/torre-porto-di-ripa/);
