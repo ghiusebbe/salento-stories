@@ -176,7 +176,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Viabilità e segnaletica
 
-- Rotatorie con l'isola in mezzo, spartitraffico fra le corsie e isolette agli incroci dove stanno davvero nei paesi, col cordolo, l'erba e gli alberi dei viali.
+- Rotatorie con l'isola in mezzo, spartitraffico fra le corsie e isolette agli incroci dove stanno davvero nei paesi, col cordolo, l'erba e gli alberi dei viali. Le rotonde sono grandi come quelle vere, col prato o la pietra che si vedono nelle foto aeree.
 - Fra un paese e l'altro ci sono 25 rotatorie vere (Lecce, Tricase, Porto Cesareo, Galatina, Casalabate...), grandi come sono, con isola alberata, precedenze e frecce. Ogni uscita porta a un paese o a un'altra strada: per questo ci sono anche 21 strade in più, fra cui due pezzi di tangenziale di Lecce. Il traffico ci gira attorno.
 - Sensi unici, rotatorie, limiti, ZTL, divieti di sosta e svolte vietate veri (OpenStreetMap) in tutti i paesi, rispettati dal traffico, che si ferma agli stop e dà la precedenza.
 - Cartelli italiani ai loro posti, 118 tipi: stop, precedenze, divieti, limiti, sosta con gli orari, scuole, dossi, ZTL, parcheggi, inizio e fine del paese.

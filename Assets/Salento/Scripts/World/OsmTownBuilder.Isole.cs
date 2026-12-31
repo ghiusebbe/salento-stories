@@ -40,6 +40,14 @@ namespace Salento.World
                 FlatColBuco(world, props.Get(mats.Faro), pts, 0.062f);
                 return;
             }
+            if (isola.kind == "asfalto")
+            {
+                // un filo sotto le vie dell'anello, che ci passano sopra coi loro bordi
+                float sotto = 0f;
+                var m = isola.via == "basolato" ? mats.Basolato : mats.AsfaltoDi(isola.via, isola.nome, out sotto);
+                FlatColBuco(world, props.Get(m), pts, 0.055f - sotto);
+                return;
+            }
             FlatColBuco(world, solido.Get(mats.Lastrico), pts, AltMarc);
             var cordolo = solido.Get(mats.Cordolo);
             Vector3 su = Vector3.up * AltMarc;

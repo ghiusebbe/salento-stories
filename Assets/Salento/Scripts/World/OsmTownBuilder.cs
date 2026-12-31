@@ -144,8 +144,11 @@ namespace Salento.World
     [Serializable]
     public class OsmIsola
     {
-        /// <summary>rotonda, spartitraffico, isola; zebra = una striscia bianca sull'asfalto, senza cordolo</summary>
+        /// <summary>rotonda, spartitraffico, isola; zebra = una striscia bianca sull'asfalto, senza cordolo;
+        /// asfalto = quello che resta fra l'anello e una rotonda piccola</summary>
         public string kind;
+        /// <summary>Solo per "asfalto": genere (o "basolato") e nome della via che gira attorno, per avere lo stesso fondo.</summary>
+        public string via, nome;
         public List<float> points = new List<float>();
         /// <summary>Il prato dentro il cordolo; vuoto = lastricata.</summary>
         public List<float> erba = new List<float>();

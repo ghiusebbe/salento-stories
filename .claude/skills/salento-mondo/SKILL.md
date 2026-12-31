@@ -316,7 +316,7 @@ python3 Tools/altezze_foto.py <id paese>                          # poi, se il p
 python3 Tools/fondi_aerea.py <id paese>                             # poi: asfalto o pietra dal colore della foto aerea
 python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
 python3 Tools/correggi_vie.py <id paese>                            # poi, se il paese è in sorgenti/vie.json: vie storte sotto gli archi
-python3 Tools/isole.py <id paese>                                   # poi: rotatorie e spartitraffico (serve shapely); guardali con --foto <cartella> <paese>, correzioni in sorgenti/isole.json
+python3 Tools/isole.py <id paese>                                   # poi: rotatorie e spartitraffico (serve shapely); guardali con --foto <cartella> <paese>, correzioni in sorgenti/isole.json ("misure" = diametro e prato veri di ogni rotonda, letti sulla foto; "forme" = isolette disegnate a mano): una rotonda nuova va sempre misurata
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
 
