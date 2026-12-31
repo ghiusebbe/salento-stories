@@ -2,7 +2,7 @@
 
 Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.
 
-**732 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
+**796 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
 va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.
 
 ![Tutte le insegne disegnate](anteprime/insegne.jpg)
@@ -10,14 +10,14 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Paese | Disegnate (catene comprese) | Negozi |
 |---|---:|---:|
 | Lecce | 124 | 712 |
+| San Pancrazio Salentino | 91 | 91 |
 | Galatina | 71 | 71 |
+| Nardò | 40 | 259 |
 | Tricase | 40 | 195 |
-| Nardò | 39 | 259 |
 | Maglie | 35 | 125 |
 | Copertino | 32 | 109 |
 | Casarano | 31 | 158 |
 | Otranto | 30 | 158 |
-| San Pancrazio Salentino | 28 | 91 |
 | Gallipoli | 24 | 103 |
 | Aradeo | 22 | 82 |
 | Cutrofiano | 21 | 84 |
@@ -46,11 +46,13 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 **Lecce** (63): Abbigliamento Campobasso, Abbigliamento Du Paleil Au Même, Abbigliamento Lord (sporge dal muro), Abbigliamento Madis, Abbigliamento Rococò, Abbigliamento Sartoria, Accessori Montbranc, Bar Bell'arte, Bar I Galli (sporge dal muro), Bar Jolly Roger, Bar La Barrique, Bar Mi Svago Lounge Bar, Bar Molo, Bazar Felice Shop, Caffetteria Tentazioni, Caffè Arvino, Caffè Cittadino, Caffè Fornello Tranquillo, Caffè Giuli'ss, Caffè Palmieli, Caffè Vico dei Bolognesi, Caffé Dell'Anfiteatro, Dolciumi Cometa, Dolciumi Dimora della Caramella, Edicola Sergio Andonio, Edicola Vecchia Edicola Cremonesini, Enoteca Albano Carlisi, Frutta e verdura Terra Amica, Giocattoli Città della Luna, Giocattoli Mondo Cartoon, Gioielleria Buco D'Argento, Gioielleria Carmelo Tigre, Gioielleria Loiagono, Gioielleria Mario Mosca Gioielliere, Ottica Saromi, Panificio Il Panettiere, Pub Orient Express, Regali Il Laboratorio Dell'Artigianato Leccese, Regali Principe di Quadri, Regali Putea del Piccolo Artigiano, Regali Salentinamente, Regali Tarallucci e Mosto, Ristorante Al Fanfulla, Ristorante Al Ventuno, Ristorante Atene, Ristorante Cortile dei Pandolfi, Ristorante Da Michere, Ristorante Doppio Zero, Ristorante Déjà Vu, Ristorante La Guglia di Merlino, Ristorante La Stamperia, Ristorante Le Quattro Spezie, Ristorante Maccheroni, Ristorante Semiserio, Ristorante Verde, Rosticceria Asian Kebab, Rosticceria Come Vuoi, Rosticceria Fresco Pesce Bar, Rosticceria Il Pizzicotto, Rosticceria Piadina Salentina Doc, Rosticceria Pulled Pork, Tabacchi Rivendita Tabacchi 22, Tabacchi Tobacco Bottega.
 
+**San Pancrazio Salentino** (85): Abbigliamento Alma Moda, Abbigliamento Dettagli, Abbigliamento Intimità, Abbigliamento Lalò, Abbigliamento Luna Nera, Abbigliamento Piccinni, Abbigliamento Venere Moda, Agraria Agritutto, Alimentari La Spesetta, Arredamento Casuccia Arreda, Arredamento Dafne Interni, Arredamento Fabia Arredi, Bar Aviatore, Bar Bella Vista, Bar Del Parco, Bar Fuori Orario, Bar Joli, Bar La Cialda, Bar La Pantera, Bar Lo Scacco, Bar Lo Scrittore, Bar Tabacchi Margaro, Barbiere Giuanni, Biciclette Quarantuno, Birrificio Alfabeto, Bistrot Il 91, Borse Eccentrica, Boutique Vittorina, Braceria La Brace del Corso, Caffè Del Pieno, Caffè Epico, Caffè Km 1, Caffè Lettere e Caffè, Calzature Il Passo Giusto, Copisteria Pubbli Stampa, Elettronica Di Renzo, Elettronica Esperto, Elettronica Piccone, Elettronica Puglisi, Estetica Bellezza e Salute, Estetica Il Tempio, Estetica L'Oasi, Estetica Piedi Contenti, Falegnameria Rochiro, Ferramenta Sistema 91, Fiori Klarù, Fiori La Corolla, Fiori Lillà e Viole, Fiori Punto Verde, Fiori Sempreverde, Fiori e regali Casa Mia, Forno a legna Da Miliu, Frutta e verdura Terra Nostra, Lavanderia Lava e Asciuga, Macelleria Arianu, Macelleria Mimmo Fanulli, Market Tutto Sparagnu, Ottica Galeoni, Ottica Spagnulu, Panificio Addore Te Pane, Panificio Da Petrucciu, Panificio L'Alba, Panificio Pane Dorato, Parrucchiere Da Bullettu, Parrucchiere Nuova Immagine, Parrucchiere Sonietta, Parrucchiere Teste D'Autore, Pasta fresca La Sfoglia, Pescheria Portu Cesareu, Pizzeria F.lli Buccari, Pizzeria La Biga, Pizzeria Luna Piena, Pizzeria Mai Tardi, Pizzeria Pizza Pi Tutti, Profumeria Aroma, Pub La Civetta, Pub Lo Slargo, Ristorante Arbrì, Ristorante Cibo e Spirito, Ristorante Da Mariuccio, Ristorante La Caraffa, Ristorante Umbertino, Supermercato Mità, Tabaccheria Suleti, Tipografia Il Pellegrino.
+
 **Galatina** (60): Abbigliamento Cielo, Abbigliamento Stretto, Alimentari Terre - Sapori Alimentari, Animali Bestie House, Bar Bicchiere Salentino (Nano Banana), Bar Chalet dei Gerani, Bar Chiavi (Nano Banana), Bar Della Via, Bar Katy, Bar Pilastri, Bar Stazione (sporge dal muro), Bar · Pasticceria Dolci e Paraggi, Bazar Tuttocento, Caffè Del Campanile (sporge dal muro), Caffè Madò, Caffè Paradiso 3.0 (Nano Banana), Caffè Vanitoso (Nano Banana), Caffè · Tabacchi Ginnastica, Café Cristallo, Cantina Fiorentina (sporge dal muro), Cantine Valle del Re, Cartoleria Virgola, Chiosco Da Giampaolo, Copisteria Non Solo Selfie, Cremeria Muscara, Erboristeria Galenica Leccese, Focacceria Degli Orsetti, Forno Frisella Corner, Foto · Ottica Domo, Frutta e verdura Ponento, Gallerie Teatro Averno, Gioielleria Cose Costose, Immobiliare Salento Sogno Case, Libreria Favola, Libreria Fiordipagina, Libreria Il Cantafavole (sporge dal muro), Libreria Viva Minerva, Pasticceria Cupido (Nano Banana), Pasticceria Riva, Pasticceria Scalone, Pizzeria La Guglia, Pizzeria Partenopea, Pizzeria Pizza Follia, Pizzeria con cucina Bacca, Pub Lo Sperone (sporge dal muro), Regali Dekko (sporge dal muro), Regali L'Albero di Osiride (sporge dal muro), Ristorante Anima & Pancia (sporge dal muro), Ristorante Civico 11 (sporge dal muro), Ristorante Corte della Brace, Ristorante Il Loggiato, Ristorante Il Nido della Taranta, Ristorante Il Pagliaio, Ristorante La Tana della Volpe (sporge dal muro), Ristorante Zona Libera, Rosticceria Arrostipizza, Rosticceria Muscarda, Rosticceria Soraurora, Telefonia Coniglio's, Trattoria Santa Cristina.
 
-**Tricase** (13): Bar Della Stazione, Caffè Cappuccini, Fiori Piante e Petali L'Orchidea, Foto Superstudio, Gelateria Il Gelato da Mimmu, Market Bio & Senza, Panificio La Putea del Fornaio, Parrucchiere Maria Acconciature, Pasticceria Dolcemente Cake Design, Pasticceria Golosa, Pizzeria Pinocchio, Ristorante El Paso, Rosticceria Pizza Roma 72.
-
 **Nardò** (25): Abbigliamento Dressina, Alimentari Il Ripiano del Gusto, Bar Gamberinus, Bar Il Cantuccio, Bar Il Monsignore, Bar Largo Antonio Salandra, Bar Largo Salandra, Bar Randevù, Bar Vittoria Ai Punti, Bistrot Dei Dottoroni, Caffè Il Movente, Caffè Nuovo Battistero, Caffè Parigi, Macelleria Fai da Te, Osteria Da Robertone, Pizzeria La Catena di Montaggio, Pizzeria La Cattedra, Pub Il Sacro Boccale, Pub Scataflash, Ristorante Il Cortile, Ristorante Il Dodicesimo Tocco, Ristorante Pizzeria Pagliarunga, Ristorante Vecchia Trattoria Salandra (sporge dal muro), Rosticceria Buone Maniere, Rosticceria C'è Pinsa per Te.
+
+**Tricase** (13): Bar Della Stazione, Caffè Cappuccini, Fiori Piante e Petali L'Orchidea, Foto Superstudio, Gelateria Il Gelato da Mimmu, Market Bio & Senza, Panificio La Putea del Fornaio, Parrucchiere Maria Acconciature, Pasticceria Dolcemente Cake Design, Pasticceria Golosa, Pizzeria Pinocchio, Ristorante El Paso, Rosticceria Pizza Roma 72.
 
 **Maglie** (12): Abbigliamento Candido 1860, Abbigliamento Sarapanda, Abbigliamento Vittoria 1964, Caffè Della Libertà, Calzature Nirs, Enoteca Mieru e Meraviglia, Gelateria Magrio, Osteria La Trombettiera, Ristorante La Tana del Luppolo, Ristorante Pebè, Ristorante Ventitré, Tabaccheria Della Vecchia Via di Mezzo.
 
@@ -59,8 +61,6 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 **Casarano** (20): Abbigliamento Costa Poco, Bar 1001 Misture, Bar Quadrifonia, Bar Sport, Bistrot Local, Caffè Barometro, Caffè Europa, Calzature Anna e Il Lupo, Cornici La Cornice Storta, Gelateria Tuist, Ottica Daun, Panificio Acquerello, Paninoteca Pollo Baguette, Pizzeria Artigiani dei Granchi, Pizzeria Binario Morto, Ristorante Il Menestrello, Ristorante Momò, Ristorante San Lorenzo, Ristorante Taglia e Cuci, Telefonia Involution.
 
 **Otranto** (14): Abbigliamento Positano, Bar Aqua, Bar La Cambusa, Bar Maniero, Enoteca Radici del Salentu, Gelateria Crema & Cioccolato, Panificio Natare Pasticceria, Profumeria Alomisia, Regali Art Creative, Restaurant Alla Risacca, Ristorante Agli Angeli Ribelli, Ristorante Arbor Vitae, Ristorante Icon, Ristorante La Duchessa (sporge dal muro).
-
-**San Pancrazio Salentino** (24): Abbigliamento Luna Nera, Arredamento Casuccia Arreda, Bar Aviatore, Bar Bella Vista, Bar Joli, Bar La Cialda, Bar La Pantera, Barbiere Giuanni, Bistrot Il 91, Braceria La Brace del Corso, Caffè Epico, Caffè Lettere e Caffè, Estetica Il Tempio, Fiori Klarù, Macelleria Arianu, Ottica Galeoni, Panificio Pane Dorato, Parrucchiere Da Bullettu, Parrucchiere Nuova Immagine, Parrucchiere Teste D'Autore, Pizzeria F.lli Buccari, Pub La Civetta, Pub Lo Slargo, Ristorante Umbertino.
 
 **Gallipoli** (21): Bar Blanc Cafe & Living Bottega, Bar Cannedo, Caffè Gran Caffè Dello Sport, Caffè Il Girone dei Golosi, Caffè Porta Terra, Caffè Pozzo Greco, Pasticceria Antico Ingrosso Pasticceria Bar, Pescheria Da Erio, Pescheria Scanijadu, Regali La Perla, Regali Largo Castello, Ristorante Aperitivi di Frutti di Mare, Ristorante Il Cortile D'Angiò, Ristorante La Lampara (sporge dal muro), Ristorante La Navicella, Ristorante La Paranza, Ristorante La Penisola, Ristorante Mela, Ristorante Pesce Fresco da Amletu, Ristorante Seno del Canneto, Trattoria Pizzeria La Briciola.
 
@@ -112,7 +112,7 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `Tools/sorgenti/insegne/catene.json`; le sedi si contano da sole.
 
-**73 fatte su 74**, che coprono 214 negozi su 217.
+**74 fatte su 74**, che coprono 217 negozi su 217.
 
 | Catena | Sedi | Dove | Insegna |
 |---|---:|---|---|
@@ -146,7 +146,7 @@ Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `To
 | Mardinucci Laboratory | 3 | Lecce, Gallipoli, Santa Maria di Leuca | fatta |
 | Piazza Italica | 3 | Copertino, Nardò, Casarano | fatta |
 | Rahu | 3 | Maglie, Lecce ×2 | fatta |
-| Sise | 3 | Nardò, San Pancrazio Salentino ×2 | **da fare** |
+| Sise | 3 | Nardò, San Pancrazio Salentino ×2 | fatta |
 | Sommy Bono | 3 | Maglie, Lecce, Nardò | fatta |
 | Tarry Weijl | 3 | Maglie, Tricase, Squinzano | fatta |
 | Ultima Edicola | 3 | Cutrofiano, Copertino, Torre San Giovanni | fatta |
@@ -199,13 +199,12 @@ Prima le catene segnate «da fare» qui sopra: un disegno ne sistema da due a se
 che non ce l'hanno, dal più vicino a una missione o a un monumento.
 
 - **Lecce**: Rosticceria Mezzo Quinto, Caffè Della Lupa, Ristorante Vesuvio, Ristorante Joyca, Caffè Argentato, Ristorante Milò
-- **Tricase**: Abbigliamento Millenium Bottega, Arredamento Madà Concept Bottega, Abbigliamento Matà, Abbigliamento Malio Lecci, Abbigliamento Stella Blu, Copisteria Microchips Copycenter
 - **Nardò**: Bar Oristano, Ristorante Il Girone dei Golosi, Ristorante Il Loggione, Ristorante Palazzo Tafuri, Ristorante Il Mignanello, Gelateria Del Viale
+- **Tricase**: Abbigliamento Millenium Bottega, Arredamento Madà Concept Bottega, Abbigliamento Matà, Abbigliamento Malio Lecci, Abbigliamento Stella Blu, Copisteria Microchips Copycenter
 - **Maglie**: Ristorante Joay Bistrot, Abbigliamento Mucu, Bar Classico, Cartoleria Molea, Abbigliamento Outlet Trendy, Abbigliamento Arghilò
 - **Copertino**: Bar Maniero, Abbigliamento Hart Mod, Estetica Volersi Benino, Gioielleria Sr Silver, Arredamento Disfo Store, Parrucchiere Venerdì
 - **Casarano**: Ristorante La Locanda di Totò, Trattoria Corte Iv, Ristorante Valente Ristorante del Salentu, Ristorante Malaho, Pizzeria Da Nonno Pino, Trattoria Lu Casteddhru
 - **Otranto**: Regali Artigianato Salentino, Abbigliamento Cheaky Pas, Ristorante Il Maniero, Ristorante Blu Bar, Ristorante Marinero, Abbigliamento Rhjs
-- **San Pancrazio Salentino**: Tabaccheria Suleti, Abbigliamento Intimità, Borse Eccentrica, Ristorante Cibo e Spirito, Calzature Il Passo Giusto, Abbigliamento Dettagli
 - **Gallipoli**: Ristorante Marea, Trattoria Gusto di Mare, Rosticceria Mojnò, Osteria Trattoria Molo Antico, Osteria Del Vico, Ristorante Focaccia Olio e Fantasia
 - **Aradeo**: Estetica Kiarissima, Gioielleria Brindisino, Giocattoli Scarafone, Abbigliamento Vetrina dei Sonni, Parrucchiere Tagliati X Tutto, Giocattoli L'Erba del Vicino
 - **Cutrofiano**: Gioielleria Erre Gioielli, Bar Da Pippino, Calzature Mercato della Scarpa, Estetica Ninfea, Telefonia Bassotto, Boutique Franchina Blanca
