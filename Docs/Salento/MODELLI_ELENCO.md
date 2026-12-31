@@ -157,6 +157,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Otranto — Torre Fiumicelli | `fiumicelli_torre` | `claude/serene-curie-ozkdaw` | 31/12/2026 |
 | Galatina — Cappella di San Paolo (interno da foto) | `galatina_cappella` | `prova-cellulare` | 30/12/2026 |
 
 ## Fatti
