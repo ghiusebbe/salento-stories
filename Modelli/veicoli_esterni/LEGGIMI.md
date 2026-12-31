@@ -35,7 +35,7 @@ nei crediti del gioco. I modelli sono stati **modificati** (vedi sopra).
 | `trinity_03.zip` | ["Trinity '03 - Low Poly model"](https://sketchfab.com/3d-models/trinity-03-low-poly-model-32ac065960334899afc8ff6fbb2d79ee) | Daniel Zhabotinsky | 415 Polizia Pantera (livrea nostra) |
 | `kiri_10.zip` | ["Kiri '10 - Low poly model"](https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6) | Daniel Zhabotinsky | 420 Taxi Lecce (livrea e insegna nostre) |
 | `lampeggiante_lowpoly.zip` | ["Whelen Cenator Lightbar Low Poly 3D Model"](https://sketchfab.com/3d-models/whelen-cenator-lightbar-low-poly-3d-model-23e495f9926f4ea0ae13002de5cc5f4c) | [Soldier73s](https://sketchfab.com/audypalma) | lampeggiante di 414, 415 e 416 (calotte rifatte blu) |
-| `compact_07.zip` | ["Compact '07 - Low poly model"](https://sketchfab.com/3d-models/compact-07-low-poly-model-25c6874d173a4f6ca63e150bbd505686) | Daniel Zhabotinsky | 403 Fiet Bis |
+| `compact_07.zip` | ["Compact '07 - Low poly model"](https://sketchfab.com/3d-models/compact-07-low-poly-model-25c6874d173a4f6ca63e150bbd505686) | Daniel Zhabotinsky | 403 Smalt Forbis |
 | `urban_10.zip` | ["Urban '10 - Low poly model"](https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d) | Daniel Zhabotinsky | 407 Fiet Pandora 4x4 |
 | `sigil_07.zip` | ["Sigil '07 - Low poly model"](https://sketchfab.com/3d-models/sigil-07-low-poly-model-22abe5284d4c4b55920b8462eb24a8c1) | Daniel Zhabotinsky | 419 Fiet Tizio |
 | `placeholder_mv6_83.zip` | ["Placeholder MV6 '83 - Low poly model"](https://sketchfab.com/3d-models/placeholder-mv6-83-low-poly-model-d78bdfc34e024ac7926853f9ae863190) | Daniel Zhabotinsky | 410 Fiet Pandora |

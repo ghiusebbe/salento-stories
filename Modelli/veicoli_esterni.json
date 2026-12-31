@@ -134,7 +134,7 @@
       "lunghezza": 4.60, "targa": "LE420TX", "insegna_taxi": "veicoli_esterni/livrea_taxi_insegna.png",
       "livrea": {"materiale": "bianco_auto", "dipinto": "veicoli_esterni/dipinto_420", "retro": [0.95, 0.95, 0.93]}
     },
-    {"id": "403", "nome": "Compact '07", "zip": "compact_07.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/compact-07-low-poly-model-25c6874d173a4f6ca63e150bbd505686", "lunghezza": 2.75},
+    {"id": "403", "nome": "Compact '07", "zip": "compact_07.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/compact-07-low-poly-model-25c6874d173a4f6ca63e150bbd505686", "lunghezza": 2.695, "budget": {"Ruota": 1300, "DettagliScocca": 4200, "Interni": 1400}, "togli": "headlights_glass", "pezzi": {"headlights|blinkers": ["FariAnt", "fanale"], "brakelights|reverse": ["FariPost", "fanale"]}},
     {"id": "407", "nome": "Urban '10", "zip": "urban_10.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d", "lunghezza": 3.68},
     {"id": "419", "nome": "Sigil '07", "zip": "sigil_07.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/sigil-07-low-poly-model-22abe5284d4c4b55920b8462eb24a8c1", "lunghezza": 3.96},
     {"id": "410", "nome": "Placeholder MV6 '83", "zip": "placeholder_mv6_83.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/placeholder-mv6-83-low-poly-model-d78bdfc34e024ac7926853f9ae863190", "lunghezza": 3.38},
