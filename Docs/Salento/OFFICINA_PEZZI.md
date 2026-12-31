@@ -38,6 +38,7 @@ Il sarto è `Modelli/tuning.py` (i comandi sono in cima al file). `prova <pezzo>
 Un pezzo si vende solo alle auto a cui sta bene, non a tutte quelle su cui si riesce a montarlo (deciso dall'utente): l'elenco è `ADATTE`
 in quel file. Ala enorme, 6 auto (proposta): 413, 451, 541, 551, 546, 516.
 Mai sul tetto delle auto col portellone: provata e bocciata dall'utente, sembra un tavolino appoggiato.
+Per quelle c'è lo spoiler da rally (`spoiler_rally`): prolunga il tetto sopra il lunotto e lascia scoperto il terzo stop. Per ora provato solo sulla 428.
 
 ## Catalogo di partenza (proposta, da approvare)
 

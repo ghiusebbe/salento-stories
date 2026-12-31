@@ -31,6 +31,7 @@ TETTO_NEI_DETTAGLI = {"547"}
 ADATTE = {
     # solo sportive con la coda su cui appoggiarla: sul tetto delle auto col portellone sembrava un tavolino (bocciata dall'utente)
     "ala_enorme": {"413", "451", "541", "551", "546", "516"},
+    "spoiler_rally": {"428"},
 }
 
 
@@ -244,7 +245,77 @@ def ala_enorme(auto):
     return p
 
 
-CATALOGO = {"ala_enorme": ala_enorme}
+def orlo_tetto(auto, x):
+    """Dove finisce la lamiera del tetto a quell'altezza x, prima del lunotto: (y, z)."""
+    y = auto.fine_tetto - 0.12
+    z = auto.quota(x, y)
+    if z is None:
+        return None
+    while y < auto.coda:
+        dopo = auto.quota(x, y + 0.008)
+        if dopo is None or z - dopo > 0.012:
+            return y, z
+        y, z = y + 0.008, dopo
+    return None
+
+
+def spoiler_rally(auto):
+    """Spoiler da rally: prolunga il tetto sopra il lunotto, con due pinne che scendono sui montanti e una lama nera sopra."""
+    p = Pezzo("Mod_Opt_SpoilerRally")
+    # largo quanto il tetto, finché l'orlo resta alto
+    meta = orlo_tetto(auto, 0.02)
+    xw = 0.3
+    while xw < auto.larga / 2:
+        o = orlo_tetto(auto, xw + 0.01)
+        if o is None or o[1] < meta[1] - 0.075 or abs(o[0] - meta[0]) > 0.12:
+            break
+        xw += 0.01
+    xs = [xw * k / 8 for k in range(-8, 9)]
+    orli = [orlo_tetto(auto, abs(x)) for x in xs]
+    # l'orlo misurato si liscia, se no le tacche della lamiera si vedono sul pezzo
+    liscio = [tuple(sum(o[c] for o in orli[max(0, i - 1):i + 2]) / len(orli[max(0, i - 1):i + 2]) for c in (0, 1)) for i in range(len(orli))]
+    liscio[0], liscio[-1] = orli[0], orli[-1]
+    y_fine = max(o[0] for o in liscio) + 0.23
+    anelli = []
+    for x, (ye, ze) in zip(xs, liscio):
+        lungo = y_fine - 0.05 * (abs(x) / xw) ** 2 - ye
+        tetto = lambda dy: auto.quota(abs(x), ye + dy) or ze
+        sopra = [(-0.10, tetto(-0.10) + 0.002 - ze), (-0.06, tetto(-0.06) + 0.012 - ze), (0, 0.020), (0.35 * lungo, 0.026), (0.70 * lungo, 0.038),
+                 (0.92 * lungo, 0.058), (lungo, 0.070)]
+        sotto = [(lungo, 0.056), (0.85 * lungo, 0.034), (0.5 * lungo, 0.006), (0.12 * lungo, -0.005), (-0.02, -0.014), (-0.10, tetto(-0.10) - 0.012 - ze)]
+        anelli.append([(x, ye + dy, ze + dz) for dy, dz in sopra + sotto])
+    p.loft(VERNICE, anelli)
+    # lama nera sopra, tenuta dalle pinne e da due piedini
+    yb, zb = y_fine - 0.13, meta[1] + 0.135
+    lama = gira(profilo_ala(0.17, 0.11), 12, yb, zb)
+    arco = lambda x: -0.018 * (x / xw) ** 2
+    p.loft(NERO, [[(x, y, z + arco(x)) for y, z in lama] for x in xs])
+    for s in (-1, 1):
+        x = s * xw * 0.36
+        ye, ze = orlo_tetto(auto, abs(x))
+        lungo = y_fine - ye
+        p.lastra(NERO, [(ye + 0.55 * lungo, ze + 0.025), (ye + 0.93 * lungo, ze + 0.05), (yb + 0.10, zb + 0.012), (yb + 0.045, zb + 0.0)], x, 0.010)
+    # pinne: seguono il montante accanto al lunotto e salgono fino alla lama
+    for s in (-1, 1):
+        x = s * (xw + 0.006)
+        ye, ze = liscio[0]
+        basso = []
+        for k in range(9):
+            y = ye - 0.10 + 0.34 * k / 8
+            z = auto.quota(abs(x), y)
+            if z is not None:
+                basso.append((y, z - 0.008))
+        fy, fz = basso[-1]
+        zl = zb + arco(xw)
+        contorno = basso + [(fy + 0.035, fz + 0.03), (y_fine + 0.015, ze - 0.02), (y_fine + 0.065, zl + 0.035), (y_fine + 0.05, zl + 0.06),
+                            (yb - 0.01, zl + 0.028), (ye + 0.02, ze + 0.055)]
+        p.lastra(VERNICE, contorno, x, 0.016)
+        for y, z in ((yb + 0.05, zl + 0.012), (yb + 0.12, zl + 0.027)):
+            p.bullone(Vector((x + s * 0.008, y, z)), Vector((s, 0, 0)), 0.007, 0.005)
+    return p
+
+
+CATALOGO = {"ala_enorme": ala_enorme, "spoiler_rally": spoiler_rally}
 
 
 # ---- render di controllo ----------------------------------------------------------------------------
