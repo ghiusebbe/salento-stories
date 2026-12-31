@@ -43,6 +43,7 @@ import zona  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
 from costa_osm import semplifica  # noqa: E402
 import strade_nuove  # noqa: E402
+import terrapieni  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -930,6 +931,7 @@ def main():
             for wy in osm[t]["ways"]:
                 if wy["kind"] != "rail":
                     altre.append(([(tc[t][0] + x, tc[t][1] + z) for x, z in zip(wy["points"][::2], wy["points"][1::2])], None, t, wy))
+        trincee = terrapieni.sorgenti()
         PICCOLE = ("footway", "steps", "path", "track", "cycleway", "pedestrian", "service")
         GRANDI = ("trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "ferrovia", "full", "yes")
         conta = {}
@@ -978,6 +980,9 @@ def main():
                             tipo, sbarre = "livello", not piccola
                         if piccola and (tipo != "livello" or sen < 0.4):
                             continue                             # sottopassi pedonali: il vialetto non sale sui binari
+                        if any(terrapieni.dentro([*map(tuple, b["sinistra"]), *map(tuple, b["destra"][::-1])], x - tc[t][0], z - tc[t][1])
+                               for v_ in trincee.get(t, {}).get("sottopassi", []) for b in v_.get("ponti", [])):
+                            continue                             # Galatone: il binario passa sotto la via, in trincea (terrapieni.json)
                         if tipo == "strada_sopra":               # in mezzo alle case la via non ha posto per salire: si alza il binario
                             tipo = "strada_sotto"
                         nome = f"{t}, {wy['name'] or kind}"

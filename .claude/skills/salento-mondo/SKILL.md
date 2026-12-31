@@ -153,6 +153,11 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   `scartaSotto` e `scartaSopra` = [punto a, punto b, distanza, quota]: lungo quel tratto di mura non contano le misure più basse (l'acqua) o più alte
   (il camminamento, le torri); un quinto numero 1 = solo quelle fuori dalle mura. `vieScostate: true` = le strade disegnate a filo del muro si
   spostano dentro.
+- **Sottopasso scavato dentro un paese** (Maglie, Galatone): `sottopassi` nella voce del paese: `sinistra` e `destra` = i due bordi dello scavo da una bocca all'altra (stesso
+  verso; prima e ultima coppia = bocche, dove si entra in piano), `salita` = pendenza da ogni bocca, `fondo` = metri sotto il terreno (almeno 5,2). Sopra: `varchi` = i pezzi di bordo dove passa
+  il treno, che resta in piano (`Ferrovia.Rialzo`; in `strade.json` resta il suo `rialzi`), oppure `ponti` (`sinistra`, `destra`) se è il binario a stare in trincea sotto una via (niente `rialzi`).
+  Bocche ad almeno 50 m dall'incrocio. Poi `terrapieni.py <paese>`, `isole.py <paese>`, `genera_rilievo.py`, `luoghi_mossi.py`. Per ora solo in paesi senza altri strati. Serve solo se la strada è scavata e
+  il terreno attorno è piatto: se il terreno scende già (Lecce, Squinzano) basta il `rialzi`. Chi sta sopra lo dicono le quote del DBT (strato 47 binari, 51 strade).
 - **Viadotto dentro un paese** (la tangenziale di Otranto): `viadotti` nella voce del paese: `asse` [x, y, quota] del piano da una testata all'altra,
   `largo` da bordo a bordo, `rilevati` = gli accessi, dove è il terreno a mettersi alla quota della strada. Il piano è uno strato di genere `viadotto`,
   sotto resta il terreno; cemento, guard-rail e piloni li fa `Viadotti.Impalcato`. Le testate stanno ad almeno 50 m da quello che passa sotto, se no la

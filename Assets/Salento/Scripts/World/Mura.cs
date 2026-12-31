@@ -255,6 +255,14 @@ namespace Salento.World
                     if (k % 24 == 23) yield return null;
                     continue;
                 }
+                if (t.genere == Rilievo.Terrapieno.Sottopasso)       // muri di cemento col muretto; dove passa il binario (varco) niente muretto
+                {
+                    int altro = t.altro[i];
+                    ConMuretto(st, p => Rilievo.QuotaStrato(p.x, p.y, altro), x => t.Quota(x.p.x, x.p.y) - 0.5f, f, tipo == Rilievo.Terrapieno.Varco,
+                        t.lati[prima] != tipo, t.lati[dopo] != tipo, solid.Get(mats.Posato(mats.Cemento)), solid.Get(mats.Posato(mats.Cordolo)));
+                    if (k % 24 == 23) yield return null;
+                    continue;
+                }
                 Tratto(t, t.altro[i], st, f, tipo == Rilievo.Terrapieno.Varco,
                     t.lati[prima] != tipo, t.lati[dopo] != tipo, solid, mats);
                 if (k % 24 == 23) yield return null;
@@ -483,7 +491,8 @@ namespace Salento.World
         /// <summary>Ponte piatto di una strada sul canale: soletta, due spalle, il muretto delle sponde che continua sui fianchi. Sotto ci si passa.</summary>
         static void PontePiatto(Rilievo.Terrapieno t, (Vector2 da, Vector2 a) sin, (Vector2 da, Vector2 a) des, int sotto, MeshBatcher solid, SalentoMaterials mats, List<Mesh> nav)
         {
-            var muro = solid.Get(mats.Mura); muro.posata = true;
+            bool trincea = Rilievo.Terrapieni[sotto - 1].genere == Rilievo.Terrapieno.Sottopasso;      // di cemento, come i muri che ha sotto
+            var muro = solid.Get(trincea ? mats.Posato(mats.Cemento) : mats.Mura); muro.posata = true;
             Vector2 asse = ((sin.a - sin.da).normalized + (des.a - des.da).normalized).normalized;
             float Piano(Vector2 p) => t.Quota(p.x, p.y);
             Vector3 V(Vector2 p, float y) => new Vector3(p.x, y, p.y);
@@ -496,8 +505,9 @@ namespace Salento.World
                 int pezzi = Mathf.Max(1, Mathf.CeilToInt(lungo / Passo));
                 var st = new Punto[pezzi + 1];
                 for (int j = 0; j <= pezzi; j++) st[j] = new Punto { p = Vector2.Lerp(l.da, l.a, j / (float)pezzi), n = n, s = lungo * j / pezzi };
-                ConMuretto(st, Piano, x => Piano(x.p) - Soletta, n, false, true, true, muro, solid.Get(mats.MuraCordone));
+                ConMuretto(st, Piano, x => Piano(x.p) - Soletta, n, false, true, true, muro, solid.Get(trincea ? mats.Posato(mats.Cordolo) : mats.MuraCordone));
             }
+            if (trincea) SuoloSotto(muro, sin, des, sotto, 0f, 1f, 0.3f);       // nell'entroterra il fondo qui sotto non lo fa nessun altro
             int nu = Mathf.Max(1, Mathf.CeilToInt((sin.a - sin.da).magnitude / Passo)), nv = Mathf.Max(1, Mathf.CeilToInt((sin.da - des.da).magnitude / Passo));
             Vector2 G(int i, int j) => Vector2.Lerp(Vector2.Lerp(sin.da, sin.a, i / (float)nu), Vector2.Lerp(des.da, des.a, i / (float)nu), j / (float)nv);
             for (int j = 0; j < nv; j++)
@@ -800,7 +810,7 @@ namespace Salento.World
         static void Ponte(Rilievo.Terrapieno t, MeshBatcher solid, SalentoMaterials mats, List<Mesh> nav)
         {
             if (!Fianchi(t, out var sin, out var des, out int sotto)) { Debug.LogWarning("[Salento] ponte sul fossato senza due fianchi: non costruito"); return; }
-            if (sotto > 0 && Rilievo.Terrapieni[sotto - 1].genere == Rilievo.Terrapieno.Canale) { PontePiatto(t, sin, des, sotto, solid, mats, nav); return; }
+            if (sotto > 0 && Rilievo.Terrapieni[sotto - 1].genere is Rilievo.Terrapieno.Canale or Rilievo.Terrapieno.Sottopasso) { PontePiatto(t, sin, des, sotto, solid, mats, nav); return; }
             var muro = solid.Get(mats.Mura); muro.posata = true;
             var cordone = solid.Get(mats.MuraCordone); cordone.posata = true;
             var navm = new MeshBuilder();

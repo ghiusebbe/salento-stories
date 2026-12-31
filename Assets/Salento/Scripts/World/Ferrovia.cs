@@ -56,17 +56,19 @@ namespace Salento.World
         }
 
         /// <param name="alto">quota del binario sul terreno a s metri dall'inizio (tratti rialzati); null = a terra</param>
-        static void Terra(MeshBatcher b, SalentoMaterials m, List<Superstrada.Sezione> sez, float giu, System.Func<float, float> alto = null)
+        /// <param name="posata">'alto' è già la quota sul mare</param>
+        static void Terra(MeshBatcher b, SalentoMaterials m, List<Superstrada.Sezione> sez, float giu, System.Func<float, float> alto = null, bool posata = false)
         {
+            MeshBuilder Di(Material mat) { if (!posata) return b.Get(mat); var mb = b.Get(m.Posato(mat)); mb.posata = true; return mb; }
             for (int i = 0; i + 1 < sez.Count; i++)
             {
                 Superstrada.Sezione p = sez[i], q = sez[i + 1];
                 float ya = Massicciata + (alto != null ? alto(p.s) : 0f), yb = Massicciata + (alto != null ? alto(q.s) : 0f);
-                Stendi(b.Get(m.Binario), p, q, ya + giu, yb + giu, SopraGhiaia);
-                Stendi(b.Get(m.BinarioBordo), p, q, ya + giu, yb + giu, BordoS);
-                Stendi(b.Get(m.BinarioBordo), p, q, ya + giu, yb + giu, BordoD);
-                Stendi(b.Get(m.Rotaia), p, q, ya, yb, RotaiaS);
-                Stendi(b.Get(m.Rotaia), p, q, ya, yb, RotaiaD);
+                Stendi(Di(m.Binario), p, q, ya + giu, yb + giu, SopraGhiaia);
+                Stendi(Di(m.BinarioBordo), p, q, ya + giu, yb + giu, BordoS);
+                Stendi(Di(m.BinarioBordo), p, q, ya + giu, yb + giu, BordoD);
+                Stendi(Di(m.Rotaia), p, q, ya, yb, RotaiaS);
+                Stendi(Di(m.Rotaia), p, q, ya, yb, RotaiaD);
             }
         }
 
@@ -121,8 +123,20 @@ namespace Salento.World
         public static void Linea(MeshBatcher piano, MeshBatcher solido, PropLibrary lib, SalentoMaterials m, List<Vector3> linea, List<float> incroci, List<float> rialzi,
             System.Func<Vector3, float> posto)
         {
+            var trincee = Trincee(linea);
             void ATerra(float p, float q)
             {
+                foreach (var (da1, a1, t) in trincee)          // dove il binario è in trincea sta sul fondo, anche sotto i ponti delle strade
+                {
+                    if (da1 < p + 1f || a1 > q - 1f) continue;
+                    ATerra(p, da1);
+                    float Fondo(float s) { Vector3 c = Superstrada.Tratto(linea, s, s, 100f)[0].c; return t.Quota(c.x, c.z); }
+                    float Sopra(float s) { Vector3 c = Superstrada.Tratto(linea, s, s, 100f)[0].c; return t.Quota(c.x, c.z) - Rilievo.Quota(c.x, c.z); }
+                    Terra(piano, m, Superstrada.Tratto(linea, da1, a1, 2f), 0f, Fondo, true);
+                    Pezzi(lib, linea, da1, a1, Sopra, null, 0);
+                    ATerra(a1, q);
+                    return;
+                }
                 Terra(piano, m, Superstrada.Tratto(linea, p, q, 1e6f), 0f);
                 Pezzi(lib, linea, p, q, null, c => SuPassaggio(incroci, c), 0);
             }
@@ -152,6 +166,34 @@ namespace Salento.World
                 Vector3 p = new Vector3(incroci[i], 0f, incroci[i + 1]), u = new Vector3(incroci[i + 2], 0f, incroci[i + 3]);
                 Passaggio(piano, solido, m, p, u, incroci[i + 4], incroci[i + 5], Obliquo(linea, p, u), (int)incroci[i + 6]);
             }
+        }
+
+        /// <summary>I tratti di linea in fondo a una trincea (Rilievo.Terrapieno.Sottopasso): metri d'inizio e di fine. Una trincea che il
+        /// binario taglia di traverso (la strada che gli passa sotto, a Maglie) non conta: lì c'è il ponte di ferro.</summary>
+        static List<(float da, float a, Rilievo.Terrapieno t)> Trincee(List<Vector3> linea)
+        {
+            var esito = new List<(float da, float a, Rilievo.Terrapieno t)>();
+            foreach (var t in Rilievo.Terrapieni)
+            {
+                if (t.genere != Rilievo.Terrapieno.Sottopasso) continue;
+                float s = 0f, da = -1f, a = 0f;
+                for (int i = 0; i + 1 < linea.Count; i++)
+                {
+                    float lungo = Vector3.Distance(linea[i], linea[i + 1]);
+                    if (t.riquadro.Overlaps(Rect.MinMaxRect(Mathf.Min(linea[i].x, linea[i + 1].x) - 0.1f, Mathf.Min(linea[i].z, linea[i + 1].z) - 0.1f,
+                        Mathf.Max(linea[i].x, linea[i + 1].x) + 0.1f, Mathf.Max(linea[i].z, linea[i + 1].z) + 0.1f)))
+                        for (float u = 0f; u < lungo; u += 0.25f)
+                        {
+                            Vector3 p = Vector3.Lerp(linea[i], linea[i + 1], u / lungo);
+                            if (!t.Dentro(p.x, p.z)) continue;
+                            if (da < 0f) da = s + u;
+                            a = s + u;
+                        }
+                    s += lungo;
+                }
+                if (a - da > 40f) esito.Add((da, a, t));
+            }
+            return esito;
         }
 
         /// <summary>Di quanti metri si sposta il binario lungo la strada (u) per ogni metro verso la sua destra: 0 = la taglia dritta.</summary>
@@ -188,11 +230,34 @@ namespace Salento.World
             System.Func<Vector3, float> posto)
         {
             const float ciglio = 2.6f, dentro = 2.1f;
-            float Quota(float s)
+            float Suolo(float s) { Vector3 c = Superstrada.Tratto(linea, s, s, 100f)[0].c; return Rilievo.Quota(c.x, c.z); }
+            // il treno tira dritto: dove la strada di sotto scende (nel terreno, o in una trincea scavata: Rilievo.Terrapieno.Sottopasso) il binario
+            // resta alla quota che ha prima e dopo, e sale solo di quello che manca per farci passare i camion
+            float inizio = Suolo(da), fine = Suolo(a);
+            var capi = new List<Vector2> { new Vector2(da, inizio) };       // metri lungo la linea, quota sul mare
+            foreach (var l in luci)
             {
-                float k = Mathf.Clamp01(Mathf.Min(s - da, a - s) / Rampa);
-                return Alto * k * k * (3f - 2f * k);
+                float mezzo = (l.x + l.y) * 0.5f, sotto = float.MinValue;
+                for (int i = -1; i <= 1; i++) sotto = Mathf.Max(sotto, Suolo(mezzo + i * Mathf.Min(1.5f, (l.y - l.x) * 0.25f)));
+                float q = Mathf.Max(sotto + Alto, Mathf.Lerp(inizio, fine, (mezzo - da) / (a - da)));
+                capi.Add(new Vector2(l.x, q)); capi.Add(new Vector2(l.y, q));
             }
+            // due ponti vicini (le due carreggiate di Via Rudiae a Lecce) stanno quasi alla stessa quota: fra l'uno e l'altro al massimo il 4%
+            for (int i = 1; i < capi.Count; i += 2)
+                for (int j = 1; j < capi.Count; j += 2)
+                {
+                    float q = capi[j].y - 0.04f * Mathf.Max(0f, i < j ? capi[j].x - capi[i + 1].x : capi[i].x - capi[j + 1].x);
+                    if (i != j && q > capi[i].y) { capi[i] = new Vector2(capi[i].x, q); capi[i + 1] = new Vector2(capi[i + 1].x, q); }
+                }
+            capi.Add(new Vector2(a, fine));
+            float Livello(float s)
+            {
+                int i = 0;
+                while (i + 2 < capi.Count && s > capi[i + 1].x) i++;
+                float k = Mathf.Clamp01((s - capi[i].x) / Mathf.Max(capi[i + 1].x - capi[i].x, 0.01f));
+                return Mathf.Lerp(capi[i].y, capi[i + 1].y, k * k * (3f - 2f * k));
+            }
+            float Quota(float s) => Mathf.Max(0f, Livello(s) - Suolo(s));
             var tufo = solido.Get(m.Tufo);
             var terra = solido.Get(m.Scarpata);
             var rng = new System.Random(Mathf.RoundToInt(linea[0].x + da));
@@ -234,7 +299,7 @@ namespace Salento.World
             foreach (var l in luci)
             {
                 if (l.x - s1 > 0.1f) Terrapieno(s1, l.x, dopoPonte, true);
-                Travata(piano, solido, m, Superstrada.Tratto(linea, l.x, l.y, 1.5f), Quota);
+                Travata(piano, solido, m, Superstrada.Tratto(linea, l.x, l.y, 1.5f), Livello);
                 dopoPonte = true;
                 s1 = l.y;
             }
@@ -253,10 +318,12 @@ namespace Salento.World
         }
 
         /// <summary>Ponte di ferro: due travi chiodate ai lati del binario, traverse sotto e spalle di tufo.</summary>
+        /// <param name="quota">sul mare, non sul terreno: sotto può esserci una trincea coi muri a picco</param>
         static void Travata(MeshBatcher piano, MeshBatcher solido, SalentoMaterials m, List<Superstrada.Sezione> sez, System.Func<float, float> quota)
         {
             const float x = 2.2f, su = 0.8f, ala = 0.17f;
-            var ferro = solido.Get(m.PonteFerro);
+            MeshBuilder Vero(MeshBatcher b, Material mat) { var mb = b.Get(m.Posato(mat)); mb.posata = true; return mb; }
+            var ferro = Vero(solido, m.PonteFerro);
             var sopra = new[] { new Vector3(-x, 0f, 0.5f - x / Larga), new Vector3(x, 0f, 0.5f + x / Larga) };   // il disegno della ghiaia continua oltre i lati
             for (int i = 0; i + 1 < sez.Count; i++)
             {
@@ -264,9 +331,9 @@ namespace Salento.World
                 float ya = quota(a.s) + Massicciata, yb = quota(b.s) + Massicciata, u0 = (a.s - sez[0].s) * 0.5f, u1 = (b.s - sez[0].s) * 0.5f;
                 Vector3 A(float l, float y) => a.c + a.r * l + Vector3.up * (ya + y);
                 Vector3 B(float l, float y) => b.c + b.r * l + Vector3.up * (yb + y);
-                Stendi(solido.Get(m.Binario), a, b, ya, yb, sopra);
-                Stendi(piano.Get(m.Rotaia), a, b, ya, yb, RotaiaS);
-                Stendi(piano.Get(m.Rotaia), a, b, ya, yb, RotaiaD);
+                Stendi(Vero(solido, m.Binario), a, b, ya, yb, sopra);
+                Stendi(Vero(piano, m.Rotaia), a, b, ya, yb, RotaiaS);
+                Stendi(Vero(piano, m.Rotaia), a, b, ya, yb, RotaiaD);
                 Superstrada.Faccia(ferro, A(-x, -0.3f), B(-x, -0.3f), B(x, -0.3f), A(x, -0.3f), Vector3.down);
                 for (int l = -1; l <= 1; l += 2)
                 {
@@ -296,7 +363,15 @@ namespace Salento.World
             foreach (int v in new[] { 1, -1 })
             {
                 var z = sez[v > 0 ? 0 : sez.Count - 1];
-                Viadotti.Spalla(solido.Get(m.Tufo), solido.Get(m.Cordolo), Viadotti.GranaTufo, z, v, 2.6f, quota(z.s) + Massicciata, Soletta, 0.1f);
+                // la spalla parte dal punto più basso che ha sotto
+                float piede = float.MaxValue;
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector3 p = z.c + z.r * (i % 2 == 0 ? 2.6f : -2.6f) + z.avanti * (i < 2 ? 0f : 0.45f * v);
+                    piede = Mathf.Min(piede, Rilievo.Quota(p.x, p.z));
+                }
+                z.c += Vector3.up * piede;
+                Viadotti.Spalla(Vero(solido, m.Tufo), Vero(solido, m.Cordolo), Viadotti.GranaTufo, z, v, 2.6f, quota(z.s) + Massicciata - piede, Soletta, 0.1f);
             }
         }
 
