@@ -1701,7 +1701,7 @@ def render(auto, uscita, col, vicino=None, viste=("dietro", "fianco")):
     if "Mod_Spoiler" in auto.pezzi:         # quello di serie si smonta, come fa l'officina
         auto.pezzi["Mod_Spoiler"].hide_render = True
     for m in bpy.data.materials:
-        if m.name.startswith(VERNICE) and m.use_nodes:
+        if col and m.name.startswith(VERNICE) and m.use_nodes:       # senza colore: l'auto è già verniciata
             b = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
             if b:
                 for l in list(b.inputs["Base Color"].links):

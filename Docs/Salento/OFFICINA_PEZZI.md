@@ -163,6 +163,24 @@ la stende su ogni auto con le misure della scheda (fiancata, cofano, tetto, ruot
 
 Le grafiche si interrompono bene su vetri, fari e ruote e seguono le porte quando si aprono.
 
+### Due colori e strisce (disegni pronti, in attesa dell'ok: non ancora nel gioco)
+
+`Modelli/verniciature.py`. Per ogni auto legge linea dei finestrini, spalla, base del parabrezza, inizio del baule, ruote e porte, e fa una
+sagoma di lato o dall'alto che si proietta sulla sola lamiera verniciata. Le regole sono in `scelti`: 45 auto, esclusi i mezzi di servizio.
+
+| Disegno | Quante auto | Quali |
+|---|---|---|
+| Tetto a contrasto | 36 | quasi tutte; non su supercar ed eleganti, né sulla 541 (motore dietro) |
+| Fascia bassa | 27 | d'epoca, fuoristrada, famiglia, eleganti; non sulla 405, dove sotto è tutta plastica nera |
+| Strisce da corsa | 26 | moderne, supercar e le d'epoca sportive |
+| Cofano nero da rally | 19 | moderne e fuoristrada; non sulla 403, che quasi non ha cofano |
+| Due toni | 17 | d'epoca ed eleganti, con la riga chiara sul confine |
+| Striscia laterale sul cofano | 17 | moderne e supercar |
+| Banda bassa sulla fiancata | 17 | moderne e supercar |
+| Filetto sottile | 10 | famiglia ed eleganti; non sul furgone 425 |
+
+Nel gioco: uno shader per la carrozzeria dipinta (e lo stesso disegno sull'auto vista da lontano), solo sulle auto verniciate così.
+
 ## Regole di qualità
 
 1. Un pezzo che passa su una porta si divide, e la sua parte si apre con la porta.
