@@ -24,3 +24,10 @@ crolli sui lati ovest e sud riportati dalla foto sul muro.
 ## Stimato
 - Lato est (mare) quasi per intero, lato nord (due aperture e una tasca crollata da una foto lontana), profondità dei
   crolli, terrazzo, dosso di terra e vegetazione. Le strutture di ferro di sostegno citate da una fonte non ci sono.
+
+## Foto ravvicinata del lato sud (31/12/2026)
+
+- `a.jpg` in `camere.json`: "004A - Torre Veneri Lecce.jpg" (vista da sud-est), presa da
+  https://www.puntosudnews.it/wp-content/uploads/2026/09/004A_-_Torre_Veneri_Lecce.jpg . Autore e licenza non verificati:
+  usata solo come riferimento, non entra nel progetto.
+- Da qui: finestra e porta a terra del lato sud, profilo del parapetto sud, pietra di un solo tipo e colore.

@@ -15,19 +15,22 @@ import os
 import random
 import sys
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
 import scultura  # noqa: E402
 import torri_cesareo as tc  # noqa: E402
-from casarano_casaranello import pietrame  # noqa: E402
+from casarano_casaranello import salva  # noqa: E402
 
 ID = "torreveneri_torre"
+# la pietra è una sola (le tinte diverse nelle foto sono sole e ombra): un colore per tutto il muro
+PIETRA = (0.80, 0.71, 0.57)
 m = tc.materiali("tven_", {
-    "PO": (0.66, 0.59, 0.46), "PE": (0.60, 0.52, 0.39), "PI": (0.70, 0.64, 0.51), "PN": (0.58, 0.54, 0.45),
-    "PC": (0.56, 0.49, 0.37), "PR": (0.68, 0.59, 0.43), "MO": (0.70, 0.63, 0.50), "SC": (0.66, 0.58, 0.44),
-    "CI": (0.74, 0.68, 0.55), "SL": (0.60, 0.54, 0.42), "LA": (0.55, 0.50, 0.38), "SE": (0.72, 0.65, 0.51),
+    **{n: PIETRA for n in ("PO", "PE", "PI", "PN", "PC", "PR", "MO", "SC", "CI", "SE")},
+    "SL": (0.60, 0.54, 0.42), "LA": (0.46, 0.47, 0.27),
     "BU": (0.08, 0.07, 0.06), "LE": (0.35, 0.28, 0.20), "FE": (0.20, 0.19, 0.18), "VI": (0.33, 0.40, 0.18),
-    "VF": (0.48, 0.55, 0.26), "RO": (0.64, 0.58, 0.46), "CE": (0.66, 0.62, 0.55), "BI": (0.74, 0.67, 0.52),
+    "VF": (0.48, 0.55, 0.26), "RO": (0.76, 0.68, 0.54), "CE": (0.66, 0.62, 0.55), "BI": (0.74, 0.67, 0.52),
 })
 
 A = 5.4             # mezzo lato al cordone (foto aerea e foto da terra insieme)
@@ -38,29 +41,26 @@ FONDO = -0.8
 SEME = 1582
 CORSO = 0.27
 
-PELLE = m.SE + "_pelle"
-kit.COLORS[PELLE], kit.TILE[PELLE] = kit.COLORS[m.SE], 2.0
-kit.FLAT_SHEETS = tuple(kit.FLAT_SHEETS) + (PELLE,)
-
-# cima del parapetto lungo ogni faccia: (u, quota). Ovest e sud dalla foto, nord ed est a occhio
+# cima del parapetto lungo ogni faccia: (u, quota). Sud e ovest dalle foto, nord ed est a occhio
 CIME = {
-    0: ((-5.5, 10.4), (-4.4, 9.2), (-3.6, 8.7), (0.3, 8.8), (2.5, 9.0), (5.5, 9.3)),
-    1: ((-5.5, 9.3), (-3.0, 8.7), (-0.5, 9.2), (2.0, 8.8), (5.5, 9.5)),
-    2: ((-5.5, 9.5), (-2.0, 9.6), (0.5, 9.3), (3.0, 9.4), (5.5, 9.8)),
+    0: ((-5.4, 9.3), (-4.6, 10.2), (-3.1, 10.55), (-1.5, 10.1), (-0.6, 9.45), (0.9, 9.2), (4.0, 9.2), (5.4, 9.35)),
+    1: ((-5.5, 9.35), (-3.0, 9.0), (-0.5, 9.3), (2.0, 9.0), (5.5, 9.4)),
+    2: ((-5.5, 9.4), (-2.0, 9.6), (0.5, 9.3), (3.0, 9.4), (5.5, 9.8)),
     3: ((-5.5, 9.9), (-4.9, 9.9), (-2.2, 9.3), (0.1, 9.1), (1.8, 9.2), (2.4, 9.7), (3.0, 10.6), (5.5, 10.4)),
 }
 # dove il paramento è crollato: (rientro in metri, contorno (u, quota))
 CROLLI = {
     3: ((0.45, ((-6.6, 3.8), (-2.7, 3.6), (-2.8, 5.0), (-1.2, 5.0), (-0.5, -0.9), (-6.6, -0.9))),
         (0.55, ((-0.2, 5.4), (1.4, 5.3), (1.9, 3.8), (3.3, 3.7), (4.0, 3.1), (5.1, 1.9), (5.3, -0.9), (0.2, -0.9)))),
-    0: ((0.4, ((-2.6, 2.2), (0.0, 3.3), (-0.2, 1.6), (4.5, 1.7), (2.8, 0.8), (-3.1, 0.7))),
-        (0.2, ((-6.0, 0.7), (6.0, 0.7), (6.0, -0.9), (-6.0, -0.9)))),
-    1: ((0.45, ((-4.5, 2.6), (-1.0, 3.4), (1.5, 2.2), (4.6, 2.8), (4.2, -0.9), (-4.8, -0.9))),),
+    0: ((0.22, ((-6.0, 2.0), (-4.6, 1.96), (-1.7, 2.5), (-0.7, 3.2), (0.7, 3.4), (1.1, 2.2), (3.0, 2.1), (6.0, 2.05), (6.0, -0.9), (-6.0, -0.9))),
+        (0.25, ((-6.0, 5.6), (-4.7, 5.2), (-4.9, 3.6), (-4.4, 2.0), (-6.0, 2.0)))),
+    1: ((0.16, ((-6.0, 2.3), (-2.0, 2.0), (1.0, 2.4), (6.0, 2.1), (6.0, -0.9), (-6.0, -0.9))),),
     2: ((0.45, ((1.4, 6.2), (3.8, 5.6), (4.4, 3.4), (2.6, 2.6), (1.2, 4.0))),
-        (0.35, ((-4.0, 1.6), (6.0, 2.4), (6.0, -0.9), (-4.0, -0.9)))),
+        (0.3, ((-4.0, 1.6), (6.0, 2.4), (6.0, -0.9), (-4.0, -0.9)))),
 }
-# aperture: (u0, u1, z0, z1)
-VANI = {0: ((-1.5, -1.02, 5.8, 6.85),), 3: ((-0.85, -0.1, 5.55, 6.85),), 2: ((-2.6, -2.1, 5.7, 6.5), (-2.5, -2.05, 3.6, 4.3)), 1: ()}
+# aperture: (u0, u1, z0, z1). Sud: la finestra e la porta a terra
+VANI = {0: ((-0.22, 0.86, 5.77, 7.22), (-0.66, 0.45, 0.1, 2.64)), 3: ((-0.85, -0.1, 5.55, 6.85),),
+        2: ((-2.6, -2.1, 5.7, 6.5), (-2.5, -2.05, 3.6, 4.3)), 1: ()}
 
 
 def mezzo(z):
@@ -109,6 +109,23 @@ def blocco(mat, k, u0, u1, z0, z1, r0, r1, orlo=(False, False)):
     kit.add(mat, v, [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
 
 
+def concio(k, u0, u1, z0, z1, r0, orlo, caso):
+    """pietra squadrata consumata: il corpo arriva fino al nucleo, la faccia è un po' più piccola e sporge dalla fuga."""
+    anelli = []
+    for r, rientro, storto in ((NUCLEO, 0.0, 0.0), (r0, 0.028, 0.028)):
+        for u, z, su, sz in ((u0, z0, 1, 1), (u1, z0, -1, 1), (u1, z1, -1, -1), (u0, z1, 1, -1)):
+            pz = z + sz * rientro + caso.uniform(-storto, storto)
+            h = mezzo(pz) - r + caso.uniform(-storto, storto)
+            bordo = mezzo(pz) - r
+            if (orlo[0] and su == 1) or (orlo[1] and su == -1):
+                uu = -su * bordo
+            else:
+                uu = max(-bordo, min(bordo, u + su * rientro + caso.uniform(-storto, storto)))
+            anelli.append(punto(k, uu, pz, h))
+    facce = [[0, 3, 2, 1], [4, 5, 6, 7]] + [[i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i] for i in range(4)]
+    kit.add(m.POn, anelli, facce)
+
+
 def sasso(mat, k, u, z, r, larga, alta, spicco, caso):
     """pietra rotta che sporge a distanza r dall'asse."""
     n, giro = 5, caso.uniform(0, 1.2)
@@ -126,7 +143,7 @@ def faccia(k):
         h = mezzo(zm)
         u = -h
         while u < h - 0.01:
-            largo = caso.uniform(0.45, 0.8)
+            largo = caso.uniform(0.36, 0.64)
             fine = h if h - u - largo < 0.25 else u + largo
             um = (u + fine) / 2
             tagli = [u, fine] + [e for v in VANI[k] if v[2] < zm < v[3] for e in v[:2] if u < e < fine]
@@ -140,20 +157,10 @@ def faccia(k):
                     continue
                 ero = crollo(k, c, zm)
                 rotto = ero > 0 or z1 > ZC + 0.2
-                r0 = ero + (caso.uniform(-0.03, 0.14) if rotto else caso.uniform(-0.015, 0.03))
-                if not rotto and caso.random() < (0.16 if k == 3 else 0.05):      # concio roso o caduto
-                    r0 += caso.uniform(0.06, 0.16)
-                if ero:
-                    mat = caso.choice((m.SC, m.PC, m.SC))
-                else:
-                    mac = tc.macchie(c, zm, 0.8, 1.0, 0.9 + k)
-                    mat = m.PN if (k == 3 and mac > 0.1) or (z1 > ZC and mac > -0.2) else m.PE if mac < -0.45 else m.PI if mac > 0.5 else m.PO
-                    if caso.random() < 0.3:                        # ogni tanto un concio di un'altra tinta
-                        mat = caso.choice((m.PE, m.PN, m.PI, m.PO))
-                    mat = getattr(m, ("POn", "PEn", "PIn", "PNn")[(m.PO, m.PE, m.PI, m.PN).index(mat)])
-                fuga = 0.006
-                blocco(mat, k, a + (fuga if a > -h else 0), b - (fuga if b < h else 0), z + 0.004, z1, r0, NUCLEO,
-                       (a <= -h + 0.001, b >= h - 0.001))
+                r0 = ero + (caso.uniform(-0.04, 0.12) if rotto else caso.uniform(-0.035, 0.035))
+                if not rotto and caso.random() < (0.05 if a < -h + 1.2 or b > h - 1.2 else 0.13):   # gli spigoli sono i conci migliori                 # pietra rosa o caduta
+                    r0 += caso.uniform(0.05, 0.1)
+                concio(k, a, b, z, z1, r0, (a <= -h + 0.001, b >= h - 0.001), caso)
             u = fine
         z = z1
         riga += 1
@@ -172,24 +179,24 @@ def faccia(k):
                 continue
             if not ero and caso.random() < 0.35:
                 continue
-            sasso(caso.choice((PELLE, PELLE, m.PI, m.MO)), k, pu, pz, mezzo(pz) - ero - 0.02, caso.uniform(0.09, 0.2), caso.uniform(0.07, 0.13),
+            sasso(m.POn, k, pu, pz, mezzo(pz) - ero - 0.02, caso.uniform(0.09, 0.2), caso.uniform(0.07, 0.13),
                   caso.uniform(0.03, 0.2 if ero else 0.1), caso)
         z += 0.24
 
     # pietre rose e sporgenze sul paramento rimasto: tante a ovest, poche sugli altri lati
-    for _ in range((260, 120, 160, 420)[k] if k != 0 else 110):
+    for _ in range((220, 70, 70, 140)[k]):
         z = caso.uniform(0.2, ZC - 0.2)
         u = caso.uniform(-mezzo(z) + 0.25, mezzo(z) - 0.25)
         if crollo(k, u, z) or any(v[0] - 0.3 < u < v[1] + 0.3 and v[2] - 0.3 < z < v[3] + 0.3 for v in VANI[k]):
             continue
-        sasso(caso.choice((m.PN, m.MO, m.PE, m.SC)), k, u, z, mezzo(z) - 0.02, caso.uniform(0.05, 0.13), caso.uniform(0.04, 0.09), caso.uniform(0.01, 0.04), caso)
+        sasso(m.POn, k, u, z, mezzo(z) - 0.02, caso.uniform(0.06, 0.2), caso.uniform(0.04, 0.12), caso.uniform(0.008, 0.045), caso)
 
     # la costola rimasta in piedi in mezzo al lato ovest
     if k == 3:
         z = -0.5
         while z < 5.2:
             for du in (-0.18, 0.18):
-                sasso(caso.choice((m.MO, m.PI, PELLE)), k, -0.75 + du + caso.uniform(-0.08, 0.08), z, mezzo(z) - 0.12, 0.22, 0.14, caso.uniform(0.08, 0.2), caso)
+                sasso(m.POn, k, -0.75 + du + caso.uniform(-0.08, 0.08), z, mezzo(z) - 0.12, 0.22, 0.14, caso.uniform(0.08, 0.2), caso)
             z += 0.24
 
     # il cordone, rotto qua e là
@@ -204,13 +211,13 @@ def faccia(k):
                     for uu, zz in ((u, z0), (b - 0.015, z0), (b - 0.015, z1), (u, z1)):
                         h = A + s
                         v.append(punto(k, max(-h, min(h, uu)), zz, h))
-                kit.add(m.CI, v, [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
+                kit.add(m.POn, v, [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
         u = b
 
     for u0, u1, z0, z1 in VANI[k]:
         blocco(m.BU, k, u0 - 0.05, u1 + 0.05, z0 - 0.05, z1 + 0.05, 0.6, 0.75)      # il buio in fondo
         for z, sp in ((z1, 0.03), (z0 - 0.14, 0.06)):      # architrave e davanzale
-            blocco(m.CI, k, u0 - 0.14, u1 + 0.14, z, z + 0.14, -sp, 0.6)
+            blocco(m.POn, k, u0 - 0.14, u1 + 0.14, z, z + 0.14, -sp, 0.6)
         x = (u0 + u1) / 2                                  # la sbarra rimasta
         h = mezzo(z0) - 0.3
         v = [punto(k, x + a, z, h + b) for z in (z0, z1) for a, b in ((-0.02, -0.02), (0.02, -0.02), (0.02, 0.02), (-0.02, 0.02))]
@@ -236,7 +243,7 @@ def nucleo():
         d0, d1 = 2.9 + 0.1 * ((i + 1) % 2) + max(0.0, z - 9.8), A - 0.02
         r = [(x0, d0), (x1, d0), (x1, d1), (x0, d1)]
         v = [kit.P(x, zz, d) for zz in (z + 0.008, z + CORSO) for x, d in r]
-        kit.add(m.PIn if i % 3 else m.PNn, v, [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
+        kit.add(m.POn, v, [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
         z += CORSO
         i += 1
     for _ in range(60):
@@ -255,14 +262,18 @@ def intorno():
 
     def dosso(x, d):
         # alto sotto l'angolo sud-est, niente a nord-ovest
-        return max(0.0, 1.35 - 0.3 * math.hypot(x - 4.0, d - 5.2))
+        return max(0.0, 1.35 - 0.2 * math.hypot(x + 2.5, d - 6.0))
     n = 26
-    xs = [-9 + 18 * i / n for i in range(n + 1)]
+    xs = [-13 + 26 * i / n for i in range(n + 1)]
     v = [kit.P(x, quota(x, d) + dosso(x, d) - 0.04, d) for d in xs for x in xs]
     f = [[j * (n + 1) + i, (j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1, j * (n + 1) + i + 1] for j in range(n) for i in range(n)
          if max(dosso(xs[i + a], xs[j + b]) for a in (0, 1) for b in (0, 1)) > 0.01]
     kit.add(m.LA, v, f)
-    for i in range(150):
+    for i in range(90):                                     # ciuffi d'erba sul dosso
+        x, d = caso.uniform(-9.0, 3.0), caso.uniform(mezzo(0) + 0.2, 10.5)
+        if dosso(x, d) > 0.05 and not (-1.0 < x < 0.8 and d < 7.2):
+            tc.cespo(m, x, d, caso.uniform(0.2, 0.5), caso.uniform(0.1, 0.22), SEME + 500 + i, foglie=14, z0=quota(x, d) + dosso(x, d) - 0.08)
+    for i in range(110):
         k = caso.randrange(4)
         u, r = caso.uniform(-6.6, 6.6), mezzo(0) + caso.uniform(-0.1, 1.9 if k != 1 else 0.9)
         x, d = ((u, r), (r, -u), (-u, -r), (-r, u))[k]
@@ -294,7 +305,7 @@ def main():
     ob = kit.build(ID)
     ob["lod1_min"], ob["lod1_spigoli"] = 0.45, True
     ob["lod1_fermi"] = ",".join((m.SC, m.LA, m.CI, m.BU))
-    ob["lod1_via"] = ",".join((m.VF, m.VI, m.RO, m.FE, PELLE))
+    ob["lod1_via"] = ",".join((m.VF, m.VI, m.RO, m.FE))
     if not bozza:
         print("facce mai visibili tolte:", scultura.togli_nascoste(ob, suolo=-0.7))
     scultura.collisioni_fine(ID + "_collisioni")
@@ -303,15 +314,34 @@ def main():
     kit.save()
 
 
+def bucherellata(nome, seme, n=256):
+    """la pietra di qui, mangiata dal mare: grana e tanti buchi piccoli. Una sola per tutto il muro."""
+    rng = np.random.default_rng(seme)
+    y, x = np.mgrid[0:n, 0:n]
+
+    def macchie(celle, forza):
+        a = np.kron(rng.uniform(-1, 1, (celle, celle)), np.ones((n // celle, n // celle)))
+        for _ in range(3):
+            k = max(1, n // celle // 3)
+            a = (a + np.roll(a, k, 0) + np.roll(a, -k, 0) + np.roll(a, k, 1) + np.roll(a, -k, 1)) / 5
+        return a * forza
+    t = np.array(kit.COLORS[nome]) * (1 + macchie(8, 0.10) + macchie(32, 0.16) + rng.uniform(-0.07, 0.07, (n, n)))[..., None]
+    for _ in range(900):                                    # i buchi: il fondo scuro e l'orlo di sotto chiaro
+        cx, cy, r = rng.integers(n), rng.integers(n), rng.choice((1.2, 1.8, 2.6, 3.8), p=(0.45, 0.3, 0.18, 0.07))
+        dx, dy = (x - cx + n // 2) % n - n // 2, (y - cy + n // 2) % n - n // 2
+        buco = dx * dx + dy * dy * 1.5 < r * r
+        t[np.roll(buco, 2, 0) & ~buco] *= 1.08
+        t[buco] *= 0.68
+    return salva(nome, np.clip(t, 0, 1), "tven_")
+
+
 def texture():
     rumore = lambda v, r=0.006: ("rumore", 128, v, r)
-    conci = lambda v, fuga, macchia: ("conci", 256, 8, 4, v, fuga, macchia)
     img = scultura.pietre_texture("tven_", SEME, {
-        m.PO: conci(0.14, 0.72, 0.22), m.PE: conci(0.15, 0.70, 0.22), m.PI: conci(0.11, 0.76, 0.18), m.PN: conci(0.15, 0.72, 0.24),
-        m.PC: rumore(0.18, 0.05), m.SC: rumore(0.18, 0.04), m.MO: rumore(0.14, 0.03), m.CI: rumore(0.12, 0.012), m.LA: rumore(0.20, 0.06),
-        m.BU: rumore(0.05, 0.0), m.FE: rumore(0.06, 0.0), m.VI: rumore(0.20, 0.05), m.VF: rumore(0.18, 0.0), m.RO: rumore(0.12, 0.03)})
-    img[m.SE] = pietrame(m.SE, 14, SEME, prefisso="tven_")
-    img[PELLE] = img[m.SE]
+        m.LA: rumore(0.20, 0.06), m.BU: rumore(0.05, 0.0), m.FE: rumore(0.06, 0.0), m.VI: rumore(0.20, 0.05),
+        m.VF: rumore(0.18, 0.0), m.RO: rumore(0.12, 0.03)})
+    pietra = bucherellata(m.PO, SEME)
+    img.update({mat: pietra for mat in (m.PO, m.POn, m.PE, m.PI, m.PN, m.PC, m.SC, m.MO, m.CI, m.SE)})
     return img
 
 

@@ -288,3 +288,5 @@ tesi di Loris Palese: <https://webthesis.biblio.polito.it/15043/>. Un arco o un 
 (scala o corridoio nello spessore del muro): lo dice la pianta; senza pianta, controllarlo con una foto da sinistra e una
 da destra prima di modellarlo sulla faccia. Esempio riuscito: Torre Rinalda (`Modelli/torrerinalda_torre.py`), rifatta da
 capo sul rilievo dopo quattro giri a occhio sulle foto.
+
+- **Muro di tinte diverse che dal vero è uno solo** → colori presi da zone al sole e in ombra → un solo materiale e una sola tinta, campionata da una foto ravvicinata in luce morbida; le differenze le fanno ombre, rientri e grana.
