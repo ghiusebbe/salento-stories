@@ -76,6 +76,8 @@ namespace Salento.Core
             if (m_memoria.Valid && m_memoria.LastValue > 0)
                 m_testo += $"   memoria {m_memoria.LastValue >> 20} MB" + (m_script.Valid ? $" (script {m_script.LastValue >> 20})" : "");
             if (Cellulare.Attivo) m_testo += "   Cellulare";
+            // per il primo minuto, sotto: dove è andato il tempo dell'avvio (da fotografare e mandare)
+            if (Caricamento.FinitoA >= 0f && Time.realtimeSinceStartup - Caricamento.FinitoA < 60f) m_testo += "\n" + Caricamento.Riepilogo;
         }
 
         void OnGUI()

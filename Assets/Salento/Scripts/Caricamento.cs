@@ -26,6 +26,35 @@ namespace Salento
         const float LogoEntra = 0.8f, LogoResta = 3.2f, LogoEsce = 0.8f, FondoEsce = 1.0f;
 
         static string s_ultimoPasso = "Avvio";
+        static readonly List<(string nome, double secondi)> s_tempi = new List<(string, double)>();
+
+        /// <summary>Dove è andato il tempo dell'ultimo avvio, dal pezzo più lento ("avvio 41 s: paesi 14,2 · campagna 9,0 ...").
+        /// Lo mostra il contatore di F3 per il primo minuto; vuoto finché l'avvio non è finito.</summary>
+        public static string Riepilogo { get; private set; } = "";
+        /// <summary>Quando è finito l'avvio (Time.realtimeSinceStartup), o -1.</summary>
+        public static float FinitoA { get; private set; } = -1f;
+
+        /// <summary>Quanto è durato un pezzo dell'avvio (una fase del mondo, un sistema acceso).</summary>
+        public static void SegnaTempo(string nome, double secondi)
+        {
+            if (!string.IsNullOrEmpty(nome)) s_tempi.Add((nome, secondi));
+        }
+
+        static void ScriviRiepilogo(float totale)
+        {
+            var ordinati = new List<(string nome, double secondi)>(s_tempi);
+            ordinati.Sort((a, b) => b.secondi.CompareTo(a.secondi));
+            var corto = new System.Text.StringBuilder($"avvio {totale:0} s:");
+            var lungo = new System.Text.StringBuilder();
+            for (int i = 0; i < ordinati.Count; i++)
+            {
+                if (i < 6) corto.Append(i == 0 ? " " : " · ").Append($"{ordinati[i].nome} {ordinati[i].secondi:0.0}");
+                if (ordinati[i].secondi >= 0.05) lungo.Append($" {ordinati[i].nome} {ordinati[i].secondi:0.00}s;");
+            }
+            Riepilogo = corto.ToString();
+            FinitoA = Time.realtimeSinceStartup;
+            Debug.Log($"[Salento] Tempi dell'avvio ({totale:0.0} s), dal più lento:{lungo}");
+        }
 
         GameObject m_oggetto;
         Action<GameObject> m_avvia;
@@ -58,6 +87,9 @@ namespace Salento
         {
             TempoLogo = 0f;
             s_ultimoPasso = "Avvio";
+            s_tempi.Clear();
+            Riepilogo = "";
+            FinitoA = -1f;
             Application.logMessageReceived += SuLog;
             var dipinti = new List<Texture2D>();
             for (int i = 1; i <= 9; i++)
@@ -171,6 +203,14 @@ namespace Salento
                 CreaTelecameraNera();   // se l'avvio è fallito prima della telecamera vera, lo schermo resta leggibile
 
             Debug.Log($"[Salento] Mondo e sistemi pronti in {m_secondi:0.0} s dalla fine del logo di Unity");
+
+            // i sistemi finiscono di accendersi nei primi fotogrammi (i loro Start, la nascita del giocatore col suo paese):
+            // si conta fino a quando Uccio è in strada, poi si scrive dove è andato il tempo
+            float dopoISistemi = Time.realtimeSinceStartup;
+            while (Salento.Core.Ped.Instance == null && Time.realtimeSinceStartup - dopoISistemi < 20f) yield return null;
+            yield return null;
+            SegnaTempo("primi fotogrammi", Time.realtimeSinceStartup - dopoISistemi);
+            ScriviRiepilogo(Time.realtimeSinceStartup - m_inizio);
         }
 
         void OnDestroy()

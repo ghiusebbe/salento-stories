@@ -114,7 +114,8 @@ namespace Salento.World
         {
             string poiId = poi.NomeModello;
             if (!m_prefabCache.TryGetValue(poiId, out bool has))
-                m_prefabCache[poiId] = has = Resources.Load<GameObject>("Salento/Landmarks/" + poiId) != null;
+                m_prefabCache[poiId] = has = IngombriModelli.Pronto ? IngombriModelli.Esiste(poiId)
+                    : Resources.Load<GameObject>("Salento/Landmarks/" + poiId) != null;
             return has;
         }
 
@@ -383,7 +384,12 @@ namespace Salento.World
 
             var sw = System.Diagnostics.Stopwatch.StartNew();
             var tempi = new System.Text.StringBuilder();
-            void Lap(string fase) { tempi.Append($" {fase} {sw.Elapsed.TotalSeconds:0.0}s"); sw.Restart(); }
+            void Lap(string fase)
+            {
+                tempi.Append($" {fase} {sw.Elapsed.TotalSeconds:0.0}s");
+                Caricamento.SegnaTempo(fase, sw.Elapsed.TotalSeconds);
+                sw.Restart();
+            }
 
             Segna("Lettura della mappa del Salento...", 0.01f);
             if (aPassi) yield return NextFrame;
@@ -932,32 +938,24 @@ namespace Salento.World
         /// piatto): vedi Rilievo.Spiana.</summary>
         void SpianaMonumenti()
         {
+            bool caricati = false;
             foreach (var poi in Data.pois)
             {
                 if (poi.terrenoVero || !HasLandmarkPrefab(poi) || !m_poiPositions.TryGetValue(poi.id, out var p)) continue;
-                var prefab = Resources.Load<GameObject>("Salento/Landmarks/" + poi.NomeModello);
-                bool trovato = false, haLod = false;
-                var b = new Bounds();
-                var pezzi = prefab.GetComponentsInChildren<MeshFilter>();
-                foreach (var mf in pezzi) haLod |= mf.name.EndsWith("_LOD0");
-                foreach (var mf in pezzi)
+                var giro = m_poiRotations[poi.id] * Quaternion.Euler(0, poi.modelYaw, 0);
+                if (IngombriModelli.Pronto)
                 {
-                    // modelli esportati: il pezzo _LOD0; prefab fatti a mano (senza LOD): tutti i pezzi
-                    if (mf.sharedMesh == null || (haLod ? !mf.name.EndsWith("_LOD0") : mf.name.EndsWith("_collider"))) continue;
-                    var mb = mf.sharedMesh.bounds;
-                    var tr = prefab.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
-                    for (int i = 0; i < 8; i++)
-                    {
-                        var q = tr.MultiplyPoint3x4(mb.center + Vector3.Scale(mb.extents,
-                            new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1)));
-                        if (trovato) b.Encapsulate(q); else { b = new Bounds(q, Vector3.zero); trovato = true; }
-                    }
+                    // gioco costruito: la pianta è nell'elenco, il modello si carica solo quando si arriva nel suo paese
+                    if (IngombriModelli.Trova(poi.NomeModello, out var min, out var max)) Rilievo.Spiana(p, giro, min, max);
+                    continue;
                 }
-                if (trovato) Rilievo.Spiana(p, m_poiRotations[poi.id] * Quaternion.Euler(0, poi.modelYaw, 0), b.min, b.max);
+                caricati = true;
+                var prefab = Resources.Load<GameObject>("Salento/Landmarks/" + poi.NomeModello);
+                if (IngombriModelli.Misura(prefab, out var b)) Rilievo.Spiana(p, giro, b.min, b.max);
             }
             // RAM: per leggere gli ingombri si sono caricati i modelli di tutti i monumenti del Salento (200 MB):
             // via quelli che nessun paese caricato usa, torneranno quando si arriva nel loro paese
-            Resources.UnloadUnusedAssets();
+            if (caricati) Resources.UnloadUnusedAssets();
         }
 
         void ResolvePois()

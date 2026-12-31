@@ -203,6 +203,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
 | **Foto dei luoghi delle missioni (in Play)** | Fogli 4×4 con le foto di tutti i posti usati dalle missioni |
 | **Controllo partita (30 s)** | Avvia il Play, chiama i Carabinieri e dopo 30 s scrive OK o FALLITO (errori in console, RAM oltre 5,5 GB, nessuna volante arrivata) |
 | **Giro di misura (circa 1 min)** | Porta Uccio nel centro di Lecce, a Galatina, in campagna e al porto di Gallipoli, misura i fotogrammi al secondo in ognuno e li scrive in `Logs/misure_fps.txt`: per confrontare prima e dopo un cambiamento |
+| **Avanzate > Scrivi l'elenco dei modelli dei monumenti** | Scrive `Resources/Salento/ingombri_modelli.json` (nomi e pianta dei modelli dei monumenti). Si fa da solo a ogni costruzione del gioco: così il gioco costruito all'avvio non carica più tutti i modelli per misurarli. Il file non sta in git; nell'editor non si usa |
 | **Verifica sistemi (Self-Test)** | Controlla che i sistemi di gioco siano a posto |
 | **Test → Prova prima missione e armi** | Prova veloce della missione 1 |
 | **Crea prefab dei monumenti dai modelli** / **Crea animazioni personaggi** | Rigenera prefab e animazioni dopo aver cambiato i modelli |
