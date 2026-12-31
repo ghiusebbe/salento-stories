@@ -154,8 +154,9 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   (il camminamento, le torri); un quinto numero 1 = solo quelle fuori dalle mura. `vieScostate: true` = le strade disegnate a filo del muro si
   spostano dentro.
 - **Sottopasso scavato dentro un paese** (Maglie, Galatone): `sottopassi` nella voce del paese: `sinistra` e `destra` = i due bordi dello scavo da una bocca all'altra (stesso
-  verso; prima e ultima coppia = bocche, dove si entra in piano), `salita` = pendenza da ogni bocca, `fondo` = metri sotto il terreno (almeno 5,7: 1 m è lo spessore di quello che passa sopra). Sopra: `varchi` = i pezzi di bordo dove passa
+  verso; prima e ultima coppia = bocche, dove si entra in piano), `salita` = pendenza da ogni bocca, `fondo` = metri sotto il terreno (almeno 5,7: quasi 1 m è lo spessore dell'arco che passa sopra). Sopra: `varchi` = i pezzi di bordo dove passa
   il treno, che resta in piano (`Ferrovia.Rialzo`; in `strade.json` resta il suo `rialzi`), oppure `ponti` (`sinistra`, `destra`) se è il binario a stare in trincea sotto una via (niente `rialzi`).
+  I ponti sono di tufo ad archi, voluti dall'utente: per quelli del treno gli archi li calcola `python3 Tools/archi_ferrovia.py` (`archi` in `strade.json`), da rilanciare se cambiano lo scavo o le strade sotto.
   Bocche ad almeno 50 m dall'incrocio. Poi `terrapieni.py <paese>`, `isole.py <paese>`, `genera_rilievo.py`, `luoghi_mossi.py`. Per ora solo in paesi senza altri strati. Serve solo se la strada è scavata e
   il terreno attorno è piatto: se il terreno scende già (Lecce, Squinzano) basta il `rialzi`. Chi sta sopra lo dicono le quote del DBT (strato 47 binari, 51 strade).
 - **Viadotto dentro un paese** (la tangenziale di Otranto): `viadotti` nella voce del paese: `asse` [x, y, quota] del piano da una testata all'altra,

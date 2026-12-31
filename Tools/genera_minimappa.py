@@ -43,6 +43,7 @@ import zona  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
 from costa_osm import semplifica  # noqa: E402
 import strade_nuove  # noqa: E402
+import archi_ferrovia
 import terrapieni  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
@@ -1068,6 +1069,7 @@ def main():
     if solo is not None:                 # si ridisegnano solo quei riquadri, con le strade che il gioco ha già
         roads_out = json.load(open(os.path.join(RES, "strade.json"), encoding="utf-8"))["roads"]
     elif anteprima is None:
+        archi_ferrovia.calcola(roads_out)
         json.dump({"note": "Generato da Tools/genera_minimappa.py: curve delle strade extraurbane in coordinate di gioco.",
                    "roads": roads_out}, open(os.path.join(RES, "strade.json"), "w", encoding="utf-8"), separators=(",", ":"))
 

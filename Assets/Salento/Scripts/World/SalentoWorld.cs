@@ -1418,7 +1418,7 @@ namespace Salento.World
                     foreach (var l in ferrovia)
                     {
                         Roads2D.Add((road, l.linea.ConvertAll(p => new Vector2(p.x, p.z))));
-                        Ferrovia.Linea(batch, solido, OsmTownBuilder.Lib(Materials), Materials, l.linea, l.incroci, l.rialzi, Posto(l));
+                        Ferrovia.Linea(batch, solido, OsmTownBuilder.Lib(Materials), Materials, l.linea, l.incroci, l.archi, Posto(l));
                         for (int i = 0; i + 1 < l.rialzi.Count; i += 2) m_terrapieni.Add((l.linea, 9f, l.rialzi[i], l.rialzi[i + 1] + Ferrovia.Rampa));
                     }
                     continue;
@@ -1611,6 +1611,9 @@ namespace Salento.World
             /// <summary>Solo la ferrovia. Passaggi a livello, sette numeri l'uno: x, z, direzione della strada (x, z), larghezza, seno
             /// dell'angolo, tipo (2 = con le sbarre, 1 = croce, 0 = niente). Rialzi: coppie come i ponti, il binario passa sopra.</summary>
             public List<float> incroci = new List<float>(), rialzi = new List<float>();
+            /// <summary>Gli archi dei ponti dei rialzi (Tools/archi_ferrovia.py), tre numeri l'uno: centro, metà luce, metri di cui avanza
+            /// lungo il binario per ogni metro verso destra (la strada passa di sbieco).</summary>
+            public List<float> archi = new List<float>();
             [System.NonSerialized] public List<Vector3> linea;
         }
         [System.Serializable] class RoadGeoList { public List<RoadGeo> roads = new List<RoadGeo>(); }

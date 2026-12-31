@@ -140,16 +140,16 @@ namespace Salento.World
         }
 
         /// <summary>Spalla: il muro sotto un capo del ponte, con il gradino su cui poggiano le travi. 'verso' = 1 se la luce è avanti.</summary>
-        internal static void Spalla(MeshBuilder muro, MeshBuilder gradino, Vector2 grana, Sezione z, float verso, float mezza, float piano, float travi, float soletta, float grossa = 0.45f)
+        internal static void Spalla(MeshBuilder muro, MeshBuilder gradino, Vector2 grana, Sezione z, float verso, float mezza, float piano, float travi, float soletta)
         {
-            Vector3 f = z.avanti * (grossa * verso), l = z.r * mezza;
+            Vector3 f = z.avanti * (0.45f * verso), l = z.r * mezza;
             float y = piano - travi;
             Muro(muro, z.c - l + f, z.c + l + f, new Vector2(-0.3f, -0.3f), new Vector2(y - 0.25f, y - 0.25f), 0f, mezza * 2f, grana, f);
             for (int k = -1; k <= 1; k += 2)
-                Muro(muro, z.c + l * k, z.c + l * k + f, new Vector2(-0.3f, -0.3f), new Vector2(y - 0.25f, y - 0.25f), 0f, grossa, grana, l * k);
+                Muro(muro, z.c + l * k, z.c + l * k + f, new Vector2(-0.3f, -0.3f), new Vector2(y - 0.25f, y - 0.25f), 0f, 0.45f, grana, l * k);
             Muro(muro, z.c - l, z.c + l, new Vector2(y - 0.1f, y - 0.1f), new Vector2(piano - soletta, piano - soletta), 0f, mezza * 2f, grana, f);
             // il cuscino in cima, che sporge appena
-            Vector3 g = f + z.avanti * (0.11f * verso), w = l * 1.02f, su = Vector3.up * y, giu = Vector3.up * (y - 0.25f);
+            Vector3 g = f * 1.25f, w = l * 1.02f, su = Vector3.up * y, giu = Vector3.up * (y - 0.25f);
             Superstrada.Faccia(gradino, z.c - w + g + giu, z.c - w + g + su, z.c + w + g + su, z.c + w + g + giu, f);
             Superstrada.Faccia(gradino, z.c - w + su, z.c - w + g + su, z.c + w + g + su, z.c + w + su, Vector3.up);
             Superstrada.Faccia(gradino, z.c - w + giu, z.c - w + g + giu, z.c + w + g + giu, z.c + w + giu, Vector3.down);
