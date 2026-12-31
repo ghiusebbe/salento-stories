@@ -39,15 +39,19 @@ RIALZO = 6.1        # le macerie di volta rimaste, con la ringhiera sopra
 FONDO = -0.9
 SEME = 1568
 
+# il passaggio a volta corre DENTRO il muro di sud-ovest, parallelo alla facciata: si vede la sezione dove il muro è crollato
+PX, PL = -0.3, 1.2          # bocca (guarda verso destra, cioè verso sud-est) e lunghezza modellata verso sinistra
+PD0, PD1 = -1.25, -0.4      # da dove a dove occupa lo spessore del muro
+PZ, PZ1 = 4.55, 5.9         # soglia e chiave della volta
 # profilo della cima di ogni faccia: (u, z), u da sinistra a destra guardando la faccia; letto dalle foto
 PROFILI = (
-    [(-5.6, 8.15), (-3.5, 8.25), (-2.7, 7.2), (-1.2, 6.25), (-0.4, 6.1), (0.2, 5.95), (0.5, 5.4), (0.8, 4.8), (1.6, 4.5), (5.6, 4.35)],
+    [(-5.6, 8.15), (-3.5, 8.25), (-2.7, 7.2), (-1.2, 6.25), (PX, 6.12), (PX + 0.02, 4.55), (0.8, 4.55), (1.6, 4.5), (5.6, 4.35)],
     [(-5.6, 4.35), (-4.0, 4.6), (-3.0, 5.4), (-1.0, 5.8), (0.8, 6.3), (2.0, 6.85), (5.6, 6.9)],
     [(-5.6, 6.9), (-4.2, 7.3), (-3.5, 8.3), (-2.2, 10.9), (0.0, 11.6), (1.9, 11.55), (3.3, 11.2), (5.6, 11.0)],
     [(-5.6, 11.0), (-4.4, 10.8), (-0.4, 9.5), (2.8, 8.6), (5.6, 8.15)],
 )
-# vani: (u0, u1, z0, z1); quello a sud-ovest è un passaggio a volta dentro il muro, aperto dal crollo
-VANI = ([(-0.36, 0.34, 4.5, 5.7)], [(-0.3, 0.55, 0.0, 2.5)], [], [(0.5, 0.72, 6.5, 7.9), (-3.0, -2.8, 6.0, 6.8)])
+# vani: (u0, u1, z0, z1)
+VANI = ([], [(-0.3, 0.55, 0.0, 2.5)], [], [(0.5, 0.72, 6.5, 7.9), (-3.0, -2.8, 6.0, 6.8)])
 
 # il pietrame a facce aperte ha un materiale suo, se no kit.build ne gira il verso a caso
 PELLE = m.SE + "_pelle"
@@ -67,7 +71,7 @@ def profilo(k, u):
     return p[-1][1]
 
 
-def colonna(mat, a, b, z0, z1):
+def colonna(mat, a, b, z0, z1, vicino=None, lontano=None):
     """un tratto di muro fra u = a..b: fuori a scarpa, dentro a piombo, agli spigoli tagliato a 45 gradi."""
     v = []
     for z in (z0, z1):
@@ -75,6 +79,10 @@ def colonna(mat, a, b, z0, z1):
         lf, ld = H + fuori, H - T
         cl = lambda x, lim: max(-lim, min(lim, x))
         dentro = min(dentro, fuori - 0.25)
+        if lontano is not None:
+            dentro = lontano
+        if vicino is not None:
+            fuori = vicino
         v += [kit.P(cl(a, ld), z, dentro), kit.P(cl(b, ld), z, dentro), kit.P(cl(b, lf), z, fuori), kit.P(cl(a, lf), z, fuori)]
     # le colonne di spigolo arrivano fino al taglio
     kit.add(mat, v, [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
@@ -92,11 +100,10 @@ def sasso(mat, x, z, d, r, caso, schiaccia=0.7):
             + [list(range(2 * n, 3 * n)), list(range(n))[::-1]])
 
 
-def arco(u):
-    """la volta del passaggio: a tutto sesto, col raggio pari a mezza luce."""
-    u0, u1, _, z1 = VANI[0][0]
-    c, r = (u0 + u1) / 2, (u1 - u0) / 2
-    return z1 - r + math.sqrt(max(0.0, r * r - (u - c) ** 2))
+def arco(d):
+    """la volta del passaggio, a tutto sesto, vista in sezione (d = profondita' nel muro)."""
+    c, r = (PD0 + PD1) / 2, (PD1 - PD0) / 2
+    return PZ1 - r + math.sqrt(max(0.0, r * r - (d - c) ** 2))
 
 
 def muro(k):
@@ -104,25 +111,22 @@ def muro(k):
     passo = 0.31
     n = int(math.ceil(2 * H / passo))
     tagli = sorted({round(-H + 2 * H * i / n, 3) for i in range(n + 1)} | {q for v in VANI[k] for q in v[:2]})
-    if k == 0:                                                  # tagli fitti: la volta deve venire tonda
-        u0, u1 = VANI[0][0][:2]
-        tagli = sorted(set(tagli) | {round(u0 + (u1 - u0) * i / 10, 3) for i in range(1, 10)})
+    if k == 0:                                                  # il tratto col passaggio si fa a parte
+        tagli = sorted({q for q in tagli if not PX - PL < q < PX} | {PX - PL, PX})
     tagli = [x for i, x in enumerate(tagli) if i == 0 or x - tagli[i - 1] > 0.02]
     for a, b in zip(tagli, tagli[1:]):
         u = (a + b) / 2
         cima = profilo(k, u)
+        if k == 0 and PX - PL < u < PX:
+            continue
         if -H + 0.5 < u < H - 0.5:
             cima = round((cima + caso.uniform(-0.14, 0.12)) / 0.25) * 0.25      # corsi rotti a gradini
             if k == 0 and -0.9 < u < 1.0:
                 cima = profilo(k, u)                                    # accanto al passaggio niente denti
         fori = sorted((v[2], v[3]) for v in VANI[k] if v[0] - 0.01 < u < v[1] + 0.01)
-        if k == 0 and fori:
-            fori = [(fori[0][0], arco(u))]
         z = FONDO
         mat = m.SE if k == 3 else m.PO                             # a nord-ovest è pietrame grezzo; una tinta per muro, se no fa le righe
         for z0, z1 in fori:
-            if k == 0:                                          # il buio in fondo al passaggio
-                box(m.BU, a, b, z0, z1, -S * z0 - 1.0, -S * z0 - 0.95)
             if z0 > z:
                 colonna(mat, a, b, z, min(z0, cima))
             z = z1
@@ -139,7 +143,6 @@ def muro(k):
                 sasso(caso.choice((m.SE, m.PC, m.PI)), u + caso.uniform(-0.15, 0.15), cima - 0.02, d, caso.uniform(0.08, 0.22), caso)
     if k == 0:
         passaggio(caso)
-        return
     for u0, u1, z0, z1 in VANI[k]:                              # fondo scuro e architrave
         f = -S * z0 - 0.13                                      # quasi a filo: di sbieco si devono vedere
         box(m.BU, u0 - 0.02, u1 + 0.02, z0 - 0.02, z1 + 0.02, f - 0.05, f)
@@ -148,25 +151,35 @@ def muro(k):
 
 
 def passaggio(caso):
-    """il passaggio nello spessore del muro, con la bocca rotta: pietre intorno alla volta, più crollate a destra."""
-    u0, u1, z0, z1 = VANI[0][0]
-    c, r = (u0 + u1) / 2, (u1 - u0) / 2
-    imposta = z1 - r
-    for i in range(9):                                          # pietre rotte intorno alla volta
+    """il muro col passaggio dentro: pelle davanti e nucleo dietro interi, in mezzo la galleria con la volta."""
+    a, b, alto = PX - PL, PX, profilo(0, PX - PL / 2)
+    colonna(m.PO, a, b, FONDO, PZ)
+    colonna(m.PO, a, b, PZ, alto, lontano=PD1)                  # il paramento di facciata
+    colonna(m.PO, a, b, PZ, alto, vicino=PD0)                   # il muro verso la sala
+    def prisma_x(mat, x0, x1, sezione):
+        """una sezione (d, z) tirata lungo il muro."""
+        n = len(sezione)
+        kit.add(mat, [kit.P(x, z, d) for x in (x0, x1) for d, z in sezione],
+                [list(range(n)), list(range(n, 2 * n))[::-1]] + [[i, n + i, n + (i + 1) % n, (i + 1) % n] for i in range(n)])
+    curva = [(PD0 + (PD1 - PD0) * i / 14, arco(PD0 + (PD1 - PD0) * i / 14)) for i in range(15)]
+    prisma_x(m.PO, a, b - 0.01, curva + [(PD1, alto - 0.02), (PD0, alto - 0.02)])                     # la volta
+    dentro = [(d, z - 0.02) for d, z in curva]
+    prisma_x(OMBRA, b - 0.9, b - 0.28, dentro + [(d, z) for d, z in curva[::-1]])                     # dentro è in ombra
+    for d0, d1 in ((PD0, PD0 + 0.02), (PD1 - 0.02, PD1)):
+        box(OMBRA, b - 0.9, b - 0.28, PZ, arco(PD0), d0, d1)
+    box(OMBRA, b - 0.9, b - 0.5, PZ, PZ + 0.02, PD0, PD1)
+    prisma_x(m.BU, b - 0.95, b - 0.9, [(PD0, PZ), (PD1, PZ)] + curva[::-1])                           # il buio in fondo
+    c, r = (PD0 + PD1) / 2, (PD1 - PD0) / 2
+    imposta = PZ1 - r
+    for i in range(9):                                          # le pietre della volta, sulla bocca
         t = math.pi * (i + 0.5) / 9
-        u, z = c - (r + 0.08) * math.cos(t), imposta + (r + 0.08) * math.sin(t)
-        sasso(caso.choice((m.PO, m.PO, m.SE)), u, z, -S * z - 0.07, caso.uniform(0.07, 0.11), caso, 1.0)
-    d = -S * z0
-    for x0, x1 in ((u0, u0 + 0.015), (u1 - 0.015, u1)):         # dentro è in ombra
-        box(OMBRA, x0, x1, z0, imposta, d - 0.95, d - 0.22)
-    for i in range(10):
-        a, b = u0 + (u1 - u0) * i / 10, u0 + (u1 - u0) * (i + 1) / 10
-        box(OMBRA, a, b, min(arco(a), arco(b)) - 0.02, max(arco(a), arco(b)), d - 0.95, d - 0.22)
-    box(OMBRA, u0, u1, z0, z0 + 0.015, d - 0.95, d - 0.45)
-    for za, zb in ((z0 + 0.05, z0 + 0.45), (z0 + 0.47, imposta - 0.02)):     # lo stipite sinistro, di conci
-        box(m.PO, u0 - 0.2, u0, za, zb, -S * za - 0.4, -S * za + 0.03)
-    for u, z in ((u1 + 0.04, z1 - 0.1), (u1 + 0.2, z1 - 0.3), (u1 + 0.12, z1 + 0.05), (u1 + 0.05, z1 - 0.55), (c - 0.05, z0 - 0.02)):
-        sasso(caso.choice((m.PO, m.SE)), u, z, -S * z - 0.14, caso.uniform(0.09, 0.14), caso, 1.0)
+        sasso(caso.choice((m.PO, m.SE, m.SE)), PX + 0.07, imposta + (r + 0.1) * math.sin(t), c - (r + 0.1) * math.cos(t), caso.uniform(0.12, 0.16), caso, 1.0)
+    for za, zb in ((PZ, PZ + 0.45), (PZ + 0.47, imposta)):      # lo stipite di conci, verso la facciata
+        box(m.PO, PX, PX + 0.06, za, zb, PD1, PD1 + 0.2)
+    for za, zb in ((PZ, 5.35),):                                # quel che resta del muro oltre lo stipite interno
+        box(m.PC, PX, PX + 0.45, za, zb, -T, PD0)
+    for _ in range(14):                                         # macerie sulla rottura
+        sasso(caso.choice((m.SE, m.PC, m.PO)), caso.uniform(PX + 0.5, PX + 1.2), 4.5, caso.uniform(-T + 0.15, -0.8), caso.uniform(0.06, 0.12), caso)
 
 
 def rappezzi(k):
@@ -336,7 +349,11 @@ def main():
     ob["lod1_fermi"] = ",".join((m.PO, m.PI, m.PC, m.LA, m.BU, m.CI, m.PE))
     ob["lod1_via"] = ",".join((m.VF, m.VI, m.RO, m.PN, PELLE))
     if not bozza:
-        print("facce mai visibili tolte:", scultura.togli_nascoste(ob, suolo=-0.7, occhi=[(0.0, 0.0, 7.0), (2.0, -1.0, 6.5), (-2.0, 1.0, 7.0)]))
+        base = kit.frame[:]
+        kit.frame[:] = quadri[0]                                # anche da davanti alla bocca del passaggio
+        bocca = [kit.P(PX + q, z, d) for q, z, d in ((0.5, 5.0, -0.6), (0.8, 5.4, -1.0), (1.5, 5.2, 0.6), (3.0, 4.0, 3.0))]
+        kit.frame[:] = base
+        print("facce mai visibili tolte:", scultura.togli_nascoste(ob, suolo=-0.7, occhi=[(0.0, 0.0, 7.0), (2.0, -1.0, 6.5), (-2.0, 1.0, 7.0)] + bocca))
     scultura.collisioni_fine(ID + "_collisioni")
     scultura.vesti(ob, texture())
     print(f"{ID}: {kit.triangles()} triangoli")
