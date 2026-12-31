@@ -70,6 +70,26 @@ namespace Salento
         bool m_nascondiErrori;
         GUIStyle m_testo;
 
+        /// <summary>Uno a caso dei dipinti Hud/caricamento_1..9, caricando solo quello: prima si caricavano tutti per sceglierne
+        /// uno, e gli altri restavano in memoria. Null se non ce n'è nessuno.</summary>
+        public static Texture2D ScegliDipinto()
+        {
+            // numeri da 1 a 9 mescolati: il primo che esiste (di solito al primo o al secondo tentativo)
+            var ordine = new int[9];
+            for (int i = 0; i < 9; i++) ordine[i] = i + 1;
+            for (int i = 8; i > 0; i--)
+            {
+                int j = UnityEngine.Random.Range(0, i + 1);
+                (ordine[i], ordine[j]) = (ordine[j], ordine[i]);
+            }
+            foreach (int n in ordine)
+            {
+                var d = Resources.Load<Texture2D>("Salento/Hud/caricamento_" + n);
+                if (d != null) return d;
+            }
+            return null;
+        }
+
         /// <summary>Segna il passo in corso (usato anche da SalentoBootstrap mentre accende i sistemi uno per uno).</summary>
         public static void SegnaPasso(string passo)
         {
@@ -91,13 +111,7 @@ namespace Salento
             Riepilogo = "";
             FinitoA = -1f;
             Application.logMessageReceived += SuLog;
-            var dipinti = new List<Texture2D>();
-            for (int i = 1; i <= 9; i++)
-            {
-                var d = Resources.Load<Texture2D>("Salento/Hud/caricamento_" + i);
-                if (d != null) dipinti.Add(d);
-            }
-            DipintoScelto = dipinti.Count > 0 ? dipinti[UnityEngine.Random.Range(0, dipinti.Count)] : null;
+            DipintoScelto = ScegliDipinto();
             m_logo = Resources.Load<Texture2D>("Salento/Hud/logo_salento_stories");
             m_fondo = DipintoScelto != null ? MissionHUD.Velatura() : MissionHUD.FondoScuro();
             m_px = new Texture2D(1, 1);
