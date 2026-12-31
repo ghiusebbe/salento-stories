@@ -17,19 +17,26 @@ namespace Salento.Core
             p.transform.localPosition = new Vector3(-car.Seat.x, car.Seat.y, car.Seat.z - (fila > 0 ? 0.9f : 0f));
             p.transform.localRotation = Quaternion.identity;
             foreach (var r in p.GetComponentsInChildren<Renderer>()) r.enabled = false;
+            SaleScende.RestaVisibile(p);   // se ci è salito dallo sportello, finché non si chiude
         }
 
-        /// <summary>Giù dal lato del marciapiede; chi scende per secondo (posto 1, 2...) si mette dietro al primo.</summary>
+        /// <summary>Giù dal suo sportello, se c'è posto; chi scende per secondo (posto 1, 2...) si mette dietro al primo.</summary>
         public static void Scende(Ped p, int posto = 0)
         {
             var car = p.transform.parent;
             p.transform.SetParent(null, true);
-            if (car != null) p.transform.position = SalentoWorld.Instance.FindFreeSpot(car.position + car.right * 1.8f - car.forward * (0.9f * posto), 1f);
-            p.transform.rotation = Quaternion.Euler(0, p.transform.eulerAngles.y, 0);
+            var auto = car != null ? car.GetComponent<Car>() : null;
+            bool sinistra = auto != null && !SaleScende.GuidaASinistra(auto);
+            Vector3 accanto = Vector3.zero;
+            bool sportello = auto != null && posto == 0 && SaleScende.Tranquilla(auto) && SaleScende.Libero(auto, sinistra, p, out accanto);
+            if (sportello) p.transform.position = accanto;
+            else if (car != null) p.transform.position = SalentoWorld.Instance.FindFreeSpot(car.position + car.right * 1.8f - car.forward * (0.9f * posto), 1f);
+            p.transform.rotation = Quaternion.Euler(0, (car != null ? car : p.transform).eulerAngles.y, 0);
             foreach (var r in p.GetComponentsInChildren<Renderer>()) r.enabled = true;
             var cc = p.GetComponent<CharacterController>(); if (cc != null) cc.enabled = true;
             p.enabled = true;
             var ai = p.GetComponent<PedAI>(); if (ai != null) ai.enabled = true;
+            if (sportello) SaleScende.Scende(p, auto, sinistra, false);
         }
     }
 }

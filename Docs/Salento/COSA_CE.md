@@ -407,7 +407,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Da fermi si sta in piedi come persone, coi piedi vicini e le braccia giù, e ogni tanto si sposta il peso o ci si guarda intorno: Uccio, i personaggi, i passanti. A gambe larghe, in guardia, si mette solo chi ha un'arma in mano o si sta battendo.
 - I passanti si fermano a parlare fra loro, in due o in tre, faccia a faccia: uno parla e gli altri ascoltano e annuiscono, poi tocca a un altro; alla fine si salutano e ognuno va per la sua strada. Se succede qualcosa scappano.
 - I passanti fermi da soli parlano al telefono, stanno a braccia conserte o fumano; agli spari vicini alcuni si buttano giù con le mani sulla testa e poi scappano, e attorno a una rissa la gente si ferma a guardare.
-- Uccio apre la portiera e si infila in auto, scende dall'auto e dalla Vespa; chi viene derubato dell'auto finisce a terra e si rialza.
+- Per salire in auto si va allo sportello, lo si apre dalla maniglia, si abbassa la testa, ci si siede e lo si richiude; per scendere il contrario. Vale per Uccio, Gino, i clienti del taxi (dal lato passeggero) e tutti gli altri, su ogni auto con gli sportelli; se dalla parte del volante c'è un muro si passa dall'altra; chi viene derubato dell'auto finisce a terra e si rialza.
 - Il terzo colpo a mani nude è un calcio, la mazza si dà con tutto il corpo, e calci e mazzate buttano a terra.
 - Si muore in due modi. Saltando contro un muretto basso Uccio ci sale sopra con le mani, e dopo un volo alto rotola o cade a terra.
 

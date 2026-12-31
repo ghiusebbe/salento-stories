@@ -25,7 +25,8 @@ namespace Salento.Core
             public Vector3 axis;      // asse della cerniera (verticale, o trasversale se si apre in su) visto dallo sportello
             public float sign;        // +1 sportelli di sinistra, -1 di destra
             public float angle, target, ajar, closeAt = -1f;
-            public bool front, left, gone;
+            public bool front, left, gone, dietro;
+            public float perno, avanti, bordo, cima;   // nello spazio dell'auto, da chiuso: distanza di lato e z del perno, z del bordo dietro, altezza
         }
 
         sealed class Lamp
@@ -120,8 +121,25 @@ namespace Salento.Core
             }
             // verso l'alto: attorno all'asse trasversale, appena girato perché salendo si scosti dal tetto
             Vector3 hinge = up ? m_car.transform.right + m_car.transform.forward * (local.x < 0f ? 0.176f : -0.176f) : m_car.transform.up;
+            float bordo = local.z - 1.2f, cima = local.y + 0.8f;
+            var mf = t.GetComponent<MeshFilter>();
+            if (mf != null && mf.sharedMesh != null)
+            {
+                var b = mf.sharedMesh.bounds;
+                bordo = float.MaxValue; cima = float.MinValue;
+                for (int k = 0; k < 8; k++)
+                {
+                    Vector3 v = m_car.transform.InverseTransformPoint(t.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3((k & 1) * 2 - 1, (k & 2) - 1, (k >> 1 & 2) - 1))));
+                    bordo = Mathf.Min(bordo, v.z); cima = Mathf.Max(cima, v.y);
+                }
+            }
             m_doors.Add(new Door
             {
+                dietro = dietro,
+                perno = Mathf.Abs(local.x),
+                avanti = local.z,
+                bordo = bordo,
+                cima = cima,
                 t = t,
                 rest = t.localRotation,
                 axis = Quaternion.Inverse(t.rotation) * hinge.normalized,
@@ -151,6 +169,16 @@ namespace Salento.Core
                 if (d.left == left && fallback == null) fallback = d;
             }
             return fallback;
+        }
+
+        /// <summary>Lo sportello davanti da quella parte: perno, bordo dietro e cima, nello spazio dell'auto. Falso se non c'è (o se si apre controvento, e lì si sale come sui camion).</summary>
+        public bool Misure(bool left, out float perno, out float avanti, out float bordo, out float cima)
+        {
+            var d = FindDoor(left, true);
+            perno = avanti = bordo = cima = 0f;
+            if (d == null || !d.front || d.dietro) return false;
+            perno = d.perno; avanti = d.avanti; bordo = d.bordo; cima = d.cima;
+            return true;
         }
 
         /// <summary>Apre lo sportello del guidatore (o del passeggero) e lo richiude da solo dopo "hold" secondi.</summary>

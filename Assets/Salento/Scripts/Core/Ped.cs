@@ -372,6 +372,7 @@ namespace Salento.Core
             Vector3 move = Vector3.ClampMagnitude(new Vector3(Movement.x, 0, Movement.z), 1f);
             bool stunned = Time.time < m_stunUntil;
             if (stunned) { move = Vector3.zero; JumpRequested = false; }
+            if (m_entering) { move = m_versoPorta; JumpRequested = false; IsCrouching = false; }   // va allo sportello da solo
             if (inSea) IsCrouching = false;
             Accovaccia();
 
@@ -428,6 +429,7 @@ namespace Salento.Core
                 : m_andatura != null && !IsRunOn && IsWalkOn ? m_andatura.velocita * Ritmo
                 : IsRunOn ? runSpeed
                 : walkSpeed * (IsWalkOn ? 1f : 1.6f);
+            if (m_entering) speed = runSpeed * 0.8f;
             if (m_vela != null) speed = 7f;    // appeso al paracadute si va dove si vuole
             // appena lanciato dal jet il controller può ricordare ancora "a terra" dall'ultima volta che ha camminato
             // (lo aggiorna solo Move): quel fotogramma non vale, se no la spinta in su e il paracadute si annullerebbero
@@ -457,7 +459,7 @@ namespace Salento.Core
             m_airTime = m_cc.isGrounded ? 0f : m_airTime + Time.deltaTime;
             SetAnimBool(P_Airborne, m_vy > 0.5f || m_airTime > 0.25f);
 
-            Vector3 look = Heading.sqrMagnitude > 0.01f ? Heading : move;
+            Vector3 look = Heading.sqrMagnitude > 0.01f && !m_entering ? Heading : move;
             look.y = 0;
             if (look.sqrMagnitude > 0.01f)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(look), 540f * Time.deltaTime);
@@ -804,15 +806,8 @@ namespace Salento.Core
         {
             if (car == null || IsDead || car.IsWrecked) return;
             ChiudiParacadute();   // salito al volo: la vela non resta aperta sopra il mezzo
-            if (car.Driver != null && car.Driver != this)
-            {
-                var robbed = car.Driver;
-                if (this == Instance && !car.nonRubata) WantedSystem.NotifyCarStolen(robbed);   // riprendersi la propria (la guida Gino) non è un furto
-                robbed.ExitVehicle();
-                robbed.Abbatti();   // tirato giù dal posto di guida
-                if (this == Instance) ReactToCarTheft(robbed);
-            }
-            SalentoAudio.PlayDoor(car.transform.position);
+            Caccia(car);
+            if (!m_entering) SalentoAudio.PlayDoor(car.transform.position);
             CurrentVehicle = car;
             car.Driver = this;
             if (m_cc != null) m_cc.enabled = false;
@@ -820,6 +815,7 @@ namespace Salento.Core
             transform.localPosition = car.Seat;
             transform.localRotation = Quaternion.identity;
             SetVisible(car.ShowsDriver);
+            SaleScende.RestaVisibile(this);   // finché lo sportello non è chiuso
             IsTalking = false;
             Rialza();
             SetAnimBool(P_OnMoto, car.ShowsDriver);
@@ -828,34 +824,118 @@ namespace Salento.Core
             if (car.Manubrio != null) ManiManubrio.Attacca(this);   // sulla moto: mani sulle manopole
         }
 
-        /// <summary>Il giocatore apre la portiera e si infila dentro prima di sparire nell'abitacolo (Vespa e moto: sale subito).</summary>
+        /// <summary>Tira giù chi è al volante, se non è lui.</summary>
+        void Caccia(Car car)
+        {
+            var robbed = car.Driver;
+            if (robbed == null || robbed == this) return;
+            if (this == Instance && !car.nonRubata) WantedSystem.NotifyCarStolen(robbed);   // riprendersi la propria (la guida Gino) non è un furto
+            robbed.ExitVehicle(true);
+            robbed.Abbatti();   // tirato giù dal posto di guida
+            if (this == Instance) ReactToCarTheft(robbed);
+        }
+
+        /// <summary>Va allo sportello, lo apre, si siede e se lo richiude dietro (Vespa e moto: sale subito).</summary>
         public void EnterVehicleAnimated(Car car)
         {
             if (car == null || m_entering) return;
-            if (car.ShowsDriver || IsDead) { EnterVehicle(car); return; }
+            if (car.ShowsDriver || IsDead || !isActiveAndEnabled) { EnterVehicle(car); return; }
             StartCoroutine(Entra(car));
         }
+
+        // spento a metà (una scena che lo nasconde): la coroutine muore, e senza questo resterebbe piantato lì
+        void OnDisable() { if (!gameObject.activeInHierarchy) m_entering = false; }
+
+        /// <summary>Sta andando allo sportello o salendo.</summary>
+        public bool StaSalendo => m_entering;
+        Vector3 m_versoPorta;
 
         System.Collections.IEnumerator Entra(Car car)
         {
             m_entering = true;
-            Vector3 door = FindSafeExitPosition(car);
-            Vector3 autoDa = car.transform.position;
-            if (m_cc != null) m_cc.enabled = false;
-            transform.position = door;
-            transform.rotation = Quaternion.Euler(0, car.transform.eulerAngles.y, 0);
-            if (m_cc != null) m_cc.enabled = true;
-            SalentoAudio.PlayDoor(car.transform.position);
-            car.SwingDoor(true, 1.05f);   // lo sportello si apre e si richiude dietro di lui
-            Gesto("Entra", 0.9f);
-            yield return new WaitForSeconds(0.8f);
+            m_versoPorta = Vector3.zero;
+            bool sinistra = SaleScende.GuidaASinistra(car);
+            // dalla parte del volante; se lì c'è un muro o un'altra auto, da quella del passeggero
+            bool libero = SaleScende.Tranquilla(car) || Mathf.Abs(car.Speed) < 4f;
+            if (libero && !SaleScende.Libero(car, sinistra, this, out _))
+            {
+                sinistra = !sinistra;
+                libero = SaleScende.Libero(car, sinistra, this, out _);
+            }
+            if (libero && !IsSwimming)
+            {
+                // a piedi fin lì, girando attorno all'auto; se dopo un po' non c'è arrivato ci si mette e basta
+                for (float fino = Time.time + 2.2f; Time.time < fino && Raggiungibile(car);)
+                {
+                    Vector3 d = Flat(VersoPorta(car, sinistra) - transform.position);
+                    if (Flat(SaleScende.Posto(car, sinistra) - transform.position).sqrMagnitude < 0.3f * 0.3f) break;
+                    m_versoPorta = d.normalized * Mathf.Clamp(d.magnitude * 2.5f, 0.45f, 1f);
+                    yield return null;
+                }
+                m_versoPorta = Vector3.zero;
+                SaleScende mossa = null;
+                Vector3 autoDa = Vector3.zero;
+                if (Raggiungibile(car) && Mathf.Abs(car.Speed) < 4f && SaleScende.Libero(car, sinistra, this, out Vector3 posto))
+                {
+                    Quaternion da = transform.rotation;
+                    Vector3 pda = transform.position;
+                    if ((pda - posto).sqrMagnitude < 1f)
+                        for (float t = 0f; t < 0.14f && car != null && !IsDead; t += Time.deltaTime)   // l'ultimo passo, girandosi
+                        {
+                            Accosta(Vector3.Lerp(pda, posto, t / 0.14f), Quaternion.Slerp(da, Quaternion.Euler(0, car.transform.eulerAngles.y, 0), t / 0.14f));
+                            yield return null;
+                        }
+                    if (Raggiungibile(car))
+                    {
+                        Accosta(posto, Quaternion.Euler(0, car.transform.eulerAngles.y, 0));
+                        autoDa = car.transform.position;
+                        mossa = SaleScende.Sale(this, car, sinistra, true);
+                    }
+                }
+                if (mossa != null)
+                {
+                    bool cacciato = false;
+                    while (mossa.Attivo && !mossa.Pronto && Raggiungibile(car))
+                    {
+                        if (!cacciato && mossa.Tempo >= SaleScende.Caccia) { cacciato = true; Caccia(car); }
+                        // l'auto è ripartita prima che lui fosse dentro (un'auto del traffico)
+                        if ((car.transform.position - autoDa).sqrMagnitude > 2.5f * 2.5f) break;
+                        yield return null;
+                    }
+                    if (mossa.Attivo && mossa.Pronto && Raggiungibile(car)) EnterVehicle(car);
+                    else mossa.enabled = false;
+                    m_entering = false;
+                    yield break;
+                }
+            }
+            // fra due muri, o su un modello senza la mossa: dentro e basta (se no nel vicolo si resta a piedi)
             m_entering = false;
-            // L'auto è ancora lì? Si guarda di quanto si è spostata lei (un'auto del traffico che riparte), non quanto dista
-            // dal posto dove aspetta chi sale: fra due muri quel posto è dietro o davanti all'auto, a 3,2 m dal centro, e
-            // con il vecchio limite di 3 m dallo sportello lì non si saliva mai (si restava a piedi nel vicolo).
-            // Nel frattempo può anche essere sparita (traffico tolto) o lui può essere salito su una barca lì accanto.
-            if (car == null || IsDead || IsInCraft || car.IsWrecked) yield break;
-            if ((car.transform.position - autoDa).sqrMagnitude < 2.5f * 2.5f) EnterVehicle(car);
+            if (Raggiungibile(car) && Flat(car.transform.position - transform.position).sqrMagnitude < 7f * 7f) EnterVehicle(car);
+        }
+
+        bool Raggiungibile(Car car) => car != null && !car.IsWrecked && !IsDead && !IsInCraft;
+
+        void Accosta(Vector3 p, Quaternion q)
+        {
+            bool cc = m_cc != null && m_cc.enabled;
+            if (cc) m_cc.enabled = false;
+            transform.SetPositionAndRotation(p, q);
+            if (cc) m_cc.enabled = true;
+            m_vy = -1f;
+        }
+
+        /// <summary>Il prossimo punto del giro attorno all'auto per arrivare allo sportello: uno spigolo, o lo sportello stesso.</summary>
+        Vector3 VersoPorta(Car car, bool sinistra)
+        {
+            Vector3 porta = SaleScende.Posto(car, sinistra);
+            var auto = car.transform;
+            Vector3 io = auto.InverseTransformPoint(transform.position), la = auto.InverseTransformPoint(porta);
+            float lato = sinistra ? -1f : 1f, largo = car.HalfWidth + 0.45f, lungo = car.BodySize.z / 2f + 0.5f;
+            if (io.x * lato > car.HalfWidth + 0.1f) return porta;                       // è già da quella parte
+            float capo = Mathf.Abs(io.z) > lungo - 0.35f ? Mathf.Sign(io.z)             // davanti o dietro: gira lì
+                : (lungo - io.z) + (lungo - la.z) < (lungo + io.z) + (lungo + la.z) ? 1f : -1f;
+            bool alCapo = Mathf.Abs(io.z) > lungo - 0.35f;
+            return auto.TransformPoint(new Vector3(alCapo ? lato * largo : -lato * largo, 0f, capo * lungo));
         }
 
         /// <summary>Il carabiniere derubato insegue il ladro; il civile scappa invece di restare impalato.</summary>
@@ -877,19 +957,27 @@ namespace Salento.Core
             walker.PanicFrom(transform.position, 14f);
         }
 
-        public void ExitVehicle()
+        /// <summary>Giù dal mezzo: da subito è a piedi, accanto allo sportello; la mossa si vede sul posto (SaleScende). cacciato = tirato giù da un altro.</summary>
+        public void ExitVehicle(bool cacciato = false)
         {
             var car = CurrentVehicle;
             if (car == null) return;
-            SalentoAudio.PlayDoor(car.transform.position);
-            if (!IsDead) car.SwingDoor(true, 0.75f);
+            bool sinistra = SaleScende.GuidaASinistra(car), calmo = !cacciato && !IsDead && SaleScende.Tranquilla(car);
+            Vector3 posto = Vector3.zero;
+            if (calmo && !SaleScende.Libero(car, sinistra, this, out posto))
+            {
+                sinistra = !sinistra;                       // di qua c'è un muro: esce dall'altra parte
+                calmo = SaleScende.Libero(car, sinistra, this, out posto);
+            }
+            if (!calmo || !car.HasDoors) SalentoAudio.PlayDoor(car.transform.position);
+            if (!IsDead && !calmo) car.SwingDoor(true, 0.75f);
             float exitSpeed = Mathf.Abs(car.Speed);
             CurrentVehicle = null;
             if (car.Driver == this) car.Driver = null;
             car.accelerator = car.steering = 0;
             car.handBrake = true;
             transform.SetParent(null, true);
-            transform.position = FindSafeExitPosition(car);
+            transform.position = calmo ? posto : FindSafeExitPosition(car);
             transform.rotation = Quaternion.Euler(0, car.transform.eulerAngles.y, 0);
             m_vy = 0f; m_airTime = 0f;
             SetAnimBool(P_Airborne, false);
@@ -897,7 +985,9 @@ namespace Salento.Core
             SetVisible(true);
             SetAnimBool(P_OnMoto, false);
             SetAnimBool(P_InCar, false);
-            if (!IsDead) Gesto(car.ShowsDriver ? "ScendeMoto" : "Esci", exitSpeed > 9f ? 0f : 0.6f);
+            if (car.ShowsDriver && !IsDead) Gesto("ScendeMoto", exitSpeed > 9f ? 0f : 0.6f);
+            else if (calmo) SaleScende.Scende(this, car, sinistra, true);
+            else if (!IsDead) Gesto("A piedi", exitSpeed > 9f ? 0f : 0.3f);   // in corsa, ribaltata o fra due muri: è già fuori
             // buttarsi giù da un mezzo lanciato fa male (oltre ~32 km/h)
             if (this == Instance && !IsDead && exitSpeed > 9f) Damage((exitSpeed - 9f) * 3.5f, null);
         }

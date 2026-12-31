@@ -283,6 +283,13 @@ namespace Salento.Core
         /// <summary>Il modello ha gli sportelli che si aprono (le auto; non furgoni, camion e moto).</summary>
         public bool HasDoors => m_parts != null && m_parts.HasDoors;
 
+        /// <summary>Misure dello sportello davanti, a sinistra o a destra (SaleScende). Falso se il mezzo non ce l'ha.</summary>
+        public bool Sportello(bool sinistra, out float perno, out float avanti, out float bordo, out float cima)
+        {
+            perno = avanti = bordo = cima = 0f;
+            return m_parts != null && m_parts.Misure(sinistra, out perno, out avanti, out bordo, out cima);
+        }
+
         /// <summary>Apre lo sportello del guidatore (o del passeggero), che si richiude da solo dopo "hold" secondi.</summary>
         public void SwingDoor(bool driverSide = true, float hold = 0.9f)
         {
