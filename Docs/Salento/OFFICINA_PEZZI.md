@@ -10,6 +10,12 @@ Progetto discusso il 31/12/2026. **Non è ancora fatto niente**: né modelli né
 - **Non** tutte le auto possono avere tutto.
 - Per ora si monta tutto da Don Mimmo. Un'officina speciale è un'idea per il futuro.
 
+## Il garage
+
+- Il giocatore ha **un garage suo**, dove restano le auto modificate, ognuna con i suoi pezzi.
+- **Gino porta l'auto**: la si chiede (proposta: dal telefono) e arriva Gino al volante.
+- Da chiarire quando si gioca con Gino (missioni secondarie) chi porta l'auto.
+
 ## Quali mezzi
 
 Nel gioco ci sono 75 mezzi. Si parte dalle 48 auto: 11 utilitarie, 23 berline, 10 sportive, 4 supercar.
@@ -54,7 +60,7 @@ In *corsivo* quelli esagerati.
 Ogni passo si mostra e si approva prima del successivo. Ogni novità si prova prima su **tre auto molto diverse**
 (Chia Riu, una berlina squadrata, una sportiva), poi su tutte con un foglio unico di immagini.
 
-0. Il garage: il gioco ricorda ogni auto modificata con i suoi pezzi.
+0. Il garage: il gioco ricorda ogni auto modificata con i suoi pezzi, e Gino la porta.
 1. Schede delle auto, senza pezzi.
 2. Pezzi "uguali per tutte": scarichi, poi cerchi.
 3. Pezzi che seguono la carrozzeria: minigonne, labbro, alettoni.
@@ -75,8 +81,7 @@ Ogni passo si mostra e si approva prima del successivo. Ogni novità si prova pr
 
 ## Da decidere
 
-- **Dove si ritrova l'auto modificata?** Proposta: la tiene Don Mimmo, in un elenco "Le tue auto" da cui la
-  fai uscire. Senza un posto così, un'auto lasciata per strada si perderebbe con tutti i suoi pezzi.
+- **Dove sta il garage?**
 - Se l'auto modificata esplode, si perde per sempre o Don Mimmo la rimette a posto pagando?
 - Motore, assetto e rinforzo restano validi per tutte le auto o diventano anche loro per auto?
 - Il catalogo qui sopra va bene, o c'è da aggiungere o togliere qualcosa?
