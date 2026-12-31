@@ -43,6 +43,9 @@ SCELTE = os.path.join(ROOT, "Modelli", "tuning_scelte.json")
 HA_GIA_I_FARI = {"547"}               # quattro fari supplementari di serie
 
 
+SENZA_SPECCHIETTI = {"401"}           # tutte le altre d'epoca ne hanno già almeno uno sulla porta: sarebbero doppi
+
+
 def di_servizio(ident):
     v = DATI[ident]
     return v.get("targa") in ("carabinieri", "polizia", "vigili") or v["marca"].startswith("Taxi")
@@ -828,6 +831,8 @@ def lamelle(auto):
 
 
 def posto_specchietti(auto):
+    if auto.id not in SENZA_SPECCHIETTI:
+        return None
     y = sum(v.y for v in auto._punti("Ruota0")) / len(auto._punti("Ruota0")) + 0.10
     for k in range(12):                          # dal bordo del parafango verso il centro, dove la lamiera è in piano
         x = auto.larga / 2 - 0.10 - 0.012 * k

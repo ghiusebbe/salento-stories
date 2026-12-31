@@ -81,7 +81,7 @@ Con questi hanno qualcosa anche le 20 auto a cui il sarto oggi non dà niente (i
 | `quattro_fari` *(esagerato)* | barra davanti alla mascherina | come sopra, fari di serie troppo vicini, auto scoperte |
 | `aletta` | sopra il parabrezza, col filetto cromato | auto scoperte, tetto senza un bordo pulito |
 | `lamelle` | sul lunotto | lunotto piccolo, dritto o curvo come su Flavio e Duettino (sembrano graffi), Stratosfera (di serie) |
-| `specchietti` | cromati, sui parafanghi | parafango troppo inclinato |
+| `specchietti` | cromati, sui parafanghi | auto che ha già i suoi, anche uno solo (sarebbero doppi): oggi va solo sulla Cinquino |
 | `parafanghi` *(esagerato)* | allargati e imbullonati, sulle quattro ruote | passaruota coperto |
 | `doppio_scarico` | due tubi sottili tagliati in obliquo, infilati sulla bocca dello scarico di serie (mai un blocco nuovo al centro: bocciato) | sportive e supercar (di serie) |
 | `portapacchi` | sul baule lungo e in piano, se no sul tetto | scoperte senza baule adatto, supercar |
