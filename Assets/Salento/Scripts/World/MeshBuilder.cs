@@ -505,6 +505,10 @@ namespace Salento.World
             }
         }
 
+        NucleiMuretti m_muri;
+        /// <summary>I nuclei dei muretti a secco (Muretto.cs): stanno a parte perché un'auto li può sfondare.</summary>
+        public NucleiMuretti Muri => m_muri ??= new NucleiMuretti(this, m_parent, m_name + "_muretti", Subito ? 0f : 200f);
+
         // ---- palazzi rigidi: tutta la geometria chiesta fra Ancora e FineAncora si posa a una quota sola
         static float s_ancora = float.NaN;
         static readonly List<MeshBuilder> s_ancorati = new List<MeshBuilder>();
@@ -656,6 +660,7 @@ namespace Salento.World
             EmettiLontani();
             Alleggerisci();
             if (m_arredi != null) yield return m_arredi.FlushSteps();
+            if (m_muri != null) yield return m_muri.FlushSteps();
         }
 
         /// <summary>A svuotamento finito restituisce la memoria di lavoro cresciuta molto: i paesi caricati tengono il loro
@@ -677,6 +682,7 @@ namespace Salento.World
             EmettiLontani();
             Alleggerisci();
             m_arredi?.Flush();
+            m_muri?.Flush();
         }
 
         static readonly List<(GameObject go, Mesh mesh)> s_pendingColliders = new List<(GameObject, Mesh)>();

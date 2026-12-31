@@ -17,10 +17,28 @@ namespace Salento.World
         const float Luogo = 75f;       // attorno ai luoghi fuori paese: lì si gioca (i punti delle missioni arrivano a 58 m), niente muri
 
         class Pezzo { public Mesh mesh; public Material mat; public readonly List<Matrix4x4> m = new List<Matrix4x4>(); }
-        class Blocco
+        class Blocco : NucleiMuretti.IPietre
         {
             public GameObject go; public MeshBatcher nuclei; public Bounds bounds; public bool pieno;
             public readonly List<(Pezzo pezzo, Matrix4x4 m)> pietre = new List<(Pezzo, Matrix4x4)>();
+            readonly Dictionary<(Mesh, Material), Pezzo> m_tolti = new Dictionary<(Mesh, Material), Pezzo>();
+
+            public void Stacca(Vector3 p, List<Abbattibili.Presa> prese)
+            {
+                for (int i = pietre.Count - 1; i >= 0; i--)
+                {
+                    var (pezzo, m) = pietre[i];
+                    if (Mathf.Abs(m.m03 - p.x) > 0.01f || Mathf.Abs(m.m23 - p.z) > 0.01f) continue;
+                    prese.Add(new Abbattibili.Presa { mesh = pezzo.mesh, mat = pezzo.mat, m = m });
+                    m_tolti[(pezzo.mesh, pezzo.mat)] = pezzo;
+                    pietre.RemoveAt(i);
+                }
+            }
+
+            public void Rimetti(List<Abbattibili.Presa> prese)
+            {
+                foreach (var p in prese) if (m_tolti.TryGetValue((p.mesh, p.mat), out var pezzo)) pietre.Add((pezzo, p.m));
+            }
         }
 
         SalentoWorld m_world;
@@ -106,6 +124,7 @@ namespace Salento.World
 
         static void Butta(Blocco b)
         {
+            if (b.nuclei != null) CrolloMuretti.Dimentica(b.nuclei.Muri);
             if (b.nuclei != null) foreach (var mesh in b.nuclei.Meshes) SalentoWorld.SafeDestroy(mesh);
             if (b.go != null) SalentoWorld.SafeDestroy(b.go);
         }
@@ -134,6 +153,8 @@ namespace Salento.World
             b.go = new GameObject($"Muretti dei campi {k.x} {k.y}");
             b.go.transform.SetParent(transform, false);
             b.nuclei = new MeshBatcher(b.go.transform, "Muretto", true) { Subito = true };
+            b.nuclei.Muri.pietre = b;
+            b.nuclei.Muri.owner = 0;       // non sono del paese che magari si sta costruendo adesso
             foreach (var muro in muri) Posa(b, muro);
             b.nuclei.Flush();
             return b;

@@ -17,7 +17,7 @@ namespace Salento.World
     {
         /// <summary>Il livello "Breakable" del progetto: pali in piedi e pezzi caduti. Telecamera e traffico non ci badano.</summary>
         public const int Livello = 8;
-        public const int TuttoMenoPali = ~(1 << Livello);
+        public const int TuttoMenoPali = ~(1 << Livello | 1 << CrolloMuretti.Livello);
 
         const float Cella = 32f;
         const float Lontano = 350f;      // oltre, quello che è caduto torna in piedi
