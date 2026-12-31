@@ -51,6 +51,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 ## 2. Cose da fare
 
+- [ ] **Rotonde e spartitraffico**: nelle strade quasi tutti quelli veri mancano (segnalato dall'utente il 31/12/2026)
+  - Vanno messi dove sono nella realtà: le rotonde con l'isola in mezzo, gli spartitraffico fra le corsie. I sensi di marcia delle rotatorie vengono già da OpenStreetMap, ma questo non basta a vederle in strada.
+- [ ] **Fontane vere**: vanno messe quelle che esistono davvero, col loro aspetto e al loro posto (chiesto dall'utente il 31/12/2026)
+- [ ] **Altezze di terreni e palazzi**: vanno fatte corrette, come nella realtà (chiesto dall'utente il 31/12/2026)
+
 - [ ] **Combattimento**: mira assistita, coperture, nemici che si spostano e reagiscono (il codice di armi e nemici è molto corto: da verificare)
   - Letto il codice il 14/12/2026: i nemici già si spostano di lato, si accovacciano, sparano a raffiche con pause e ricarica, e mirano peggio se ti muovi. Mancavano mira aiutata e coperture.
   - Fatto lo stesso giorno, la mira aiutata (`PlayerController.AiutoMira`): se il mirino passa vicino a un nemico in vista il colpo va al petto; cono di 2° col mouse, 7° col pad; mai sui passanti, mai attraverso i muri. Provata con un nemico finto (aggancio, muro, passante, danno).
