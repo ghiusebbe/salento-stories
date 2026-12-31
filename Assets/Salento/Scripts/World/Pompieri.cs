@@ -29,7 +29,7 @@ namespace Salento.World
         TrafficManager m_traffico;
         readonly System.Random m_rng = new System.Random(115);
         Stato m_stato;
-        float m_prossimo, m_da, m_fermaDa, m_spentoDa, m_dalFuoco;
+        float m_prossimo, m_da, m_fermaDa, m_spentoDa, m_dalFuoco, m_riprova;
         int m_tentativi;
         IFuoco m_visto, m_fuoco;
         float m_vistoDa;
@@ -173,8 +173,12 @@ namespace Salento.World
                 return;
             }
             // non ci arriva (ingorgo, incastrata, presa a sportellate): se nessuno la guarda si ricomincia con un'altra
-            if (m_guida.InCorsa && Time.time - m_da < 80f) return;
-            if (TrafficManager.InVista(car.transform.position) && Time.time - m_da < 120f) { if (!m_guida.InCorsa) m_guida.Corri(m_fuoco.Punto, Sosta); return; }
+            if (m_guida.InCorsa && Time.time - m_da < 100f) return;
+            if (TrafficManager.InVista(car.transform.position) && Time.time - m_da < 130f)
+            {
+                if (!m_guida.InCorsa && Time.time > m_riprova) { m_riprova = Time.time + 2f; m_guida.Corri(m_fuoco.Punto, Sosta); }
+                return;
+            }
             var via = m_mezzo.GetComponent<TrafficDriver>();
             if (TrafficManager.InVista(car.transform.position)) Riparte();
             else { Lascia(false); if (via != null) via.DestroyCar(); }

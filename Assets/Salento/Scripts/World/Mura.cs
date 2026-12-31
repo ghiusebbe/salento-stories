@@ -255,6 +255,14 @@ namespace Salento.World
                     if (k % 24 == 23) yield return null;
                     continue;
                 }
+                if (t.genere == Rilievo.Terrapieno.Sottopasso)       // muri di pietra col muretto; dove passa il binario (varco) niente muretto
+                {
+                    int altro = t.altro[i];
+                    ConMuretto(st, p => Rilievo.QuotaStrato(p.x, p.y, altro), x => t.Quota(x.p.x, x.p.y) - 0.5f, f, tipo == Rilievo.Terrapieno.Varco,
+                        t.lati[prima] != tipo, t.lati[dopo] != tipo, solid.Get(mats.Mura), solid.Get(mats.MuraCordone), MuroTrincea);
+                    if (k % 24 == 23) yield return null;
+                    continue;
+                }
                 Tratto(t, t.altro[i], st, f, tipo == Rilievo.Terrapieno.Varco,
                     t.lati[prima] != tipo, t.lati[dopo] != tipo, solid, mats);
                 if (k % 24 == 23) yield return null;
@@ -406,11 +414,11 @@ namespace Salento.World
 
         /// <summary>Muro dritto dal piede alla cima, col muretto basso sopra (se non è aperto) e la sua copertina.</summary>
         static void ConMuretto(Punto[] st, System.Func<Vector2, float> cima, System.Func<Punto, float> piede, Vector2 fuori, bool aperto, bool tappoDa, bool tappoA,
-            MeshBuilder muro, MeshBuilder cordone)
+            MeshBuilder muro, MeshBuilder cordone, float spesso = SpessoMuretto)
         {
             muro.posata = true; cordone.posata = true;
             Vector3 nf = new Vector3(fuori.x, 0f, fuori.y);
-            const float S = SpessoMuretto;
+            float S = spesso;
             for (int j = 0; j + 1 < st.Length; j++)
             {
                 Punto a = st[j], b = st[j + 1];
@@ -441,6 +449,8 @@ namespace Salento.World
 
         /// <summary>Lo spessore del piano di un ponte sul canale.</summary>
         const float Soletta = 0.55f;
+        /// <summary>Quanto sono grossi i muri di pietra di un sottopasso scavato.</summary>
+        const float MuroTrincea = 0.65f;
 
         /// <summary>Sponda di un canale: muro dritto dalla via al fondo, col muretto basso. Fuori dal lungomare (varco) il canale è
         /// tagliato nello scoglio: niente muretto.</summary>
@@ -806,6 +816,8 @@ namespace Salento.World
             var navm = new MeshBuilder();
             float lungo = ((sin.a - sin.da).magnitude + (des.a - des.da).magnitude) * 0.5f;
             const float Pila = 1.5f, Spalla = 0.7f;
+            // sopra un binario in trincea (Galatone) il fondo qui sotto non lo fa nessun altro
+            if (sotto > 0 && Rilievo.Terrapieni[sotto - 1].genere == Rilievo.Terrapieno.Sottopasso) SuoloSotto(muro, sin, des, sotto, 0f, 1f, 0.3f);
             int archi = Mathf.Max(1, Mathf.RoundToInt(lungo / 7.5f));
             float luce = (lungo - 2f * Spalla - (archi - 1) * Pila) / archi;
             Vector2 asse = (sin.a - sin.da).normalized, fuoriSin = new Vector2(asse.y, -asse.x);

@@ -25,6 +25,8 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 
 1. Pianta da OSM e ortofoto. **Controlla la larghezza OSM della facciata sull'ortofoto**: a San Domenico era 13,7 m contro 17,2 m, con l'asse spostato di 2,3 m.
 2. Dalla categoria di Commons servono: una foto di fronte, una da lontano, una di lato, più fianco, retro, campanile e primi piani delle sculture. Se non bastano dillo subito.
+   **La foto aerea da sola non basta mai**: dall'alto un guscio ad archi alto due metri sembra un disegno per terra, e i cespugli attorno sembrano il bordo della vasca (fontana di piazza Diaz a Nardò, rifatta da capo).
+   Prima cerca una foto da terra, anche piccola: articoli su restauri e guasti ("fontana spenta", "riattivata"), concorsi, pagine del Comune. Se non c'è, il modello è una stima: scrivilo e chiedi la foto all'utente.
 3. **Controlla che cos'è davvero**: la Cappella di San Paolo era stata fatta come chiesetta isolata, invece è una stanza dentro un palazzo. Leggi una guida e cerca l'ingresso sulla foto aerea prima di disegnare. Se sta dentro un isolato, il suo rettangolo va tolto da `towns/<paese>.json`, ruotato con la strada (come in `Tools/sorgenti/galatina_cappella/LEGGIMI.md`).
 4. Le foto stanno nello scratchpad. Nel repo vanno solo le misure e l'elenco con autori e licenze (`LEGGIMI.md`).
 
@@ -305,3 +307,6 @@ capo sul rilievo dopo quattro giri a occhio sulle foto.
 - **Pietrame tutto grosso anche se le misure sono sorteggiate** → le grosse, posate per prime, occupano tutto → quote fisse: poche grosse (0,4% dei punti), poi via via più scaglie. Esempio: `pietre()` in `Modelli/diso_torre_capo_lupo.py`.
 - **Diametro o altezza scritti nei testi**: prima di usarli misurare la larghezza su due o tre ortofoto di anni diversi. A Capo Lupo i testi dicevano 9 m, erano 7,3.
 - **Rampicanti e capperi che sembrano palle** → `tc.cespo` è un cuscino: per quelli appesi rami che ricadono con foglie singole (`cappero()` nello stesso file); da lontano bastano pochi solidi in `scultura._LONTANO`, se no la riduzione lascia triangoli sospesi.
+- **Torre tonda a scarpa, muretti, muri senza rotture**: più semplice e veloce del volume scavato → pietre tagliate in piano e posate con una mappa (metri lungo il giro, quota, sporgenza). `posa()` in `Modelli/andrano_torre.py` va bene per qualunque muro, dritto o curvo.
+- **Elementi ripetuti attorno a una torre (catene, beccatelli, merli)**: misurarne il passo in gradi su due foto prese da lati diversi; se viene lo stesso, 360 diviso il passo dà il numero vero e dice dove stanno quelli che non si vedono.
+- **Conci che spariscono**: sporgenza minore di quella della malta → almeno 2-3 cm in più, anche quelli consumati.

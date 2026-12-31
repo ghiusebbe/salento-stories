@@ -854,6 +854,7 @@ def main():
     if os.path.exists(strade):
         larghezze = {r["id"]: r["width"] for r in mondo["roads"]}
         pendenze = {r["id"]: r.get("pendenza", PENDENZA_STRADA) for r in mondo["roads"]}   # qualcuna scende più ripida
+        a_mano = {r["id"]: r["quote"] for r in mondo["roads"] if r.get("quote")}
         acc_q, acc_w = np.zeros(h.shape, np.float64), np.zeros(h.shape, np.float64)
         d_min = np.full(h.shape, 1e9)
         PASSO = 10.0
@@ -879,6 +880,9 @@ def main():
                 q[i] = min(q[i], q[i - 1] + sale * PASSO)
             for i in range(len(q) - 2, -1, -1):
                 q[i] = min(q[i], q[i + 1] + sale * PASSO)
+            # "quote" (metri lungo la strada, quota, ...): su una fascia bassa in riva, che riva_vera() abbassa solo dopo, la media verrebbe troppo alta
+            if s["id"] in a_mano:
+                q = np.interp(t, a_mano[s["id"]][::2], a_mano[s["id"]][1::2])
             # chi finisce davanti a un luogo dei FERMI ci arriva alla quota sua: la media lo alzerebbe, e il luogo con lui
             for poi in mondo["pois"] if not s.get("tipo") else ():
                 if poi["id"] in FERMI or poi["id"] == approdi.get(s["id"]):
@@ -941,7 +945,7 @@ def main():
                 w = np.exp(-(d / 15.0) ** 2)      # in pratica: la quota dei punti più vicini della strada
                 acc_q[a0:a1, b0:b1] += w * qq
                 acc_w[a0:a1, b0:b1] += w
-                d_min[a0:a1, b0:b1] = np.minimum(d_min[a0:a1, b0:b1], d - mezza)
+                d_min[a0:a1, b0:b1] = np.minimum(d_min[a0:a1, b0:b1], (d - mezza) * (1.8 if s["id"] in a_mano else 1.0))    # con le quote a mano la scarpata è stretta
         forza = (1.0 - smoothstep(32.0, 110.0, d_min)) * (acc_w > 0)
         # dentro i paesi le strade fra i paesi non ci sono (ci sono le vie vere): niente spianata
         for p in paesi:
