@@ -2752,6 +2752,7 @@
     {"id": "torresinfono_torre", "name": "Torre Sinfono", "lat": 39.918319, "lon": 18.070723, "terrenoVero": true, "landmark": "", "clearRadius": 0, "clearArea": "-9.5,-9.5;9.5,-9.5;9.5,9.5;-9.5,9.5", "heading": 0},
     {"id": "torresuda_torre", "name": "Torre Suda", "lat": 39.949820, "lon": 18.031831, "terrenoVero": true, "landmark": "", "clearRadius": 0, "clearArea": "-11.5,-13.5;11.5,-13.5;11.5,11.5;-11.5,11.5", "heading": 72},
     {"id": "torrelapedata_torre", "name": "Torre San Giovanni la Pedata", "lat": 40.047714, "lon": 18.002904, "terrenoVero": true, "landmark": "", "clearRadius": 0, "clearArea": "-8.5,-8.5;8.5,-8.5;8.5,8.5;-8.5,8.5", "heading": -22},
+    {"id": "torrespecchiolla_torre", "name": "Torre Specchiolla", "lat": 40.506206, "lon": 18.115545, "terrenoVero": true, "landmark": "", "clearRadius": 0, "clearArea": "-8,-8;8,-8;8,8;-8,8", "heading": 264},
     {"id": "torresabea_torre", "name": "Torre Sabea", "lat": 40.079864, "lon": 18.008452, "terrenoVero": true, "landmark": "", "clearRadius": 0, "clearArea": "-9.5,-9.5;9.5,-9.5;9.5,9.5;-9.5,9.5", "heading": 18},
     {"id": "torrealtolido_torre", "name": "Torre dell'Alto Lido", "lat": 40.115769, "lon": 18.006395, "terrenoVero": true, "landmark": "", "clearRadius": 0, "clearArea": "-8.5,-8.5;8.5,-8.5;8.5,8.5;-8.5,8.5", "heading": 0},
     {"id": "torresaline_torre", "name": "Torre delle Saline", "lat": 40.303721, "lon": 17.732756, "terrenoVero": true, "landmark": "", "clearRadius": 0, "clearArea": "-11.5,-4.0;11.5,-4.0;11.5,10.5;-11.5,10.5", "heading": 0},
