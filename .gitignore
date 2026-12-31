@@ -38,3 +38,7 @@ __pycache__/
 
 # Partite intere da cui si tagliano i filmati di calcio (centinaia di MB): si riscaricano dal link in tagli.json
 Tools/sorgenti/video_calcio/*.mp4
+
+# elenco dei modelli dei monumenti: lo riscrive Unity a ogni costruzione del gioco (Editor/IngombriModelliEditor.cs)
+/Assets/Salento/Resources/Salento/ingombri_modelli.json
+/Assets/Salento/Resources/Salento/ingombri_modelli.json.meta

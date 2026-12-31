@@ -48,6 +48,8 @@ namespace Salento.Core
         [System.NonSerialized] public bool nonRubata;
         /// <summary>Traffico che va per i fatti suoi (lo dice VehicleAI): i pali li sfiora e passa, non li abbatte.</summary>
         [System.NonSerialized] public bool calma;
+        /// <summary>Fino a quando sta passando in una breccia appena aperta in un muretto, e da quando può romperne altro (CrolloMuretti).</summary>
+        [System.NonSerialized] public float sfonda, prossimoCrollo;
         float m_explodeAt = -1f, m_nextCrashDamage;
         Ped m_lastAttacker;
         CarParts m_parts;   // sportelli, vetri, paraurti: solo sui modelli che li hanno
@@ -208,6 +210,7 @@ namespace Salento.Core
                 side.stiffness = m_baseSideStiff;
                 w.sidewaysFriction = side;
 
+                w.excludeLayers = 1 << CrolloMuretti.Livello;     // sulle pietre cadute non ci si arrampica: le spinge il paraurti
                 m_wheels[i] = w;
                 m_wheelVisuals[i] = m_visual != null ? Deep(m_visual, "Ruota" + i) : null;
                 if (m_wheelVisuals[i] != null) m_wheelOffsets[i] = Quaternion.Inverse(transform.rotation) * m_wheelVisuals[i].rotation;
@@ -296,11 +299,12 @@ namespace Salento.Core
         {
             All.Remove(this);
             Spinte.TogliCarrozzeria(m_body);
+            Spinte.TogliCarrozzeria(m_paraurti);
         }
 
         bool m_gas;            // com'era il gas l'ultima volta che l'ha saputo Spinte
         bool m_dorme;          // auto vuota e ferma: ruote spente, il corpo rigido dorme
-        BoxCollider m_body;
+        BoxCollider m_body, m_paraurti;
         Vector3 m_velPrima, m_giroPrima;   // velocità prima del passo di fisica: un pedone investito non la deve azzerare
         bool m_investito, m_urtoSolido;    // nell'ultimo passo: ha preso una persona / ha preso anche qualcosa di duro
         float m_fermaDa = -1f;
@@ -345,6 +349,7 @@ namespace Salento.Core
             if (Dorme()) { m_velPrima = m_giroPrima = Vector3.zero; return; }
             if (!calma && m_scansati.Count > 0) TornanoSolidi();
             Abbattibili.Urta(this, m_body, Time.fixedDeltaTime);   // pali e arredi che stanno per finire sotto cadono adesso
+            CrolloMuretti.Urta(this, m_body, Time.fixedDeltaTime); // e così i muretti a secco, se la botta basta
             m_velPrima = RigidBody.linearVelocity;
             m_giroPrima = RigidBody.angularVelocity;
             float dt = Time.fixedDeltaTime;
@@ -660,7 +665,7 @@ namespace Salento.Core
         void OnCollisionEnter(Collision c)
         {
             float hit = c.relativeVelocity.magnitude;
-            if (hit <= 4f) return;
+            if (hit <= 4f || c.gameObject.layer == CrolloMuretti.Livello) return;     // le pietre cadute non contano: ha già contato il muretto
             // una persona si conta per conto suo e non entra nella pausa qui sotto: due pedoni presi insieme contano
             // tutti e due, e il muro dietro di loro fa ancora tutto il suo danno
             var ped = c.collider.GetComponentInParent<Ped>();
@@ -751,6 +756,35 @@ namespace Salento.Core
 
         /// <summary>Il pezzo che ha appena abbattuto cade senza farla inciampare.</summary>
         public void NonToccare(Collider pezzo) => Ignora(pezzo, true);
+
+        /// <summary>Le passa (o non le passa più) sopra: una pietra di muretto finita sotto l'auto.</summary>
+        public void PassaSopra(Collider pietra, bool si)
+        {
+            if (m_body != null) Physics.IgnoreCollision(m_body, pietra, si);
+            if (m_paraurti != null) Physics.IgnoreCollision(m_paraurti, pietra, si);
+        }
+
+        /// <summary>Sotto la carrozzeria c'è mezzo metro vuoto, e le pietre di un muretto ci finirebbero dentro: da quando ne ha una
+        /// vicina, il mezzo ha anche un paraurti basso che tocca solo loro.</summary>
+        public void Paraurti()
+        {
+            if (m_paraurti != null || m_body == null) return;
+            float sotto = m_body.center.y - m_body.size.y * 0.5f;
+            const float Passa = 0.2f;       // i sassi più bassi le passano sotto
+            if (sotto < Passa + 0.08f) return;
+            // il pezzo in più non deve cambiare come si guida
+            Vector3 inerzia = RigidBody.inertiaTensor;
+            Quaternion assi = RigidBody.inertiaTensorRotation;
+            var go = new GameObject("Paraurti");
+            go.transform.SetParent(transform, false);
+            m_paraurti = go.AddComponent<BoxCollider>();
+            m_paraurti.excludeLayers = ~(1 << CrolloMuretti.Livello);
+            m_paraurti.size = new Vector3(m_body.size.x * 0.96f, sotto - Passa, m_body.size.z);
+            m_paraurti.center = new Vector3(0f, (sotto + Passa) * 0.5f, m_body.center.z);
+            RigidBody.inertiaTensor = inerzia;
+            RigidBody.inertiaTensorRotation = assi;
+            Spinte.Carrozzeria(m_paraurti, RigidBody.mass, false);
+        }
 
         /// <summary>Ha buttato giù un palo o un arredo: botto, ammaccature e danno in proporzione a quanto era duro.</summary>
         public void HaAbbattuto(Vector3 punto, Vector3 verso, float forza, float duro, bool metallo)
