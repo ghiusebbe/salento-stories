@@ -1,0 +1,86 @@
+# Officina: tanti pezzi per tante auto (progetto)
+
+Progetto discusso il 31/12/2026. **Non è ancora fatto niente**: né modelli né codice.
+
+## Cosa si vuole
+
+- Tanti pezzi per tante auto, **senza modellarli auto per auto**.
+- Pezzi discreti fatti bene, più qualcuno esagerato (ispirazione: tuning giapponese e coreano).
+- I pezzi comprati restano **su quell'auto**.
+- **Non** tutte le auto possono avere tutto.
+- Per ora si monta tutto da Don Mimmo. Un'officina speciale è un'idea per il futuro.
+
+## Quali mezzi
+
+Nel gioco ci sono 75 mezzi. Si parte dalle 48 auto: 11 utilitarie, 23 berline, 10 sportive, 4 supercar.
+Furgoni, camion, bus, moto, Ape, trattore e limousine per ora restano fuori.
+
+## Il "sarto automatico"
+
+| Parte | Che cos'è |
+|---|---|
+| Scheda dell'auto | Un programma Blender misura ruote, porte, paraurti, cofano, tetto e portellone, e dice quali pezzi l'auto accetta. Si controlla su un'immagine |
+| Catalogo | Ogni pezzo è una ricetta scritta una volta, con due o tre varianti |
+| Montaggio | Unisce scheda e ricetta e salva i pezzi **in un file a parte per auto**, prima di giocare. Il modello originale non si tocca |
+
+Le correzioni per le auto strane stanno nella scheda (una riga), non nel modello.
+
+## Catalogo di partenza (proposta, da approvare)
+
+| Pezzo | Varianti | Come si fa |
+|---|---|---|
+| Scarico | doppio, grosso, *alto da matti* | uguale per tutte, ridimensionato |
+| Cerchi | dalla raccolta che usiamo già | uguali per tutte; serve codice nel gioco |
+| Minigonne | sottili, sportive | seguono il fondo della carrozzeria |
+| Labbro davanti | discreto, *lungo* | segue il paraurti |
+| Alettone | labbro, sportivo, *ala enorme* | si appoggia a tetto o baule |
+| Cofano | presa d'aria, sfoghi | copia la lamiera del cofano |
+| Parafanghi | *allargati e imbullonati* | copiano la lamiera attorno alle ruote |
+| Assetto | ribassato, *raso terra* | serve codice nel gioco |
+| Strisce | da corsa, *fiamme* | da provare: è la parte meno sicura |
+
+In *corsivo* quelli esagerati.
+
+## Regole di qualità
+
+1. Un pezzo che passa su una porta si divide, e la sua parte si apre con la porta.
+2. La ruota che sterza non deve entrare nei parafanghi.
+3. Un pezzo su un paraurti si storce e cade insieme al paraurti.
+4. Segue la lamiera, prende il colore dell'auto, ha il suo stesso stile (PS2, misure credibili).
+5. Le auto del traffico restano di serie.
+
+## Ordine dei lavori
+
+Ogni passo si mostra e si approva prima del successivo. Ogni novità si prova prima su **tre auto molto diverse**
+(Chia Riu, una berlina squadrata, una sportiva), poi su tutte con un foglio unico di immagini.
+
+1. Schede delle auto, senza pezzi.
+2. Pezzi "uguali per tutte": scarichi, poi cerchi.
+3. Pezzi che seguono la carrozzeria: minigonne, labbro, alettoni.
+4. Cofani e parafanghi larghi.
+5. Assetto e strisce.
+
+## Com'è oggi il gioco (da cambiare)
+
+- I pezzi (`Mod_Opt_*`: alettone, minigonne, presa d'aria) li hanno solo i mezzi di `Modelli/veicoli.py`.
+  La Chia Riu (428) non li ha.
+- `Modelli/veicoli_esterni.py` non ha una regola per i `Mod_Opt_*`: un oggetto con "spoiler" nel nome diventa
+  lo spoiler di serie (`Mod_Spoiler`).
+- Gli acquisti sono **uno solo per tutta la partita** (`SalentoSave.carModules`, colore, cerchi e prestazioni):
+  si riapplicano a ogni mezzo portato in officina o noleggiato. Va fatto un elenco per auto.
+- Motore e assetto accendono da soli alettone, minigonne e presa d'aria (`VehicleCustomizer.ApplyTuningVisuals`):
+  va tolto, altrimenti compaiono pezzi non comprati.
+- Il menu di Don Mimmo mostra le categorie solo se l'auto ha il pezzo: va bene così.
+
+## Da decidere
+
+- **"Quella auto" vuol dire il modello o proprio quell'esemplare?** Proposta: il modello (tutte le Chia Riu che
+  guidi hanno i tuoi pezzi). Ricordare il singolo esemplare richiederebbe un garage.
+- Motore, assetto e rinforzo restano validi per tutte le auto o diventano anche loro per auto?
+- Il catalogo qui sopra va bene, o c'è da aggiungere o togliere qualcosa?
+
+## Idee guardate
+
+- [carKit](https://github.com/octopodas/carKit) (MIT): profilo che scorre lungo una linea sulla carrozzeria,
+  lamiera copiata con spessore, contorni proiettati di fianco o di fronte. Nessun codice copiato.
+- [Wheel_generator](https://github.com/A-D-H-I/Wheel_generator) (MIT): ruote troppo semplici, non serve.
