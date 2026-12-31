@@ -23,6 +23,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Manca: nei vicoli dei paesi l'1-2% dei punti ha una casa a meno di 1,2 m dal centro della via (Lecce, Galatina, Soleto, Casarano).
 - [x] **Campagna solida**: tronchi, massi, muri e siepi fermano auto e persone
   - Fatto il 14/12/2026 (`DettagliCampagna`): collider creati solo attorno al giocatore (circa 280 per volta). Erba, sassi piccoli e cespugli si attraversano apposta.
+- [ ] **Pali che cadono, auto che le persone non spostano**: 31/12/2026, chiesto: "i pali e oggetti simili stradali, tipo piante sottili, devono collidere con la macchina e cadere, e i pedoni non possono spostare macchine con il corpo"
+  - Fatto dal cloud, **da provare in Unity**: `World/Abbattibili.cs` (chi cade, quanto regge, quanto pesa: la tabella `s_dati`), `Core/Spinte.cs` (la spinta delle persone sulle auto). Compila; i conti dell'urto e la caduta sono provati a parte, con PhysX fuori da Unity.
+  - Da guardare: camminare contro un'auto ferma (anche in salita) e contro una che parte piano; un lampione a 5 km/h (ferma l'auto) e a 40 (cade); un lampione di notte (si spegne); cartelli, paletti e pali di legno fuori paese; un semaforo; che il traffico non butti giù niente da solo e non si blocchi; che la telecamera non salti passando accanto ai pali.
+  - Restano fermi o si attraversano come prima: ulivi, pini e palme grosse, cartelloni, portali delle superstrade, tavolini dei bar, cose della spiaggia.
 - [ ] **Telecamera**: segue bene in curva, non entra nei muri dei vicoli stretti, si allarga in velocità
   - Fatto il 13/12/2026, a piedi: con le spalle al muro la telecamera finiva dentro il muro (15 prove su 112 nei vicoli di Galatina), ora 0 su 120. Se è a meno di 45 cm il personaggio sparisce.
   - Manca: la stessa prova in auto nei vicoli, alzare la visuale quando è schiacciata (la testa copre il centro dello schermo), giudicare a mano come segue in curva.

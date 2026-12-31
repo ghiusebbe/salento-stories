@@ -113,6 +113,7 @@ namespace Salento.World
                 Vector3 p = P(d.lampioni[i], d.lampioni[i + 1]);
                 lib.AddInstanced("lampione", p, 0f, Vector3.one, 320f);
                 Lampioni.Add(Luci, p);
+                Abbattibili.Add(Abbattibili.Tipo.Lampione, p, 0.09f, 3.8f, 0.3f, 0.3f);
             }
             if (Application.isPlaying)
                 foreach (var c in d.cancelli) Sbarre(world, lib, c);

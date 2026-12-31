@@ -873,8 +873,6 @@ namespace Salento.World
             var corrente = stile;
             var mbStone = props.Get(mats.PietraLeccese);
             var mbIron = props.Get(mats.Ferro);
-            var mbPot = props.Get(mats.Terracotta);
-            var mbLeaf = props.Get(mats.Pino);
             var mbFlower = props.Get(mats.Tenda);
             var lib = Lib(mats);
 
@@ -1147,9 +1145,10 @@ namespace Salento.World
                         Vector3 potPos = mid + dir * (s * 1.65f) + outward * 0.38f;
                         potPos.y = -Vuoto(potPos);
                         if (world.IsInsidePoiClearance(new Vector2(potPos.x, potPos.z), 1f)) continue;
+                        Abbattibili.Add(Abbattibili.Tipo.Vaso, new Vector3(potPos.x, 0f, potPos.z), 0.22f, 0.85f, 0.4f, 0.4f);
                         if (lib.Has("vaso_pianta")) { lib.Add("vaso_pianta", props, props, potPos, (float)rng.NextDouble() * 360f, 0.9f); continue; }
-                        mbPot.AddCylinder(potPos, 0.20f, 0.42f, 7, 0.26f);
-                        mbLeaf.AddCylinder(potPos + Vector3.up * 0.40f, 0.28f, 0.46f, 7, 0.14f);
+                        props.Arredi.Get(mats.Terracotta).AddCylinder(potPos, 0.20f, 0.42f, 7, 0.26f);
+                        props.Arredi.Get(mats.Pino).AddCylinder(potPos + Vector3.up * 0.40f, 0.28f, 0.46f, 7, 0.14f);
                     }
                 }
 
@@ -1729,8 +1728,6 @@ namespace Salento.World
             var mbIron = props.Get(mats.Ferro);
             var mbLantern = props.Get(mats.Lanterna);
             var mbStone = props.Get(mats.PietraLeccese);
-            var mbWood = props.Get(mats.Legno);
-            var mbPot = props.Get(mats.Terracotta);
             var mbOlive = props.Get(mats.Ulivo);
             var mbPine = props.Get(mats.Pino);
             var mbTrunk = props.Get(mats.Tronco);
@@ -1804,51 +1801,61 @@ namespace Salento.World
                 {
                     Lampioni.AddTesta(paese, p + Vector3.up * 3.35f);
                     lib.Add("lampione_tre", props, props, p, (float)rng.NextDouble() * 360f, 1f, 450f);
+                    Abbattibili.Add(Abbattibili.Tipo.LampioneTre, p, 0.1f, 3.9f, 0.3f, 0.3f);
                     return;
                 }
                 Lampioni.Add(paese, p);
                 // fino a 450 m (prima 900): oltre è alto 4-5 pixel su 480 righe; di notte da lontano restano le corone di luce.
                 // Lecce, 15/12/2026: 1.700 lampioni da 1.178 triangoli, 2 milioni di triangoli
-                if (lib.Has("lampione")) { lib.Add("lampione", props, props, p, (float)rng.NextDouble() * 360f, 1f, 450f); return; }
-                mbIron.AddCylinder(p, 0.13f, 0.65f, 5, 0.08f);
-                mbIron.AddCylinder(p + Vector3.up * 0.65f, 0.065f, 3.55f, 5, 0.048f);
-                mbIron.AddBox(p + Vector3.up * 4.58f, new Vector3(0.46f, 0.12f, 0.46f), 0f);
-                mbLantern.AddBox(p + Vector3.up * 4.18f, new Vector3(0.34f, 0.40f, 0.34f), 0f);
+                // il palo è in instancing, il vetro della lanterna no: va fra gli arredi, così cade insieme al palo
+                Abbattibili.Add(Abbattibili.Tipo.Lampione, p, 0.09f, lib.Has("lampione") ? 3.8f : 4.7f, 0.4f, 0.4f);
+                if (lib.Has("lampione")) { lib.Add("lampione", props.Arredi, props.Arredi, p, (float)rng.NextDouble() * 360f, 1f, 450f); return; }
+                var ferro = props.Arredi.Get(mats.Ferro);
+                ferro.AddCylinder(p, 0.13f, 0.65f, 5, 0.08f);
+                ferro.AddCylinder(p + Vector3.up * 0.65f, 0.065f, 3.55f, 5, 0.048f);
+                ferro.AddBox(p + Vector3.up * 4.58f, new Vector3(0.46f, 0.12f, 0.46f), 0f);
+                props.Arredi.Get(mats.Lanterna).AddBox(p + Vector3.up * 4.18f, new Vector3(0.34f, 0.40f, 0.34f), 0f);
             }
 
             void AddTrashBin(Vector3 p)
             {
-                mbIron.AddCylinder(p, 0.19f, 0.78f, 6, 0.21f);
+                props.Arredi.Get(mats.Ferro).AddCylinder(p, 0.19f, 0.78f, 6, 0.21f);
+                Abbattibili.Add(Abbattibili.Tipo.Cestino, p, 0.19f, 0.78f, 0.26f, 0.26f);
             }
 
             void AddPlanter(Vector3 p, float yaw, bool terracotta)
             {
+                var staccati = props.Arredi;      // si rovesciano: pezzi a parte
+                if (terracotta) Abbattibili.Add(Abbattibili.Tipo.Vaso, p, 0.3f, 1.15f, 0.55f, 0.55f);
+                else Abbattibili.Add(Abbattibili.Tipo.Fioriera, p, 0.31f, 1f, 0.6f, 0.42f, yaw, lunga: true);
                 if (terracotta && lib.Has("vaso_terracotta"))
                 {
                     // vaso di coccio vero (0.27 m -> ~0.6 m) con il cespuglio d'ulivo sopra
-                    lib.Add("vaso_terracotta", props, props, p, yaw, 2.3f);
-                    mbOlive.AddCylinder(p + Vector3.up * 0.46f, 0.42f, 0.62f, 6, 0.16f);
+                    lib.Add("vaso_terracotta", staccati, staccati, p, yaw, 2.3f);
+                    staccati.Get(mats.Ulivo).AddCylinder(p + Vector3.up * 0.46f, 0.42f, 0.62f, 6, 0.16f);
                 }
                 else if (terracotta)
                 {
-                    mbPot.AddCylinder(p, 0.30f, 0.52f, 6, 0.40f);
-                    mbOlive.AddCylinder(p + Vector3.up * 0.48f, 0.46f, 0.68f, 6, 0.18f);
+                    staccati.Get(mats.Terracotta).AddCylinder(p, 0.30f, 0.52f, 6, 0.40f);
+                    staccati.Get(mats.Ulivo).AddCylinder(p + Vector3.up * 0.48f, 0.46f, 0.68f, 6, 0.18f);
                 }
                 else
                 {
-                    mbStone.AddBox(p, new Vector3(0.95f, 0.46f, 0.62f), yaw);
+                    staccati.Get(mats.PietraLeccese).AddBox(p, new Vector3(0.95f, 0.46f, 0.62f), yaw);
                     Vector3 lungo = Quaternion.Euler(0, yaw, 0) * new Vector3(0.44f, 0f, 0f), terra = p + Vector3.up * 0.42f;
-                    SiepiTende.AddSiepe(mats, props, props, terra - lungo, terra + lungo, 0.56f, 0.50f, SalentoMaterials.SpecieDi(p, true));
+                    SiepiTende.AddSiepe(mats, staccati, staccati, terra - lungo, terra + lungo, 0.56f, 0.50f, SalentoMaterials.SpecieDi(p, true));
                 }
             }
 
             void AddBench(Vector3 p, float yaw)
             {
                 // panchina in ghisa e legno: il modello ha lo schienale verso +Z, la vecchia verso -Z
+                Abbattibili.Add(Abbattibili.Tipo.Panchina, p, 0.3f, 0.95f, 0.95f, 0.42f, yaw, lunga: true);
                 if (lib.Has("panchina")) { lib.Add("panchina", props, props, p, yaw + 180f, 1f); return; }
                 Quaternion q = Quaternion.Euler(0, yaw, 0);
-                mbStone.AddBox(p + q * new Vector3(-0.68f, 0f, 0f), new Vector3(0.18f, 0.42f, 0.48f), yaw);
-                mbStone.AddBox(p + q * new Vector3(0.68f, 0f, 0f), new Vector3(0.18f, 0.42f, 0.48f), yaw);
+                var pietra = props.Arredi.Get(mats.PietraLeccese); var mbWood = props.Arredi.Get(mats.Legno);
+                pietra.AddBox(p + q * new Vector3(-0.68f, 0f, 0f), new Vector3(0.18f, 0.42f, 0.48f), yaw);
+                pietra.AddBox(p + q * new Vector3(0.68f, 0f, 0f), new Vector3(0.18f, 0.42f, 0.48f), yaw);
                 mbWood.AddBox(p + Vector3.up * 0.42f, new Vector3(1.75f, 0.08f, 0.46f), yaw);
                 mbWood.AddBox(p + q * new Vector3(0f, 0.58f, -0.22f), new Vector3(1.75f, 0.36f, 0.07f), yaw);
             }
@@ -2042,8 +2049,9 @@ namespace Salento.World
                             for (int s = -1; s <= 1; s += 2)
                             {
                                 Vector3 bp = a + dir * pos + side * (s * (way.width * 0.5f + 0.15f));
-                                if (FreePoint(bp, 0.3f) && StessoPiano(a + dir * pos, bp))
-                                    mbIron.AddCylinder(bp, 0.08f, 0.76f, 6, 0.07f);
+                                if (!FreePoint(bp, 0.3f) || !StessoPiano(a + dir * pos, bp)) continue;
+                                props.Arredi.Get(mats.Ferro).AddCylinder(bp, 0.08f, 0.76f, 6, 0.07f);
+                                Abbattibili.Add(Abbattibili.Tipo.Dissuasore, bp, 0.08f, 0.76f, 0.14f, 0.14f);
                             }
                             pos += 9.5f;
                         }
@@ -2286,7 +2294,7 @@ namespace Salento.World
                         break;
                     }
                     Lib(mats).AddInstanced("semaforo", palo, yaw, Vector3.one, 300f);
-                    DettagliCampagna.AddTronco(Rilievo.Su(palo), 0.08f, 3f);
+                    Abbattibili.Add(Abbattibili.Tipo.Semaforo, palo, 0.08f, 3.4f, 0.25f, 0.25f, yaw);
                     Semafori.Add(data.town, stop, verso, larga, (int)b[k + 5], i, palo);
                     lamps.Add(new Vector2(palo.x, palo.z));
                     furniture.Add(new Vector2(palo.x, palo.z));
@@ -2338,8 +2346,9 @@ namespace Salento.World
                         furniture.Add(p2); break;
                     case "fontanella":
                         // fontanina in ghisa
-                        mbIron.AddCylinder(p, 0.22f, 1.15f, 8, 0.16f);
-                        mbIron.AddBox(p + Vector3.up * 0.75f + Vector3.forward * 0.2f, new Vector3(0.06f, 0.06f, 0.25f), 0f);
+                        props.Arredi.Get(mats.Ferro).AddCylinder(p, 0.22f, 1.15f, 8, 0.16f);
+                        props.Arredi.Get(mats.Ferro).AddBox(p + Vector3.up * 0.75f + Vector3.forward * 0.2f, new Vector3(0.06f, 0.06f, 0.25f), 0f);
+                        Abbattibili.Add(Abbattibili.Tipo.Fontanella, p, 0.2f, 1.15f, 0.4f, 0.4f);
                         furniture.Add(p2); break;
                     case "monumento":
                         // basamento e stele in pietra leccese
