@@ -83,13 +83,13 @@ foglio = np.zeros((L, L * len(tempi), 4), np.float32)
 if not png:
     os.makedirs(uscita, exist_ok=True)
 for k, t in enumerate(tempi):
-    v = corpo.posa(*clip.a(t)) + posto + scarto * (morbido(0.80, 1.28, t) if mossa == "Sale" else 1 - morbido(0.35, 0.90, t))
+    v = corpo.posa(*clip.a(t)) + posto + scarto * ([morbido(0.80, 1.28, t)] * 2 + [morbido(0.35, 0.62, t)] if mossa == "Sale" else [1 - morbido(0.35, 0.90, t)] * 2 + [1 - morbido(1.02, 1.30, t)])
     if lato == "R":
         v = v * [-1, 1, 1]
     lui.data.vertices.foreach_set("co", np.stack([-v[:, 0], -v[:, 2], v[:, 1]], 1).astype(np.float32).ravel())
     lui.data.update()
     gradi = min(max(0, min(64, (t - APRE) * 240)), max(0, 64 - max(0, t - CHIUDE) * 300))
-    asse = Vector((1, 0.176, 0)).normalized() if su else Vector((0, 0, 1))
+    asse = Vector((1, 0.176, 0)).normalized() if su else Vector((0, 0, -1))      # in fuori: da Unity a Blender il giro si inverte
     porta.matrix_world = Matrix.Translation(perno) @ Matrix.Rotation(math.radians(gradi), 4, asse) @ Matrix.Translation(-perno) @ riposo
     sc.render.filepath = uscita + ".tmp.png" if png else os.path.join(uscita, "%04d.png" % k)
     bpy.ops.render.render(write_still=True)

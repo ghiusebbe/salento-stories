@@ -206,22 +206,24 @@ namespace Salento.Core
         /// <summary>Il modello fra il posto accanto allo sportello (dove sta il Ped, dritto) e l'auto (che può pendere).</summary>
         void Metti()
         {
-            float dentro, sedile, fuori;
-            if (!m_sportello) { dentro = sedile = 0f; fuori = 1f; }
+            float dentro, indietro, sedile, fuori;   // indietro: il sedile più arretrato (sportelli corti), da quando i piedi non sono ancora piantati
+            if (!m_sportello) { dentro = indietro = sedile = 0f; fuori = 1f; }
             else if (m_sale)
             {
-                fuori = 1f - Morbido(0.35f, 0.95f, m_t);
+                fuori = 1f - Morbido(0.30f, 0.60f, m_t);
                 dentro = Morbido(0.80f, 1.28f, m_t);
+                indietro = Morbido(0.35f, 0.62f, m_t);
                 sedile = Morbido(1.15f, 1.65f, m_t);
             }
             else
             {
-                fuori = Morbido(0.70f, 1.20f, m_t);
+                fuori = Morbido(0.90f, 1.35f, m_t);
                 dentro = 1f - Morbido(0.35f, 0.90f, m_t);
+                indietro = 1f - Morbido(1.02f, 1.30f, m_t);
                 sedile = 1f - Morbido(0f, 0.45f, m_t);
             }
             var auto = m_car.transform;
-            Vector3 p = auto.TransformPoint(m_posto + m_scarto * dentro + Vector3.right * (m_scivola * sedile));
+            Vector3 p = auto.TransformPoint(m_posto + new Vector3(m_scarto.x * dentro, m_scarto.y * dentro, m_scarto.z * indietro) + Vector3.right * (m_scivola * sedile));
             Quaternion q = auto.rotation;
             if (fuori > 0f)
             {
