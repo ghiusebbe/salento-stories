@@ -21,7 +21,7 @@ Carica la skill del tema **prima** di toccare i file: contiene regole che dal co
 | Modelli 3D (edifici, piazze, veicoli, personaggi) | `Modelli/`, `Tools/`, `Assets/Salento/Modelli/` | `salento-modelli-3d` |
 | Monumenti ai caduti, statue su piedistallo, busti, cippi | `Modelli/`, `Tools/` (con `salento-modelli-3d` + `salento-mondo`) | `salento-monumenti-statue` |
 | Veicolo nuovo da disegni ortogonali / moto da foto | `Modelli/`, `Tools/` (dopo `salento-modelli-3d`) | `salento-veicolo-da-disegni` |
-| Insegne, stemmi delle marche, loghi, targhe | `Tools/stemmi.py`, `Tools/insegne_galatina.py`, `Tools/grafiche_ia/` | `salento-grafiche` |
+| Insegne, stemmi delle marche, loghi, targhe | `Tools/stemmi.py`, `Tools/insegne_vere.py`, `Tools/grafiche_ia/` | `salento-grafiche` |
 | Validazione dati, dialetto, compilazione C# e CI | `Tools/validate_salento.py`, `Tools/compila_csharp.py`, `.github/workflows/controlli.yml` | `salento-controlli-e-fix` |
 | Git con sessioni parallele, LFS selettivo, conflitti, PR | repo root, `README.md`, `Docs/Salento/MODELLI_ELENCO.md` | `salento-git-parallelo` |
 | Aggiornare la documentazione giusta dopo una modifica | `Docs/Salento/` | `salento-aggiorna-doc` |

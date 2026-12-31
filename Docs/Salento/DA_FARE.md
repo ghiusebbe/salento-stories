@@ -246,6 +246,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Stemma sul serbatoio delle moto**: Ducatti 601 (461) e Monstro (521)
   - Scritto il 24/12/2026 in una sessione cloud, **non provato in gioco**. `Stemmi.cs` non dà errori con le librerie di Unity 2021.3, le sole trovate dal cloud; compilare con la 6000.6.3. La posizione è stata guardata in Blender coi due modelli veri.
   - Da guardare: lo stemma sui due lati, dritto e non affondato nella vernice; che le altre moto siano rimaste come prima.
+  - 26/12/2026: stemmi anche per Aprilla (468, 522), Cagivo (581), Moto Guzzo (463, 586), Gilerra (523), Quaddo (il quad 471, sul pannello davanti) e l'auto Chia Riu (428). Montati in Blender sui modelli veri, **non provati in gioco**.
   - Pegiò, Renò, Vulva e Gip hanno lo stemma ma nessun veicolo.
 - [ ] **Insegne nuove a Galatina**: 65 negozi, nove delle quali a bandiera (Dekko, L'Albero di Osiride, La Tana della Volpe...)
   - Messe il 24/12/2026 in una sessione cloud al posto dei pannelli disegnati dallo script, **non provate in gioco**.
@@ -277,7 +278,36 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - Yamamai (Otranto), Fusci Fusci (Lecce) e Ultima Edicola (Torre San Giovanni): il muro lì è basso;
     - la ragnatela di Fasdweb, le corde della racchetta di Tezenys e le stecche de Il Rinascimento: sono fili sottili, da lontano possono tremolare;
     - i 22 negozi che hanno cambiato nome per averne uno solo in tutta la catena (Primigi Bottega → Plimigi, United Colors of Benettone → Benettone, Bojo Panino → Buio Burger...).
-  - Lo stesso giorno riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
+  - Sesto giro, 26/12/2026: altre 24 in 12 paesi (4 a Lecce, 3 a Nardò e Tuglie, 2 a Casarano, Copertino, Corigliano, Soleto e Porto Cesareo, una negli altri). **Non provate in gioco.** Da guardare:
+    - Rooftop (Porto Cesareo), lettere sole col gatto: che si leggano sul colore di quella casa;
+    - le canne di Seno del Canneto (Gallipoli) e il pennacchio di Al Fanfulla (Lecce): sono fili sottili, da lontano possono tremolare.
+  - Settimo giro, 26/12/2026: altre 50 in 24 paesi, col metodo nuovo (insegne che sembrano vere: `Tools/insegne_vere.py`). **Non provate in gioco.** Da guardare:
+    - quelle senza fondo, sul colore di quella casa: Mela (Gallipoli), Prestigiatore (Tuglie), Brrr Cool (Aradeo), Agli Angeli (Otranto), Mi Svago (Lecce), Il Cortile (Nardò);
+    - Svista (Copertino) è di plexiglas e lascia vedere il muro: che la scritta si legga;
+    - Varpan (Castro) e Pasta Eleuca (Leuca): il muro lì è alto 3,9 m, l'insegna può arrivare al tetto;
+    - la frangia del Monsignore (Nardò) e le catenelle di Putea del Piccolo Artigiano (Lecce): sono fili sottili, da lontano possono tremolare;
+  - Ottavo giro, 26/12/2026: rifatte col metodo nuovo **tutte le altre**, 351 disegni (65 a Galatina, 61 a Lecce, 84 nelle marine e nel Capo, 141 nei paesi dell'interno; con le catene circa 440 negozi). Restano com'erano le sei fatte con Nano Banana. **Non provate in gioco**: quello che c'è da guardare scritto sopra per i giri di prima non vale più (i disegni sono cambiati), vale questo:
+    - che siano alte giuste e non finiscano sotto un balcone o contro la tenda;
+    - quelle senza fondo, sul colore di quella casa;
+    - di giorno i neon e i cassonetti accesi: che non sembrino troppo forti accanto alle altre;
+    - i fili sottili (catenelle, corde, frange): da lontano possono tremolare.
+  - Nono giro, 26/12/2026: altre 50 (51 negozi), quasi tutte fra i locali più in vista di Lecce, Tuglie, Corigliano, Nardò, Casarano e Gallipoli (`Tools/insegne_vere_giro9.py`). **Non provate in gioco.** Oltre a quello scritto qui sopra, da guardare:
+    - le due che sporgono dal muro, I Galli e Lord (Lecce): che il pannello stia bene attaccato alla sua staffa;
+    - In Cattedrale (Ugento): col rosone è alta un metro e mezzo, che non tocchi un balcone;
+    - Dei Mille e Uno (Tuglie) e Daun (Casarano): i puntini piccoli da lontano possono tremolare;
+    - Arbor Vitae (Otranto), Porta Terra (Gallipoli) e Tarandini (San Cataldo): non hanno fondo, dipende dal colore della casa.
+  - Decimo giro, 26/12/2026: altre 50 in 23 paesi (10 a Lecce, le altre quasi tutte nei paesi piccoli: `Tools/insegne_vere_giro10.py`). **Non provate in gioco.** Da guardare:
+    - senza fondo, dipende dal colore della casa: Annarosa (Sogliano), Sfizio (Melpignano), Bar Grande (Squinzano), Palmeto (Aradeo), il punto interrogativo di Perché No (Copertino);
+    - le più alte, un metro e mezzo: Il Sacro Boccale (Nardò), Annarosa, La Cucina (Salice), La Caffetteria (Santa Maria), che ha il muro basso: che non tocchino un balcone o la tenda;
+    - Mondo Cartoon e Il Muro: righe e quadretti fini, da lontano possono tremolare.
+  - Undicesimo giro, 26/12/2026: altre 41 nei paesi, nessuna a Lecce (`Tools/insegne_vere_giro11.py`). **Non provate in gioco.** Da guardare:
+    - senza fondo, dipende dal colore della casa: Offline (Cutrofiano), La Graffetta e Moka Moka Moka (Galatone), La Trombettiera (Maglie);
+    - Satellite Pizza (Copertino) e Mare e Carta (Santa Maria): muro di 3,9 m, sono alte apposta un metro e dieci;
+    - Il Compasso (Squinzano), Viti e Chiovi (Salice) e la catena di Cicli e Ricicli (Aradeo): dettagli fini, da lontano possono tremolare.
+    - **Ne mancano 9**, già scritte e provate nello stesso file ma non disegnate in definitiva né messe nel gioco: `squinzano_il_divano torresangiovanni_aquilone
+      torresangiovanni_potium torresangiovanni_il_ricciu tricase_pimocchio tuglie_cocci_interi ugento_piuma_d_oca ugento_sciarman ugento_otto_decimi`.
+      Per finirle: `python3 Tools/insegne_prove.py disegna <cartella> <id...>`, poi `python3 Tools/insegne_installa.py <cartella> <id...>`.
+  - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
   - Fatti il 24/12/2026 in una sessione cloud, **non provati in gioco**. Ora ogni paese ha il suo.

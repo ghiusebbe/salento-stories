@@ -15,7 +15,7 @@ Rispondi in italiano, con parole semplici, e mostra anteprime quando c'è qualco
 | Umanizzare dialoghi, ritmo, comicità | battute in missioni, radio, passanti | `salento-dialoghi` |
 | Dialetto salentino | battute nelle missioni, radio, passanti (`frasi_salento.json`) | `salento-dialetto` |
 | Modelli 3D (script Blender) | `Modelli/`, `Tools/`, esportati in `Assets/Salento/Modelli/` | `salento-modelli-3d`; monumenti/statue anche `salento-monumenti-statue`; veicoli da disegni/foto anche `salento-veicolo-da-disegni` |
-| Insegne, stemmi delle marche, loghi | `Tools/stemmi.py`, `Tools/insegne_galatina.py`, `Tools/grafiche_ia/` | `salento-grafiche` |
+| Insegne, stemmi delle marche, loghi | `Tools/stemmi.py`, `Tools/insegne_vere.py`, `Tools/grafiche_ia/` | `salento-grafiche` |
 | Controlli dati, dialetto, compilazione C# e CI | `Tools/validate_salento.py`, `Tools/compila_csharp.py`, `.github/workflows/controlli.yml` | `salento-controlli-e-fix` |
 | Git parallelo, LFS selettivo, conflitti, PR | repo root, file condivisi | `salento-git-parallelo` |
 | Aggiornare la documentazione giusta | `Docs/Salento/` | `salento-aggiorna-doc` |
