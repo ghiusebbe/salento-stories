@@ -22,7 +22,7 @@ namespace Salento.Missions
             Vector3 p = Vector3.zero;
             Quaternion r = Quaternion.identity;
             // finché ogni posto è sotto gli occhi aspetta che si giri; dopo un po' va bene anche uno lontano
-            for (float fino = Time.time + 12f; !Posteggio(Time.time > fino, ref p, ref r);)
+            for (float fino = Time.time + 12f; !Posteggio(ModelloPandora, Time.time > fino, ref p, ref r);)
             {
                 if (Ped.Instance == null) yield break;
                 if (Time.time > fino)
@@ -41,8 +41,166 @@ namespace Salento.Missions
             SalentoAudio.PlayUi("horn");        // un colpo di clacson: è arrivata
         }
 
+        // ------------------------------------------------------------------ l'auto del garage, con Gino alla guida
+
+        const int ModelloGino = 7;
+        /// <summary>Sta già portando un'auto: una per volta.</summary>
+        public bool GinoArriva { get; private set; }
+
+        /// <summary>L'auto di quel posto è già qui: non serve chiamare nessuno.</summary>
+        public static bool EQui(int posto)
+        {
+            var car = GarageMemoria.DelPosto(posto);
+            if (car == null || car.IsWrecked || Ped.Instance == null) return false;
+            return (car.transform.position - Ped.Instance.transform.position).sqrMagnitude < 40f * 40f || TrafficManager.InVista(car.transform.position);
+        }
+
+        /// <summary>Gino va a prendere l'auto (in garage o dov'è rimasta), arriva guidando, scende e se ne va a piedi.
+        /// Se da lì non si passa la lascia sul bordo della via più vicina, segnata sulla mappa.</summary>
+        public void PortaLaMia(int posto, Telefono.Contatto gino)
+        {
+            if (!GinoArriva) StartCoroutine(PortaMia(posto, gino));
+        }
+
+        /// <summary>L'auto di quel posto rifatta in un altro punto; quella di prima, dovunque fosse, non c'è più. Null se intanto è qui davanti.</summary>
+        static Car Sposta(int posto, Vector3 p, Quaternion r)
+        {
+            var prima = GarageMemoria.DelPosto(posto);
+            if (prima != null)
+            {
+                if (EQui(posto) || (Ped.Instance != null && prima.Driver == Ped.Instance)) return null;
+                prima.postoGarage = -1;
+                prima.gameObject.SetActive(false);
+                Destroy(prima.gameObject);          // con dentro Gino, se la stava guidando lui
+            }
+            return GarageMemoria.Crea(MissionManager.Instance.Save, posto, p, r);
+        }
+
+        IEnumerator PortaMia(int posto, Telefono.Contatto contatto)
+        {
+            GinoArriva = true;
+            try
+            {
+                var strada = PortaGuidando(posto, contatto);
+                while (strada.MoveNext()) yield return strada.Current;
+            }
+            finally { GinoArriva = false; }
+        }
+
+        IEnumerator PortaGuidando(int posto, Telefono.Contatto contatto)
+        {
+            yield return new WaitForSeconds(4f);
+            var caso = new System.Random();
+            var save = MissionManager.Instance.Save;
+            Car auto = null;
+            Ped gino = null;
+            VehicleAI guida = null;
+            for (float fino = Time.time + 8f; auto == null && Time.time < fino;)
+            {
+                var me = Ped.Instance;
+                if (me == null) yield break;
+                if (TrafficManager.ArrivaDa(me.transform.position, 70f, 160f, save.garage[posto].modello, caso, out int da, out int a, out var pos, out var giro))
+                {
+                    auto = Sposta(posto, pos, giro);
+                    if (auto == null) yield break;          // c'è arrivato da solo
+                    gino = Ped.Spawn(ModelloGino, pos + giro * Vector3.right * 3f, giro);
+                    gino.EnterVehicle(auto);
+                    guida = auto.gameObject.AddComponent<VehicleAI>();
+                    guida.InitTraffic(TrafficManager.Network, da, a, gino, VehicleAI.DriverProfile.Default, caso.Next(1, 99999));
+                    guida.SetPursuit(me.transform, 0f);
+                    guida.alMassimo = 13f;                  // meno di 50 all'ora: è la macchina di un altro
+                }
+                else yield return new WaitForSeconds(0.5f);
+            }
+
+            if (auto != null)
+            {
+                var freccia = MissionMarker.Follow(auto.transform, MissionMarker.Kind.Vehicle);
+                bool arrivato = false;
+                float ferma = -1f;
+                for (float fino = Time.time + 60f; Time.time < fino;)
+                {
+                    var me = Ped.Instance;
+                    // per strada può succedere di tutto: l'auto distrutta, Gino a terra, chi gioca che lo tira giù
+                    if (me == null || auto == null || auto.IsWrecked || gino == null || gino.IsDead || auto.Driver != gino) { Leva(freccia); yield break; }
+                    if (MissionManager.Instance.ActiveMission != null) break;
+                    Vector3 v = auto.transform.position - me.transform.position;
+                    v.y = 0f;
+                    float piano = Mathf.Abs(auto.Speed);
+                    if (piano > 1f) ferma = -1f;
+                    else if (ferma < 0f) ferma = Time.time;
+                    bool bloccato = ferma > 0f && Time.time - ferma > 3f;
+                    if (piano < 3f && (v.sqrMagnitude < 18f * 18f || (bloccato && v.sqrMagnitude < 40f * 40f))) { arrivato = true; break; }
+                    if (bloccato && Time.time - ferma > 12f) break;
+                    yield return null;
+                }
+                Leva(freccia);
+                // non ci arriva: se lo si vede scende lì dov'è, se no la si ritrova sul bordo della via
+                if (arrivato || EQui(posto))
+                {
+                    guida.enabled = false;
+                    Destroy(guida);
+                    auto.accelerator = auto.steering = 0f;
+                    auto.handBrake = true;
+                    auto.calma = false;
+                    while (auto != null && gino != null && auto.Driver == gino && Mathf.Abs(auto.Speed) > 1f) yield return null;
+                    if (auto == null || gino == null || gino.IsDead || auto.Driver != gino) yield break;
+                    gino.ExitVehicle();
+                    if (!auto.IsWrecked) auto.Repair();     // i graffi di Gino non sono di chi gioca
+                    if (!arrivato && SalentoMinimap.Instance != null) SalentoMinimap.Instance.Segna(auto.transform.position);
+                    var saluto = Saluta(gino, contatto, arrivato);
+                    while (saluto.MoveNext()) yield return saluto.Current;
+                    yield break;
+                }
+            }
+
+            Vector3 p = Vector3.zero;
+            Quaternion r = Quaternion.identity;
+            // con Gino incastrato da qualche parte si sceglie subito: aspettando potrebbe arrivare sotto gli occhi
+            for (float fino = Time.time + (auto != null ? -1f : 12f); !Posteggio(save.garage[posto].modello, Time.time > fino, ref p, ref r);)
+            {
+                if (Ped.Instance == null) yield break;
+                if (Time.time > fino)
+                {
+                    p = SalentoWorld.Instance.FindFreeSpot(Ped.Instance.transform.position - Ped.Instance.transform.forward * 25f, 2.5f);
+                    r = TrafficManager.LungoLaVia(p, Quaternion.identity);
+                    break;
+                }
+                yield return new WaitForSeconds(0.5f);
+            }
+            auto = Sposta(posto, p, r);
+            if (auto == null) yield break;
+            auto.handBrake = true;
+            if (SalentoMinimap.Instance != null) SalentoMinimap.Instance.Segna(p);
+            SalentoAudio.PlayUi("horn");
+        }
+
+        static void Leva(MissionMarker freccia) { if (freccia != null) Destroy(freccia.gameObject); }
+
+        /// <summary>Sceso dall'auto dice la sua, guardando chi l'ha chiamato, e poi è uno che se ne va a piedi.</summary>
+        static IEnumerator Saluta(Ped gino, Telefono.Contatto contatto, bool parla)
+        {
+            yield return new WaitForSeconds(0.8f);
+            if (parla)
+                foreach (var l in Telefono.Risponde(contatto, "mia_ecco", null, null))
+                {
+                    var me = Ped.Instance;
+                    if (me == null || gino == null || gino.IsDead || gino.Health < gino.MaxHealth || MissionManager.Instance.ActiveMission != null
+                        || (gino.transform.position - me.transform.position).sqrMagnitude > 30f * 30f) break;
+                    Vector3 v = me.transform.position - gino.transform.position;
+                    v.y = 0f;
+                    if (v.sqrMagnitude > 0.05f) gino.Heading = v.normalized;
+                    MissionManager.Instance.ShowSubtitle(l);
+                    gino.IsTalking = true;
+                    var faccia = Faccia.Of(gino);
+                    if (faccia != null) faccia.Parla(l.text, l.Durata);
+                    for (float fino = Time.time + l.Durata; Time.time < fino && gino != null && !gino.IsDead && gino.Health >= gino.MaxHealth;) yield return null;
+                }
+            if (gino != null && !gino.IsDead) CavalloDiRitorno.Libera(gino, false);
+        }
+
         /// <summary>Un posto accostato lungo la via, o sul ciglio di una strada di campagna, fra 15 e 130 metri.</summary>
-        static bool Posteggio(bool ancheInVista, ref Vector3 p, ref Quaternion r)
+        static bool Posteggio(int modello, bool ancheInVista, ref Vector3 p, ref Quaternion r)
         {
             var net = TrafficManager.Network;
             var world = SalentoWorld.Instance;
@@ -59,7 +217,7 @@ namespace Salento.Missions
                 var giro = Quaternion.LookRotation(verso);
                 // dalla parte giusta delle mura, e non sul filo
                 if (Rilievo.Strato(q.x, q.z) != strato || !Rilievo.StessoPiano(q.x, q.z, strato, 3f)) return false;
-                if ((!ancheInVista && TrafficManager.InVista(q)) || !TrafficManager.FitsAt(ModelloPandora, q, giro)) return false;
+                if ((!ancheInVista && TrafficManager.InVista(q)) || !TrafficManager.FitsAt(modello, q, giro)) return false;
                 meglio = d; pp = q; rr = giro;
                 return true;
             }

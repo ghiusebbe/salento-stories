@@ -15,7 +15,8 @@
     {"da": [133.9, 59.1], "a": [131.2, 59.0], "perche": "come sopra"},
     {"da": [133.6, 70.0], "a": [130.9, 69.9], "perche": "come sopra"},
     {"marciapiede": "Via Imperatore Adriano", "a": 2.0, "perche": "stimato 4,7 m per lato dal totale: entrava nelle case e nel sagrato di Sant'Antonio a Fulgenzio"},
-    {"varco": [631.7, 308.5, 613.4, 306.8], "perche": "Sant'Antonio a Fulgenzio: davanti alla chiesa il muro del convento lascia il posto alla cancellata coi quattro pilastri, che è nel modello"}
+    {"varco": [631.7, 308.5, 613.4, 306.8], "perche": "Sant'Antonio a Fulgenzio: davanti alla chiesa il muro del convento lascia il posto alla cancellata coi quattro pilastri, che è nel modello"},
+    {"giro": [[406.3, -817.2], [375.7, -812.5]], "punti": [[409.4, -814.3], [410.0, -810.9], [408.9, -807.7], [406.3, -805.6], [402.9, -805.4], [398.6, -807.6], [393.7, -810.5], [387.5, -811.2]], "perche": "Piazza Bottazzi: OSM torna indietro con un gomito di 130 gradi, dal vero si gira larghi attorno all'aiuola del parcheggio (foto aerea 2023)"}
   ],
   "copertino": [
     {"da": [-382.1, 21.1], "a": [-382.1, 21.9], "perche": "Santuario di San Giuseppe: le due vie sfioravano gli spigoli della facciata, si passa in mezzo fra la chiesa e le case"},

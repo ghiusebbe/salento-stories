@@ -50,8 +50,8 @@ M_LAT, M_LON = 110574.0, 111320.0
 MURO, PORTA, VARCO, ARCATA, ARCHI, SCALA = 0, 1, 2, 3, 4, 5      # ARCATA: fianco di un ponte, lo costruisce Mura.Ponte; ARCHI: muro
 # sull'acqua con le arcate; SCALA: apertura nel muretto del lungomare, con la scaletta che scende (Mura.Scaletta)
 COPERTO = 9            # solo qui: lato contro un muro più alto di un altro strato. Nel gioco è una porta (niente muro), ma le quote non si legano
-GENERI = ("pianoro", "fossato", "ponte", "basamento", "torre", "passerella", "strada", "lungomare", "cava", "canale", "viadotto")
-SCAVI = ("fossato", "cava", "canale")      # strati più bassi del terreno attorno: il muro guarda dentro
+GENERI = ("pianoro", "fossato", "ponte", "basamento", "torre", "passerella", "strada", "lungomare", "cava", "canale", "viadotto", "sottopasso")
+SCAVI = ("fossato", "cava", "canale", "sottopasso")      # strati più bassi del terreno attorno: il muro guarda dentro
 # passerella: ponte senza parapetto; strada: via rialzata su muri di sostegno, col parapetto a pilastrini
 SALITA = 0.14          # pendenza massima delle vie che dalla porta salgono sul pianoro
 
@@ -1149,6 +1149,51 @@ def viadotti(s, h, X, Z, paese, primo):
     return pezzi
 
 
+def trincea(v):
+    """Un sottopasso come voce per prepara(): i ponti che lo scavalcano, poi lo scavo. Alle due bocche (primi e ultimi punti dei bordi) si entra in piano."""
+    sin, des = [[tuple(p) for p in v[k]] for k in ("sinistra", "destra")]
+    return {"strati": [dict(p, genere="ponte", nome=v["nome"]) for p in v.get("ponti", [])] + [{"genere": "sottopasso", "nome": v["nome"], "giro": sin + des[::-1]}],
+            "porte": [(sin[-1], des[-1]), (des[0], sin[0])], "varchi": v.get("varchi", [])}
+
+
+def sottopassi(s, h, X, Z, paese, primo):
+    """Le trincee scavate di un paese: la strada sotto la ferrovia, o il binario sotto la strada. Dalle bocche si scende con la pendenza "salita"
+    (una per bocca) fino a "fondo" metri sotto il terreno, che attorno non si muove."""
+    x0, z0, cella = X[0, 0] - paese["cx"], Z[0, 0] - paese["cz"], X[0, 1] - X[0, 0]
+    pezzi = []
+    for v in s["sottopassi"]:
+        ss, _ = prepara(trincea(v))
+        base = primo + len(pezzi)
+        bocche = []
+        for k, verso in ((0, 1), (-1, -1)):              # punto della bocca e verso in cui si entra
+            a, b = np.array(v["sinistra"][k], float), np.array(v["destra"][k], float)
+            bocche.append((a, np.array([-(b - a)[1], (b - a)[0]]) / math.dist(a, b) * verso))
+        for t in ss:
+            c0, r0 = (int((min(p[i] for p in t["giro"]) - o) // cella) for i, o in ((0, x0), (1, z0)))
+            c1, r1 = (int((max(p[i] for p in t["giro"]) - o) // cella) + 1 for i, o in ((0, x0), (1, z0)))
+            q = h[r0:r1 + 1, c0:c1 + 1].copy()
+            if t["genere"] == "sottopasso":
+                x, y = np.meshgrid(x0 + np.arange(c0, c1 + 1) * cella, z0 + np.arange(r0, r1 + 1) * cella)
+                q += np.maximum(np.max([-p * ((x - a[0]) * n[0] + (y - a[1]) * n[1]) for (a, n), p in zip(bocche, v["salita"])], axis=0), -v["fondo"])
+            pezzi.append(("sottopasso" if t["genere"] == "sottopasso" else "ponte",
+                          [(a, b, tipo, altro + base if altro else 0) for a, b, tipo, altro, _ in t["seg"]], paese, (c0, r0, q)))
+        def leggi(q, c0, r0, x, y):
+            gx, gz = (x - x0) / cella - c0, (y - z0) / cella - r0
+            i, j = int(gz), int(gx)
+            fx, fz = gx - j, gz - i
+            return q[i, j] * (1 - max(fx, fz)) + (q[i, j + 1] if fx >= fz else q[i + 1, j]) * abs(fx - fz) + q[i + 1, j + 1] * min(fx, fz)
+        c0, r0, q = pezzi[-1][3]
+        for a, b in ((v["sinistra"][k], v["destra"][k]) for k in (0, -1)):
+            scarto = max(abs(leggi(q, c0, r0, *p) - leggi(h, 0, 0, *p)) for p in (np.array(a) + (np.array(b) - a) * u for u in np.linspace(0, 1, 9)))
+            if scarto > 0.05:
+                print(f"  ATTENZIONE sottopasso {v['nome']}: alla bocca {a} uno scalino di {scarto:.2f} m")
+        sopra = v.get("varchi") or [[p["sinistra"][0], p["destra"][1]] for p in v["ponti"]]
+        fondo = [(leggi(q, c0, r0, *p), leggi(h, 0, 0, *p)) for a, b in sopra for p in (np.array(a) + (np.array(b) - a) * u for u in np.linspace(0.2, 0.8, 5))]
+        print(f"  {paese['id']}, sottopasso {v['nome']}: fondo a {min(f for f, _ in fondo):.1f} m, terreno sopra a {max(t for _, t in fondo):.1f}; "
+              f"scavo sotto l'incrocio da {min(t - f for f, t in fondo):.1f} a {max(t - f for f, t in fondo):.1f} m")
+    return pezzi
+
+
 def tutti(h, X, Z, per_id, cos0, riva, terra, alto=None):
     """Tutti i paesi chiusi da mura: rifà h attorno a ognuno e restituisce i pezzi per scrivi(). alto = il terreno prima che la
     costa scendesse a zero (per i lungomare)."""
@@ -1156,6 +1201,8 @@ def tutti(h, X, Z, per_id, cos0, riva, terra, alto=None):
     for k, s in sorgenti().items():
         if k in per_id and "rivaVera" in s:
             riva_vera(s["rivaVera"], h, alto, X, Z, per_id[k], terra)
+        if k in per_id and "sottopassi" in s:
+            pezzi += sottopassi(s, h, X, Z, per_id[k], 0)      # finora solo in paesi senza altri strati
         if k not in per_id or not {"giro", "strati", "lungomare"} & set(s):      # Melpignano e Lecce: solo le curve di livello
             continue
         if "strati" in s and s.get("misurato") and "nodi" not in s:      # Otranto: la città murata e, più in là, i muri del porto e della riviera
@@ -1463,6 +1510,79 @@ def sotto_i_viadotti(d, s):
         capi = np.concatenate([[0], np.flatnonzero(np.diff(v)) + 1, [len(v)]])
         d["natura"]["tratti"] = [int(k) for p in zip(v[capi[:-1]], np.diff(capi)) for k in p]
     print(f"  viadotti: {len(d['sottovie'])} vie passano sotto, {len(piante) - len(restano)} alberi tolti")
+
+
+def sistema_sottopassi(nome, s):
+    """I dati di un paese attorno alle sue trincee: la via si taglia alle bocche (là dentro niente marciapiede né posti auto), vialetti, alberi, arredi e
+    muretti che ci cadrebbero dentro se ne vanno. Si può ripetere."""
+    percorso = os.path.join(RES, "towns", nome + ".json")
+    d = json.load(open(percorso, encoding="utf-8"))
+    for v in s.get("vie", []):                         # una via disegnata più larga del vero, che finirebbe nello scavo
+        for w in [w for w in d["ways"] if math.dist(w["points"][:2], v["primo"]) < 0.3 and w["kind"] == v.get("genere", w["kind"])]:
+            w.update({k: v[k] for k in ("width", "marciapiede") if k in v})
+    tolte = tagliate = via = 0
+    for v in s["sottopassi"]:
+        ss, quale = prepara(trincea(v))
+        k = len(ss)                                    # lo scavo è l'ultimo strato: quale() lo dà solo dove non c'è un ponte sopra
+        giro = [tuple(p) for p in v["sinistra"]] + [tuple(p) for p in v["destra"][::-1]]
+        bocche = [(tuple(v["sinistra"][i]), tuple(v["destra"][i])) for i in (0, -1)]
+        bordi = [l[:2] for t in ss for l in t["seg"] if l[2] != PORTA]
+        vie = []
+        for w in d["ways"]:
+            q = coppie(w["points"])
+            passi = [(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u) for a, b in zip(q, q[1:]) for u in np.linspace(0, 1, max(2, int(math.dist(a, b))))]
+            if w["kind"] == "rail" or not any(quale(*p) == k for p in passi):
+                vie.append(w)
+                continue
+            if w["kind"] in ("footway", "path", "steps", "pedestrian"):
+                tolte += 1
+                continue
+            if any(incrocio(a, b, *l) is not None for a, b in zip(q, q[1:]) for l in bordi):
+                print(f"  ATTENZIONE {nome}, sottopasso {v['nome']}: {w.get('name') or w['kind']} da {q[0]} attraversa un muro")
+            pezzi, pezzo = [], [q[0]]
+            for a, b in zip(q, q[1:]):
+                for t in sorted(t for t in (incrocio(a, b, *l) for l in bocche) if t is not None):
+                    c = tuple(round(a[i] + (b[i] - a[i]) * t, 2) for i in (0, 1))
+                    if min(math.dist(c, q[0]), math.dist(c, q[-1])) > 0.5:
+                        pezzi.append(pezzo + ([c] if math.dist(c, pezzo[-1]) > 0.05 else []))
+                        pezzo = [c]
+                if math.dist(b, pezzo[-1]) > 0.05:
+                    pezzo.append(b)
+            pezzi.append(pezzo)
+            tagliate += len(pezzi) > 1
+            for p in pezzi:
+                m = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(p, p[1:])]
+                nuova = dict(w, points=piatti(p))
+                if sum(bool(dentro(giro, *c)) for c in m) * 2 > len(m):
+                    nuova["marciapiede"] = 0
+                    nuova.pop("stalli", None)
+                vie.append(nuova)
+        d["ways"] = vie
+        cade = lambda x, y, m=0.6: quale(x, y) == k or float(distanza(bordi, x, y)) < m
+        prima = len(d["oggetti"]) + len(d["stalli"]) // 3
+        d["oggetti"] = [o for o in d["oggetti"] if not cade(o["x"], o["y"])]
+        d["stalli"] = [c for i in range(0, len(d["stalli"]), 3) if not cade(*d["stalli"][i:i + 2], 2.2) for c in d["stalli"][i:i + 3]]
+        via += prima - len(d["oggetti"]) - len(d["stalli"]) // 3
+        muri = []
+        for m in d["muri"]:
+            pezzi, pezzo = [], []
+            q = coppie(m["points"])
+            for a, b in zip(q, q[1:]):
+                if any(cade(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 1.5) for u in np.linspace(0, 1, 9)):
+                    pezzi, pezzo = pezzi + [pezzo], []
+                else:
+                    pezzo = (pezzo or [a]) + [b]
+            pezzi = [p for p in pezzi + [pezzo] if p]
+            via += pezzi != [q]
+            muri += [m] if pezzi == [q] else [dict(m, points=piatti(p)) for p in pezzi]
+        d["muri"] = muri
+        for b in d["buildings"]:
+            q = [p for p, r in zip(coppie(b["points"]), coppie(b["points"])[1:] + coppie(b["points"])[:1]) if p != r]
+            vicino = min(min(float(distanza(bordi, *p)) for p in q), min(float(distanza(list(zip(q, q[1:] + q[:1])), *p)) for l in bordi for p in l))
+            if vicino < 0.5 or any(quale(*p) == k for p in q):
+                print(f"  ATTENZIONE {nome}, sottopasso {v['nome']}: una casa a {vicino:.1f} m dal muro in {q[0]}")
+    json.dump(d, open(percorso, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"{nome}: sottopassi scavati {len(s['sottopassi'])}, {tagliate} vie tagliate alle bocche, {tolte} vialetti e {via} fra arredi, posti auto e muretti tolti")
 
 
 def sistema_strati(nome, s):
@@ -1918,6 +2038,8 @@ def sistema_lungomare(nome, s):
 
 if __name__ == "__main__":
     for nome, s in sorgenti().items():
+        if (len(sys.argv) < 2 or nome in sys.argv[1:]) and "sottopassi" in s:
+            sistema_sottopassi(nome, s)
         if (len(sys.argv) < 2 or nome in sys.argv[1:]) and {"giro", "strati", "lungomare"} & set(s):
             if "strati" in s and "lungomare" in s:     # Leuca: la cascata e, attorno, lungomare e porto. Otranto: la città murata, porto e riviera
                 (sistema_gradoni if "nodi" in s else sistema_strati)(nome, s)

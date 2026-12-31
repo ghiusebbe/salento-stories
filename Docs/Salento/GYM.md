@@ -28,7 +28,7 @@ In Unity c'è anche il menu **Salento → Gym: prova le stanze**.
 - Nell'Arena scegli quanti nemici e che cosa hanno in mano.
 - Nei **Vicoli** la lampada dice se la visuale è entrata in un muro, e per quanti secondi: attraversa ogni passaggio girandola. Per ripartire ci sono quattro mezzi all'ingresso.
 - Nell'**Autorimessa** un bottone apre e chiude tutti gli sportelli. Dal cerchio arancio, le auto oltre la riga blu sono quelle leggere: la differenza non si deve notare.
-- Nel **Paesino** traffico e passanti compaiono quando entri. Appena dentro, a destra, tre bottoni: una stella, tre stelle, posto di blocco. Quando li semini esce il tempo.
+- Nel **Paesino** traffico e passanti compaiono quando entri. Appena dentro, a destra, quattro bottoni: una stella, tre stelle, posto di blocco, auto in fiamme (arrivano i pompieri a spegnerla). Quando semini i Carabinieri esce il tempo.
 - Nel **Porto** le lampade guardano quello che succede in acqua: dove cominci a nuotare, se ti tiri su da un bordo, se il tuffo ti fa male, se sali e scendi dalla barca. Coi cartelli
   "Via" partono due cronometri: 25 metri a nuoto e 100 metri in barca. Porta anche un'auto in mare: devi uscirne vivo.
 - Nel **Camerino** i personaggi stanno in fila. Coi bottoni all'ingresso fanno tutti lo stesso gesto (ce ne sono 23, più i 21 dei dialoghi e i 3 di chi aspetta in fondo all'elenco) o camminano sul posto con una delle 19 andature, o prendono tutti lo stesso corpo (magro, panciuto, grosso...: solo passanti, scagnozzi e carabinieri), cambiano l'ora e il tempo in tutta la Gym, e diventi Gino. Davanti a ogni
@@ -49,7 +49,7 @@ In Unity c'è anche il menu **Salento → Gym: prova le stanze**.
 | 5 | **Menu e schermo** | negozi, officina, telefono, SalentoBet, pausa, ruote, missione fallita e compiuta | un totem per ogni pannello, col mouse, con la tastiera e col pad |
 | 6 | **Vicoli e telecamera** | la visuale non entra nei muri, a piedi e in auto | corridoi da 1,2 / 1,6 / 2,5 / 4 m, un anello con due gomiti, un arco da 2,3 m, un portico |
 | 7 | **Autorimessa** | sedersi, sportelli, targhe, stemmi, mani sul manubrio, auto viste da lontano | tutti i 76 mezzi, col nome per terra; da 40 m in là le auto sono quelle leggere |
-| 8 | **Paesino** | semaforo, traffico, passanti, stelle, posto di blocco, come seminare i Carabinieri | quattro isolati, un incrocio, due vicoli e una piazza: lo costruisce lo stesso codice dei paesi veri |
+| 8 | **Paesino** | semaforo, traffico, passanti, stelle, posto di blocco, come seminare i Carabinieri, i pompieri | quattro isolati, un incrocio, due vicoli e una piazza: lo costruisce lo stesso codice dei paesi veri |
 | 9 | **Porto e nuoto** | entrare in acqua, nuotare, tirarsi su, tuffarsi, salire e scendere dalla barca | si nuota da 0,95 m di fondo; ci si tira su fino a 1,5 m dall'acqua, a 2 m no; tuffo da 12 m; molo, gozzo e motoscafo |
 | 10 | **Camerino** | personaggi, vestiti, movimenti, luce di giorno e di notte | tutti i 97 personaggi, i 7 vestiti di Uccio, 23 gesti, 21 da dialogo e 3 di chi aspetta, 19 andature, quattro ore e quattro tempi |
 | 11 | **Missione finta** | tutti i tipi di passo in fila, poi morire apposta e *Riprova* | i 24 tipi di passo delle missioni, in una prova da 41 passi |

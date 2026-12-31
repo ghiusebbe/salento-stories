@@ -19,7 +19,7 @@ Regole:
   - guard rail a tratti anche sulle statali (RAIL_IN_PIU).
   - muretto senza un ritmo: la strada attraversa zone murate più o meno fitte, a volte da un lato solo, e zone di campi; pezzi da 8 a 300 m, varchi per entrare nei campi, buchi lunghi. In media la quota di bordo murato è
     MURETTI, oppure il campo "muretti" (0-1) della strada in world.json. Con 0 la strada resta tutta aperta.
-  - niente vicino a incroci, paesi, luoghi e mare, né dove la strada attraversa il confine della mappa (lì c'è il cantiere).
+  - niente vicino a incroci, rotatorie (rotatorie.json), paesi, luoghi e mare, né dove la strada attraversa il confine della mappa (lì c'è il cantiere).
   - varchi voluti: "varchi" della strada in world.json = [lat, lon, metri, ...]. Il punto è quello a cui si scende (una spiaggia): il
     bordo si apre lì davanti, dal suo lato, per tanti metri (almeno 13: i buchi più corti si richiudono).
 """
@@ -138,6 +138,8 @@ class Mondo:
                 self.tappe[r["id"]] = [t for t in zip(r["towns"], r["towns"][1:]) if frozenset(t) not in viste]
                 viste |= {frozenset(t) for t in self.tappe[r["id"]]}
         self.q = Rilievo()
+        f = os.path.join(RES, "rotatorie.json")
+        self.rotatorie = json.load(open(f, encoding="utf-8"))["rotatorie"] if os.path.exists(f) else []
         self.aperti = set()                # varchi voluti già trovati lungo una strada
         self.dati = {r["id"]: r for r in self.w["roads"]}
         self.centri = {t["id"]: (*self.g(t["lat"], t["lon"]), t["radius"]) for t in self.w["towns"]}
@@ -183,6 +185,9 @@ class Mondo:
         """C'è un'altra strada (o i binari) entro m metri?"""
         a, b = int(x // 40), int(z // 40)
         return any(j != i and math.hypot(px - x, pz - z) < m for u in (-1, 0, 1) for v in (-1, 0, 1) for px, pz, j in self.punti.get((a + u, b + v), ()))
+
+    def in_rotatoria(self, x, z):
+        return any(math.hypot(x - r["x"], z - r["z"]) < r["taglio"] + 2 for r in self.rotatorie)
 
     def vicino_mare(self, x, z, m):
         a, b = int(x // 40), int(z // 40)
@@ -289,7 +294,7 @@ def bordi(m, i):
         serve = []              # qui serve il guard rail
         for k, c in enumerate(camp):
             x, z = punto(c, mezza + 2.0)
-            chiuso.append(m.altra_strada(x, z, i, 9.0 + mezza) or not m.libero(x, z) or not m.terra(x, z))
+            chiuso.append(m.altra_strada(x, z, i, 9.0 + mezza) or m.in_rotatoria(x, z) or not m.libero(x, z) or not m.terra(x, z))
             if kind == "sterrata":
                 serve.append(False)
                 continue

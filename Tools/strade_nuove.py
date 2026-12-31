@@ -19,6 +19,8 @@ Stradine (o strade nuove qualsiasi): al posto delle tappe, "towns": [] e
   "passa":   [lat, lon, ...] dei paesini veri attraversati.
   "riva":    a quanti metri dal mare si può arrivare lungo i punti di "passa" (altrove 45): per una sterrata su una fascia bassa e stretta.
   "luogo":   id di un luogo a cui ci si accosta, a meno di 20 m: lì ci sono le missioni (che contano arrivati entro 20-30 m).
+  Al posto di "da" e "a" anche "rotatoria:<id>" (sorgenti/rotatorie.json): si parte dal centro di quella rotatoria, che sta già su una strada,
+  con un braccio di traverso agli altri; l'anello lo fa poi rotatorie.py.
 Queste scelgono anche le salite più dolci (rilievo.bytes). L'ordine conta: una stradina si stacca solo da strade scritte prima.
 
 "esce": {"<paese>": "<pezzo del nome della via>|..."} fa uscire da quella via, quando da sola la strada ne sceglierebbe un'altra.
@@ -26,6 +28,7 @@ Queste scelgono anche le salite più dolci (rilievo.bytes). L'ordine conta: una 
 Se l'uscita del paese è già occupata, o la tappa è un luogo, ci si stacca con un bivio dalla strada che c'è.
 """
 import heapq
+import json
 import math
 import os
 import struct
@@ -240,6 +243,44 @@ def bivio(mappa, m, tutte, capo, verso, da=80):
     return min(prove, key=lambda q: q[0])[1:] if prove else None
 
 
+def rotatorie():
+    """id -> (centro, metri dal centro a cui la strada è tornata normale)."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sorgenti", "rotatorie.json"), encoding="utf-8") as f:
+        return {r["id"]: ((r["x"], r["z"]), r.get("diametro", 42) / 2 + 22) for r in json.load(f)["rotatorie"]}
+
+
+def da_rotatoria(mappa, m, nome, tutte, poi):
+    """Un braccio nuovo dal centro di una rotatoria verso "poi", lontano dai bracci che ci sono già. Ritorna come bivio()."""
+    c, fuori = rotatorie()[nome]
+    gradi, strada = [], None
+    for s in tutte:
+        if m.strade[s["id"]]["kind"] == "ferrovia" or s.get("tipo") == "rampa":
+            continue
+        d, k = min((math.dist(m.punto(s["line"], k)[0], c), k) for k in range(0, int(m.lunga(s["line"])) + 1, 5))
+        if d > 6:
+            continue
+        v = vertice(m, s, c, k) if strada is None else min(s["line"], key=lambda p: math.dist(p, c))
+        strada = strada or s
+        i = s["line"].index(v)
+        gradi += [math.atan2(p[1] - v[1], p[0] - v[0]) for p in s["line"][max(0, i - 1):i + 2] if p != v]
+        c = v
+    if not strada:
+        raise SystemExit(f"la rotatoria {nome} non sta su nessuna strada")
+    prove = []
+    for g in range(0, 360, 5):
+        a = math.radians(g)
+        stacco = min(abs((a - b + math.pi) % (2 * math.pi) - math.pi) for b in gradi)
+        if stacco < math.radians(55) or any(mappa.bloccato((c[0] + math.cos(a) * q, c[1] + math.sin(a) * q)) for q in range(30, int(fuori) + 45, 10)):
+            continue
+        piega = abs((a - math.atan2(poi[1] - c[1], poi[0] - c[0]) + math.pi) % (2 * math.pi) - math.pi)
+        prove.append((piega + 0.6 * max(0, math.radians(85) - stacco), a))
+    if not prove:
+        raise SystemExit(f"dalla rotatoria {nome} non parte un braccio in più")
+    a = min(prove)[1]
+    print(f"    dalla rotatoria {nome} a {round(math.degrees(a))} gradi")
+    return c, (c[0] + math.cos(a) * (fuori + 25), c[1] + math.sin(a) * (fuori + 25)), strada
+
+
 def innesto(mappa, m, nome, tutte, verso, poi, occupati):
     """Il punto migliore per staccarsi dalla strada "nome": vicino a "verso" e senza piegare troppo per andare a "poi",
     lontano da altri incroci, ponti e passaggi a livello. Ritorna come bivio()."""
@@ -275,19 +316,24 @@ def stradina(mappa, m, r, tutte, capi):
         for p in set(s["line"]):
             visti[p] = visti.get(p, 0) + 1
     occupati = capi + [p for p, n in visti.items() if n > 1]
+    occupati += [(c[0] + i * 90, c[1] + j * 90) for c, _ in rotatorie().values() for i in (-1, 0, 1) for j in (-1, 0, 1)]
     meta = coppie(r["verso"])[0] if r.get("verso") else None
 
     def dove(t, altro):                                          # un paese, o il punto di una strada più vicino a "altro"
+        if t.startswith("rotatoria:"):
+            return rotatorie()[t[10:]][0]
         if t in m.tc:
             return m.tc[t]
         return min((m.punto(s["line"], k)[0] for s in tutte if s["id"] == t and not s.get("tipo") for k in range(0, int(m.lunga(s["line"])), 40)),
                    key=lambda p: math.dist(p, altro))
     luogo = m.pois[r["luogo"]] if r.get("luogo") else None
     mezzo = passa + [luogo] * bool(luogo)
-    primo = mezzo[0] if mezzo else meta or dove(r["a"], m.tc.get(r["da"]))
+    primo = mezzo[0] if mezzo else meta or dove(r["a"], m.tc.get(r["da"]) or (dove(r["da"], (0, 0)) if r["da"].startswith("rotatoria:") else None))
     ultimo = mezzo[-1] if mezzo else dove(r["da"], primo)
 
     def capo(t, poi, verso):
+        if t.startswith("rotatoria:"):
+            return da_rotatoria(mappa, m, t[10:], tutte, poi)
         if t not in m.osm:
             return innesto(mappa, m, t, tutte, verso, poi, occupati)
         p, e = m.uscita(t, poi, r.get("esce", {}).get(t, "?"))

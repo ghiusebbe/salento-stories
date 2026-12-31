@@ -13,7 +13,8 @@ namespace Salento.World
     {
         // basse: le auto poggiano sul terreno, non sull'asfalto, e il passaggio a livello è un dosso di 11 cm
         const float Massicciata = 0.068f, Rotaia = 0.13f, Scartamento = 0.75f, Piano = 0.11f;
-        const float Alto = 4.6f, Soletta = 0.6f;
+        /// <summary>Dalla strada al binario; dalla chiave dell'arco al binario; quanto sale l'arco. Sotto la chiave restano più di 4 metri.</summary>
+        const float Alto = 5.1f, Spesso = 0.9f, Monta = 2.4f;
         /// <summary>Metri di salita del binario prima di un ponte.</summary>
         public const float Rampa = 120f;
         // le misure dei disegni e dei pezzi 3D: le stesse di Tools/modelli/binario.py
@@ -56,17 +57,19 @@ namespace Salento.World
         }
 
         /// <param name="alto">quota del binario sul terreno a s metri dall'inizio (tratti rialzati); null = a terra</param>
-        static void Terra(MeshBatcher b, SalentoMaterials m, List<Superstrada.Sezione> sez, float giu, System.Func<float, float> alto = null)
+        /// <param name="posata">'alto' è già la quota sul mare</param>
+        static void Terra(MeshBatcher b, SalentoMaterials m, List<Superstrada.Sezione> sez, float giu, System.Func<float, float> alto = null, bool posata = false)
         {
+            MeshBuilder Di(Material mat) { if (!posata) return b.Get(mat); var mb = b.Get(m.Posato(mat)); mb.posata = true; return mb; }
             for (int i = 0; i + 1 < sez.Count; i++)
             {
                 Superstrada.Sezione p = sez[i], q = sez[i + 1];
                 float ya = Massicciata + (alto != null ? alto(p.s) : 0f), yb = Massicciata + (alto != null ? alto(q.s) : 0f);
-                Stendi(b.Get(m.Binario), p, q, ya + giu, yb + giu, SopraGhiaia);
-                Stendi(b.Get(m.BinarioBordo), p, q, ya + giu, yb + giu, BordoS);
-                Stendi(b.Get(m.BinarioBordo), p, q, ya + giu, yb + giu, BordoD);
-                Stendi(b.Get(m.Rotaia), p, q, ya, yb, RotaiaS);
-                Stendi(b.Get(m.Rotaia), p, q, ya, yb, RotaiaD);
+                Stendi(Di(m.Binario), p, q, ya + giu, yb + giu, SopraGhiaia);
+                Stendi(Di(m.BinarioBordo), p, q, ya + giu, yb + giu, BordoS);
+                Stendi(Di(m.BinarioBordo), p, q, ya + giu, yb + giu, BordoD);
+                Stendi(Di(m.Rotaia), p, q, ya, yb, RotaiaS);
+                Stendi(Di(m.Rotaia), p, q, ya, yb, RotaiaD);
             }
         }
 
@@ -118,31 +121,44 @@ namespace Salento.World
 
         /// <summary>Una linea intera di strade.json: binario a terra, rialzi dove le strade passano sotto, passaggi a livello.</summary>
         /// <param name="posto">metri liberi attorno a un punto, per le scarpate dei rialzi (Viadotti.Fianco)</param>
-        public static void Linea(MeshBatcher piano, MeshBatcher solido, PropLibrary lib, SalentoMaterials m, List<Vector3> linea, List<float> incroci, List<float> rialzi,
+        public static void Linea(MeshBatcher piano, MeshBatcher solido, PropLibrary lib, SalentoMaterials m, List<Vector3> linea, List<float> incroci, List<float> archi,
             System.Func<Vector3, float> posto)
         {
+            var trincee = Trincee(linea);
             void ATerra(float p, float q)
             {
+                foreach (var (da1, a1, t) in trincee)          // dove il binario è in trincea sta sul fondo, anche sotto i ponti delle strade
+                {
+                    if (da1 < p + 1f || a1 > q - 1f) continue;
+                    ATerra(p, da1);
+                    float Fondo(float s) { Vector3 c = Superstrada.Tratto(linea, s, s, 100f)[0].c; return t.Quota(c.x, c.z); }
+                    float Sopra(float s) { Vector3 c = Superstrada.Tratto(linea, s, s, 100f)[0].c; return t.Quota(c.x, c.z) - Rilievo.Quota(c.x, c.z); }
+                    Terra(piano, m, Superstrada.Tratto(linea, da1, a1, 2f), 0f, Fondo, true);
+                    Pezzi(lib, linea, da1, a1, Sopra, null, 0);
+                    ATerra(a1, q);
+                    return;
+                }
                 Terra(piano, m, Superstrada.Tratto(linea, p, q, 1e6f), 0f);
                 Pezzi(lib, linea, p, q, null, c => SuPassaggio(incroci, c), 0);
             }
             float tot = Superstrada.Lunga(linea), da = 0f;
-            var luci = new List<Vector2>();
-            for (int i = 0; i + 1 < rialzi.Count; i += 2) luci.Add(new Vector2(rialzi[i] - rialzi[i + 1], rialzi[i] + rialzi[i + 1]));
-            luci.Sort((x, y) => x.x.CompareTo(y.x));
-            for (int i = luci.Count - 1; i > 0; i--)      // due strade vicinissime: un ponte solo, senza un pilastro in mezzo alla via
-                if (luci[i].x - luci[i - 1].y < 5f)
-                {
-                    luci[i - 1] = new Vector2(luci[i - 1].x, Mathf.Max(luci[i - 1].y, luci[i].y));
-                    luci.RemoveAt(i);
-                }
-            for (int i = 0; i < luci.Count;)
+            var ponti = new List<PonteArchi>();
+            for (int i = 0; i + 2 < archi.Count; i += 3)
+            {
+                var arco = new Vector3(archi[i], archi[i + 1], archi[i + 2]);
+                float capo = arco.y + Mathf.Abs(arco.z) * 2.6f + 1f;       // un metro di spalla oltre la luce, contando lo sbieco
+                var ultimo = ponti.Count > 0 ? ponti[ponti.Count - 1] : null;
+                if (ultimo == null || arco.x - capo - ultimo.a > 5f) ponti.Add(ultimo = new PonteArchi { da = arco.x - capo });      // due strade vicinissime: un ponte solo, a due archi
+                ultimo.a = arco.x + capo;
+                ultimo.archi.Add(arco);
+            }
+            for (int i = 0; i < ponti.Count;)
             {
                 int n = i + 1;                      // ponti vicini: il binario resta alto dall'uno all'altro
-                while (n < luci.Count && luci[n].x - luci[n - 1].y < Rampa * 2f) n++;
-                float a = Mathf.Max(da, luci[i].x - Rampa), z = Mathf.Min(tot, luci[n - 1].y + Rampa);
+                while (n < ponti.Count && ponti[n].da - ponti[n - 1].a < Rampa * 2f) n++;
+                float a = Mathf.Max(da, ponti[i].da - Rampa), z = Mathf.Min(tot, ponti[n - 1].a + Rampa);
                 if (a - da > 1f) ATerra(da, a);
-                Rialzo(piano, solido, lib, m, linea, a, z, luci.GetRange(i, n - i), posto);
+                Rialzo(piano, solido, lib, m, linea, a, z, ponti.GetRange(i, n - i), posto);
                 da = z;
                 i = n;
             }
@@ -152,6 +168,34 @@ namespace Salento.World
                 Vector3 p = new Vector3(incroci[i], 0f, incroci[i + 1]), u = new Vector3(incroci[i + 2], 0f, incroci[i + 3]);
                 Passaggio(piano, solido, m, p, u, incroci[i + 4], incroci[i + 5], Obliquo(linea, p, u), (int)incroci[i + 6]);
             }
+        }
+
+        /// <summary>I tratti di linea in fondo a una trincea (Rilievo.Terrapieno.Sottopasso): metri d'inizio e di fine. Una trincea che il
+        /// binario taglia di traverso (la strada che gli passa sotto, a Maglie) non conta: lì c'è il ponte ad archi.</summary>
+        static List<(float da, float a, Rilievo.Terrapieno t)> Trincee(List<Vector3> linea)
+        {
+            var esito = new List<(float da, float a, Rilievo.Terrapieno t)>();
+            foreach (var t in Rilievo.Terrapieni)
+            {
+                if (t.genere != Rilievo.Terrapieno.Sottopasso) continue;
+                float s = 0f, da = -1f, a = 0f;
+                for (int i = 0; i + 1 < linea.Count; i++)
+                {
+                    float lungo = Vector3.Distance(linea[i], linea[i + 1]);
+                    if (t.riquadro.Overlaps(Rect.MinMaxRect(Mathf.Min(linea[i].x, linea[i + 1].x) - 0.1f, Mathf.Min(linea[i].z, linea[i + 1].z) - 0.1f,
+                        Mathf.Max(linea[i].x, linea[i + 1].x) + 0.1f, Mathf.Max(linea[i].z, linea[i + 1].z) + 0.1f)))
+                        for (float u = 0f; u < lungo; u += 0.25f)
+                        {
+                            Vector3 p = Vector3.Lerp(linea[i], linea[i + 1], u / lungo);
+                            if (!t.Dentro(p.x, p.z)) continue;
+                            if (da < 0f) da = s + u;
+                            a = s + u;
+                        }
+                    s += lungo;
+                }
+                if (a - da > 40f) esito.Add((da, a, t));
+            }
+            return esito;
         }
 
         /// <summary>Di quanti metri si sposta il binario lungo la strada (u) per ogni metro verso la sua destra: 0 = la taglia dritta.</summary>
@@ -182,17 +226,41 @@ namespace Salento.World
             return false;
         }
 
-        /// <summary>Il binario sale su un terrapieno, passa sopra le strade ('luci': da, a) su un ponte di ferro e riscende. Nei
+        /// <summary>Il binario sale su un terrapieno, passa sopra le strade su un ponte ad archi e riscende. Nei
         /// paesi, dove la scarpata non ci sta, sale fra due muri di tufo con la ringhiera.</summary>
-        static void Rialzo(MeshBatcher piano, MeshBatcher solido, PropLibrary lib, SalentoMaterials m, List<Vector3> linea, float da, float a, List<Vector2> luci,
+        static void Rialzo(MeshBatcher piano, MeshBatcher solido, PropLibrary lib, SalentoMaterials m, List<Vector3> linea, float da, float a, List<PonteArchi> ponti,
             System.Func<Vector3, float> posto)
         {
             const float ciglio = 2.6f, dentro = 2.1f;
-            float Quota(float s)
+            float Suolo(float s) { Vector3 c = Superstrada.Tratto(linea, s, s, 100f)[0].c; return Rilievo.Quota(c.x, c.z); }
+            // il treno tira dritto: dove la strada di sotto scende (nel terreno, o in una trincea scavata: Rilievo.Terrapieno.Sottopasso) il binario
+            // resta alla quota che ha prima e dopo, e sale solo di quello che manca per farci passare i camion
+            float inizio = Suolo(da), fine = Suolo(a);
+            var capi = new List<Vector2> { new Vector2(da, inizio) };       // metri lungo la linea, quota sul mare
+            foreach (var l in ponti)
             {
-                float k = Mathf.Clamp01(Mathf.Min(s - da, a - s) / Rampa);
-                return Alto * k * k * (3f - 2f * k);
+                float mezzo = l.archi[0].x, largo = l.archi[0].y, sotto = float.MinValue;
+                for (int i = -1; i <= 1; i++) sotto = Mathf.Max(sotto, Suolo(mezzo + i * Mathf.Min(1.5f, largo * 0.5f)));
+                foreach (var arco in l.archi) sotto = Mathf.Max(sotto, Suolo(arco.x));
+                float q = Mathf.Max(sotto + Alto, Mathf.Lerp(inizio, fine, (mezzo - da) / (a - da)));
+                capi.Add(new Vector2(l.da, q)); capi.Add(new Vector2(l.a, q));
             }
+            // due ponti vicini (le due carreggiate di Via Rudiae a Lecce) stanno quasi alla stessa quota: fra l'uno e l'altro al massimo il 4%
+            for (int i = 1; i < capi.Count; i += 2)
+                for (int j = 1; j < capi.Count; j += 2)
+                {
+                    float q = capi[j].y - 0.04f * Mathf.Max(0f, i < j ? capi[j].x - capi[i + 1].x : capi[i].x - capi[j + 1].x);
+                    if (i != j && q > capi[i].y) { capi[i] = new Vector2(capi[i].x, q); capi[i + 1] = new Vector2(capi[i + 1].x, q); }
+                }
+            capi.Add(new Vector2(a, fine));
+            float Livello(float s)
+            {
+                int i = 0;
+                while (i + 2 < capi.Count && s > capi[i + 1].x) i++;
+                float k = Mathf.Clamp01((s - capi[i].x) / Mathf.Max(capi[i + 1].x - capi[i].x, 0.01f));
+                return Mathf.Lerp(capi[i].y, capi[i + 1].y, k * k * (3f - 2f * k));
+            }
+            float Quota(float s) => Mathf.Max(0f, Livello(s) - Suolo(s));
             var tufo = solido.Get(m.Tufo);
             var terra = solido.Get(m.Scarpata);
             var rng = new System.Random(Mathf.RoundToInt(linea[0].x + da));
@@ -231,12 +299,12 @@ namespace Salento.World
 
             float s1 = da;
             bool dopoPonte = false;
-            foreach (var l in luci)
+            foreach (var l in ponti)
             {
-                if (l.x - s1 > 0.1f) Terrapieno(s1, l.x, dopoPonte, true);
-                Travata(piano, solido, m, Superstrada.Tratto(linea, l.x, l.y, 1.5f), Quota);
+                if (l.da - s1 > 0.1f) Terrapieno(s1, l.da, dopoPonte, true);
+                Arcate(piano, solido, m, linea, l, Livello);
                 dopoPonte = true;
-                s1 = l.y;
+                s1 = l.a;
             }
             if (a - s1 > 0.1f) Terrapieno(s1, a, dopoPonte, false);
             Pezzi(lib, linea, da, a, Quota, null, 1);
@@ -252,51 +320,139 @@ namespace Salento.World
             Viadotti.Asta(ferro, p + su * 0.55f, q + su * 0.55f, 0.04f);
         }
 
-        /// <summary>Ponte di ferro: due travi chiodate ai lati del binario, traverse sotto e spalle di tufo.</summary>
-        static void Travata(MeshBatcher piano, MeshBatcher solido, SalentoMaterials m, List<Superstrada.Sezione> sez, System.Func<float, float> quota)
+        /// <summary>Un ponte in muratura: da un capo all'altro, con un arco per ogni strada che ci passa sotto.</summary>
+        class PonteArchi
         {
-            const float x = 2.2f, su = 0.8f, ala = 0.17f;
-            var ferro = solido.Get(m.PonteFerro);
-            var sopra = new[] { new Vector3(-x, 0f, 0.5f - x / Larga), new Vector3(x, 0f, 0.5f + x / Larga) };   // il disegno della ghiaia continua oltre i lati
+            public float da, a;
+            /// <summary>Centro, metà luce, e di quanto l'arco avanza lungo il binario per ogni metro verso destra.</summary>
+            public readonly List<Vector3> archi = new List<Vector3>();
+        }
+
+        /// <summary>Ponte di tufo: archi ribassati coi conci di pietra chiara, spalle e pile fino a terra, cornice e parapetto pieno.
+        /// Gli archi seguono la strada anche quando passa di sbieco.</summary>
+        /// <param name="quota">sul mare, non sul terreno: sotto può esserci una trincea coi muri a picco</param>
+        static void Arcate(MeshBatcher piano, MeshBatcher solido, SalentoMaterials m, List<Vector3> linea, PonteArchi ponte, System.Func<float, float> quota)
+        {
+            const float mezza = 2.6f, dentro = 2.15f, parapetto = 0.95f, conci = 0.55f, fuori = 0.06f;
+            const int Pezzi = 20;
+            MeshBuilder Vero(MeshBatcher b, Material mat) { var mb = b.Get(m.Posato(mat)); mb.posata = true; return mb; }
+            var tufo = Vero(solido, m.Tufo);
+            var pietra = Vero(solido, m.Cordolo);
+            Superstrada.Sezione In(float s) => Superstrada.Tratto(linea, s, s, 100f)[0];
+            Vector3 P(float s, float l, float y) { var z = In(s); return z.c + z.r * l + Vector3.up * y; }
+            float Cima(float s) => quota(s) + Massicciata;
+            float Terreno(float s, float l) { Vector3 p = P(s, l, 0f); return Rilievo.Quota(p.x, p.z); }
+
+            // sopra: ghiaia fino ai parapetti e rotaie
+            var sez = Superstrada.Tratto(linea, ponte.da, ponte.a, 1.5f);
+            var sopra = new[] { new Vector3(-dentro, 0f, 0.5f - dentro / Larga), new Vector3(dentro, 0f, 0.5f + dentro / Larga) };   // il disegno della ghiaia continua oltre i lati
             for (int i = 0; i + 1 < sez.Count; i++)
             {
                 Superstrada.Sezione a = sez[i], b = sez[i + 1];
-                float ya = quota(a.s) + Massicciata, yb = quota(b.s) + Massicciata, u0 = (a.s - sez[0].s) * 0.5f, u1 = (b.s - sez[0].s) * 0.5f;
-                Vector3 A(float l, float y) => a.c + a.r * l + Vector3.up * (ya + y);
-                Vector3 B(float l, float y) => b.c + b.r * l + Vector3.up * (yb + y);
-                Stendi(solido.Get(m.Binario), a, b, ya, yb, sopra);
-                Stendi(piano.Get(m.Rotaia), a, b, ya, yb, RotaiaS);
-                Stendi(piano.Get(m.Rotaia), a, b, ya, yb, RotaiaD);
-                Superstrada.Faccia(ferro, A(-x, -0.3f), B(-x, -0.3f), B(x, -0.3f), A(x, -0.3f), Vector3.down);
+                float ya = Cima(a.s), yb = Cima(b.s);
+                Stendi(Vero(solido, m.Binario), a, b, ya, yb, sopra);
+                Stendi(Vero(piano, m.Rotaia), a, b, ya, yb, RotaiaS);
+                Stendi(Vero(piano, m.Rotaia), a, b, ya, yb, RotaiaD);
                 for (int l = -1; l <= 1; l += 2)
                 {
-                    float f = (x + 0.03f) * l, d = (x - 0.03f) * l, e = (x + ala) * l, h = (x - ala) * l;
-                    // l'anima della trave, fuori e dentro, con le ali in alto e in basso
-                    Viadotti.Faccia(ferro, A(f, -Soletta), A(f, su), B(f, su), B(f, -Soletta), new Vector2(u0, 0f), new Vector2(u0, 1f), new Vector2(u1, 1f), new Vector2(u1, 0f), a.r * l);
-                    Viadotti.Faccia(ferro, A(d, 0f), A(d, su), B(d, su), B(d, 0f), new Vector2(u0, 0.43f), new Vector2(u0, 1f), new Vector2(u1, 1f), new Vector2(u1, 0.43f), a.r * -l);
-                    foreach (var (giuAla, suAla) in new[] { (-Soletta, 0.05f - Soletta), (su - 0.05f, su) })
+                    Vector3 A(float x, float y) => a.c + a.r * (x * l) + Vector3.up * (ya + y);
+                    Vector3 B(float x, float y) => b.c + b.r * (x * l) + Vector3.up * (yb + y);
+                    // parapetto, dentro, e la sua copertina; fuori la cornice all'altezza del binario
+                    Viadotti.Muro(tufo, A(dentro, 0f), B(dentro, 0f), new Vector2(-0.1f, -0.1f), new Vector2(parapetto, parapetto), a.s, b.s, Viadotti.GranaTufo, a.r * -l);
+                    void Lista(float x0, float x1, float y0, float y1)
                     {
-                        Superstrada.Faccia(ferro, A(h, suAla), A(e, suAla), B(e, suAla), B(h, suAla), Vector3.up);
-                        Superstrada.Faccia(ferro, A(h, giuAla), A(e, giuAla), B(e, giuAla), B(h, giuAla), Vector3.down);
-                        Superstrada.Faccia(ferro, A(e, giuAla), A(e, suAla), B(e, suAla), B(e, giuAla), a.r * l);
-                        Superstrada.Faccia(ferro, A(h, giuAla), A(h, suAla), B(h, suAla), B(h, giuAla), a.r * -l);
+                        Superstrada.Faccia(pietra, A(x0, y1), A(x1, y1), B(x1, y1), B(x0, y1), Vector3.up);
+                        Superstrada.Faccia(pietra, A(x0, y0), A(x1, y0), B(x1, y0), B(x0, y0), Vector3.down);
+                        Superstrada.Faccia(pietra, A(x1, y0), A(x1, y1), B(x1, y1), B(x1, y0), a.r * l);
+                        Superstrada.Faccia(pietra, A(x0, y0), A(x0, y1), B(x0, y1), B(x0, y0), a.r * -l);
+                        if (i == 0) Superstrada.Faccia(pietra, A(x0, y0), A(x0, y1), A(x1, y1), A(x1, y0), -a.avanti);
+                        if (i == sez.Count - 2) Superstrada.Faccia(pietra, B(x0, y0), B(x0, y1), B(x1, y1), B(x1, y0), b.avanti);
                     }
-                    // costole di rinforzo: una lamina per sezione, vista da avanti e da dietro
-                    foreach (float lato in new[] { e, h })
-                        foreach (int v in new[] { -1, 1 })
-                            Superstrada.Faccia(ferro, A(lato, lato == e ? -Soletta : 0f), A(lato, su), A(x * l, su), A(x * l, lato == e ? -Soletta : 0f), a.avanti * v);
+                    Lista(dentro - 0.07f, mezza + 0.07f, parapetto, parapetto + 0.14f);
+                    Lista(mezza - 0.05f, mezza + 0.13f, -0.2f, 0.05f);
+                    if (i == 0) Superstrada.Faccia(tufo, A(dentro, -0.1f), A(dentro, parapetto), A(mezza, parapetto), A(mezza, -0.1f), -a.avanti);
+                    if (i == sez.Count - 2) Superstrada.Faccia(tufo, B(dentro, -0.1f), B(dentro, parapetto), B(mezza, parapetto), B(mezza, -0.1f), b.avanti);
                 }
-                if (i == 0) continue;
-                // traversa sotto il binario
-                Vector3 t = a.avanti * 0.1f;
-                Superstrada.Faccia(ferro, A(-x, 0.06f - Soletta) - t, A(-x, 0.06f - Soletta) + t, A(x, 0.06f - Soletta) + t, A(x, 0.06f - Soletta) - t, Vector3.down);
-                foreach (int v in new[] { -1, 1 })
-                    Superstrada.Faccia(ferro, A(-x, 0.06f - Soletta) + t * v, A(-x, -0.3f) + t * v, A(x, -0.3f) + t * v, A(x, 0.06f - Soletta) + t * v, a.avanti * v);
             }
-            foreach (int v in new[] { 1, -1 })
+
+            // le due facce, da un capo all'altro: muro pieno fino a terra, e sopra ogni arco solo il timpano
+            for (int l = -1; l <= 1; l += 2)
             {
-                var z = sez[v > 0 ? 0 : sez.Count - 1];
-                Viadotti.Spalla(solido.Get(m.Tufo), solido.Get(m.Cordolo), Viadotti.GranaTufo, z, v, 2.6f, quota(z.s) + Massicciata, Soletta, 0.1f);
+                float x = mezza * l;
+                void Parete(float s0, float s1, System.Func<float, float> giu)
+                {
+                    if (s1 - s0 < 0.01f) return;
+                    Viadotti.Muro(tufo, P(s0, x, 0f), P(s1, x, 0f), new Vector2(giu(s0), giu(s1)), new Vector2(Cima(s0) + parapetto, Cima(s1) + parapetto),
+                        s0, s1, Viadotti.GranaTufo, In((s0 + s1) * 0.5f).r * l);
+                }
+                void Pieno(float s0, float s1)
+                {
+                    int n = Mathf.Max(1, Mathf.CeilToInt((s1 - s0) / 1.5f));
+                    for (int i = 0; i < n; i++)
+                        Parete(Mathf.Lerp(s0, s1, i / (float)n), Mathf.Lerp(s0, s1, (i + 1) / (float)n), s => Mathf.Min(Terreno(s, x), Terreno(s, x * 0.9f)) - 0.6f);
+                }
+                float fatto = ponte.da;
+                foreach (var arco in ponte.archi)
+                {
+                    float c = arco.x + arco.z * x;
+                    var (imposta, monta) = Sesto(arco);
+                    Pieno(fatto, c - arco.y);
+                    fatto = c + arco.y;
+                    // un punto dell'arco: a = angolo dal capo di partenza, f = metri in fuori dalla volta
+                    (float s, float y) Su(float a, float f) => (c - Mathf.Cos(a) * (arco.y + f), imposta + Mathf.Sin(a) * (monta + f));
+                    for (int j = 0; j < Pezzi; j++)
+                    {
+                        var (s0, y0) = Su(Mathf.PI * j / Pezzi, 0f); var (s1, y1) = Su(Mathf.PI * (j + 1) / Pezzi, 0f);
+                        Parete(s0, s1, s => Mathf.Abs(s - s0) < Mathf.Abs(s - s1) ? y0 : y1);
+                    }
+                    // i conci: sporgono sei centimetri, con un filo di malta fra l'uno e l'altro; quello di chiave è più alto
+                    int quanti = Mathf.RoundToInt((arco.y + monta) * 1.6f / 0.5f) | 1;
+                    for (int j = 0; j < quanti; j++)
+                    {
+                        bool chiave = j == quanti / 2;
+                        float a0 = Mathf.PI * (j + 0.03f) / quanti, a1 = Mathf.PI * (j + 0.97f) / quanti, alto = chiave ? conci + 0.16f : conci, e = (mezza + fuori + (chiave ? 0.05f : 0f)) * l;
+                        Vector3 Q(float a, float f, float lato) { var (s, y) = Su(a, f); return P(s, lato, y); }
+                        Vector3 verso = In(c).r * l, su = Q((a0 + a1) * 0.5f, 1f, x) - Q((a0 + a1) * 0.5f, 0f, x);
+                        Superstrada.Faccia(pietra, Q(a0, 0f, e), Q(a0, alto, e), Q(a1, alto, e), Q(a1, 0f, e), verso);
+                        Superstrada.Faccia(pietra, Q(a0, alto, x), Q(a0, alto, e), Q(a1, alto, e), Q(a1, alto, x), su);
+                        Superstrada.Faccia(pietra, Q(a0, 0f, x), Q(a0, 0f, e), Q(a1, 0f, e), Q(a1, 0f, x), -su);
+                        Vector3 lungo = Q(a1, 0f, x) - Q(a0, 0f, x);
+                        Superstrada.Faccia(pietra, Q(a0, 0f, x), Q(a0, 0f, e), Q(a0, alto, e), Q(a0, alto, x), -lungo);
+                        Superstrada.Faccia(pietra, Q(a1, 0f, x), Q(a1, 0f, e), Q(a1, alto, e), Q(a1, alto, x), lungo);
+                    }
+                }
+                Pieno(fatto, ponte.a);
+            }
+
+            // sotto: la volta e i fianchi delle spalle, da una faccia all'altra
+            foreach (var arco in ponte.archi)
+            {
+                var (imposta, monta) = Sesto(arco);
+                Vector3 V(float a, float l) => P(arco.x + arco.z * l - Mathf.Cos(a) * arco.y, l, imposta + Mathf.Sin(a) * monta);
+                Vector3 centro = P(arco.x, 0f, imposta);
+                float s = 0f;
+                for (int j = 0; j < Pezzi; j++)
+                {
+                    float a0 = Mathf.PI * j / Pezzi, a1 = Mathf.PI * (j + 1) / Pezzi, n = Vector3.Distance(V(a0, 0f), V(a1, 0f));
+                    Vector2 T(float l, float lungo) => new Vector2((l + mezza) / Viadotti.GranaTufo.x, lungo / Viadotti.GranaTufo.y);
+                    Viadotti.Faccia(tufo, V(a0, -mezza), V(a1, -mezza), V(a1, mezza), V(a0, mezza), T(-mezza, s), T(-mezza, s + n), T(mezza, s + n), T(mezza, s),
+                        centro - V((a0 + a1) * 0.5f, 0f));
+                    s += n;
+                }
+                for (int v = -1; v <= 1; v += 2)
+                {
+                    Vector3 a = V(v < 0 ? 0f : Mathf.PI, -mezza), b = V(v < 0 ? 0f : Mathf.PI, mezza);
+                    float piede = Mathf.Min(Rilievo.Quota(a.x, a.z), Rilievo.Quota(b.x, b.z), Terreno(arco.x, 0f)) - 0.6f;
+                    a.y = b.y = 0f;
+                    Viadotti.Muro(tufo, a, b, new Vector2(piede, piede), new Vector2(imposta, imposta), 0f, mezza * 2f, Viadotti.GranaTufo, In(arco.x).avanti * -v);
+                }
+            }
+
+            // quota da cui parte la curva, e quanto sale: la chiave sta sempre alla stessa distanza dal binario
+            (float imposta, float monta) Sesto(Vector3 arco)
+            {
+                float monta = Mathf.Min(arco.y / Mathf.Sqrt(1f + arco.z * arco.z), Monta);
+                return (Cima(arco.x) - Spesso - monta, monta);
             }
         }
 

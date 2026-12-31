@@ -40,6 +40,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 **Cutrofiano**
 - ✅ Chiesa Madre della Neve · Fornace delle ceramiche (inventata)
 **Galatina**
+- ✅ Il garage del giocatore accanto alla stazione (inventato)
+- ✅ Il garage del giocatore accanto alla stazione (inventato)
 - ✅ Santa Caterina · Chiesa Madre · Cappella di San Paolo · Piazza San Pietro · Chiesa del Carmine · Chiesa di San Biagio · Chiesa dei Battenti · Santa Maria della Grazia · Chiesa dell'Addolorata · Torre dell'Orologio · la Pupa · Monumento ai Caduti · Villetta (Piazza Cesari) · Stazione · Aeroporto militare · Bar Sport · Pasticceria · Casa di nonna Tetta
 - ❌ Chiese: Madonna della Luce, San Rocco, Anime · Teatro Tartaro
 
@@ -127,7 +129,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Altre auto: Smalt Forbis (Smart Fortwo del 2007) · Autonera Primula (Autobianchi Primula) · Maserotti Cinqueporte (Maserati Quattroporte) · Ferruri Testadura (Ferrari Testarossa) · Lamborghina Diavulu (Lamborghini Diablo) · Chia Riu (Kia Rio 1.2) · Lata Neve 4x4 (Lada Niva) · Mitsubushi L201 (Mitsubishi L200) · Mercedez Classe Z Limousine (Mercedes Classe S)
 - ✅ Furgoni, camion e trattore: Fiet Ducatone (Fiat Ducato) · Fiet Scudetto (Fiat Scudo) · Iveko Weekly (Iveco Daily) · Iveko Mensile (Iveco Daily furgone) · OMM Gattino (OM Leoncino) · Fiet 615 da campagna (Fiat 615) · Fiet 682 Ribaltabile (Fiat 682) · Citrona Acca Pasticceria (Citroën Type H) · Piaggo Apetta Car (Piaggio Ape Car) · Lamborghina Trattore R1 (Lamborghini Trattori)
 - ✅ Moto: Piaggo Vespetta 125 (Piaggio Vespa) · Piaggo Vespetta Pizza (Piaggio Vespa) · Piaggo Ciaone 50 (Piaggio Ciao) · Ducatti 601 (Ducati 600) · Ducatti Monstro (Ducati Monster) · Gilerra Saturnu 500 (Gilera Saturno) · Moto Guzzo California (Moto Guzzi California) · Moto Guzzo Nevada (Moto Guzzi Nevada) · Aprilla Enduro 125 (Aprilia Tuareg) · Aprilla RS 501 (Aprilia RS 250) · Cagivo Mito 401 (Cagiva Mito) · Quaddo 4x4
-- ✅ Servizio: Carabinieri Gazzella · Polizia Pantera · Ambulanza 118 · Taxi Lecce · Soccorso Stradale · Vigili del Fuoco Capo Squadra
+- ✅ Servizio: Carabinieri Gazzella · Polizia Pantera · Ambulanza 118 · Taxi Lecce · Soccorso Stradale · Vigili del Fuoco Capo Squadra · Vigili del Fuoco Autopompa (Iveco EuroFire 150E27)
 - ✅ Aereo: Maccarruni M-33
 - ✅ Corriere: Autobus delle Ferrovie del Sud Estremo (Ferrovie del Sud Est) · Pullman delle Ferrovie del Sud Estremo (Ferrovie del Sud Est)
 
@@ -157,7 +159,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Tutti i paesi: fontane vere di piazze e ville, fontanina dell'Acquedotto | `fontana_*`, `fontanina_acquedotto` | `claude/blissful-carson-cz09t7` | 31/12/2026 |
 
 ## Fatti
 
@@ -199,6 +200,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Galatina | Monumento ai Caduti | `galatina_caduti` | in gioco | nuovo, 22/12/2026, sulle misure di quattro foto: fante, Patria con l'insegna e quadriga sul retro scolpiti; 65.264 triangoli; non ancora visto in gioco; stimati la base, i fianchi e il retro delle statue, i nomi sulle lastre non si leggono (vedi `Tools/sorgenti/galatina_caduti/LEGGIMI.md`) |
 | Galatina | Piazza Fortunato Cesari (villetta) | `galatina_villa` | in gioco | |
 | Galatina | Stazione | `galatina_stazione` | in gioco | |
+| Galatina | Il garage del giocatore (inventato) | `galatina_garage` | da provare in Unity | nuovo, dicembre 2026: tre posti, a destra della stazione; le serrande le muove il gioco |
 | Galatina | Bar Sport (fittizio) | `galatina_bar` | in gioco | |
 | Galatina | Pasticceria De Paolis (fittizia) | `galatina_pasticceria` | in gioco | |
 | Galatina | Casa di nonna Tetta | `galatina_casa_nonna` | in gioco | |
@@ -418,6 +420,8 @@ lanterne, semaforo e aeroporto sono già nella tabella qui sopra; qui ci sono gl
 | Chiese generiche: quattro facciate e tre pezzi dei fianchi | `chiesa_*` | 7 | `chiese_piazze.py` |
 | Campanili generici | `campanile_1`, `campanile_2` | 2 | `chiese_piazze.py` |
 | Piazze: fontana, colonna votiva, monumento ai caduti generico | `fontana_piazza`, `colonna_votiva`, `monumento_caduti` | 3 | `chiese_piazze.py` |
+| Fontane vere di piazze, ville e rotonde di 19 paesi, ognuna al suo posto (31/12/2026, da provare in gioco): dieci fatte guardando foto da terra o disegni, le altre stimate dalla foto aerea, vedi `Tools/sorgenti/fontane/LEGGIMI.md` | `fontana_<paese>_*` | 41 | `fontane.py` |
+| Fontanina di ghisa dell'Acquedotto, una sola uguale dappertutto (31/12/2026, da provare in gioco) | `fontanina` | 1 | `fontane.py` |
 | Gradini davanti ai portoni | `gradini_1`, `gradini_2` | 2 | `chiese_piazze.py` |
 | Negozi e portoni: vetrine, serrande, portone | `vetrina_*`, `serranda_*`, `portone` | 5 | `vetrine.py`, `props_citta.py` |
 | Luci: lampione e lanterna a muro | `lampione`, `lanterna_muro` | 2 | `props_citta.py` |
@@ -442,6 +446,7 @@ File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.js
 | Passanti | 41: `folla_uomo_01`..`15`, `folla_donna_01`..`15`, `folla_anziano_01`..`04`, `folla_anziana_01`..`04`, `folla_elegante_01`..`02`, `pescatore_02`; i sei anziani da `02` a `04` hanno la testa di modelli che sono vecchi davvero, su corpi Rocketbox (`Tools/anziani.py`, rifatti il 26/12/2026; la vedova, `folla_anziana_02`, ha cambiato faccia lo stesso giorno perché la sua l'ha presa nonna Tetta); tutti, come scagnozzi e carabinieri, hanno quattro forme del corpo (`Tools/corporature.py`); diciotto facce e i corpi sono del 26/12/2026, da vedere in gioco; sei di loro recitano nella secondaria di Tuglie, e la sposa è `folla_donna_08` col vestito bianco (`sposa_tex`, `Tools/sposa_vestito.py`) |
 | Banda del paese | 4: `bandista_01`..`04`, dai carabinieri senza fondina, radio e pistola (`Tools/banda_personaggi.py`), con la divisa bordeaux e gli alamari d'oro (`bandista_tex`); il capobanda è `bandista_04` in bianco (`capubanda_tex`). Scritti il 24/12/2026, da provare in gioco. Nella stessa missione di Casarano i due calzolai gemelli sono `pescatore_01` coi vestiti cambiati (`calzolaio_tore_tex`, `calzolaio_carminu_tex`, `Tools/casarano_vestiti.py`) |
 | Parcheggiatori e vigile | Sette vestiti nuovi su corpi che c'erano già, dipinti da `Tools/pettorine.py` (26/12/2026, da provare in gioco). Pettorina arancione: lu Capitanu (`pescatore_02`), lu Capustazione (`folla_anziano_04`), lu Manager (`folla_uomo_12`). Gialla: Pippi, Vitu e Gigi (`folla_uomo_03`, `07`, `02`). Il vigile è `carabiniere_03` con la camicia azzurra e il berretto bianco (`vigile_tex`) |
+| Vigili del Fuoco | Un corpo e due vestiti: `pompiere_01` con l'elmo nero e il caposquadra con l'elmo rosso e un'altra faccia (`pompiere_capo_tex`), tuta blu a bande gialle e argento (`Tools/pompieri_texture.py`). Scritti il 31/12/2026, da provare in gioco |
 
 Gli ultimi fatti:
 
@@ -462,9 +467,9 @@ Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py` (`--gi
 
 ## Veicoli
 
-76 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
+77 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
 
-- **Nostri, dall'officina (27)**: 401, 402, 404, 405, 408, 409, 412, 426, 427, 428, 429, 431, 436, 437, 467, 474, 481, 482, 499, 507, 523, 531, 540, 541, 580, 585, 600.
+- **Nostri, dall'officina (28)**: 401, 402, 404, 405, 408, 409, 412, 426, 427, 428, 429, 431, 436, 437, 467, 474, 481, 482, 499, 507, 523, 531, 540, 541, 573, 580, 585, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
 - **Col modello semplice**: nessuno.
@@ -479,6 +484,7 @@ Gli ultimi fatti o rifatti:
 | 523 | Gilerra Saturnu 500 | da provare in Unity | nuova, dicembre 2026, nostra (`Modelli/officina/gilerra_saturnu.py`): moto del 1952 col monocilindrico a vista, misurata su sei foto dello stesso esemplare (sagome in comune al 94-96%); 35.000 triangoli, più delle altre moto. Targa quadrata vecchia. Stimati il lato interno dei carter, quello che sta sotto il serbatoio e il cavalletto alzato |
 | 413 | Ferruri Testadura | da provare in Unity | rifatta a dicembre 2026 con "Cheetah '84" di Daniel Zhabotinsky (CC-BY 4.0); sportelli e fari a scomparsa che si aprono |
 | 451 | Lamborghina Diavulu | da provare in Unity | dicembre 2026, "Saba V12 '95" di Daniel Zhabotinsky (CC-BY 4.0); sportelli che si alzano |
+| 573 | Autopompa dei Vigili del Fuoco | da provare in Unity | nuova, 31/12/2026, nostra (`Modelli/officina/autopompa.py`): autocarro degli anni '90 con la cabina doppia e sette serrande, 7,80 x 2,50 x 3,09 m, misurato su quattro foto (`Tools/foto_simmetria.py`, errore medio 1,0-1,7 pixel). 33.300 triangoli. Dal 31/12/2026 circola nel traffico e corre agli incendi (`World/Pompieri.cs`, da provare in gioco). Stimati interni, sotto e la disposizione delle cose sul tetto (da un modellino) |
 | 541 | Lancetta Stratosfera | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_stratosfera.py`), dai disegni quotati; sportelli e fari a scomparsa che si aprono; rigenerata con guarnizioni intere; stimati interni, scarico e disegno dei cerchi |
 | 401 | Fiet Cinquino | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_cinquino.py`), quella degli anni '60 col mezzo tetto di tela, dal disegno a quattro viste; prima era il modello semplice. Targa nera. Il tettuccio è sempre chiuso. Stimati interni, sotto, carreggiate e altezza da terra |
 | 474 | Fiet Bis | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_bis.py`), dal disegno quotato a quattro viste (95,4 fianco / 94,8 fronte / 96,6 dietro / 93,8 sopra); è la vera 126, mentre la 403 che portava questo nome è la Smalt Forbis. Targa nera. 24.200 triangoli. Stimati interni, sotto, specchietto e disegno dei cerchi |

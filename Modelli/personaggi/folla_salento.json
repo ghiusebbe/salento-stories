@@ -38,6 +38,7 @@
     {"id": "carabiniere_03", "testa": "Adults/Male_Adult_01", "corpo": "Professions/Carabiniere_Male_03", "cappello": true, "texSize": 512, "note": "Carabiniere di pattuglia", "spalline": true},
     {"id": "carabiniere_04", "testa": "Adults/Male_Adult_06", "corpo": "Professions/Appuntato_Male_03", "cappello": true, "texSize": 512, "note": "Appuntato di pattuglia", "spalline": true},
     {"id": "carabiniere_05", "testa": "Adults/Male_Adult_02", "corpo": "Professions/Appuntato_Male_03", "cappello": true, "texSize": 512, "note": "Appuntato di pattuglia", "spalline": true},
+    {"id": "pompiere_01", "testa": "Professions/Pompiere_Male_01", "corpo": "Professions/Pompiere_Male_01", "texSize": 512, "note": "Vigile del Fuoco dell'autopompa, elmo nero; il caposquadra è lo stesso corpo con pompiere_capo_tex (Tools/pompieri_texture.py)"},
     {"id": "folla_uomo_04", "testa": "Adults/Male_Adult_04", "corpo": "Adults/Male_Adult_04", "texSize": 512, "note": "Passante"},
     {"id": "folla_uomo_05", "testa": "Adults/Male_Adult_10", "corpo": "Adults/Male_Adult_10", "texSize": 512, "note": "Passante"},
     {"id": "folla_uomo_06", "testa": "Adults/Male_Adult_12", "corpo": "Adults/Male_Adult_12", "texSize": 512, "note": "Passante"},

@@ -66,12 +66,14 @@ namespace Salento
             Aggiungi<Lampioni>(go);
             Aggiungi<Polvere>(go);
             Aggiungi<Semafori>(go);
+            Aggiungi<Frecce>(go);
             Aggiungi<BoatManager>(go);
             Aggiungi<HangarAerei>(go);
             Aggiungi<ZonaMilitare>(go);
             Aggiungi<FuoriMappa>(go);
             Aggiungi<ParkedVehicles>(go);
             Aggiungi<TrafficManager>(go);
+            Aggiungi<Pompieri>(go);
             Aggiungi<PedestrianManager>(go);
             Aggiungi<SalentoMinimap>(go);
             Aggiungi<SalentoGame>(go);
@@ -94,6 +96,7 @@ namespace Salento
             Aggiungi<Lampioni>(go);
             Aggiungi<Polvere>(go);
             Aggiungi<Semafori>(go);
+            Aggiungi<Frecce>(go);
             Aggiungi<ParkedVehicles>(go);
             // traffico e passanti li accende GymStanze quando si va nel paesino: nelle altre stanze starebbero fra i piedi
             var traffico = Aggiungi<TrafficManager>(go);
@@ -101,6 +104,7 @@ namespace Salento
             traffico.soloInPaese = true;
             traffico.spawnMin = 25f;
             traffico.spawnMax = 110f;
+            Aggiungi<Pompieri>(go);
             Aggiungi<PedestrianManager>(go).maxPeds = 0;
             Aggiungi<SalentoMinimap>(go);
             Aggiungi<SalentoGame>(go);

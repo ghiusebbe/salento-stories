@@ -289,3 +289,42 @@ def neon_figura(nome, x, y, z, larg, colore, r=.008, forza=2.6, gradi=0., sotto=
 def stoffa(c, metri=.35, sporco=.3):
     """Tela tinta, con la trama che si vede. La luce segue il colore: la foto è di lino chiaro e da sola schiarirebbe anche il nero."""
     return vero("rough_linen", metri, tinge=col(c), forza=.92, luce=min(2.3, max(.06, max(col(c)) / .40)), sporco=sporco)
+
+
+# --- dal sedicesimo giro in poi
+def filetto(a, dentro_, spesso, mat, z):
+    """Un filo dipinto lungo il contorno, `dentro_` metri più in dentro."""
+    sagomato([max(margine([a], -dentro_, .002), key=len), max(margine([a], -dentro_ - spesso, .002), key=len)], .0008, mat, z, .0001)
+
+
+def sul_muro(t, font, x, y, larg, alt, mat, **altro):
+    """Scritta piccola senza fondo: quasi piatta, se no l'ombra la impasta."""
+    scritta(t, font, x, y, .003, larg, alt, mat, d=.005, smusso=.0005, **altro)
+
+
+def riga(punti, largo):
+    """Una linea larga uguale dappertutto (`striscia` si assottiglia ai capi, come una pennellata)."""
+    su, giu = [], []
+    for i, (x, y) in enumerate(punti):
+        (x0, y0), (x1, y1) = punti[max(0, i - 1)], punti[min(len(punti) - 1, i + 1)]
+        d = math.hypot(x1 - x0, y1 - y0)
+        su.append((x - (y1 - y0) / d * largo / 2, y + (x1 - x0) / d * largo / 2))
+        giu.append((x + (y1 - y0) / d * largo / 2, y - (x1 - x0) / d * largo / 2))
+    return su + giu[::-1]
+
+
+def coricato(profilo, morbido=True, n=8):
+    """Un oggetto steso per lungo, uguale sopra e sotto: profilo [(x, mezza altezza)] da sinistra a destra."""
+    p = curva([tuple(q) for q in profilo], False, n) if morbido else list(profilo)
+    return [(x, -max(h, .0005)) for x, h in p] + [(x, max(h, .0005)) for x, h in p[::-1]]
+
+
+def largo_(a, d):
+    """La stessa sagoma allargata (o stretta, col meno), un anello solo."""
+    return max(margine([a], d, .003), key=len)
+
+
+def ritaglia(anelli, contorno, mat, z, d=.0006, bordo=-.002):
+    """Colore o decoro steso dentro una sagoma, senza che esca."""
+    for i, q in enumerate(dentro(anelli, largo_(contorno, bordo))):
+        sagomato([q], d, mat, z, min(.0001, d / 4))

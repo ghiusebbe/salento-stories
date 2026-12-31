@@ -22,6 +22,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fontane  # noqa: E402
 import monumenti  # noqa: E402
 import zona  # noqa: E402
 from altezze_dbt import CACHE, RES, QUI, area, centro, dentro, interroga  # noqa: E402
@@ -325,6 +326,8 @@ def elabora(town_id, cos0):
     misurate = larghezze(data, local, strada, pedonale)
     nuove = aree_dbt(data, local, pedonale, verde) - togli_verde_su_strade(data)
     data["oggetti"], data["muri"] = da_osm(osm_path, local, data, sostegno)
+    for n in fontane.applica(town_id, data):                             # le fontane vere, ognuna col suo modello al posto giusto
+        print("   ", n)
     json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     conta = {}
     for o in data["oggetti"]:

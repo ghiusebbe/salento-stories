@@ -50,7 +50,7 @@ Prezzi da provare giocando (oggi un noleggio in officina parte da 25 €, una ri
 | Chi | Da quando | A che serve | Quanto |
 |---|---|---|---|
 | **Nonna Tetta** | Subito | Non sai che fare: ti dice chi ti cerca e lo segna sulla mappa | Gratis (ma prima vuole sapere se hai mangiato) |
-| **Gino** | Subito | Ti porta una Pandora dove sei | 50 €. Dopo *Il conto di Gino*: gratis, per sempre |
+| **Gino** | Subito | Ti porta una Pandora dove sei, o una delle tue auto del garage | Pandora 50 €. Dopo *Il conto di Gino*: gratis, per sempre. La tua auto sempre gratis |
 | **Taxi di Lecce** | Subito | Viene a prenderti e ti porta nel paese che scegli; l'orologio va avanti | 10 € più 1,50 al km |
 | **Don Mimmo** | Dopo *Pasticciotti e bionde* | Ripara l'auto lì dov'è, senza passare in officina. Dopo *Cavallo di ritorno* ha anche la lista delle auto da rubare | 80 €; le auto le paga lui |
 | **La commissaria** | Dopo *La legalità* | «La legalità costa»: ti toglie le stelle, fino a tre | 200 € a stella |
@@ -75,6 +75,7 @@ Oggi i primi quattro rispondono così:
 - **Non ti fanno pagare a vuoto**: se non hai i soldi, se l'auto è sana, se sei già al volante, te lo dicono e basta.
 - **Con le stelle addosso** non viene nessuno. **In missione** viene solo Gino con la Pandora.
 - **Gino** lascia la Pandora sul bordo della strada più vicina, segnata sulla mappa. **Don Mimmo** ripara l'auto in cui sei o la più vicina, entro 25 metri; passa mezz'ora.
+- **Gino con la tua auto**: se nel garage c'è almeno un'auto, la sua voce apre una pagina con le tue auto e la Pandora. Quella scelta la va a prendere lui, in garage o dove l'hai lasciata, com'era (colori, disegni, pezzi). Arriva guidando, con la freccia sopra, scende e se ne va a piedi. Se da lì non si passa, la lascia sul bordo della via, segnata sulla mappa. Se è a meno di 40 metri te lo dice e basta. In missione porta solo la Pandora.
 - **Il taxi** lascia in mezzo al paese scelto, e l'orologio va avanti di quanto dura il viaggio. Se hai litigato col tassista vero facendo l'abusivo, la prima volta che chiami ti risponde male e non viene.
 - **La lista di Don Mimmo** ([com'è](hud/lista_don_mimmo.jpg)): dalla rubrica si apre la sua pagina, con la riparazione e i tre mezzi che cerca. Scegliendone uno la mappa segna la via, o il paese se è uno che gira.
 - **Il padrone** ([com'è](hud/cavallo_di_ritorno.jpg)): con un'auto della lista appena rubata sta in cima alla rubrica. Dalla sua pagina lo si chiama, o si nasconde l'auto. Poi la stessa riga segna sulla mappa l'appuntamento o l'auto nascosta. Chi sono i padroni, che cosa dicono e quanto pagano: `Resources/Salento/cavallo_di_ritorno.json`.

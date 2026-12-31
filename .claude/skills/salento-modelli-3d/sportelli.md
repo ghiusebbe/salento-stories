@@ -73,6 +73,8 @@ $L controlla 402                          # raggi da fuori: a sportelli chiusi d
 - Schegge in tinta attorno alla porta dove la cornice è nera (403) → i bordi del taglio sono sempre in vernice → `"bordo_nero": z`
   (da quella quota in su sono neri).
 - Asticella che attraversa il vetro (403) → il finestrino sale o ha un gradino e la cintura viene letta troppo alta → `"cintura": [[y, z], [y, z]]`.
+- Camion con la porta alta e il quarto di vetro che scende sotto la cintura (573): `cerniera y nan` nel registro → la cintura è letta troppo in basso → `"cintura": z`
+  sotto il finestrino grande, poi `"paratia"` e `"paratia_dietro"` ai due capi della cabina. Righe, scritte e fessure disegnate a parte raddoppiano la fodera: `"fodera": "guscio"`.
 - **Auto scoperta, senza finestrini** (507): `"scoperta": [y0, y1]` (il tratto dove sopra la porta c'è il cielo), `"cintura": [[y, z], [y, z]]`
   (1,5-2 cm sotto il filo alto), `"pannello": [r, g, b]`. La linea in alto corre sul filo della porta, 1-2 mm sopra. Niente vetro, niente
   battuta lassù; il rivestimento della vasca davanti alla porta lo toglie il convertitore, se guarda verso il centro e sta entro 13 cm dal pannello.
