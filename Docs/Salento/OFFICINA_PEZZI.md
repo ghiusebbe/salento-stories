@@ -214,13 +214,13 @@ Una grafica nuova si vende così: `IN_VENDITA` in `verniciature.py`, `esporta`, 
 | Righe anni '70 | 33 | 100 | d'epoca, famiglia, moderne; più alte dove c'è una modanatura nera (`SOPRA_MODANATURA`) |
 | Ragnatela | 13 | 110 | moderne e supercar, sul cofano |
 | Sole | 22 | 120 | d'epoca, famiglia, moderne, sul cofano |
-| Geco | 26 | 120 | moderne, famiglia, fuoristrada |
+| Geco | 20 | 120 | moderne, famiglia, fuoristrada; non dove una modanatura nera lo taglierebbe |
 | Polpo | 17 | 130 | moderne e fuoristrada, sul cofano |
 | Ramo d'ulivo | 23 | 140 | d'epoca, famiglia, eleganti |
 | Tribale | 17 | 140 | moderne e supercar |
 | Rosone barocco | 12 | 150 | d'epoca ed eleganti, sul cofano |
 | Fichi d'India | 23 | 160 | d'epoca, famiglia, fuoristrada |
-| Mimetico | 5 | 200 | fuoristrada, su tutta l'auto |
+| Mimetico | 5 | 200 | fuoristrada, su tutta l'auto; su muso e coda il foglio di lato gira lo spigolo (`GIRA`), se no il disegno dall'alto farebbe le strisce |
 
 Le figure sul cofano (`SUL_COFANO`) vanno solo dove il cofano è lungo e senza prese d'aria. Provati e scartati: gli schizzi di vernice (sembravano un errore).
 

@@ -165,7 +165,7 @@ namespace Salento.Core
             b.SetTexture(IdAlto, d.alto != null ? d.alto : Texture2D.blackTexture);
             b.SetVector(IdPosto, modello.posto);
             b.SetVector(IdLargo, new Vector4(modello.largo.x, modello.largo.y, d.strati, d.sopra));
-            b.SetVector(IdSegni, new Vector4((d.segni & 4) != 0 ? 1f : 0f, (d.segni & 8) != 0 ? 1f : 0f, d.riga, 0f));
+            b.SetVector(IdSegni, new Vector4((d.segni & 4) != 0 ? 1f : 0f, (d.segni & 8) != 0 ? 1f : 0f, d.riga, (d.segni & 16) != 0 ? 1f : 0f));
             b.SetColor(IdDue, Due);
             b.SetColor(IdTre, d.terzo);
         }

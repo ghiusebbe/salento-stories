@@ -546,30 +546,71 @@ def ulivo(l, y, z):
 
 
 def geco(l, y, z):
-    """Il geco che si arrampica sulla portiera, come sui muri di casa."""
-    a, b, c_, e = fianco(l)
-    s = min(0.98 * (e - c_) * 1.25, 0.95 * (b - a))
-    u, v = (y - (a + b) / 2) / s, (z - (c_ + e) / 2) / s
-    k, h = math.cos(0.95), math.sin(0.95)
-    u, v = u * k - v * h, u * h + v * k                                    # sale di traverso
-    corpo = [tuple(p) for p in bezier((0.02, 0.36), (-0.05, 0.20), (0.07, 0.02), (0.0, -0.13), 12)]
-    d = ovale(u, v, 0.025, 0.395, 0.068, 0.095, 0.15)
-    d = np.maximum(d, tratto(u, v, corpo[:7], 0.048, 0.072))
-    d = np.maximum(d, tratto(u, v, corpo[6:], 0.072, 0.040))
-    d = np.maximum(d, tratto(u, v, [tuple(p) for p in bezier((0.0, -0.13), (-0.03, -0.32), (0.16, -0.40), (0.20, -0.56), 14)] + arco(0.14, -0.56, 0.06, 0.02, 0, -0.75, 10)[1:], 0.042, 0.007))
-    for (py, pz), (gy, gz), (my, mz), dito in (((0.0, 0.25), (-0.17, 0.22), (-0.20, 0.37), 0.30), ((0.03, 0.24), (0.19, 0.16), (0.26, 0.28), 0.18),
-                                             ((-0.01, -0.08), (-0.17, -0.02), (-0.24, -0.14), -0.40), ((0.01, -0.10), (0.18, -0.08), (0.21, -0.23), -0.24)):
-        d = np.maximum(d, tratto(u, v, [(py, pz), (gy, gz), (my, mz)], 0.030, 0.017))
+    """Il geco che si arrampica sulla fiancata, come sui muri di casa: corpo a esse, dita coi cuscinetti, coda arricciata."""
+    n = 150
+    t = np.linspace(0, 1, n)                                              # dal muso alla punta della coda
+    piega = 0.60 * np.sin(2 * math.pi * (t * 1.25 + 0.02)) * (0.45 + 0.75 * t) - 6.2 * np.clip((t - 0.74) / 0.26, 0, 1) ** 1.8
+    px, pq = -np.cumsum(np.cos(piega)) / n, -np.cumsum(np.sin(piega)) / n  # p = avanti, q = a sinistra del geco
+    r = np.interp(t, (0, 0.02, 0.06, 0.10, 0.145, 0.18, 0.23, 0.31, 0.39, 0.45, 0.49, 0.54, 0.62, 0.75, 0.9, 1),
+                  (0.018, 0.031, 0.051, 0.060, 0.047, 0.040, 0.052, 0.066, 0.058, 0.042, 0.030, 0.035, 0.030, 0.019, 0.011, 0.005))
+    r = np.convolve(np.pad(r, 3, mode="edge"), np.ones(7) / 7, mode="valid")
+
+    def posto_(tt, di_lato, avanti=0.0):
+        """Un punto accanto alla schiena, all'altezza tt."""
+        k = min(n - 1, int(tt * n))
+        c, s_ = math.cos(piega[k]), math.sin(piega[k])
+        return px[k] + c * avanti - s_ * di_lato, pq[k] + s_ * avanti + c * di_lato
+    zampe = []
+    for tt, verso, gomito, mano, dita in ((0.215, 1, (0.045, 0.115), (0.155, 0.125), 0.10), (0.215, -1, (-0.060, 0.105), (0.020, 0.170), 0.75),
+                                          (0.435, 1, (0.060, 0.115), (-0.050, 0.165), 2.00), (0.435, -1, (0.095, 0.095), (0.085, 0.185), 1.05)):
+        zampe.append((posto_(tt, 0.02 * verso), posto_(tt, gomito[1] * verso, gomito[0]), posto_(tt, mano[1] * verso, mano[0]),
+                      piega[int(tt * n)] + dita * verso, tt > 0.3))
+    # quanto è grande: più che si può fra le ruote, sotto i vetri
+    a0, a1 = l.asse_ant + 1.22 * l.raggio, l.asse_post - 1.22 * l.raggio
+    b0 = l.sotto_porta + 0.03
+    b1 = float(np.interp((a0 + a1) / 2, l.ys, l.spalla)) - 0.035
+    sale = 0.36
+    c, s_ = math.cos(sale), math.sin(sale)
+    tutti = np.array([(q, w) for q, w in zip(px, pq)] + [(m[0] + 0.075 * math.cos(g), m[1] + 0.075 * math.sin(g)) for _, _, m, g, _ in zampe] + [m for _, _, m, _, _ in zampe])
+    gy, gz = -(tutti[:, 0] * c - tutti[:, 1] * s_), tutti[:, 0] * s_ + tutti[:, 1] * c       # avanti = verso il muso dell'auto
+    k = min((b1 - b0) / (np.ptp(gz) + 0.03), (a1 - a0) / (np.ptp(gy) + 0.03), 1.25)
+    v0, w0 = (a0 + a1) / 2 - k * (gy.min() + gy.max()) / 2, (b0 + b1) / 2 - k * (gz.min() + gz.max()) / 2
+    e, f = -(y - v0) / k, (z - w0) / k
+    p, q = e * c + f * s_, -e * s_ + f * c
+
+    def fondi(a, b, m=0.022):                                             # unione morbida: la zampa nasce dal corpo
+        h = np.clip(0.5 + (a - b) / (2 * m), 0, 1)
+        return a * h + b * (1 - h) + m * h * (1 - h)
+    d = np.full(y.shape, -9.0)
+    for i in range(n):
+        d = np.maximum(d, r[i] - np.hypot(p - px[i], q - pq[i]))
+    occhi = [posto_(0.088, lato * 0.049) for lato in (1, -1)]
+    for o in occhi:
+        d = fondi(d, 0.021 - np.hypot(p - o[0], q - o[1]), 0.008)
+    piedi = np.full(y.shape, -9.0)
+    for spalla_, gomito, mano, g, dietro in zampe:
+        w = (0.032, 0.025, 0.016) if dietro else (0.027, 0.020, 0.014)
+        d = fondi(d, np.maximum(tratto(p, q, [spalla_, gomito], w[0], w[1]), tratto(p, q, [gomito, mano], w[1], w[2])))
+        piedi = np.maximum(piedi, 0.021 - np.hypot(p - mano[0], q - mano[1]))
         for j in range(-2, 3):
-            t = 2 * math.pi * dito + j * 0.52
-            fy, fz = my + 0.062 * math.cos(t), mz + 0.062 * math.sin(t)
-            d = np.maximum(d, np.maximum(tratto(u, v, [(my, mz), (fy, fz)], 0.009), 0.017 - np.hypot(u - fy, v - fz)))
+            lungo = 0.070 - 0.006 * abs(j)
+            dito = (mano[0] + lungo * math.cos(g + 0.55 * j), mano[1] + lungo * math.sin(g + 0.55 * j))
+            piedi = np.maximum(piedi, np.maximum(tratto(p, q, [mano, dito], 0.0095, 0.0075), 0.0150 - np.hypot(p - dito[0], q - dito[1])))
+    d = fondi(d, piedi, 0.006)
+    # il disegno della schiena: macchie in fila, anelli sulla coda, occhi con la pupilla a fessura
     macchie = np.full(y.shape, -9.0)
-    for i, (py, pz) in enumerate(corpo[2:11]):
-        macchie = np.maximum(macchie, 0.014 - np.hypot(u - py - (0.028 if i % 2 else -0.028), v - pz))
-    for q in (-0.036, 0.040):
-        macchie = np.maximum(macchie, 0.013 - np.hypot(u - 0.025 - q, v - 0.40))
-    return {"lato": [d * s, macchie * s]}
+    for i, tt in enumerate(np.linspace(0.185, 0.455, 7)):
+        for lato in (1, -1):
+            o = posto_(tt + 0.010 * lato, lato * 0.52 * float(np.interp(tt, t, r)))
+            macchie = np.maximum(macchie, (0.0125 if i % 2 else 0.0095) - np.hypot(p - o[0], q - o[1]))
+    for tt in (0.53, 0.59, 0.65, 0.71, 0.77):
+        w = 0.72 * float(np.interp(tt, t, r))
+        macchie = np.maximum(macchie, tratto(p, q, [posto_(tt, -w, -0.008), posto_(tt, 0, 0.004), posto_(tt, w, -0.008)], 0.0062))
+    for o in occhi:
+        g = piega[int(0.088 * n)]
+        u, v = (p - o[0]) * math.cos(g) + (q - o[1]) * math.sin(g), -(p - o[0]) * math.sin(g) + (q - o[1]) * math.cos(g)
+        macchie = np.maximum(macchie, np.minimum(0.0155 - np.hypot(u, v), np.maximum(np.abs(v) - 0.0042, np.abs(u) - 0.011)))
+    return {"lato": [d * k, macchie * k]}
 
 
 # auto con una modanatura nera proprio dove correrebbero le righe: di quanto alzarle (m)
@@ -597,23 +638,30 @@ def settanta(l, y, z):
 
 
 def mimetico(l, y, z, yy, x):
-    """Macchie mimetiche su tutta l'auto."""
+    """Mimetico da bosco: chiazze larghe coi bordi frastagliati. Il disegno gira tutta l'auto senza salti: fianco sinistro, cofano e tetto, fianco destro."""
     caso = np.random.default_rng(int(l.auto.id))
-    onde_ = [(caso.uniform(4.0, 9.5), math.pi * (k % 14 + caso.uniform(0, 1)) / 14, caso.uniform(0, 2 * math.pi)) for k in range(28)]    # in tutte le direzioni: macchie, non strisce
 
-    def nuvola(a, b, c_, quali, soglia):
-        f, gy, gb = np.zeros(a.shape), np.zeros(a.shape), np.zeros(a.shape)
-        for k, t, fase in quali:                                          # onde in tre direzioni: di lato e dall'alto le macchie combaciano
-            q, e = k * math.cos(t), k * math.sin(t)
-            arg = q * a * 0.8 + e * 1.25 * (b + 0.8 * c_) + fase
-            f += np.sin(arg)
-            gy += q * 0.8 * np.cos(arg)
-            gb += e * 1.25 * np.cos(arg)
-        return (f / math.sqrt(len(quali)) - soglia) / np.maximum(1.2, np.hypot(gy, gb) / math.sqrt(len(quali)))
-    larga = l.mezza
-    lato = [nuvola(y, z, larga, onde_[:14], 0.10), nuvola(y, z, larga, onde_[14:], 0.62)]
-    alto = [nuvola(yy, 0.9, np.abs(x), onde_[:14], 0.10), nuvola(yy, 0.9, np.abs(x), onde_[14:], 0.62)]
-    return {"lato": lato, "alto": alto}
+    def nuvola(quanta):
+        onde_ = [(k * caso.uniform(0.75, 1.3), math.pi * (i + caso.uniform(0, 1)) / m, caso.uniform(0, 2 * math.pi), amp / math.sqrt(m))
+                 for k, m, amp in ((8.0, 9, 1.0), (17, 9, 0.62), (36, 11, 0.30), (70, 11, 0.13)) for i in range(m)]
+
+        def campo(a, b):
+            v, ga, gb = (np.zeros(a.shape) for _ in range(3))
+            for k, dove, fase, amp in onde_:
+                ka, kb = 0.72 * k * math.cos(dove), 1.2 * k * math.sin(dove)        # chiazze un po' coricate
+                arg = ka * a + kb * b + fase
+                v += amp * np.sin(arg)
+                ga += amp * ka * np.cos(arg)
+                gb += amp * kb * np.cos(arg)
+            return v, np.hypot(ga, gb)
+        prova_ = campo(*np.meshgrid(np.linspace(0, 6, 160), np.linspace(0, 5, 130)))[0]
+        soglia = np.quantile(prova_, 1 - quanta)                             # la stessa parte di lamiera su ogni auto
+        return lambda a, b: (lambda v, g: (v - soglia) / np.maximum(5.0, g))(*campo(a, b))
+    due, tre = nuvola(0.42), nuvola(0.25)
+    su = float(np.interp((l.asse_ant + l.asse_post) / 2, l.ys, l.spalla))
+    destra = 2 * su + 2 * l.mezza - z                                        # giù per il fianco destro
+    sopra = su + l.mezza - x
+    return {"lato": [due(y, z), tre(y, z), due(y, destra), tre(y, destra)], "alto": [due(yy, sopra), tre(yy, sopra)]}
 
 
 def graffi(l, y, z):
@@ -657,7 +705,8 @@ def tribale(l, y, z):
     return {"lato": [d]}
 
 
-NO = {"541": ("tetto",), "425": ("filetto",), "412": ("sole",), "429": ("sole",), "427": ("ragnatela",)}          # motore dietro: il tetto finirebbe sulla coda; furgone: la riga s'inarca; cofano a gradino
+NO = {"541": ("tetto",), "425": ("filetto",), "412": ("sole", "geco"), "429": ("sole",), "427": ("ragnatela",),   # motore dietro: il tetto finirebbe sulla coda; furgone: la riga s'inarca; cofano a gradino
+      **{i: ("geco",) for i in ("404", "406", "408", "436", "492")}}                                                  # la modanatura nera lo taglierebbe a metà
 ABBASTANZA = {"fascia_bassa": 0.5, "cofano": 0.4}       # metri quadri: sotto, il disegno quasi non si vede (plastica nera, cofano corto)
 CORSA_D_EPOCA = {"401", "402", "474", "546", "547"}      # d'epoca, ma le strisce le hanno portate davvero
 #           nome            sagoma          vista     solo fianchi  filetto chiaro lungo il bordo (metri)
@@ -688,7 +737,7 @@ GRAFICHE = {"fiamme": (fiamme, S | F | A, 0.0, ORO),
             "ulivo": (ulivo, S | F, 0.0, (122, 78, 138)),
             "geco": (geco, S | F, 0.0, ORO),
             "settanta": (settanta, S | F, 0.0, (232, 122, 36)),
-            "mimetico": (mimetico, S | F | A, 0.0, (52, 46, 38)),
+            "mimetico": (mimetico, S | F | A | vernici_officina.GIRA, 0.0, (52, 46, 38)),
             "graffi": (graffi, S | F, 0.0, CALCE),
             "tribale": (tribale, S | F, 0.0, CALCE)}
 
@@ -846,20 +895,27 @@ def vernicia(l, nome, uno, due):
         nt.links.new(geo.outputs["Normal"], sn.inputs[0])
         fianco_ = conto("MULTIPLY", conto("GREATER_THAN", conto("ABSOLUTE", sn.outputs[0]), 0.6),
                         conto("GREATER_THAN", conto("ABSOLUTE", conto("SUBTRACT", sep.outputs["X"], l.mezzo)), 0.3))
-        lungo = scala(sep.outputs["Y"], l.y0, l.y1)
+        lungo = girato = scala(sep.outputs["Y"], l.y0, l.y1)
+        testa, vestito = 0, fianco_
+        if d["segni"] & vernici_officina.GIRA:
+            testa = conto("MULTIPLY", conto("SUBTRACT", 1, fianco_), conto("LESS_THAN", conto("ABSOLUTE", sn.outputs[2]), 0.6))
+            verso = conto("SUBTRACT", conto("MULTIPLY", conto("LESS_THAN", sep.outputs["Y"], (l.asse_ant + l.asse_post) / 2), 2), 1)
+            dentro = conto("DIVIDE", conto("SUBTRACT", l.mezzo + l.mezza + 0.05, sep.outputs["X"]), l.y1 - l.y0)
+            girato = conto("ADD", lungo, conto("MULTIPLY", conto("MULTIPLY", testa, verso), dentro))
+            vestito = conto("MAXIMUM", fianco_, testa)
         uno_, due_, filo_ = [], [], []
         if lato:
             v = scala(sep.outputs["Z"], 0, l.z1)
-            sin, des = leggi(lato[0], lungo, v), leggi(lato[1], lungo, v)
-            a_destra = conto("LESS_THAN", sep.outputs["X"], l.mezzo)
+            sin, des = leggi(lato[0], girato, v), leggi(lato[1], girato, v)
+            a_destra = conto("MULTIPLY", conto("LESS_THAN", sep.outputs["X"], l.mezzo), conto("SUBTRACT", 1, testa))
             r, g = (conto("ADD", conto("MULTIPLY", p, conto("SUBTRACT", 1, a_destra)), conto("MULTIPLY", q, a_destra)) for p, q in zip(sin, des))
-            peso = fianco_ if d["segni"] & vernici_officina.SOLO_FIANCHI else 1
+            peso = vestito if d["segni"] & vernici_officina.SOLO_FIANCHI else 1
             uno_.append(conto("MULTIPLY", passo(r, 0.5), peso))
             due_.append(conto("MULTIPLY", passo(g, 0.5), peso))
             filo_.append(conto("MULTIPLY", passo(r, 0.5 - riga), peso))
         if alto:
             r, g = leggi(alto[0], lungo, scala(sep.outputs["X"], l.mezzo - l.mezza - 0.05, l.mezzo + l.mezza + 0.05))
-            peso = conto("SUBTRACT", 1, fianco_) if d["segni"] & vernici_officina.SOLO_SOPRA else 1
+            peso = conto("SUBTRACT", 1, vestito) if d["segni"] & vernici_officina.SOLO_SOPRA else 1
             uno_.append(conto("MULTIPLY", passo(r, 0.5), peso))
             due_.append(conto("MULTIPLY", passo(g, 0.5), peso))
             filo_.append(conto("MULTIPLY", passo(r, 0.5 - riga), peso))

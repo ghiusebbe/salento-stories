@@ -18,6 +18,7 @@ import veicoli_lontani
 MAGIA, VERSIONE = b"SVER", 1
 USCITA = os.path.join(veicoli_lontani.RISORSE, "VeicoliVernici")
 LATO, ALTO, SOLO_FIANCHI, SOLO_SOPRA = 1, 2, 4, 8
+GIRA = 16          # il foglio di lato gira gli spigoli e veste anche muso e coda (mimetico)
 
 
 def scrivi(path, impronta, posto, largo, alto, disegni):
