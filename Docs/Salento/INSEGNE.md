@@ -2,7 +2,7 @@
 
 Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.
 
-**796 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
+**816 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
 va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.
 
 ![Tutte le insegne disegnate](anteprime/insegne.jpg)
@@ -15,6 +15,7 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Nardò | 40 | 259 |
 | Tricase | 40 | 195 |
 | Maglie | 35 | 125 |
+| Squinzano | 33 | 89 |
 | Copertino | 32 | 109 |
 | Casarano | 31 | 158 |
 | Otranto | 30 | 158 |
@@ -28,7 +29,6 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Ugento | 14 | 69 |
 | Torre San Giovanni | 14 | 59 |
 | Santa Maria di Leuca | 14 | 34 |
-| Squinzano | 13 | 89 |
 | Salice Salentino | 13 | 37 |
 | Soleto | 13 | 30 |
 | San Foca | 12 | 51 |
@@ -56,6 +56,8 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 **Maglie** (12): Abbigliamento Candido 1860, Abbigliamento Sarapanda, Abbigliamento Vittoria 1964, Caffè Della Libertà, Calzature Nirs, Enoteca Mieru e Meraviglia, Gelateria Magrio, Osteria La Trombettiera, Ristorante La Tana del Luppolo, Ristorante Pebè, Ristorante Ventitré, Tabaccheria Della Vecchia Via di Mezzo.
 
+**Squinzano** (26): Abbigliamento Moda Nostra, Arredamento Alba Arreda, Bar Casa Cafè, Bar Pasticceria Bar Grande, Bar Piccinnu, Barbiere Marco Ricci, Boutique Guidone, Caffè Pausetta, Cartoleria Il Compasso, Elettronica Energia Più, Gioielleria Valzani, Merceria Il Rocchetto, Ottica Leucci, Panificio Martino, Parrucchiere Alla Moda, Parrucchiere Taglio Netto, Pasticceria Gelateria Golosia, Pescheria Mare Nostru, Ristorante Il Focolare, Ristorante La Cumpagnia, Ristorante Mare Lisciu, Ristorante Onda, Rosticceria Rusticone, Sport Mondo Sport, Tabaccheria Tabacchi N. 7, Tappezzeria Il Divano.
+
 **Copertino** (19): Abbigliamento Duca of Florence, Abbigliamento Karateca, Abbigliamento Savana Store, Abbigliamento Zerodiciassette, Alimentari Vecchia Fattoria, Arredamento Dicembre, Bar Del Popolino, Bar Ovestcafé Tre, Caffè Est Cafè 3, Elettronica La Valvola, Enoteca Deleone, Enoteca Perché No, Ferramenta Ferscolor, Ottica Svista, Parrucchiere Glem, Pizzeria Satellite Pizza, Pub El Gazar Pub, Ristorante Arco di Vino, Ristorante Il Ritardo.
 
 **Casarano** (20): Abbigliamento Costa Poco, Bar 1001 Misture, Bar Quadrifonia, Bar Sport, Bistrot Local, Caffè Barometro, Caffè Europa, Calzature Anna e Il Lupo, Cornici La Cornice Storta, Gelateria Tuist, Ottica Daun, Panificio Acquerello, Paninoteca Pollo Baguette, Pizzeria Artigiani dei Granchi, Pizzeria Binario Morto, Ristorante Il Menestrello, Ristorante Momò, Ristorante San Lorenzo, Ristorante Taglia e Cuci, Telefonia Involution.
@@ -81,8 +83,6 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 **Torre San Giovanni** (11): Abbigliamento Podium, Abbigliamento Target Beach, Bar Aquilone, Osteria Dei Digiuni, Pescheria Maggiu, Ristorante Cucina e Pesci, Ristorante Il Riccio, Ristorante Nauticus, Ristorante No Me Gusta, Ristorante Underground, Trattoria U Purpitiellu.
 
 **Santa Maria di Leuca** (13): Bar Marù, Caffè De Finibus Terrae, Fiori Da Totino, Market Foresta Nera, Parrucchiere La Gorgone, Ristorante Bruttosalento, Ristorante Capolinea, Ristorante Federe, Ristorante Gnam, Ristorante Pasta Eleuca, Rosticceria Mercato 25re, Souvenir Alta Marea, Supermercato Muretto.
-
-**Squinzano** (6): Bar Pasticceria Bar Grande, Cartoleria Il Compasso, Elettronica Energia Più, Merceria Il Rocchetto, Parrucchiere Taglio Netto, Tappezzeria Il Divano.
 
 **Salice Salentino** (13): Bar Capostazione (sporge dal muro), Bar Gin Gin, Barbiere Pilu e Contrapilu, Caffè Del Plebiscito, Caffè Silver, Cartoleria Lo Scarabocchio, Elettronica Disinfolab, Elettronica Elettrizzando, Ferramenta Viti e Chiovi, Forno A Legna Còtta, Musica Fa Diesis, Rosticceria La Cucina, Tabacchi La Pipa Corta.
 
@@ -202,6 +202,7 @@ che non ce l'hanno, dal più vicino a una missione o a un monumento.
 - **Nardò**: Bar Oristano, Ristorante Il Girone dei Golosi, Ristorante Il Loggione, Ristorante Palazzo Tafuri, Ristorante Il Mignanello, Gelateria Del Viale
 - **Tricase**: Abbigliamento Millenium Bottega, Arredamento Madà Concept Bottega, Abbigliamento Matà, Abbigliamento Malio Lecci, Abbigliamento Stella Blu, Copisteria Microchips Copycenter
 - **Maglie**: Ristorante Joay Bistrot, Abbigliamento Mucu, Bar Classico, Cartoleria Molea, Abbigliamento Outlet Trendy, Abbigliamento Arghilò
+- **Squinzano**: Pub Maltonero, Barbiere Estroso, Gioielleria Fraria, Profumeria Raniero, Parrucchiere Minetta, Pasta fresca La Madia
 - **Copertino**: Bar Maniero, Abbigliamento Hart Mod, Estetica Volersi Benino, Gioielleria Sr Silver, Arredamento Disfo Store, Parrucchiere Venerdì
 - **Casarano**: Ristorante La Locanda di Totò, Trattoria Corte Iv, Ristorante Valente Ristorante del Salentu, Ristorante Malaho, Pizzeria Da Nonno Pino, Trattoria Lu Casteddhru
 - **Otranto**: Regali Artigianato Salentino, Abbigliamento Cheaky Pas, Ristorante Il Maniero, Ristorante Blu Bar, Ristorante Marinero, Abbigliamento Rhjs
@@ -215,7 +216,6 @@ che non ce l'hanno, dal più vicino a una missione o a un monumento.
 - **Ugento**: Ristorante Barone, Tabacchi Peluche, Gelateria Il Meteorite, Rosticceria Padellamalma, Profumeria Meri, Ferramenta La Bombola
 - **Torre San Giovanni**: Ristorante Lu Pescatore, Ristorante Friggitoria del Molo, Parrucchiere Branchia, Bar Jonio, Ristorante Il Patto, Abbigliamento Gigi Poi
 - **Santa Maria di Leuca**: Enoteca Vineria Lenna, Abbigliamento Gi Erre Esse, Ristorante Santa Marina, Ristorante Vesamò, Ristorante Capitan Nemmeno, Lavanderia Cortile di Leuca
-- **Squinzano**: Parrucchiere Alla Moda, Barbiere Marco Ricci, Pasticceria Gelateria Golosia, Ristorante Il Focolare, Bar Piccinnu, Gioielleria Valzani
 - **Salice Salentino**: Macelleria Lu Turcinieddhu, Elettrodomestici Iperforno, Enoteca Lu Negramaru, Pasticceria Luciola, Ferramenta Chiodo Fisso, Parrucchiere Tagli e Ritagli
 - **Soleto**: Pasticceria Sinon, Osteria Cibarius, Bar Il Rococò, Pizzeria Tozzetti, Parrucchiere Amadì, Abbigliamento Atelier Lucciola
 - **San Foca**: Ristorante Boulangerie, Panificio Bontà del Salento, Panificio La Forneria Delle Baguette, Pescheria La Triglia Allegra, Supermercato La Putea del Fornaio, Ristorante Gringo

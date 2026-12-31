@@ -1,7 +1,7 @@
 # Insegne che sembrano vere (il metodo, da dicembre 2026)
 
 È il metodo per ogni insegna. Attrezzi in `Tools/insegne_officina.py` (materiali, lettere, luci) e `Tools/insegne_sagome.py` (sagome e montaggi già pronti: con questi una funzione sta in 6-12 righe).
-Una funzione per insegna in `Tools/insegne_vere.py`, `insegne_vere_giro9.py`, `_giro10`, `_giro11`, `_giro12`, `_giro13`, `_giro14`, `_giro15` (le nuove vanno nell'ultimo, o in un file `insegne_vere_giro<n>.py` se sono tante) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 629 da guardare e da cui copiare i pezzi.
+Una funzione per insegna in `Tools/insegne_vere.py`, `insegne_vere_giro9.py`, `_giro10`, `_giro11`, `_giro12`, `_giro13`, `_giro14`, `_giro15`, `_giro16` (le nuove vanno nell'ultimo, o in un file `insegne_vere_giro<n>.py` se sono tante) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 649 da guardare e da cui copiare i pezzi.
 Nomi, misure, muri e catene restano quelli di `insegne-varieta.md`.
 
 ## Che cosa vuole l'utente (dalle sue correzioni, in ordine)
@@ -53,6 +53,8 @@ molletta, radiosveglia, semaforo coi tre verdi, tabella della corsa, dita dei pi
 Dal quattordicesimo e quindicesimo giro: pesce a squame, boccetta con la pompetta, carrello della spesa, ruota della biga, schedina, re degli scacchi, paralume, mazzo di fiori incartato, cartello tagliato a metà, cartone che corre, luna piena, carota,
 puntatore sulla mappa, cravatta, trenino, rullo della macchina da scrivere, mattarello, scontrino, zerbino, phon, lampadina, oscilloscopio, capsula, forchetta con le foglie, bistecca, caraffa, pi greco, marca da orecchio, chiave a forchetta, lancetta del pieno,
 nome che si specchia nell'acqua, megafono, piccone, panchina, comò, baffi, profumo del pane, sacchetto coi filoni, catasta di legna, lista della spesa, coda di rondine, cippo chilometrico.
+Dal sedicesimo giro (Squinzano): bigodino, ciuffo di ricci, ghiacciolo morso, camino acceso, lettere che rimpiccioliscono col cartello, smeraldo, guidone da barca, pista d'atletica, tazza col tetto, lente coi colori, targa romana con le orecchie, letto con l'alba,
+pacchetto con sette sigarette, mare piatto con la barca, tavolata dall'alto, onda di tubi, maglioni piegati, cartello da porta, rustico a strati, spighe di ferro.
 
 Errori già fatti: due sagome sottili sovrapposte alla **stessa quota** fanno macchie nere (alzarne una di 0,2 mm); `striscia` si assottiglia ai capi, per righe tutte larghe uguali c'è `riga` (`_giro14`); dentro Blender non c'è shapely;
 scritte piccole senza fondo: `sul_muro` (`_giro13`), quasi piatte, se no l'ombra le impasta.
