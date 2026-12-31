@@ -720,15 +720,8 @@ namespace Salento.Missions
                 m_logoAvvio = Resources.Load<Texture2D>("Salento/Hud/logo_salento_stories");
                 // fondo: una delle schermate di caricamento dipinte (Hud/caricamento_1..3, prompt H22-H24), a caso;
                 // se non ce n'è nessuna, il marrone scuro
-                var dipinti = new System.Collections.Generic.List<Texture2D>();
-                for (int i = 1; i <= 9; i++)
-                {
-                    var d = Resources.Load<Texture2D>("Salento/Hud/caricamento_" + i);
-                    if (d != null) dipinti.Add(d);
-                }
                 // lo stesso della schermata di caricamento (Caricamento.cs), se c'era: così non cambia sotto il logo
-                m_dipinto = Salento.Caricamento.DipintoScelto != null ? Salento.Caricamento.DipintoScelto
-                    : dipinti.Count > 0 ? dipinti[UnityEngine.Random.Range(0, dipinti.Count)] : null;
+                m_dipinto = Salento.Caricamento.DipintoScelto != null ? Salento.Caricamento.DipintoScelto : Salento.Caricamento.ScegliDipinto();
                 m_fondoLogo = m_dipinto != null ? Velatura() : FondoScuro();
             }
             if (m_logoAvvio == null) return false;

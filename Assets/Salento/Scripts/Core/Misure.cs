@@ -37,7 +37,7 @@ namespace Salento.Core
         GUIStyle m_stile;
 
         // memoria: quella che il sistema conta al gioco (su telefono è il numero che decide se viene chiuso) e quella degli script
-        Unity.Profiling.ProfilerRecorder m_memoria, m_script;
+        Unity.Profiling.ProfilerRecorder m_memoria, m_script, m_usati, m_grafica, m_audio;
 
         void Awake()
         {
@@ -50,12 +50,19 @@ namespace Salento.Core
         {
             m_memoria = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "System Used Memory");
             m_script = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Reserved Memory");
+            // chi la tiene: script (riservata, e quanta davvero usata), scheda video (immagini e mesh), suoni
+            m_usati = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Used Memory");
+            m_grafica = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "Gfx Used Memory");
+            m_audio = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "Audio Used Memory");
         }
 
         void OnDisable()
         {
             m_memoria.Dispose();
             m_script.Dispose();
+            m_usati.Dispose();
+            m_grafica.Dispose();
+            m_audio.Dispose();
         }
 
         void Update()
@@ -74,8 +81,18 @@ namespace Salento.Core
             }
             if (quanti > 0) m_testo = $"{quanti / somma:0} fps   ({somma / quanti * 1000f:0.0} ms, peggiore {peggio * 1000f:0} ms)";
             if (m_memoria.Valid && m_memoria.LastValue > 0)
-                m_testo += $"   memoria {m_memoria.LastValue >> 20} MB" + (m_script.Valid ? $" (script {m_script.LastValue >> 20})" : "");
+            {
+                m_testo += $"   memoria {m_memoria.LastValue >> 20} MB";
+                string dentro = "";
+                if (m_script.Valid && m_script.LastValue > 0)
+                    dentro = $"script {m_script.LastValue >> 20}" + (m_usati.Valid && m_usati.LastValue > 0 ? $", usati {m_usati.LastValue >> 20}" : "");
+                if (m_grafica.Valid && m_grafica.LastValue > 0) dentro += (dentro.Length > 0 ? " · " : "") + $"grafica {m_grafica.LastValue >> 20}";
+                if (m_audio.Valid && m_audio.LastValue > 0) dentro += (dentro.Length > 0 ? " · " : "") + $"audio {m_audio.LastValue >> 20}";
+                if (dentro.Length > 0) m_testo += " (" + dentro + ")";
+            }
             if (Cellulare.Attivo) m_testo += "   Cellulare";
+            // per il primo minuto, sotto: dove è andato il tempo dell'avvio (da fotografare e mandare)
+            if (Caricamento.FinitoA >= 0f && Time.realtimeSinceStartup - Caricamento.FinitoA < 60f) m_testo += "\n" + Caricamento.Riepilogo;
         }
 
         void OnGUI()
