@@ -158,6 +158,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
 | Tutti i paesi: fontane vere di piazze e ville, fontanina dell'Acquedotto | `fontana_*`, `fontanina_acquedotto` | `claude/blissful-carson-cz09t7` | 31/12/2026 |
+| Andrano — Torre di Andrano (Porto di Ripa) | `andrano_torre` | `claude/serene-curie-ozkdaw` | 31/12/2026 |
 
 ## Fatti
 
