@@ -34,6 +34,9 @@ Furgoni, camion, bus, moto, Ape, trattore e limousine per ora restano fuori.
 
 Le correzioni per le auto strane stanno nella scheda (una riga), non nel modello.
 
+Il sarto è `Modelli/tuning.py` (i comandi sono in cima al file). `prova <pezzo> <id...>` costruisce un pezzo su tante auto e stampa le misure.
+L'ala enorme riesce su 40 auto; escluse 4 di servizio (414, 415, 420, 544) e 4 fra pickup e fuoristrada (400, 422, 423, 543).
+
 ## Catalogo di partenza (proposta, da approvare)
 
 | Pezzo | Varianti | Come si fa |
@@ -42,7 +45,7 @@ Le correzioni per le auto strane stanno nella scheda (una riga), non nel modello
 | Cerchi | dalla raccolta che usiamo già | uguali per tutte; serve codice nel gioco |
 | Minigonne | sottili, sportive | seguono il fondo della carrozzeria |
 | Labbro davanti | discreto, *lungo* | segue il paraurti |
-| Alettone | labbro, sportivo, *ala enorme* | si appoggia a tetto o baule |
+| Alettone | labbro, sportivo, *ala enorme* (forma pronta, non ancora in gioco) | si appoggia a tetto o baule |
 | Cofano | presa d'aria, sfoghi | copia la lamiera del cofano |
 | Parafanghi | *allargati e imbullonati* | copiano la lamiera attorno alle ruote |
 | Assetto | ribassato, *raso terra* | serve codice nel gioco |
