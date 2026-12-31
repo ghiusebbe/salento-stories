@@ -26,7 +26,7 @@ from mathutils.bvhtree import BVHTree
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 VEICOLI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "Veicoli")
 VERNICE, NERO, METALLO = "vernice", "plastica_tuning", "cromo_tuning"
-PELLE, CINGHIA, LENTE = "pelle_tuning", "cinghia_tuning", "lente_tuning"
+LENTE = "lente_tuning"
 GIU = Vector((0, 0, -1))
 
 
@@ -172,10 +172,11 @@ class Auto:
     def accessori(self):
         if self.tema() != "epoca":
             return []
-        lista = ["fari_tondi"] if posto_fari(self) else []
-        if DATI[self.id]["classe"] != "supercar" and sede_portapacchi(self):
-            lista += ["portapacchi", "valigia"]
-        return lista
+        # ognuno si propone solo se trova il suo posto
+        posti = (("fari_tondi", posto_fari), ("quattro_fari", posto_quattro_fari), ("aletta", posto_aletta), ("lamelle", posto_lamelle),
+                 ("specchietti", posto_specchietti), ("parafanghi", posto_parafanghi), ("doppio_scarico", posto_scarico),
+                 ("portapacchi", lambda a: DATI[a.id]["classe"] != "supercar" and sede_portapacchi(a)))
+        return [nome for nome, posto in posti if posto(self)]
 
     def scheda(self):
         b = "%.2f..%.2f" % self.baule if self.baule else "no (portellone)"
@@ -187,6 +188,7 @@ class Pezzo:
     """Accumula le facce di un pezzo, materiale per materiale."""
 
     def __init__(self, nome):
+        self.lenti = []                          # (centro, raggio) dei vetri dei fari
         self.nome, self.parti = nome, {}
 
     def _bm(self, mat):
@@ -266,6 +268,12 @@ class Pezzo:
             bpy.data.meshes.remove(tmp)
             me.materials.append(materiali(mat))
         tutto.to_mesh(me)
+        if self.lenti:                           # il disegno del vetro, steso dritto su ogni faro
+            uv = me.uv_layers.new(name="UVMap").data
+            for l in me.loops:
+                co = me.vertices[l.vertex_index].co
+                c0, r = min(self.lenti, key=lambda q: (q[0] - co).length)
+                uv[l.index].uv = (0.5 + (co.x - c0.x) / (2 * r), 0.5 + (co.z - c0.z) / (2 * r))
         for p in me.polygons:
             p.use_smooth = True
         me.set_sharp_from_angle(angle=math.radians(35))
@@ -579,44 +587,21 @@ def portapacchi(auto):
     return p
 
 
-def valigia(auto):
-    """La valigia di pelle da legare al portapacchi, con cinghie, angoli e manico."""
-    p = Pezzo("Mod_Opt_Valigia")
-    xw, y0, y1, (m, z0) = sede_portapacchi(auto)
-    larga, prof, alta = min(0.62, xw * 1.55), min(0.40, (y1 - y0) * 0.72), 0.19
-    yc = (y0 + y1) / 2
-    inc = math.atan(m)
-    base = Vector((0, yc, z0 + m * yc + 0.055 + 0.008))
-    asse_y, asse_z = Vector((0, math.cos(inc), math.sin(inc))), Vector((0, -math.sin(inc), math.cos(inc)))
-    P = lambda x, y, z: base + Vector((x, 0, 0)) + asse_y * y + asse_z * z
-
-    def scatola(mat, x0, x1, ly, z_da, z_a, e):
-        """Scatola con gli spigoli smussati, a fette lungo x."""
-        def sez(x, g):
-            yy, a, b = ly / 2 - g, z_da + g, z_a - g
-            return [P(x, y, z) for y, z in ((-yy + e, a), (yy - e, a), (yy, a + e), (yy, b - e), (yy - e, b), (-yy + e, b), (-yy, b - e), (-yy, a + e))]
-        p.loft(mat, [sez(x0, e), sez(x0 + e, 0), sez(x1 - e, 0), sez(x1, e)])
-
-    scatola(PELLE, -larga / 2, larga / 2, prof, 0, alta, 0.016)
-    scatola(CINGHIA, -larga / 2 - 0.003, larga / 2 + 0.003, prof + 0.006, alta * 0.60, alta * 0.60 + 0.012, 0.003)      # il bordo del coperchio
-    for s in (-1, 1):
-        x = s * larga * 0.27
-        scatola(CINGHIA, x - 0.018, x + 0.018, prof + 0.014, -0.004, alta + 0.007, 0.004)
-        scatola(METALLO, x - 0.024, x + 0.024, prof + 0.022, alta * 0.38, alta * 0.38 + 0.034, 0.003)
-    # manico verso chi guarda da dietro
-    yy = prof / 2
-    p.tubo(CINGHIA, [P(-0.065, yy, alta * 0.42), P(-0.055, yy + 0.03, alta * 0.40), P(0.055, yy + 0.03, alta * 0.40), P(0.065, yy, alta * 0.42)], 0.008)
-    return p
+RAGGIO_FARO = 0.064
 
 
-def posto_fari(auto, r=0.078):
-    """Dove stanno i fari supplementari: (x, y della faccia, z del centro, z dell'appoggio), sopra il paraurti e fra i fari di serie."""
-    if auto.id in HA_GIA_I_FARI:
-        return None
-    fari = [abs(v.x) for v in auto._punti("FariAnt")] if "FariAnt" in auto.pezzi else [auto.larga / 2]
-    x = min(0.34, min(fari) - r - 0.03) if min(fari) > 0.2 else 0.27
-    if x < r + 0.07:
-        return None
+def copre_targa(auto, xs, z, r):
+    """Vero se uno dei fari a (x, z) finirebbe davanti alla targa anteriore."""
+    t = [v for v in auto._punti("Targhe") if v.y < 0] if "Targhe" in auto.pezzi else []
+    if not t:
+        return False
+    x0, x1, z0, z1 = min(v.x for v in t), max(v.x for v in t), min(v.z for v in t), max(v.z for v in t)
+    return any(x0 - r < x < x1 + r and z0 - r * 0.7 < z < z1 + r * 0.7 for x in xs)
+
+
+
+def _posto_a(auto, x, r):
+    """Dove starebbero i fari supplementari messi a x: (x, y della faccia, z del centro, z dell'appoggio), sopra il paraurti e fra i fari di serie."""
     prof = [(z, y) for z in (0.20 + 0.01 * k for k in range(60)) if (y := auto.davanti(x, z)) is not None]
     if not prof:
         return None
@@ -628,19 +613,64 @@ def posto_fari(auto, r=0.078):
         return None                          # muso liscio, senza un paraurti su cui avvitarli: resterebbero per aria
     sopra = [y for z, y in prof if z_p < z < z_p + 2 * r + 0.03]
     dietro = min(sopra) if sopra else sporge + 0.05
-    faccia = min(sporge + 0.03, dietro - 0.075)
+    faccia = min(sporge + 0.03, dietro - r - 0.012)
     return x, faccia, z_p + r + 0.022, z_p
+
+
+def posto_fari(auto, r=RAGGIO_FARO, libera=True):
+    """Il posto più largo fra i fari di serie dove non si copre la targa (libera=False: la targa non conta)."""
+    if auto.id in HA_GIA_I_FARI:
+        return None
+    fari = [abs(v.x) for v in auto._punti("FariAnt")] if "FariAnt" in auto.pezzi else [auto.larga / 2]
+    x = min(0.34, min(fari) - r - 0.03) if min(fari) > 0.2 else 0.27
+    if not libera:
+        return _posto_a(auto, x, r)
+    for d in (0, -0.03, 0.03, -0.06, 0.06, -0.09, 0.09, -0.12):
+        if r + 0.07 <= x + d <= (min(fari) + 0.02 if min(fari) > 0.2 else 0.45):
+            q = _posto_a(auto, x + d, r)
+            if q and not copre_targa(auto, (x + d, -x - d), q[2], r):
+                return q
+    return None
+
+
+def faro(p, c0, r, guscio):
+    """Un faro tondo: calotta bombata, cornice cromata sottile, vetro incassato e appena curvo."""
+    c0 = Vector(c0)
+    p.tornito(guscio, c0, (0, 1, 0), [(r * 0.96, 0.010), (r * 0.98, r * 0.22), (r * 0.90, r * 0.48), (r * 0.70, r * 0.76), (r * 0.40, r * 0.94), (r * 0.08, r)], 20)
+    p.tornito(METALLO, c0, (0, 1, 0), [(r * 0.89, 0.008), (r * 0.91, 0.0), (r * 0.96, -0.003), (r, 0.002), (r * 1.01, 0.012), (r * 0.97, 0.017)], 20)
+    p.tornito(LENTE, c0, (0, 1, 0), [(r * 0.90, 0.007), (r * 0.72, 0.001), (r * 0.42, -0.005), (r * 0.10, -0.007)], 20)
+    p.lenti.append((c0, r * 0.90))
+
+
+def immagine_lente(lato=128):
+    """Il vetro rigato di un faro d'epoca con la parabola dietro: grigio, scuro ai bordi, coi riflessi."""
+    im = bpy.data.images.get("lente_tuning") or bpy.data.images.new("lente_tuning", lato, lato)
+    v, u = np.mgrid[0:lato, 0:lato] / (lato - 1) * 2 - 1
+    r = np.hypot(u, v)
+    luce = 0.30 + 0.16 * np.sin(np.clip(r, 0, 1) * 9.5 + 0.6)                    # anelli della parabola
+    luce += 0.30 * np.exp(-((v - 0.42 + 0.25 * u * u) / 0.16) ** 2)              # cielo riflesso in alto
+    luce -= 0.16 * np.exp(-((v + 0.05) / 0.20) ** 2)                            # orizzonte scuro
+    luce += 0.14 * np.exp(-((v + 0.50) / 0.18) ** 2)                            # terra riflessa in basso
+    luce *= 0.90 + 0.13 * np.sign(np.sin(u * 34)) * (abs(v) < 0.80)              # righe verticali del vetro
+    luce = np.where(r < 0.20, 0.62 - 1.3 * r, luce)                             # schermo della lampadina
+    luce = np.where((r > 0.19) & (r < 0.24), 0.08, luce)
+    luce *= np.clip((1.04 - r) / 0.16, 0.18, 1)                                 # ombra contro la cornice
+    luce = np.clip(luce, 0.02, 0.95)
+    px = np.ones((lato, lato, 4), np.float32)
+    px[..., 0], px[..., 1], px[..., 2] = luce, luce * 0.99, luce * 0.93
+    im.pixels.foreach_set(px.ravel())
+    im.update()
+    return im
 
 
 def fari_tondi(auto):
     """Due fari tondi cromati in più, in piedi sul paraurti davanti."""
     p = Pezzo("Mod_Opt_FariTondi")
     x, y, zc, z_p = posto_fari(auto)
-    r = 0.078
+    r = RAGGIO_FARO
     for s in (-1, 1):
         c0 = Vector((s * x, y, zc))
-        p.tornito(METALLO, c0, (0, 1, 0), [(r * 0.90, 0.006), (r, 0.0), (r, 0.018), (r * 0.94, 0.030), (r * 0.80, 0.052), (r * 0.50, 0.070), (r * 0.15, 0.076)])
-        p.tornito(LENTE, c0, (0, 1, 0), [(r * 0.89, 0.007), (r * 0.70, -0.004), (r * 0.40, -0.011), (r * 0.08, -0.013)])
+        faro(p, c0, r, METALLO)
         # gambo e staffa fino al paraurti
         yb = y + 0.035
         p.tubo(METALLO, [(s * x, yb, zc - r * 0.92), (s * x, yb, z_p - 0.02)], 0.010)
@@ -648,8 +678,248 @@ def fari_tondi(auto):
     return p
 
 
+def posto_quattro_fari(auto):
+    base = posto_fari(auto, libera=False)
+    if not base:
+        return None
+    interno = min(abs(v.x) for v in auto._punti("FariAnt")) if "FariAnt" in auto.pezzi else 0.45
+    r = min(0.074, (interno - 0.02) / 4.35)
+    if r < 0.055 or auto.forma() == "aperta" or copre_targa(auto, [k * r * 1.14 for k in (-3, -1, 1, 3)], base[3] + r + 0.03, r):
+        return None
+    return r, base
+
+
+def quattro_fari(auto):
+    """Esagerato: la batteria di quattro fari da rally su una barra, davanti alla mascherina."""
+    p = Pezzo("Mod_Opt_QuattroFari")
+    r, (_, _, _, z_p) = posto_quattro_fari(auto)
+    zc = z_p + r + 0.03
+    xs = [k * r * 1.14 for k in (-3, -1, 1, 3)]
+    dietro = [auto.davanti(x + d, zc + e) for x in xs for d in (-r * 0.8, 0, r * 0.8) for e in (-r * 0.8, 0, r * 0.8)]
+    y = min(q for q in dietro if q is not None) - r - 0.012
+    yb = max(y + 0.045, min(q for z in (0.0, 0.02) if (q := auto.davanti(0.15, z_p - z)) is not None) + 0.015)
+    for x in xs:
+        c0 = Vector((x, y, zc))
+        faro(p, c0, r, NERO)
+        p.tubo(NERO, [(x, y + 0.04, zc - r * 0.9), (x, y + 0.04, z_p + 0.012)], 0.010)
+    largo = xs[-1] + r * 0.5
+    p.tubo(NERO, [(-largo, y + 0.04, z_p + 0.014), (largo, y + 0.04, z_p + 0.014)], 0.013)
+    for x in (-xs[-1] * 0.7, xs[-1] * 0.7):
+        p.tubo(NERO, [(x, y + 0.04, z_p + 0.014), (x, yb + 0.03, z_p - 0.012)], 0.012)
+    return p
+
+
+class Rovescio:
+    """L'auto guardata al contrario (muso al posto della coda): le ricette della coda valgono anche davanti."""
+
+    def __init__(self, auto):
+        self.auto, self.larga, self.muso, self.coda = auto, auto.larga, -auto.coda, -auto.muso
+
+    def quota(self, x, y):
+        return self.auto.quota(x, -y)
+
+
+def posto_aletta(auto):
+    if auto.forma() == "aperta" or "Vetro_Parabrezza" not in auto.pezzi:
+        return None
+    vetro = auto._punti("Vetro_Parabrezza")
+    alto = max(p.z for p in vetro)
+    y = max(p.y for p in vetro if p.z > alto - 0.05)
+    r = Rovescio(auto)
+    try:
+        b = Bordo(r, -y - 0.16, auto.larga / 2, 0.09)
+    except (IndexError, ValueError, TypeError):
+        return None
+    # il bordo trovato deve stare vicino alla cima del parabrezza
+    return (r, b) if b.xw > 0.35 and abs(-b(0)[0] - y) < 0.14 else None
+
+
+def aletta(auto):
+    """Aletta parasole sopra il parabrezza, come negli anni Cinquanta, con il filetto cromato."""
+    p = Pezzo("Mod_Opt_Aletta")
+    r, b = posto_aletta(auto)
+    anelli, filo = [], []
+    for k in range(-10, 11):
+        x, t = b.xw * k / 10, abs(k) / 10
+        ye, ze = b(x)
+        lungo = 0.17 * (1 - 0.45 * t ** 3)
+        su = r.quota(abs(x), ye - 0.05)
+        su = su - ze if su is not None and abs(su - ze) < 0.03 else 0.006
+        linea = [(-0.05, su + 0.003), (0, 0.016), (0.35 * lungo, 0.016), (0.75 * lungo, 0.002), (lungo, -0.018)]
+        pti = [(x, -(ye + d), ze + z) for d, z in linea] + [(x, -(ye + d), ze + z - 0.011) for d, z in linea[::-1]]
+        anelli.append(pti)
+        filo.append((x, -(ye + lungo), ze - 0.023))
+    p.loft(VERNICE, anelli)
+    p.tubo(METALLO, filo, 0.008)
+    return p
+
+
+def posto_lamelle(auto):
+    """Il lunotto, se è abbastanza sdraiato: righe (y, z, mezza larghezza) dall'alto in basso."""
+    if "Vetro_Lunotto" not in auto.pezzi or auto.id == "541":        # la 541 le ha di serie
+        return None
+    vetro = auto._albero(lambda n: n == "Vetro_Lunotto")
+    pti = auto._punti("Vetro_Lunotto")
+    y0, y1 = min(p.y for p in pti), max(p.y for p in pti)
+    z0, z1 = max(p.z for p in pti), min(p.z for p in pti)
+    if y1 - y0 < 0.36 or (z0 - z1) / (y1 - y0) > 1.1:     # su un lunotto piccolo o dritto sembrano graffi
+        return None
+    righe = []
+    n = 7
+    for k in range(n):
+        y = y0 + (y1 - y0) * (0.10 + 0.80 * k / (n - 1))
+        larga = zc = None
+        for h in range(70):
+            q = vetro.ray_cast(Vector((h * 0.01, y, 5)), GIU)[0]
+            if q is None:
+                if h > 5:
+                    break
+                continue
+            zc = q.z if zc is None else zc
+            larga = h * 0.01
+        if larga and larga > 0.25:
+            z_lato = vetro.ray_cast(Vector((larga - 0.01, y, 5)), GIU)[0]
+            righe.append((y, zc, larga, z_lato.z if z_lato else zc))
+    return righe if len(righe) >= 5 else None
+
+
+def lamelle(auto):
+    """Lamelle nere sul lunotto, da coupé sportiva degli anni Settanta."""
+    p = Pezzo("Mod_Opt_Lamelle")
+    righe = posto_lamelle(auto)
+    passo = (righe[-1][0] - righe[0][0]) / (len(righe) - 1)
+    for y, zc, larga, zl in righe:
+        anelli = []
+        for k in range(-6, 7):
+            x = larga * k / 6
+            z = zc + (zl - zc) * (k / 6) ** 2 + 0.020
+            anelli.append([(x, y - passo * 0.40, z + 0.010), (x, y + passo * 0.70, z + 0.002), (x, y + passo * 0.70, z - 0.012), (x, y - passo * 0.40, z - 0.004)])
+        p.loft(NERO, anelli)
+    for t in (-0.93, -0.33, 0.33, 0.93):         # le aste che le tengono
+        p.tubo(NERO, [(larga * t, y, zc + (zl - zc) * t * t + 0.010) for y, zc, larga, zl in righe], 0.009)
+    return p
+
+
+def posto_specchietti(auto):
+    y = sum(v.y for v in auto._punti("Ruota0")) / len(auto._punti("Ruota0")) + 0.10
+    for k in range(12):                          # dal bordo del parafango verso il centro, dove la lamiera è in piano
+        x = auto.larga / 2 - 0.10 - 0.012 * k
+        s = auto.sopra(x, y)
+        if s and s[1].z > 0.80 and s[0].z > 0.55:
+            return x, y, s[0].z
+    return None
+
+
+def specchietti(auto):
+    """Specchietti tondi cromati sui parafanghi davanti."""
+    p = Pezzo("Mod_Opt_Specchietti")
+    x, y, z = posto_specchietti(auto)
+    for s in (-1, 1):
+        p.tornito(METALLO, (s * x, y, z - 0.004), (0, 0, 1), [(0.024, 0), (0.024, 0.006), (0.012, 0.014)], 10)
+        p.tubo(METALLO, [(s * x, y, z), (s * x, y - 0.01, z + 0.030), (s * (x + 0.012), y + 0.004, z + 0.055)], 0.007)
+        c0 = Vector((s * (x + 0.012), y + 0.018, z + 0.090))
+        p.tornito(METALLO, c0, (0, -1, 0), [(0.046, 0), (0.051, 0.003), (0.050, 0.009), (0.040, 0.019), (0.022, 0.026), (0.005, 0.028)], 14)
+        p.tornito(NERO, c0 + Vector((0, 0.001, 0)), (0, 1, 0), [(0.046, 0), (0.045, 0.002)], 14)
+    return p
+
+
+def posto_parafanghi(auto):
+    """Per ogni ruota il contorno del passaruota visto di fianco: [(angolo, raggio, x lamiera al bordo, x lamiera più in alto)]."""
+    lato = auto._albero(lambda n: n in ("Scocca", "ParaurtiAnt", "ParaurtiPost"))
+    porte = auto._albero(lambda n: n.startswith("Porta"))
+    archi = []
+    for nome in ("Ruota0", "Ruota2"):
+        pti = auto._punti(nome)
+        cy, cz = (sum(f(v[c] for v in pti) for f in (min, max)) / 2 for c in (1, 2))
+        rr = (max(v.z for v in pti) - min(v.z for v in pti)) / 2
+        fuori = max(v.x for v in pti)
+
+        def x_lato(a, r):
+            o = Vector((3, cy + r * math.cos(a), cz + r * math.sin(a)))
+            q = lato.ray_cast(o, Vector((-1, 0, 0)))[0]
+            d = porte.ray_cast(o, Vector((-1, 0, 0)))[0]
+            if d is not None and (q is None or d.x > q.x):
+                return None, True
+            return (q.x if q is not None and q.x > fuori - 0.09 else None), False
+
+        arco = []
+        for g in range(6, 175, 6):
+            a = math.radians(g)
+            for k in range(60):
+                r = rr * 0.92 + 0.005 * k
+                x, porta = x_lato(a, r + 0.008)
+                if x is not None:
+                    alto, porta = x_lato(a, r + 0.062)
+                    if alto is not None and not porta and abs(alto - x) < 0.07:
+                        arco.append((g, r, x, alto))
+                    break
+        # il tratto continuo più lungo, che comprenda la cima
+        tratti = [[]]
+        for v in arco:
+            if tratti[-1] and v[0] - tratti[-1][-1][0] > 12:
+                tratti.append([])
+            tratti[-1].append(v)
+        arco = max(tratti, key=len)
+        if len(arco) < 14:
+            return None
+        col = np.array(arco, float)
+        for c in (1, 2, 3):                      # liscia
+            f = np.polyfit((col[:, 0] - 90) / 90, col[:, c], 4)
+            col[:, c] = np.polyval(f, (col[:, 0] - 90) / 90)
+        archi.append((cy, cz, col))
+    return archi
+
+
+def parafanghi(auto):
+    """Esagerato: parafanghi larghi imbullonati, da corsa."""
+    p = Pezzo("Mod_Opt_Parafanghi")
+    for cy, cz, col in posto_parafanghi(auto):
+        g0, g1 = col[0][0], col[-1][0]
+        for s in (-1, 1):
+            anelli = []
+            for g, r, x, alto in col:
+                a = math.radians(g)
+                capo = min(1, (g - g0) / 26 + 0.25, (g1 - g) / 26 + 0.25)       # si assottiglia ai capi
+                sp = 0.062 * capo
+                sez = [(r + 0.066, alto - 0.004), (r + 0.066, alto + 0.006), (r + 0.040, (x + alto) / 2 + 0.008), (r + 0.026, x + sp * 0.62),
+                       (r + 0.010, x + sp * 0.95), (r - 0.012, x + sp), (r - 0.014, x + sp - 0.010), (r + 0.004, x + sp * 0.5), (r + 0.010, x - 0.010)]
+                anelli.append([(s * xx, cy + rr * math.cos(a), cz + rr * math.sin(a)) for rr, xx in sez])
+            p.loft(VERNICE, anelli)
+            for g, r, x, alto in col[1:-1:3]:
+                a = math.radians(g)
+                rb = r + 0.053
+                p.bullone(Vector((s * (alto * 0.75 + x * 0.25 + 0.007), cy + rb * math.cos(a), cz + rb * math.sin(a))), Vector((s, 0, 0)), 0.008, 0.006)
+    return p
+
+
+def posto_scarico(auto):
+    """Sotto la coda, al centro: (y del fondo della coda, quota di sotto)."""
+    if DATI[auto.id]["classe"] in ("sportiva", "supercar"):          # hanno già i loro scarichi doppi
+        return None
+    pti = [p for n in ("Scocca", "ParaurtiPost") if n in auto.pezzi for p in auto._punti(n)]
+    fondo = max(p.y for p in pti)
+    q = [p.z for p in pti if p.y > fondo - 0.16 and abs(p.x) < 0.35]
+    return (fondo, min(q)) if q and min(q) > 0.20 else None
+
+
+def doppio_scarico(auto):
+    """Marmitta sportiva nera di traverso sotto la coda, con due terminali cromati."""
+    p = Pezzo("Mod_Opt_DoppioScarico")
+    y, z = posto_scarico(auto)
+    r = 0.052
+    zc = z - 0.018
+    p.tornito(NERO, (-0.24, y - 0.17, zc), (1, 0, 0), [(r * 0.7, 0), (r, 0.02), (r, 0.46), (r * 0.7, 0.48)], 12)
+    for x in (-0.055, 0.055):
+        R, i = 0.030, 0.024
+        c0 = Vector((x, y - 0.15, zc - 0.012))
+        p.tornito(METALLO, c0, (0, 1, -0.05), [(R * 0.8, 0), (R * 0.8, 0.09), (R, 0.10), (R, 0.215), (i, 0.216), (i, 0.15)], 12)
+        p.tornito(NERO, c0, (0, 1, -0.05), [(i * 1.02, 0.149), (i * 1.02, 0.160)], 12)
+    return p
+
+
 CATALOGO = {"ala_enorme": ala_enorme, "spoiler_rally": spoiler_rally, "visiera": visiera, "labbro_baule": labbro_baule,
-            "portapacchi": portapacchi, "valigia": valigia, "fari_tondi": fari_tondi}
+            "portapacchi": portapacchi, "fari_tondi": fari_tondi, "quattro_fari": quattro_fari,
+            "aletta": aletta, "lamelle": lamelle, "specchietti": specchietti, "parafanghi": parafanghi, "doppio_scarico": doppio_scarico}
 
 
 # ---- render di controllo ----------------------------------------------------------------------------
@@ -660,10 +930,16 @@ def materiale(nome, col=None):
     m = bpy.data.materials.new(nome)
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (*(col or {NERO: (0.018, 0.018, 0.02), METALLO: (0.7, 0.7, 0.72), PELLE: (0.22, 0.075, 0.025), CINGHIA: (0.05, 0.02, 0.01),
+    b.inputs["Base Color"].default_value = (*(col or {NERO: (0.018, 0.018, 0.02), METALLO: (0.7, 0.7, 0.72),
                                                                      LENTE: (0.95, 0.85, 0.55)}.get(nome, (0.8, 0.8, 0.8))), 1)
     b.inputs["Roughness"].default_value = 0.35
     b.inputs["Metallic"].default_value = 1.0 if nome == METALLO else 0.0
+    if nome in (METALLO, LENTE):
+        b.inputs["Roughness"].default_value = 0.16
+    if nome == LENTE:
+        t = m.node_tree.nodes.new("ShaderNodeTexImage")
+        t.image = immagine_lente()
+        m.node_tree.links.new(t.outputs["Color"], b.inputs["Base Color"])
     return m
 
 
@@ -687,7 +963,12 @@ def render(auto, uscita, col, vicino=None, viste=("dietro", "fianco")):
     w = bpy.data.worlds.new("w")
     sc.world = w
     w.use_nodes = True
-    w.node_tree.nodes["Background"].inputs[0].default_value = (0.62, 0.72, 0.85, 1)
+    nt = w.node_tree
+    tc, sep, ra = (nt.nodes.new(f"ShaderNode{n}") for n in ("TexCoord", "SeparateXYZ", "ValToRGB"))
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    nt.links.new(sep.outputs["Z"], ra.inputs[0])
+    nt.links.new(ra.outputs[0], nt.nodes["Background"].inputs[0])
+    ra.color_ramp.elements[0].color, ra.color_ramp.elements[1].color = (0.80, 0.84, 0.88, 1), (0.16, 0.30, 0.58, 1)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     sc.collection.objects.link(cam)
     sc.camera = cam
@@ -759,7 +1040,7 @@ def main():
         col = tuple(float(c) for c in arg[4].split(",")) if len(arg) > 4 else (0.55, 0.03, 0.02)
         auto = Auto(ident)
         print("SCHEDA", auto.scheda())
-        nomi = {"scelto": auto.scelta()[:1], "accessori": auto.accessori()}.get(pezzo) or pezzo.split("+")
+        nomi = {"scelto": auto.scelta()[:1], "accessori": [n for n in auto.accessori() if n not in ("fari_tondi", "portapacchi") or (n == "fari_tondi" and not posto_quattro_fari(auto))]}.get(pezzo) or pezzo.split("+")
         for nome in nomi:
             o = CATALOGO[nome](auto).oggetto(materiale)
             o.data.calc_loop_triangles()

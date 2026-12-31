@@ -66,16 +66,29 @@ Con questi hanno qualcosa anche le 20 auto a cui il sarto oggi non dà niente (i
 
 | Tema | Auto | Pezzi |
 |---|---|---|
-| D'epoca | 401, 403, 547, 467, 549, 585, 507 (e 402, 411, 541, 546, 566) | portapacchi cromato sul baule con la valigia, fari tondi supplementari, aletta sopra il parabrezza, *batteria di quattro fari da rally* |
+| D'epoca | 401, 403, 547, 467, 549, 585, 507 (e 402, 411, 541, 546, 566) | portapacchi cromato sul baule, fari tondi supplementari, aletta sopra il parabrezza, *batteria di quattro fari da rally* |
 | Fuoristrada e pickup | 400, 423, 422, 543, 407, 410 | paracolpi a tubi, snorkel, portapacchi a cesto, roll-bar sul cassone, *barra di fari sul tetto* |
 | Familiari e monovolume | 404, 479, 424, 412, 429, 425 | barre e baule da tetto, tavola da surf o bici, deflettori ai finestrini, *altoparlanti sul tetto* |
 | Eleganti | 421, 426, 445, 580, 405 | cromature, tendine al lunotto, doppio scarico cromato, *ribassata larga alla giapponese* |
 | Per quasi tutte | tutte | scarico, paraspruzzi, fendinebbia, lamelle sul lunotto, *tubi alti da matti* |
 
-**Fatte le forme del tema d'epoca** (non ancora in gioco): `portapacchi`, `valigia` e `fari_tondi`, scelti da `Auto.accessori`. Il tema viene dalla targa nera.
-Il portapacchi sta sul baule se è lungo e quasi in piano, se no sul tetto (niente sulle spider senza baule adatto e sulle supercar). I fari vogliono un
-paraurti sporgente almeno 5 cm: su un muso liscio restano per aria. La valigia vuole il portapacchi. In officina portapacchi sul baule e pezzo della coda
-vanno venduti uno al posto dell'altro. Gli altri temi sono proposte da approvare.
+**Fatte le forme del tema d'epoca** (non ancora in gioco), scelte da `Auto.accessori`; il tema viene dalla targa nera. Ogni pezzo ha una funzione
+`posto_*` che cerca dove montarlo: se non trova il posto, il pezzo non si propone.
+
+| Pezzo | Dove va | Quando no |
+|---|---|---|
+| `fari_tondi` | due fari cromati sul paraurti | muso liscio (paraurti che sporge meno di 5 cm), targa coperta, Primula (ne ha già quattro) |
+| `quattro_fari` *(esagerato)* | barra davanti alla mascherina | come sopra, fari di serie troppo vicini, auto scoperte |
+| `aletta` | sopra il parabrezza, col filetto cromato | auto scoperte, tetto senza un bordo pulito |
+| `lamelle` | sul lunotto | lunotto piccolo o dritto (sembrano graffi), Stratosfera (di serie) |
+| `specchietti` | cromati, sui parafanghi | parafango troppo inclinato |
+| `parafanghi` *(esagerato)* | allargati e imbullonati, sulle quattro ruote | passaruota coperto |
+| `doppio_scarico` | al centro sotto la coda | sportive e supercar (di serie) |
+| `portapacchi` | sul baule lungo e in piano, se no sul tetto | scoperte senza baule adatto, supercar |
+
+La valigia è stata tolta: **un oggetto appoggiato non è una modifica** (deciso dall'utente). In officina si montano uno al posto dell'altro: fari tondi e
+quattro fari; portapacchi sul baule e pezzo della coda. Il vetro dei fari ha una sua texture (`immagine_lente`): in tinta unita sembravano dischi di plastica.
+Gli altri temi sono proposte da approvare.
 
 ## Verniciature
 
