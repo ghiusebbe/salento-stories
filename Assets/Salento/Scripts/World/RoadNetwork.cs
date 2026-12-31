@@ -252,6 +252,21 @@ namespace Salento.World
             return chosen >= 0 ? chosen : indietro >= 0 ? indietro : altro >= 0 ? altro : node.edges[0].to;
         }
 
+        /// <summary>L'unico nodo dove si può andare da 'cur' arrivando da 'prev', o -1 se c'è da scegliere (o è un vicolo cieco).</summary>
+        public int UnicaUscita(int prev, int cur)
+        {
+            int sola = -1;
+            var vie = nodes[cur].edges;
+            for (int i = 0; i < vie.Count; i++)
+            {
+                var e = vie[i];
+                if (e.to == prev || e.contromano || e.cieca || m_svolte.Contains((prev, cur, e.to))) continue;
+                if (sola >= 0) return -1;
+                sola = e.to;
+            }
+            return sola;
+        }
+
         // ---- chi passa agli incroci (le regole sono in Precedenze.cs)
 
         /// <summary>Da che parte sta, visto dal centro dell'incrocio, il braccio che porta a un nodo vicino: gradi, antiorari da est.</summary>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Piazze che OpenStreetMap disegna come contorno e che nel paese sono finite fra le vie: il traffico ci girava attorno lungo i muri.
-Si riconoscono così: anello chiuso a doppio senso con un'altra strada che ci passa in mezzo. Restano disegnate com'erano, ma prendono
+Si riconoscono così: anello chiuso a doppio senso con un'altra strada che ci passa in mezzo (le altre stanno in A_MANO). Restano disegnate com'erano, ma prendono
 "piazza": 1 e la rete del traffico (RoadNetwork.cs) le salta. Se una via finiva proprio sul contorno, "attraversa" (x1, y1, x2, y2...) la
 collega dritta alla strada più vicina che tocca la piazza.
 
@@ -21,6 +21,9 @@ PAESI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets",
 AUTO = {"trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street",
         "trunk_link", "primary_link", "secondary_link", "tertiary_link"}
 
+# contorni che la regola non riconosce, visti sulla foto aerea: (paese, un punto del contorno)
+A_MANO = [("copertino", (-141.3, 228.2))]     # il parcheggio della piazzetta su Via Mariano Cosimo
+
 
 def main():
     scelti = sys.argv[1:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(PAESI, "*.json")))
@@ -35,6 +38,9 @@ def main():
             w.pop("piazza", None)
             w.pop("attraversa", None)
             if len(p) < 4 or p[0] != p[-1] or w.get("senso", 0):
+                continue
+            if any(t == paese and min(math.dist(a, b) for b in p) < 0.5 for t, a in A_MANO):
+                anelli.append((w, p))
                 continue
             dentro = Polygon(p).buffer(0).buffer(-0.8)
             if any(dentro.intersection(LineString(q)).length >= 7 for u, q in vie if u is not w):

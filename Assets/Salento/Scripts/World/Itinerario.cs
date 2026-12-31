@@ -82,11 +82,18 @@ namespace Salento.World
             }
         }
 
-        /// <summary>Andando dall'ultimo nodo a 'n' farebbe un'inversione in pochi metri (entra in una rotatoria ed esce dal ramo accanto)?</summary>
+        /// <summary>Andando dall'ultimo nodo a 'n' farebbe un'inversione in pochi metri (entra in una rotatoria ed esce dal ramo accanto)?
+        /// Conta anche la via dopo, se da 'n' si può uscire da una parte sola.</summary>
         bool TornaIndietro(int ultimo, int n)
         {
-            Vector3 via = (Piano(m_net.nodes[n].pos) - P(ultimo)).normalized;
-            float metri = 0f;
+            Vector3 qui = Piano(m_net.nodes[n].pos), via = qui - P(ultimo);
+            if (Inverte(ultimo, via.normalized, 0f)) return true;
+            int poi = m_net.UnicaUscita(m_nodi[ultimo], n);
+            return poi >= 0 && Inverte(ultimo, (Piano(m_net.nodes[poi].pos) - qui).normalized, via.magnitude);
+        }
+
+        bool Inverte(int ultimo, Vector3 via, float metri)
+        {
             for (int i = ultimo - 1; i >= 0 && metri < 14f; metri += Lunga(i), i--)
                 if (Vector3.Dot(Verso(i), via) < -0.7f) return true;
             return false;
@@ -224,6 +231,8 @@ namespace Salento.World
                 if (e.to == m_nodi[i - 1]) continue;
                 float lungo = Vector3.Dot(v, (Piano(m_net.nodes[e.to].pos) - P(i)).normalized);
                 if (Mathf.Abs(lungo) < 0.8f) largo = Mathf.Max(largo, e.width * 0.5f);
+                // chi arriva di lì e gira nella mia via fa più di un angolo retto: esce dalla curva ancora di traverso
+                if (lungo < -0.2f && m_vie[i - 1].width >= 5.7f && m_net.TryGetEdge(e.to, m_nodi[i], out var arriva) && !arriva.contromano) largo = Mathf.Max(largo, 7f);
                 // un braccio che arriva quasi dalla mia stessa parte: ci si ferma dove le due corsie sono ancora staccate
                 if (lungo < 0f) largo = Mathf.Max(largo, Mathf.Min(11f, 1.5f / Mathf.Sqrt(Mathf.Max(0.001f, (1f + lungo) * 0.5f))));
             }
