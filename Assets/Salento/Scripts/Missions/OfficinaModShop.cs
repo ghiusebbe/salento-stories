@@ -48,12 +48,12 @@ namespace Salento.Missions
             {
                 title = "Fiancate", kind = Kind.Parts, yaw = 135f, pitch = 12f, dist = 0.95f, look = new Vector3(-0.2f, 0.35f, 0.1f),
                 parts = new[] { ("Mod_Opt_Parafanghi", "Parafanghi larghi", 280), ("Mod_Opt_Specchietti", "Specchietti cromati", 40),
-                    ("Mod_Opt_Paraspruzzi", "Paraspruzzi", 40) }
+                    ("Mod_Opt_Paraspruzzi", "Paraspruzzi", 40), ("Mod_Opt_ArchiCromati", "Filetti cromati", 90) }
             },
             new Category
             {
-                title = "Lunotto", kind = Kind.Parts, yaw = 28f, pitch = 20f, dist = 0.85f, look = new Vector3(0f, 0.7f, -0.25f),
-                parts = new[] { ("Mod_Opt_Lamelle", "Lamelle nere", 110) }
+                title = "Lunotto e baule", kind = Kind.Parts, yaw = 28f, pitch = 20f, dist = 0.85f, look = new Vector3(0f, 0.7f, -0.25f),
+                parts = new[] { ("Mod_Opt_Lamelle", "Lamelle nere", 110), ("Mod_Opt_Boomerang", "Antenna TV a boomerang", 120) }
             },
             new Category
             {
@@ -68,12 +68,12 @@ namespace Salento.Missions
             new Category
             {
                 title = "Minigonne", kind = Kind.Parts, yaw = 100f, pitch = 4f, dist = 0.95f, look = new Vector3(-0.5f, 0.2f, 0f),
-                parts = new[] { (VehicleCustomizer.OptSkirts, "Minigonne sportive", 120) }
+                parts = new[] { (VehicleCustomizer.OptSkirts, "Minigonne sportive", 120), ("Mod_Opt_MinigonneCromo", "Minigonne col filo cromato", 200) }
             },
             new Category
             {
                 title = "Cofano", kind = Kind.Parts, yaw = 200f, pitch = 28f, dist = 0.95f, look = new Vector3(0f, 0.5f, 0.3f),
-                parts = new[] { (VehicleCustomizer.OptScoop, "Presa d'aria", 150) }
+                parts = new[] { (VehicleCustomizer.OptScoop, "Presa d'aria", 150), ("Mod_Opt_Mascotte", "Ala cromata sul cofano", 60) }
             },
             new Category
             {
@@ -107,7 +107,8 @@ namespace Salento.Missions
             "Mod_BarreTetto", "Mod_Bagagli", "Mod_Fascia", "Mod_Bullbar", "Mod_RuotaScorta", "Mod_Modanatura",
             "Mod_Opt_FariTondi", "Mod_Opt_QuattroFari", "Mod_Opt_Parafanghi", "Mod_Opt_Specchietti", "Mod_Opt_Lamelle", "Mod_Opt_DoppioScarico", "Mod_Opt_Aletta",
             "Mod_Opt_Paracolpi", "Mod_Opt_Snorkel", "Mod_Opt_Cesto", "Mod_Opt_RollBar", "Mod_Opt_FariTetto",
-            "Mod_Opt_Mancorrenti", "Mod_Opt_Tendalino", "Mod_Opt_Trombe", "Mod_Opt_Paraspruzzi"
+            "Mod_Opt_Mancorrenti", "Mod_Opt_Tendalino", "Mod_Opt_Trombe", "Mod_Opt_Paraspruzzi",
+            "Mod_Opt_ArchiCromati", "Mod_Opt_MinigonneCromo", "Mod_Opt_Mascotte", "Mod_Opt_Boomerang"
         };
 
         readonly List<Category> m_cats = new List<Category>();
