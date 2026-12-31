@@ -31,3 +31,4 @@ crolli sui lati ovest e sud riportati dalla foto sul muro.
   https://www.puntosudnews.it/wp-content/uploads/2026/09/004A_-_Torre_Veneri_Lecce.jpg . Autore e licenza non verificati:
   usata solo come riferimento, non entra nel progetto.
 - Da qui: finestra e porta a terra del lato sud, profilo del parapetto sud, pietra di un solo tipo e colore.
+- Angolo sud-ovest: scavato sotto i 2 m di circa 70 cm, misurato dalla foto `a.jpg`.

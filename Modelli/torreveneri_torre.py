@@ -51,9 +51,13 @@ CIME = {
 # dove il paramento è crollato: (rientro in metri, contorno (u, quota))
 CROLLI = {
     3: ((0.45, ((-6.6, 3.8), (-2.7, 3.6), (-2.8, 5.0), (-1.2, 5.0), (-0.5, -0.9), (-6.6, -0.9))),
-        (0.55, ((-0.2, 5.4), (1.4, 5.3), (1.9, 3.8), (3.3, 3.7), (4.0, 3.1), (5.1, 1.9), (5.3, -0.9), (0.2, -0.9)))),
+        (0.55, ((-0.2, 5.4), (1.4, 5.3), (1.9, 3.8), (3.3, 3.7), (4.0, 3.1), (5.1, 1.9), (5.3, -0.9), (0.2, -0.9))),
+        (0.34, ((3.9, 2.25), (6.6, 2.25), (6.6, 1.6), (3.7, 1.6))),
+        (0.72, ((4.1, 1.85), (6.6, 1.85), (6.6, -0.9), (3.5, -0.9), (3.4, 1.0)))),
     0: ((0.22, ((-6.0, 2.0), (-4.6, 1.96), (-1.7, 2.5), (-0.7, 3.2), (0.7, 3.4), (1.1, 2.2), (3.0, 2.1), (6.0, 2.05), (6.0, -0.9), (-6.0, -0.9))),
-        (0.25, ((-6.0, 5.6), (-4.7, 5.2), (-4.9, 3.6), (-4.4, 2.0), (-6.0, 2.0)))),
+        (0.22, ((-4.9, 5.2), (-4.4, 5.0), (-4.3, 2.0), (-4.8, 2.0))),            # la scanalatura accanto allo spigolo
+        (0.34, ((-6.6, 2.25), (-3.9, 2.1), (-3.7, 1.6), (-6.6, 1.6))),
+        (0.72, ((-6.6, 1.85), (-4.1, 1.75), (-3.4, 1.0), (-3.6, -0.9), (-6.6, -0.9)))),        # spigolo sud-ovest scavato
     1: ((0.16, ((-6.0, 2.3), (-2.0, 2.0), (1.0, 2.4), (6.0, 2.1), (6.0, -0.9), (-6.0, -0.9))),),
     2: ((0.45, ((1.4, 6.2), (3.8, 5.6), (4.4, 3.4), (2.6, 2.6), (1.2, 4.0))),
         (0.3, ((-4.0, 1.6), (6.0, 2.4), (6.0, -0.9), (-4.0, -0.9)))),
@@ -128,6 +132,10 @@ def concio(k, u0, u1, z0, z1, r0, orlo, caso):
 
 def sasso(mat, k, u, z, r, larga, alta, spicco, caso):
     """pietra rotta che sporge a distanza r dall'asse."""
+    lato = 1 if u > 0 else -1                 # allo spigolo scavato la faccia accanto è rientrata: niente pietre per aria
+    accanto = crollo((k + lato) % 4, -lato * (mezzo(z) - 0.25), z)
+    if abs(u) + larga > mezzo(z) - accanto:
+        return
     n, giro = 5, caso.uniform(0, 1.2)
     punti = [(larga * caso.uniform(0.8, 1.2) * math.cos(giro + 6.283 * j / n), alta * caso.uniform(0.8, 1.2) * math.sin(giro + 6.283 * j / n)) for j in range(n)]
     v = [punto(k, u + a * f, z + b * f, r + q) for f, q in ((1.0, -0.05), (0.7, spicco)) for a, b in punti]
@@ -262,7 +270,7 @@ def intorno():
 
     def dosso(x, d):
         # alto sotto l'angolo sud-est, niente a nord-ovest
-        return max(0.0, 1.35 - 0.2 * math.hypot(x + 2.5, d - 6.0))
+        return max(0.0, 1.35 - 0.22 * math.hypot(x + 0.5, d - 6.8))
     n = 26
     xs = [-13 + 26 * i / n for i in range(n + 1)]
     v = [kit.P(x, quota(x, d) + dosso(x, d) - 0.04, d) for d in xs for x in xs]
