@@ -243,7 +243,7 @@ def fiamme(l, y, z, yy, x):
     valli = [(m + f * k, w) for f, w in zip(fondo, larghi)]
     punte = [(m + f * k, w * l.mezza) for f, w in ((0.86, -0.80), (0.80, -0.36), (0.97, 0.0), (0.80, 0.36), (0.86, 0.80))]
     alto = poligono(yy, x, lingue(l.y0 - 1, valli, punte))
-    return {"lato": [lato, lato - 0.030], "alto": [alto, alto - 0.030]}
+    return {"lato": [lato, lato - 0.014], "alto": [alto, alto - 0.020]}
 
 
 def onde(l, y, z):
@@ -282,6 +282,27 @@ def cartello(u, v, numero, r):
     return [tondo, np.minimum(tondo - 0.018, -cifre)]
 
 
+def lamiera_libera(l, y, r):
+    """Quanta parte di un tondo sul cofano è lamiera verniciata, vista dall'alto (0-1): prese d'aria, fari e vetri no."""
+    si, tutti = 0, 0
+    for a in np.linspace(-1, 1, 9):
+        for b in np.linspace(-1, 1, 9):
+            if a * a + b * b > 1:
+                continue
+            tutti += 1
+            da, meglio = Vector((l.mezzo + a * r, y + b * r, 4)), (-9, False)
+            for n, o in l.auto.pezzi.items():
+                if o.type != "MESH" or n.startswith("Mod_Opt_"):
+                    continue
+                inv = o.matrix_world.inverted()
+                ok, dove, _, k = o.ray_cast(inv @ da, (inv.to_3x3() @ Vector((0, 0, -1))).normalized())
+                if ok:
+                    m = o.material_slots[o.data.polygons[k].material_index].material
+                    meglio = max(meglio, ((o.matrix_world @ dove).z, bool(m and m.name.startswith(tuning.VERNICE))))
+            si += meglio[1]
+    return si / tutti
+
+
 def numero(l, y, z, yy, x):
     """Il numero di gara sulle portiere e sul cofano."""
     n = str(int(l.auto.id) % 90 + 10)
@@ -290,14 +311,21 @@ def numero(l, y, z, yy, x):
     cy, cz = (a + b) / 2, (c + d) / 2
     m, k = l.auto.muso, l.base_vetro - l.auto.muso
     r2 = min(0.22, 0.30 * k)
-    return {"lato": cartello(y - cy, z - cz, n, r) + cartello(cy - y, z - cz, n, r), "alto": cartello(x, yy - (m + 0.55 * k), n, r2)}
+    alto = cartello(x, yy - (m + 0.55 * k), n, r2)
+    if r2 < 0.14 or lamiera_libera(l, m + 0.55 * k, r2) < 0.93:       # cofano corto o con le prese d'aria: solo sulle portiere
+        alto = [np.full(x.shape, -9.0)] * 2
+    return {"lato": cartello(y - cy, z - cz, n, r) + cartello(cy - y, z - cz, n, r), "alto": alto}
+
+
+def posto_taranta(l):
+    """Il centro del cofano e quanto è lunga la bestia."""
+    a, b = l.auto.muso + 0.10, l.base_vetro - 0.04
+    return (a + b) / 2, min((b - a) / 1.30, l.mezza * 1.15)
 
 
 def taranta(l, yy, x):
     """La taranta sul cofano, con la testa verso il muso."""
-    a, b = l.auto.muso + 0.10, l.base_vetro - 0.04
-    s = min((b - a) / 1.30, l.mezza * 1.15)                          # misura: lunghezza di tutta la bestia
-    cy = (a + b) / 2
+    cy, s = posto_taranta(l)
     u, v = np.abs(x) / s, (yy - cy) / s
     d = np.maximum(1 - np.hypot(u / 0.150, (v - 0.215) / 0.215), -9) * 0.150
     d = np.maximum(d, (1 - np.hypot(u / 0.105, (v + 0.070) / 0.120)) * 0.105)
@@ -311,10 +339,11 @@ def taranta(l, yy, x):
 
 def luminarie(l, y, z):
     """Le luminarie della festa: archetti lungo la fiancata, con le lampadine accese."""
-    p = (l.asse_post - l.asse_ant) / max(5, round((l.asse_post - l.asse_ant) / 0.30))
+    da, a = l.asse_ant + 1.22 * l.raggio, l.asse_post - 1.22 * l.raggio       # solo fra le ruote: sui parafanghi tondi gli archetti si spezzano
+    p = (a - da) / max(4, round((a - da) / 0.29))
     m, k = np.polyfit(*(v[(l.ys > l.asse_ant) & (l.ys < l.asse_post)] for v in (l.ys, l.spalla)), 1)      # una retta: sul muso la spalla scende
     q = z - (m * y + k - 0.03 - 0.62 * p)
-    u = np.mod(y - l.asse_ant, p) - p / 2
+    u = np.mod(y - da, p) - p / 2
     r = np.hypot(u, q)
     d = np.where(q >= 0, 0.008 - np.abs(r - 0.42 * p), -9)
     d = np.maximum(d, np.where(q >= 0, 0.006 - np.abs(r - 0.24 * p), -9))
@@ -332,7 +361,7 @@ def luminarie(l, y, z):
     giu = 0.13 * p * np.cos(np.clip(u / p, -0.5, 0.5) * math.pi) + 0.05 * p
     pende = np.mod(u + p / 14, p / 7) - p / 14
     luci = np.maximum(luci, 0.011 - np.hypot(pende, q + giu))
-    ferma = np.minimum(y - l.asse_ant + p, l.asse_post + p - y)
+    ferma = np.minimum(y - da, a - y) + 0.016
     return {"lato": [np.minimum(d, ferma), np.minimum(luci, ferma)]}
 
 
@@ -411,6 +440,11 @@ def grafiche(auto):
     nomi = {"epoca": ["numero", "fiamme", "luminarie"], "fuoristrada": ["onde", "taranta", "saetta"], "famiglia": ["onde", "luminarie"], "elegante": ["luminarie"]}.get(tema)
     if nomi is None:
         nomi = ["fiamme", "saetta", "scacchi", "numero", "taranta"] + ([] if tuning.DATI[auto.id]["classe"] == "supercar" else ["onde"])
+    if "taranta" in nomi:
+        l = Linee(auto)
+        cy, s = posto_taranta(l)
+        if s < 0.45 or lamiera_libera(l, cy, 0.30 * s) < 0.93:
+            nomi.remove("taranta")
     return [n for n in nomi if n not in NO.get(auto.id, ())]
 
 
