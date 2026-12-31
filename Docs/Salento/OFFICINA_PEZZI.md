@@ -89,10 +89,10 @@ Niente tendine al lunotto: i vetri del gioco non sono trasparenti, non si vedreb
 | Pezzo | Auto | Regola |
 |---|---|---|
 | Paraspruzzi | 401, 402, 404, 408, 419, 424, 425, 427, 436, 467, 479, 492, 507, 540, 549, 566, 585 | non sulle supercar, né dove dietro la ruota non c'è lamiera |
-| Doppio scarico | 401, 402, 403, 405, 408, 412, 419, 421, 424, 429, 445, 467, 479, 492, 529, 546, 547, 549, 550, 585 | sulla bocca di serie; non su sportive e supercar |
+| Doppio scarico | 401, 402, 403, 405, 408, 412, 419, 421, 424, 429, 445, 467, 474, 479, 492, 529, 546, 547, 549, 550, 585 | sulla bocca di serie; non su sportive e supercar |
 | Lamelle | 402, 451, 546, 550, 551, 566 | lunotto lungo e poco curvo; sulla 466 toccherebbero lo spoiler |
 | Fendinebbia | 406, 425, 550 | solo dove il paraurti è liscio e libero: altrove cadono sulle prese d'aria |
-| *Tubi alti* | 402, 408, 419, 492, 516, 529, 540, 546, 550, 551 | al posto del doppio scarico; delle auto d'epoca solo 402 e 546, sulle altre stonano |
+| *Tubi alti* | 402, 403, 408, 419, 492, 516, 529, 540, 546, 550, 551 | al posto del doppio scarico; delle auto d'epoca solo 402 e 546, sulle altre stonano |
 
 Restano senza pezzi la 410 (allestita di serie) e i quattro mezzi di servizio.
 
@@ -125,7 +125,7 @@ Con questi hanno qualcosa anche le 20 auto a cui il sarto oggi non dà niente (i
 
 | Tema | Auto | Pezzi |
 |---|---|---|
-| D'epoca | 401, 403, 547, 467, 549, 585, 507 (e 402, 411, 541, 546, 566) | portapacchi cromato sul baule, fari tondi supplementari, aletta sopra il parabrezza, *batteria di quattro fari da rally* |
+| D'epoca | 401, 474, 547, 467, 549, 585, 507 (e 402, 411, 541, 546, 566) | portapacchi cromato sul baule, fari tondi supplementari, aletta sopra il parabrezza, *batteria di quattro fari da rally* |
 | Fuoristrada e pickup | 400, 423, 422, 543, 407, 410 | paracolpi a tubi, snorkel, portapacchi a cesto, roll-bar sul cassone, *barra di fari sul tetto* |
 | Familiari e monovolume | 404, 479, 424, 412, 429, 425 | barre e baule da tetto, tavola da surf o bici, deflettori ai finestrini, *altoparlanti sul tetto* |
 | Eleganti | 421, 426, 445, 580, 405 | cromature, tendine al lunotto, doppio scarico cromato, *ribassata larga alla giapponese* |
