@@ -298,15 +298,9 @@ colpo = ruota(colpo, "DEF-shin.R", D, -85)
 colpo = ruota(colpo, "DEF-spine.001", D, -10)
 anima("Calcio", [(0, base), (8, car), (13, colpo), (19, colpo), (27, car), (38, base)])
 
-# 5) salire in auto: girarsi di fianco, piegarsi, gamba dentro, sedersi (finisce nella posa di guida)
+# 5) salire e scendere dall'auto: Tools/sale_scende.py (mani e piedi agganciati allo sportello, scrive da solo le clip e gli stati)
 base = posa_di("Idle_Loop", 0)
 guida = posa_di("Driving_Loop", 0)
-piega = ruota(base, "DEF-spine.001", D, 35)
-piega = ruota(piega, "DEF-thigh.R", D, -60)
-piega = ruota(piega, "DEF-shin.R", D, 70)
-piega = sposta(piega, "DEF-hips", (0, 0, -0.18))
-anima("Entra_Auto", [(0, base), (12, piega), (26, misto(piega, guida, 0.6)), (36, guida)])
-anima("Esci_Auto", [(0, guida), (10, misto(piega, guida, 0.6)), (24, piega), (36, base)])
 
 # 6) salire in Vespa: gamba destra alzata di lato sopra la sella, poi seduti
 alza = ruota(base, "DEF-thigh.R", A, 55)

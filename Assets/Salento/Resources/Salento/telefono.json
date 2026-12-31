@@ -1,5 +1,5 @@
 {
-  "note": "Il telefono: chi c'è in rubrica e che cosa risponde. Regole in Docs/Salento/TELEFONO.md, codice in Missions/Telefono.cs. 'fa' = consiglio, auto, taxi, ripara. da / sparisce / torna / gratisDa = id di missioni compiute. Nelle battute: {io} è chi gioca, {chi} chi lo cerca, {dove} il paese scelto per il taxi. 'lista' = la missione dopo cui c'è anche la lista delle auto da portargli (auto_commissione.json); 'cheLista' = che cosa c'è scritto allora in rubrica; 'consegna', 'rovinata' e 'lista_finita' le dice di persona, in officina.",
+  "note": "Il telefono: chi c'è in rubrica e che cosa risponde. Regole in Docs/Salento/TELEFONO.md, codice in Missions/Telefono.cs. 'fa' = consiglio, auto, taxi, ripara. da / sparisce / torna / gratisDa = id di missioni compiute. Nelle battute: {io} è chi gioca, {chi} chi lo cerca, {dove} il paese scelto per il taxi. 'lista' = la missione dopo cui c'è anche la lista delle auto da portargli (auto_commissione.json); 'cheLista' = che cosa c'è scritto allora in rubrica (per Gino: quando in garage c'è almeno un'auto); 'mia', 'mia_qui', 'mia_strada' sono per l'auto del garage, 'mia_ecco' Gino la dice di persona quando scende; 'consegna', 'rovinata' e 'lista_finita' le dice di persona, in officina.",
   "facce": [
     { "chi": "Nonna Tetta", "faccia": "nonna_tetta" },
     { "chi": "Gino", "faccia": "gino" },
@@ -80,6 +80,7 @@
       "nome": "Gino",
       "breve": "Gino",
       "che": "Ti porta una Pandora",
+      "cheLista": "Ti porta la tua auto",
       "costo": 50,
       "fa": "auto",
       "soloUccio": true,
@@ -115,6 +116,30 @@
         ] },
         { "quando": "qui", "righe": [
           { "speaker": "Gino (al telefono)", "text": "Uccio! Stau quai!", "it": "Uccio! Sono qui!" }
+        ] },
+        { "quando": "mia", "righe": [
+          { "speaker": "Gino (al telefono)", "text": "Uccioooo! Ntorna a pede?", "it": "Uccioooo! Di nuovo a piedi?" },
+          { "speaker": "{io}", "text": "Me serve la machina mea.", "it": "Mi serve la mia macchina." },
+          { "speaker": "Gino (al telefono)", "text": "Spetta ddhrai. Te la portu iu. Fidate de mie.", "it": "Aspetta lì. Te la porto io. Fidati di me." }
+        ] },
+        { "quando": "mia", "righe": [
+          { "speaker": "Gino (al telefono)", "text": "Pronto? Uccioooo!", "it": "Pronto? Uccioooo!" },
+          { "speaker": "{io}", "text": "La machina mea, Gino. Chianu.", "it": "La mia macchina, Gino. Piano." },
+          { "speaker": "Gino (al telefono)", "text": "Chianu, chianu. Mancu nu graffiu.", "it": "Piano, piano. Neanche un graffio." }
+        ] },
+        { "quando": "mia_qui", "righe": [
+          { "speaker": "Gino (al telefono)", "text": "Uccio, la machina toa stae ddhrai. Vidi bbuenu.", "it": "Uccio, la tua macchina sta lì. Guarda bene." }
+        ] },
+        { "quando": "mia_strada", "righe": [
+          { "speaker": "Gino (al telefono)", "text": "Sta rriu, Uccio! Sta rriu!", "it": "Sto arrivando, Uccio! Sto arrivando!" }
+        ] },
+        { "quando": "mia_ecco", "righe": [
+          { "speaker": "Gino", "text": "Eccu la machina toa. Mancu nu graffiu.", "it": "Ecco la tua macchina. Neanche un graffio." },
+          { "speaker": "Gino", "text": "La quarta l'aggiu tuccata sulu na fiata.", "it": "La quarta l'ho toccata solo una volta." }
+        ] },
+        { "quando": "mia_ecco", "righe": [
+          { "speaker": "Gino", "text": "Tene la quarta, Uccio! La quarta!", "it": "Ha la quarta, Uccio! La quarta!" },
+          { "speaker": "Gino", "text": "Mo' me ne vau a pede. Comu a tie.", "it": "Ora me ne vado a piedi. Come te." }
         ] }
       ]
     },

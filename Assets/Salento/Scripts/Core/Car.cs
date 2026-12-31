@@ -46,6 +46,8 @@ namespace Salento.Core
         [System.NonSerialized] public bool chiusaAChiave;
         /// <summary>Noleggiata, prestata o data da una missione: Don Mimmo non la compra (AutoSuCommissione).</summary>
         [System.NonSerialized] public bool nonRubata;
+        /// <summary>Posto nel garage del giocatore, o -1 se non è un'auto di casa (vedi GarageMemoria).</summary>
+        [System.NonSerialized] public int postoGarage = -1;
         /// <summary>Traffico che va per i fatti suoi (lo dice VehicleAI): i pali li sfiora e passa, non li abbatte.</summary>
         [System.NonSerialized] public bool calma;
         /// <summary>Fino a quando sta passando in una breccia appena aperta in un muretto, e da quando può romperne altro (CrolloMuretti).</summary>
@@ -67,6 +69,9 @@ namespace Salento.Core
         float m_leanAngle;
         Vector3 m_bodySize;
         Transform m_visual;
+        Vector3 m_centroRuote;      // del modello, per i pezzi dell'officina
+        bool m_conRuote, m_pezziPronti;
+        Verniciatura m_disegno;     // solo sulle auto dipinte in officina
         bool m_lastBrakeLights;
         Light m_headlight;
         bool m_lightsOn;
@@ -135,6 +140,8 @@ namespace Salento.Core
             var raggi = new float[4];   // il trattore ha le ruote dietro molto più grandi di quelle davanti
             bool conRuote = FitToModel(m_visual, pos, raggi, ref s.wheelRadius, ref size);
             Vector3 centroRuote = (pos[0] + pos[1] + pos[2] + pos[3]) / 4f - Vector3.up * 0.11f;   // quello vero del modello
+            m_centroRuote = centroRuote;
+            m_conRuote = conRuote;
             if (conRuote)
             {
                 HalfWidth = size.x / 2;
@@ -273,6 +280,13 @@ namespace Salento.Core
 
         /// <summary>Il modello ha gli sportelli che si aprono (le auto; non furgoni, camion e moto).</summary>
         public bool HasDoors => m_parts != null && m_parts.HasDoors;
+
+        /// <summary>Misure dello sportello davanti, a sinistra o a destra (SaleScende). Falso se il mezzo non ce l'ha.</summary>
+        public bool Sportello(bool sinistra, out float perno, out float avanti, out float bordo, out float cima)
+        {
+            perno = avanti = bordo = cima = 0f;
+            return m_parts != null && m_parts.Misure(sinistra, out perno, out avanti, out bordo, out cima);
+        }
 
         /// <summary>Apre lo sportello del guidatore (o del passeggero), che si richiude da solo dopo "hold" secondi.</summary>
         public void SwingDoor(bool driverSide = true, float hold = 0.9f)
@@ -854,7 +868,18 @@ namespace Salento.Core
                 side.stiffness = HandlingLevel > 0 ? m_baseSideStiff * 1.22f : m_baseSideStiff;
                 w.sidewaysFriction = side;
             }
-            VehicleCustomizer.ApplyTuningVisuals(m_visual, TurboLevel, HandlingLevel, ArmorLevel);
+        }
+
+        /// <summary>Mette sull'auto, spenti, i pezzi che Don Mimmo ha per lei (PezziOfficina). Una volta sola; va chiamato prima di accenderli.</summary>
+        public void PreparaPezzi()
+        {
+            if (m_pezziPronti || IsWrecked || !m_conRuote) return;
+            m_pezziPronti = true;
+            string disegno = Disegno;       // i pezzi copiano la vernice dell'auto: vogliono quella semplice
+            if (disegno != "") m_disegno.Togli();
+            if (m_parts != null) m_parts.ColParaurtiDritto(() => PezziOfficina.Attacca(transform, m_visual, Model, m_centroRuote));
+            else PezziOfficina.Attacca(transform, m_visual, Model, m_centroRuote);
+            if (disegno != "") m_disegno.Metti(disegno, m_disegno.Due);
         }
 
         /// <summary>Attiva o disattiva un singolo modulo della carrozzeria (es. Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria).</summary>
@@ -874,6 +899,7 @@ namespace Salento.Core
             m_explodeAt = -1f;
             Health = MaxHealth;
             if (m_parts != null) m_parts.Restore();   // vetri nuovi, fari e paraurti a posto
+            if (m_disegno != null) m_disegno.Stendi();   // i pezzi rimessi nuovi hanno la vernice semplice
         }
 
         /// <summary>Vernicia la carrozzeria con una tinta salentina.</summary>
@@ -881,6 +907,21 @@ namespace Salento.Core
         {
             Looks.Paint(transform, color);
             if (m_lontana != null) m_lontana.Vernicia(color);
+        }
+
+        /// <summary>Per questo modello c'è questo disegno (due toni, strisce, grafiche)?</summary>
+        public bool HaDisegno(string nome) => m_conRuote && Verniciatura.Ha(Model, nome);
+
+        /// <summary>Il disegno che c'è sulla vernice ("" = tinta unita) e il suo secondo colore.</summary>
+        public string Disegno => m_disegno != null ? m_disegno.Nome : "";
+        public Color SecondoColore => m_disegno != null ? m_disegno.Due : Color.white;
+
+        /// <summary>Stende un disegno sulla vernice dell'auto; un nome vuoto rimette la tinta unita.</summary>
+        public void Decora(string nome, Color due)
+        {
+            if (IsWrecked || !m_conRuote || (m_disegno == null && string.IsNullOrEmpty(nome))) return;
+            if (m_disegno == null) m_disegno = new Verniciatura(transform, m_parts, m_lontana, Model, m_centroRuote);
+            m_disegno.Metti(nome, due);
         }
 
         /// <summary>Colore attuale della carrozzeria e dei cerchioni (l'officina li rimette se non compri).</summary>

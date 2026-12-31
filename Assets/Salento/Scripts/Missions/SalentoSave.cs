@@ -32,8 +32,6 @@ namespace Salento.Missions
         public int carTurboLevel;
         public int carArmorLevel;
         public int carHandlingLevel;
-        public int carPaintIdx = -1;
-        public int carWheelIdx = -1;
         public int bountiesCompleted;
         public int jobBestGara;          // corse a tempo tra paesi: tappe di fila
         public int jobBestApe;           // lavori ripetibili (SalentoJobs): livello massimo raggiunto
@@ -65,8 +63,8 @@ namespace Salento.Missions
         public int suoneria, sfondo, sfondoGino = 1;
         public List<string> chiamate = new List<string>();
 
-        // moduli estetici personalizzati in Officina Don Mimmo (es. "Mod_Opt_Spoiler:1", "Mod_Spoiler:0")
-        public List<string> carModules = new List<string>();
+        // le auto di casa, una per posto del garage (vedi GarageMemoria)
+        public List<AutoInGarage> garage = new List<AutoInGarage>();
 
         public bool IsCompleted(string id) => completed.Contains(id);
         public bool HasWeapon(int weaponId) => weaponId == 0 || (ownedWeapons != null && ownedWeapons.Contains(weaponId));
@@ -137,31 +135,6 @@ namespace Salento.Missions
             Store();
         }
 
-        public void SetCarModule(string moduleName, bool enabled)
-        {
-            if (string.IsNullOrEmpty(moduleName)) return;
-            if (carModules == null) carModules = new List<string>();
-            string prefix = moduleName + ":";
-            carModules.RemoveAll(e => e != null && e.StartsWith(prefix, StringComparison.Ordinal));
-            carModules.Add(prefix + (enabled ? "1" : "0"));
-            Store();
-        }
-
-        public void ApplySavedCarModules(Car car)
-        {
-            if (car == null || carModules == null || carModules.Count == 0) return;
-            for (int i = 0; i < carModules.Count; i++)
-            {
-                string entry = carModules[i];
-                if (string.IsNullOrEmpty(entry)) continue;
-                int sep = entry.IndexOf(':');
-                if (sep <= 0 || sep + 1 >= entry.Length) continue;
-                string modName = entry.Substring(0, sep);
-                bool enabled = entry[sep + 1] == '1';
-                car.SetVisualModule(modName, enabled);
-            }
-        }
-
         /// <summary>Segna un paese o luogo come visitato; true solo la prima volta.</summary>
         public bool MarkVisited(string id)
         {
@@ -229,7 +202,7 @@ namespace Salento.Missions
                 if (s.completed == null) s.completed = new List<string>();
                 if (s.ownedWeapons == null) s.ownedWeapons = new List<int>();
                 if (s.collectibles == null) s.collectibles = new List<string>();
-                if (s.carModules == null) s.carModules = new List<string>();
+                if (s.garage == null) s.garage = new List<AutoInGarage>();
                 if (s.visitedPlaces == null) s.visitedPlaces = new List<string>();
                 if (s.listaAuto == null) s.listaAuto = new List<AutoCercata>();
                 if (s.parcheggi == null) s.parcheggi = new List<Parcheggi.Stato>();

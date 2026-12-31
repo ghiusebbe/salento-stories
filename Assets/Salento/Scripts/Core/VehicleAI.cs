@@ -79,6 +79,8 @@ namespace Salento.Core
         bool m_sorpassa;         // sulla corsia di sinistra per superare uno lento
         float m_codaDa = -1f, m_fermaDa = -1f, m_strisceAlle, m_suonaAlle;
         bool m_strisce; Vector3 m_strisciaDi; float m_strisciaDa = -1f;
+        /// <summary>Più di così non corre, in m/s: chi porta l'auto a qualcuno non arriva come una volante.</summary>
+        [System.NonSerialized] public float alMassimo = float.MaxValue;
         float m_shiftHoldUntil;  // tiene lo scarto laterale finché ha superato l'ostacolo
 
         // di corsa a un intervento (Corri)
@@ -358,6 +360,8 @@ namespace Salento.Core
                 if (m_via == null || !m_via.Valido) { SetInput(0f, 0f, true); return; }
                 targetPoint = ComputeRoadTarget(speed, out targetSpeed, out shouldYield);
             }
+
+            targetSpeed = Mathf.Min(targetSpeed, alMassimo);
 
             // 3) Sterzo fluido Pure Pursuit (evita di lanciarsi in mare durante inseguimenti vicino ai porti)
             Vector3 fwd = transform.forward; fwd.y = 0;

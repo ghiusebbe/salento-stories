@@ -24,7 +24,7 @@ namespace Salento.Core
 
         static readonly Dictionary<int, Forma> s_forme = new Dictionary<int, Forma>();   // null = il file non c'è
         static readonly int IdColor = Shader.PropertyToID("_Color"), IdStop = Shader.PropertyToID("_Stop");
-        static Material s_mat;
+        static Material s_mat, s_matDisegno;
 
         readonly MeshRenderer m_r;
         Forma m_forma;
@@ -112,10 +112,25 @@ namespace Salento.Core
             Applica();
         }
 
+        /// <summary>Le verniciature dell'officina: "riempi" scrive il disegno nel blocco del materiale, null lo toglie.</summary>
+        public void Decora(System.Action<MaterialPropertyBlock> riempi)
+        {
+            if (m_r == null || !Mio(m_r.sharedMaterial)) return;
+            if (riempi != null && s_matDisegno == null)
+                s_matDisegno = new Material(Resources.Load<Shader>("Salento/VeicoloLontanoDisegno")) { name = "auto_lontana_disegno" };
+            var mats = m_r.sharedMaterials;
+            mats[0] = riempi != null ? s_matDisegno : Materiale();
+            m_r.sharedMaterials = mats;
+            if (riempi != null) riempi(m_mpb);
+            Applica();
+        }
+
+        static bool Mio(Material m) => m != null && (m == s_mat || m == s_matDisegno);
+
         void Applica()
         {
             // un relitto è diventato tutto nero (Car.Wreck cambia i materiali): non va ricolorato
-            if (m_r != null && m_r.sharedMaterial == s_mat) m_r.SetPropertyBlock(m_mpb, 0);
+            if (m_r != null && Mio(m_r.sharedMaterial)) m_r.SetPropertyBlock(m_mpb, 0);
         }
 
         static Material Materiale()

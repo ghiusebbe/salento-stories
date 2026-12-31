@@ -22,7 +22,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fontane  # noqa: E402
 import genera_gym  # noqa: E402
+import pezzi_officina  # noqa: E402
 import veicoli_lontani  # noqa: E402
+import vernici_officina  # noqa: E402
 import zona  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
 
@@ -965,6 +967,51 @@ def main():
     if da_rifare:
         warnings.append("veicoli rifatti senza la versione da lontano: blender -b --python Tools/veicoli_lontani.py -- " + " ".join(da_rifare))
 
+    # --- pezzi dell'officina (Modelli/tuning.py esporta): uno per auto scelta, fatti sul modello che c'è adesso, tutti in vendita da Don Mimmo
+    scelte = {r["id"]: r["pezzi"] + r["accessori"] for r in json.load(open(os.path.join(veicoli_lontani.ROOT, "Modelli", "tuning_scelte.json"), encoding="utf-8"))}
+    menu = open(os.path.join(veicoli_lontani.ROOT, "Assets", "Salento", "Scripts", "Missions", "OfficinaModShop.cs"), encoding="utf-8").read()
+    pezzi_vecchi = []
+    for n, nomi in sorted(scelte.items()):
+        path = os.path.join(pezzi_officina.USCITA, n + ".bytes")
+        if not nomi:
+            if os.path.exists(path):
+                pezzi_vecchi.append(n)
+            continue
+        try:
+            d = pezzi_officina.leggi(path)
+        except FileNotFoundError:
+            errors.append(f"VeicoliPezzi/{n}.bytes manca: blender -b --python Modelli/tuning.py -- esporta")
+            continue
+        except Exception as e:
+            errors.append(f"VeicoliPezzi/{n}.bytes: non si legge ({e})")
+            continue
+        if len(d["pezzi"]) != len(nomi) or d["impronta"] != veicoli_lontani.impronta(os.path.join(veicoli_lontani.VEICOLI, n + ".fbx")):
+            pezzi_vecchi.append(n)
+        for p in d["pezzi"]:
+            if menu.count(f'"{p["nome"]}"') < 2:       # nell'elenco dei prezzi e in quello dei moduli da ricordare
+                errors.append(f"VeicoliPezzi/{n}.bytes: '{p['nome']}' non è in vendita in OfficinaModShop.cs")
+    if pezzi_vecchi:
+        warnings.append("pezzi dell'officina vecchi: Modelli/tuning.py -- scegli, poi -- esporta (" + " ".join(pezzi_vecchi) + ")")
+
+    # --- verniciature dell'officina (Modelli/verniciature.py esporta): fatte sul modello che c'è adesso, tutte in vendita da Don Mimmo
+    vernici_vecchie = []
+    for n in sorted(scelte):
+        path = os.path.join(vernici_officina.USCITA, n + ".bytes")
+        if not os.path.exists(path):
+            continue
+        try:
+            d = vernici_officina.leggi(path)
+        except Exception as e:
+            errors.append(f"VeicoliVernici/{n}.bytes: non si legge ({e})")
+            continue
+        if d["impronta"] != veicoli_lontani.impronta(os.path.join(veicoli_lontani.VEICOLI, n + ".fbx")):
+            vernici_vecchie.append(n)
+        for x in d["disegni"]:
+            if f'("{x["nome"]}"' not in menu:
+                errors.append(f"VeicoliVernici/{n}.bytes: '{x['nome']}' non è in vendita in OfficinaModShop.cs")
+    if vernici_vecchie:
+        warnings.append("verniciature dell'officina vecchie: blender -b --python Modelli/verniciature.py -- esporta " + " ".join(vernici_vecchie))
+
     # --- auto_commissione.json: la lista di Don Mimmo deve trovare sempre tre auto diverse, anche tolte le tre dell'ultima volta (Missions/ListaAuto.cs)
     try:
         lista = json.load(open(os.path.join(ROOT, "auto_commissione.json"), encoding="utf-8"))
@@ -1142,7 +1189,7 @@ def main():
     # --- telefono.json: chi c'è in rubrica, che cosa risponde e la faccia di chi chiama (Missions/Telefono.cs)
     try:
         tel = json.load(open(os.path.join(ROOT, "telefono.json"), encoding="utf-8"))
-        servono = {"consiglio": "normale casa niente missione stelle qui", "auto": "normale gratis senza_soldi stelle auto qui",
+        servono = {"consiglio": "normale casa niente missione stelle qui", "auto": "normale gratis senza_soldi stelle auto qui mia mia_qui mia_strada mia_ecco",
                    "taxi": "normale senza_soldi missione stelle auto abusivo", "ripara": "normale senza_soldi sana niente_auto missione stelle qui"}
         facce = {}
         for f in tel["facce"]:
@@ -1166,6 +1213,10 @@ def main():
             ha, vuole = {r.get("quando") for r in c["risposte"]}, set(servono[c["fa"]].split())
             di_persona = {"consegna", "rovinata", "lista_finita", "lista_mancante"} if c.get("lista") else set()      # in officina, quando gli si porta un'auto
             vuole |= di_persona
+            if c["fa"] == "auto":
+                di_persona = {"mia_ecco"}       # Gino, sceso dall'auto del garage che ha portato
+                if not c.get("cheLista"):
+                    errors.append(f"{chi}: 'auto' senza 'cheLista' (che cosa fa quando c'è un'auto in garage)")
             if c.get("lista") and not c.get("cheLista"):
                 errors.append(f"{chi}: 'lista' senza 'cheLista'")
             for q in sorted(vuole - ha):

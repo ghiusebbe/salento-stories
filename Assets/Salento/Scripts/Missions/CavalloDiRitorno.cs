@@ -395,7 +395,8 @@ namespace Salento.Missions
             lui.Movement = Vector3.zero;
             if (lui.IsDead || auto == null || auto.IsWrecked || auto.Driver != null) { Rinuncia(lui, auto); yield break; }
             lui.EnterVehicleAnimated(auto);
-            yield return new WaitForSeconds(1.6f);
+            for (float fino = Time.time + 5f; Time.time < fino && lui != null && lui.StaSalendo;) yield return null;
+            yield return new WaitForSeconds(0.4f);       // lo sportello si chiude
             if (lui == null || auto == null || lui.CurrentVehicle != auto) { Rinuncia(lui, auto); yield break; }
             var guida = auto.gameObject.AddComponent<VehicleAI>();
             guida.InitTraffic(TrafficManager.Network, 0, 0, lui, VehicleAI.DriverProfile.Default, m_caso.Next(1, 99999));

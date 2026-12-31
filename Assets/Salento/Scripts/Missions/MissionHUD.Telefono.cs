@@ -20,7 +20,7 @@ namespace Salento.Missions
     {
         public KeyCode phoneKey = KeyCode.T;
 
-        enum Pagina { Casa, Rubrica, Chiamate, Suoneria, Taxi, Mimmo, Padrone, Linea }
+        enum Pagina { Casa, Rubrica, Chiamate, Suoneria, Taxi, Mimmo, Padrone, Garage, Linea }
         enum StatoLinea { Squilla, Chiama, InLinea, Finita, Muto }
 
         class RigaTel
@@ -33,6 +33,7 @@ namespace Salento.Missions
             public TownData citta;
             public Vector3? punto;                  // il taxi fino al punto segnato sulla mappa
             public AutoCercata auto;                // la lista di Don Mimmo, o l'auto di cui si chiama il padrone
+            public int posto = -1;                  // l'auto del garage che porta Gino; -1 = la Pandora
             public string iniziale;                 // marca senza stemma: la sua lettera
         }
 
@@ -302,6 +303,10 @@ namespace Salento.Missions
                     SalentoAudio.PlayUi("ui_ok");
                     ChiudiTelefono();
                     break;
+                case Pagina.Garage:
+                    m_postoChiesto = m_righeTel[s].posto;
+                    Chiama(m_righeTel[s].contatto.nome, m_righeTel[s].contatto, null);
+                    break;
                 case Pagina.Padrone:
                     var ritorno = CavalloDiRitorno.Instance;
                     if (ritorno.Voce == null) { Indietro(); break; }     // nel frattempo l'auto non è più qui
@@ -353,7 +358,7 @@ namespace Salento.Missions
         }
 
         /// <summary>Pagine che si aprono da un contatto: tornando indietro si torna da dove si veniva.</summary>
-        static bool DiUno(Pagina p) => p == Pagina.Taxi || p == Pagina.Mimmo || p == Pagina.Padrone;
+        static bool DiUno(Pagina p) => p == Pagina.Taxi || p == Pagina.Mimmo || p == Pagina.Padrone || p == Pagina.Garage;
 
         /// <summary>Il taxi vuole sapere prima dove, Don Mimmo ha anche la lista delle auto; gli altri si chiamano e basta.</summary>
         void Contatta(RigaTel r)
@@ -365,6 +370,8 @@ namespace Salento.Missions
                 return;
             }
             if (r.contatto != null && r.contatto.fa == "taxi") { Vai(Pagina.Taxi, 0, r.contatto); return; }
+            if (HaLeMie(r.contatto)) { Vai(Pagina.Garage, 0, r.contatto); return; }
+            m_postoChiesto = -1;
             if (HaLaLista(r.contatto)) { Vai(Pagina.Mimmo, 0, r.contatto); return; }
             Chiama(r.contatto != null ? r.contatto.nome : r.nome, r.contatto, null);
         }
@@ -377,6 +384,14 @@ namespace Salento.Missions
         }
 
         static bool HaLaLista(Telefono.Contatto c) => c != null && !string.IsNullOrEmpty(c.lista) && AutoSuCommissione.Aperta;
+
+        /// <summary>Gino, quando in garage c'è almeno un'auto: porta quella o la Pandora. In missione solo la Pandora.</summary>
+        static bool HaLeMie(Telefono.Contatto c)
+        {
+            var mm = MissionManager.Instance;
+            return c != null && c.fa == "auto" && mm.ActiveMission == null && mm.Save.garage.Exists(a => a.piena);
+        }
+        int m_postoChiesto = -1;
 
         void Vai(Pagina dove, int scelta, Telefono.Contatto uno = null)
         {
@@ -391,7 +406,7 @@ namespace Salento.Missions
                 foreach (var c in Telefono.Contatti)
                 {
                     if (!Telefono.InRubrica(c, mm.Save, Telefono.SonoGino)) continue;
-                    m_righeTel.Add(new RigaTel { nome = dove == Pagina.Casa ? c.breve : c.nome, sotto = HaLaLista(c) ? c.cheLista : c.che, destra = Telefono.Prezzo(c, mm.Save), volto = Telefono.Volto(c.nome), contatto = c });
+                    m_righeTel.Add(new RigaTel { nome = dove == Pagina.Casa ? c.breve : c.nome, sotto = HaLaLista(c) || HaLeMie(c) ? c.cheLista : c.che, destra = HaLeMie(c) ? "La tua gratis" : Telefono.Prezzo(c, mm.Save), volto = Telefono.Volto(c.nome), contatto = c });
                 }
             else if (dove == Pagina.Chiamate)
                 foreach (string riga in mm.Save.chiamate)
@@ -433,6 +448,18 @@ namespace Salento.Missions
                         destra = a.fatta ? "" : Hud.Euro(ListaAuto.Paga(a.model, 1f)), auto = a, icona = a.fatta ? IcSpunta : IcMappa }));
                 }
                 m_premioLista = mm.Save.listaAuto.Exists(a => a.resa) ? "Una è tornata al padrone: niente premio" : "Tutte e tre: altri " + Hud.Euro(ListaAuto.Premio(mm.Save.listeAuto));
+            }
+            else if (dove == Pagina.Garage)
+            {
+                for (int i = 0; i < mm.Save.garage.Count; i++)
+                {
+                    var a = mm.Save.garage[i];
+                    if (!a.piena) continue;
+                    m_righeTel.Add(ConStemma(new RigaTel { nome = VehicleCatalog.GetName(a.modello), sotto = GarageMemoria.InGiro(i) ? "Lasciata in giro" : "Nel tuo garage",
+                        destra = "Gratis", contatto = uno, posto = i, auto = new AutoCercata { model = a.modello } }));
+                }
+                m_righeTel.Add(new RigaTel { nome = "La Pandora", sotto = "Quella di Gino", destra = Telefono.Prezzo(uno, mm.Save), caro = !Telefono.Gratis(uno, mm.Save) && uno.costo > mm.Save.money,
+                    volto = Telefono.Volto(uno.nome), contatto = uno });
             }
             else if (dove == Pagina.Padrone)
             {
@@ -540,6 +567,14 @@ namespace Salento.Missions
                 }
                 case "auto":
                     if (ped.IsInCraft) return "auto";
+                    if (m_postoChiesto >= 0 && !missione && acts != null)
+                    {
+                        int posto = m_postoChiesto;
+                        if (acts.GinoArriva) return "mia_strada";
+                        if (SalentoActivities.EQui(posto)) return "mia_qui";
+                        dopo = () => { acts.PortaLaMia(posto, c); m_nota = "Gino sta arrivando"; m_notaSotto = "Resta vicino a una strada"; };
+                        return "mia";
+                    }
                     if (mm.Save.money < costo) return "senza_soldi";
                     dopo = () => { if (acts != null && Paga()) { acts.PortaLaPandora(); m_nota = "Sta arrivando"; m_notaSotto = "La trovi sulla mappa"; } };
                     return gratis ? "gratis" : "normale";
@@ -663,6 +698,7 @@ namespace Salento.Missions
                     var scelta = m_righeTel[m_telScelta].auto;
                     Tasti(scelta == null ? "Chiama" : scelta.fatta ? null : "Segna", "Indietro");
                     break;
+                case Pagina.Garage: Intesta("Che ti porto?"); DisegnaRighe(60f, 42f); Tasti("Chiama", "Indietro"); break;
                 case Pagina.Padrone:
                     Intesta(m_chiPadrone);
                     DisegnaRighe(60f, 42f);
