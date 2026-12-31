@@ -63,7 +63,8 @@ namespace Salento.Missions
                 paesi.Add((centro, dati));
                 m_paesi.Add(new Pezzo { zona = Attorno(centro, dati), prepara = () => (Carta.Paese(centro, dati), NomiPaese(centro, dati)) });
             }
-            m_regione = new Pezzo { prepara = () => (Carta.Regione(world.Coast2D, paesi, world.Maschere, world.Roads2D, Suolo.Classe), NomiStrade(world)) };
+            var strade = Rotatorie.PerLaCarta(world.Roads2D);      // qui e non nel lavoro: legge i dati di Unity
+            m_regione = new Pezzo { prepara = () => (Carta.Regione(world.Coast2D, paesi, world.Maschere, strade, Suolo.Classe), NomiStrade(world)) };
             var pianta = Aeroporto.Dati;
             var vecchia = PistaGuerra.Sagome();
             if (pianta != null)

@@ -1076,6 +1076,9 @@ def main():
     if "--solo-strade" in sys.argv:      # per provare le curve senza ridisegnare i riquadri (un minuto o due)
         return
 
+    f = os.path.join(RES, "rotatorie.json")
+    rotatorie = json.load(open(f, encoding="utf-8"))["rotatorie"] if os.path.exists(f) else []
+
     # --- estensione della mappa
     xs = [p[0] for p in coast]
     zs = [p[1] for p in coast]
@@ -1256,6 +1259,10 @@ def main():
         pezzi.sort(key=lambda t: {"ferrovia": -1, "sterrata": 0, "statale": 2, "rampa": 3, "superstrada": 4}.get(t[3], 1))     # le statali sopra
         for piece, stile, width, kind in pezzi:          # prima tutti i bordi, poi i colori: gli incroci restano puliti
             d.line([px(*q_) for q_ in piece], fill=C.get(stile + "Orlo", C["ProvincialeOrlo"]), width=width + max(2, int(width * 0.5)), joint="curve")
+        for r in rotatorie:                              # Tools/rotatorie.py
+            (x, y), a = px(r["x"], r["z"]), r["raggio"] * k + max(1, 0.8 * k)
+            if a > 2:
+                d.ellipse((x - a, y - a, x + a, y + a), fill=C["ProvincialeOrlo"])
         for piece, stile, width, kind in pezzi:
             d.line([px(*q_) for q_ in piece], fill=C[stile], width=width, joint="curve")
             if kind == "ferrovia":                               # a tratti chiari e scuri, come sulle carte
@@ -1264,6 +1271,11 @@ def main():
                     d.line([px(*punto(piece, s + j)[0]) for j in (0, 15, 30, 45)], fill=C["BinarioChiaro"], width=max(1, width // 2))
             if kind == "superstrada" and width >= 6:
                 d.line([px(*q_) for q_ in piece], fill=C["Spartitraffico"], width=max(1, width // 6), joint="curve")
+        for r in rotatorie:
+            (x, y), a, b = px(r["x"], r["z"]), r["raggio"] * k, (r["raggio"] - 8) * k
+            if a > 2:
+                d.ellipse((x - a, y - a, x + a, y + a), fill=C["Provinciale"])
+                d.ellipse((x - b, y - b, x + b, y + b), fill=C["ProvincialeOrlo"])
 
         return img
 

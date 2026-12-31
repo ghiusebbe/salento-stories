@@ -158,6 +158,29 @@ def confine(world):
             errors.append(f"strade.json: {r['id']} attraversa il confine della mappa {passi} volte (al massimo {massimo}: lì ci va il cantiere)")
 
 
+def rotatorie():
+    """Le rotatorie fra i paesi stanno su un incrocio di strade.json, e le corsie si attaccano a strade e anello."""
+    f = os.path.join(ROOT, "rotatorie.json")
+    if not os.path.exists(f):
+        errors.append("manca rotatorie.json (lancia Tools/rotatorie.py)")
+        return
+    linee = [(r, list(zip(r["points"][::2], r["points"][1::2]))) for r in json.load(open(os.path.join(ROOT, "strade.json"), encoding="utf-8"))["roads"]]
+    for r in json.load(open(f, encoding="utf-8"))["rotatorie"]:
+        dove, c = f"rotatorie.json: {r['x']:.0f}, {r['z']:.0f}", (r["x"], r["z"])
+        qui = {}
+        for s, p in linee:
+            for j, q in enumerate(p):
+                if math.dist(q, c) < 0.05:
+                    qui[s["id"]] = qui.get(s["id"], 0) + (0 < j) + (j < len(p) - 1)
+        if sum(qui.values()) < 3 or sum(qui.values()) != len(r["bracci"]):
+            errors.append(f"{dove}: {len(r['bracci'])} bracci, ma le strade che ci arrivano sono {sum(qui.values())} (rilancia Tools/rotatorie.py)")
+        anello = list(zip(r["anello"][::2], r["anello"][1::2]))
+        for b in r["bracci"]:
+            capi = [(b[k][:2], b[k][-2:]) if k == "entra" else (b[k][-2:], b[k][:2]) for k in ("entra", "esce") if k in b]
+            if not capi or any(math.dist(a, (b["x"], b["z"])) > 0.05 or min(math.dist(e, q) for q in anello) > 0.05 for a, e in capi):
+                errors.append(f"{dove}: il braccio {b['strada']} è staccato (rilancia Tools/rotatorie.py)")
+
+
 def main():
     world = json.load(open(os.path.join(ROOT, "world.json"), encoding="utf-8"))
     shops_path = os.path.join(ROOT, "negozi.json")
@@ -169,6 +192,7 @@ def main():
 
     binari_contro_salite(world)
     confine(world)
+    rotatorie()
     solo_nell_editor()
     dup = set(towns) & set(pois)
     if dup:

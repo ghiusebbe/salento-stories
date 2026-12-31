@@ -148,17 +148,26 @@ namespace Salento.World
                 }
                 if (road.kind == "rampa")
                 {
-                    net.AddPolyline(world, line, 12f, road.width, 1, false, true);
-                    net.AgganciaRampa(line);
+                    foreach (var (l, _, _) in Rotatorie.Spezza(line))
+                    {
+                        net.AddPolyline(world, l, 12f, road.width, 1, false, true);
+                        net.AgganciaRampa(l);
+                    }
                     continue;
                 }
                 float speed = road.kind == "statale" ? 20f : road.kind == "sterrata" ? 9f : 16f;
                 int priority = road.kind == "statale" ? 3 : road.kind == "sterrata" ? 1 : 2;
-                net.AddPolyline(world, Superstrada.Accanto(line, 0f), speed, road.width, priority, false);   // un nodo ogni 100 m almeno: lì nasce il traffico
-                if (Gym.Attiva) continue;       // lì le strade finiscono dove le ha disegnate chi le ha fatte: il paesino ha già i suoi punti in comune
-                net.LinkEndToTown(world, line[0], 90f);
-                net.LinkEndToTown(world, line[line.Count - 1], 90f);
+                foreach (var (l, daRotatoria, aRotatoria) in Rotatorie.Spezza(line))
+                {
+                    net.AddPolyline(world, Superstrada.Accanto(l, 0f), speed, road.width, priority, false);   // un nodo ogni 100 m almeno: lì nasce il traffico
+                    if (Gym.Attiva) continue;       // lì le strade finiscono dove le ha disegnate chi le ha fatte: il paesino ha già i suoi punti in comune
+                    if (!daRotatoria) net.LinkEndToTown(world, l[0], 90f);
+                    if (!aRotatoria) net.LinkEndToTown(world, l[l.Count - 1], 90f);
+                }
             }
+            // le rotatorie fra i paesi: si gira in un verso solo, e ogni braccio ha la corsia che entra e quella che esce
+            foreach (var c in Rotatorie.Corsie())
+                net.AddPolyline(world, c.punti, c.velocita, c.larga, 2, false, true, c.inMezzo);
 
             foreach (var p in world.Ponti)
             {

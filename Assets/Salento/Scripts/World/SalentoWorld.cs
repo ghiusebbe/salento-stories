@@ -1483,7 +1483,9 @@ namespace Salento.World
                         System.Func<Vector3, bool> salta = tipo == rampa ? null : SullIncrocio(tratto, vie);
                         bool stacca = tipo == rampa && asse != null;
                         if (stacca) salta = p => DistanzaDa(asse.linea, p) < road.width * 0.5f;
-                        else vernice.AddDashes(piece, 0f, 0.15f, 0.046f, 3f, 4.5f, salta);
+                        var incrocio = salta;
+                        salta = p => incrocio != null && incrocio(p) || Rotatorie.Dentro(p);
+                        if (!stacca) vernice.AddDashes(piece, 0f, 0.15f, 0.046f, 3f, 4.5f, salta);
                         for (int s = -1; s <= 1; s += 2)
                             vernice.AddDashes(piece, s * (tipo.width * 0.5f - 0.35f), 0.15f, 0.046f, stacca ? 3f : 1f, stacca ? 0.05f : 0f, salta);
                     }
@@ -1497,6 +1499,7 @@ namespace Salento.World
                 }
             }
             Superstrada.Cartelli(this, solido, Materials);
+            Rotatorie.Costruisci(this, batch, solido, Materials);
             var segnali = new MeshBatcher(m_root, "Dettagli", false, 400f);   // si disegnano solo da vicino, come quelli dei paesi
             Segnaletica.FraIPaesi(segnali, Materials);
             segnali.Flush();
@@ -1683,6 +1686,7 @@ namespace Salento.World
             foreach (var t in m_terrapieni)
                 tutte.Add((new RoadData { id = "terrapieno", width = t.larga }, Superstrada.Tratto(t.line, Mathf.Max(0f, t.s - t.mezza),
                     Mathf.Min(Superstrada.Lunga(t.line), t.s + t.mezza), 1e6f).ConvertAll(z => new Vector2(z.c.x, z.c.z))));
+            tutte.AddRange(Rotatorie.Ingombri());
             foreach (var (road, line) in tutte)
             {
                 m_roadMaxHalfWidth = Mathf.Max(m_roadMaxHalfWidth, road.width * 0.5f);

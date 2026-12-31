@@ -2,7 +2,7 @@
 """
 Segnaletica delle strade fra i paesi -> segnali_strade.json (stessi campi dei paesi, ma in coordinate di gioco).
 
-    python3 Tools/segnali_strade.py                          # da rilanciare dopo genera_minimappa.py o bordi_strade.py
+    python3 Tools/segnali_strade.py                          # da rilanciare dopo genera_minimappa.py, rotatorie.py o bordi_strade.py
     python3 Tools/guarda_segnali.py strade <x> <z> <metri> <file.png>       # per guardare dove cadono
 
   segnali   [{k, p: [x, z, gradi, 0, altezza del centro, ...]}]   il punto è quello del palo. Oltre ai segnali di segnali.json e ai
@@ -39,6 +39,7 @@ class Strada:
         self.L = self.s[-1]
         q = r.get("ponti") or []
         self.ponti = [(q[i] - q[i + 1] - RAMPA["strada"], q[i] + q[i + 1] + RAMPA["strada"]) for i in range(0, len(q), 2)]
+        self.tagli = []                      # rotatorie: (metri del centro, metri per parte)
         q = r.get("bordi") or []
         self.guard = [tuple(q[i:i + 4]) for i in range(0, len(q), 4) if q[i + 1] > 1.5]
 
@@ -53,7 +54,8 @@ class Strada:
         return (a[0] + u[0] * t, a[1] + u[1] * t), u
 
     def su_ponte(self, s, oltre=0):
-        return any(a - oltre < s < b + oltre for a, b in self.ponti)
+        """Anche dentro una rotatoria: lì la strada è interrotta e i segnali li mette rotatorie()."""
+        return any(a - oltre < s < b + oltre for a, b in self.ponti) or any(abs(s - x) < m for x, m in self.tagli)
 
     def verso(self, s, passo=15.0):
         """Direzione media attorno a s: le linee sono a pezzetti."""
@@ -146,6 +148,68 @@ class Posa:
         return any(abs(s - x) < 9 for x in self.occupato.get(id(st), ()))
 
 
+def rotatoria(X, r, strade):
+    """Vernice e cartelli di una rotatoria fra i paesi: strisce di margine, triangoli di chi deve dare la precedenza, frecce."""
+    c, R, Ri = (r["x"], r["z"]), r["raggio"], r["raggio"] - 8.0
+    coppie = lambda v: list(zip(v[::2], v[1::2]))
+    dal_centro = lambda p: math.dist(p, c)
+
+    def linea(p, dentro, chiusa=True, salta=lambda q: False):
+        """Riga bianca lungo un contorno antiorario, 'dentro' metri verso l'interno."""
+        n = len(p)
+        q = []
+        for i in range(n):
+            a, b, d = p[i - 1], p[i], p[(i + 1) % n]
+            u = (d[0] - a[0], d[1] - a[1])
+            L = math.hypot(*u) or 1
+            q.append((b[0] - u[1] / L * dentro, b[1] + u[0] / L * dentro))
+        for a, b in zip(q, q[1:] + q[:1]):
+            k = max(1, math.ceil(math.dist(a, b) / 3))
+            for i in range(k):
+                e, f = ((a[0] + (b[0] - a[0]) * t / k, a[1] + (b[1] - a[1]) * t / k) for t in (i, i + 1))
+                if not salta(((e[0] + f[0]) / 2, (e[1] + f[1]) / 2)):
+                    X.riga("bianco", e, f, 0.15)
+
+    linea(coppie(r["asfalto"]), 0.35, salta=lambda q: dal_centro(q) > r["taglio"] - 0.6)      # dove comincia la strada c'è già la sua
+    linea([(c[0] + math.cos(i * math.pi / 24) * Ri, c[1] + math.sin(i * math.pi / 24) * Ri) for i in range(48)], -0.35)
+    for i in r["isole"]:
+        if i["kind"] == "spartitraffico":
+            linea(coppie(i["points"]), -0.25, salta=lambda q: dal_centro(q) < R + 0.7)
+    for b in r["bracci"]:
+        q = (b["x"], b["z"])
+        L = dal_centro(q)
+        u = ((c[0] - q[0]) / L, (c[1] - q[1]) / L)                  # verso di chi arriva
+        d = (u[1], -u[0])                                           # la sua destra
+        rampa = b["tipo"] == "rampa"
+        mezzo = 0.0 if rampa else 4.2                               # la mezzeria della corsia che entra, dall'asse (rotatorie.py)
+        qui = lambda s, lato: (c[0] - u[0] * s + d[0] * lato, c[1] - u[1] * s + d[1] * lato)
+        g = round(math.degrees(math.atan2(*u)) % 360, 1)
+        if "entra" in b:
+            a, e = coppie(b["entra"])[-3:-1]                        # all'imbocco la strada può essere un po' storta: comanda la corsia
+            w = math.dist(a, e)
+            v = ((e[0] - a[0]) / w, (e[1] - a[1]) / w)
+            v = (u[0] * 0.6 + v[0] * 0.4, u[1] * 0.6 + v[1] * 0.4)
+            g = round(math.degrees(math.atan2(*v)) % 360, 1)
+            p = qui(R + 0.9, mezzo)
+            X.linee += [round(p[0], 2), round(p[1], 2), g, 3.8, 0]
+            for i in range(5):                                      # i denti di squalo
+                z = qui(R + 0.9, mezzo - 1.6 + i * 0.8)
+                X.terra.setdefault("triangolo", []).extend([round(z[0], 2), round(z[1], 2), g, 0.5, 0.7])
+            z = qui(R + 7, mezzo)
+            X.terra.setdefault("triangolo", []).extend([round(z[0], 2), round(z[1], 2), g, 1.2, 3.0])
+            X.esatti(qui(R + 2.0, mezzo + (4.0 if rampa else 3.3)), u, ["rotatoria", "precedenza"], 1.6)
+            if not rampa:
+                X.esatti(qui(R + 13.4, 0), u, ["ostacolo", "passa_destra"], 0.55)
+            z = (c[0] - u[0] * (Ri - 1.1) + d[0] * 1.2, c[1] - u[1] * (Ri - 1.1) + d[1] * 1.2)
+            for k in (-0.62, 0.0, 0.62):                            # le frecce bianche e nere sull'isola, davanti a chi entra
+                X.esatti((z[0] + d[0] * k, z[1] + d[1] * k), u, ["curva_modulo_destra"], 0.75)
+        elif rampa:
+            X.esatti(qui(L - 4, 4.2), (-u[0], -u[1]), ["senso_unico"], 1.8)
+        if "entra" in b and rampa:                                  # contromano nella rampa che arriva qui
+            for lato in (4.2, -4.2):
+                X.esatti(qui(L - 6, lato), (-u[0], -u[1]), ["divieto_accesso"], 1.8)
+
+
 def distanza(p, a, b):
     vx, vy = b[0] - a[0], b[1] - a[1]
     t = max(0, min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / (vx * vx + vy * vy or 1)))
@@ -188,6 +252,13 @@ def main():
     binari = [Strada(r, [tuple(r["points"][i:i + 2]) for i in range(0, len(r["points"]), 2)], 3.2, "ferrovia") for r in P.strade if P.genere.get(r["id"]) == "ferrovia"]
     X = Posa(strade + sterrate + veloci, binari)
     normali = [s for s in strade if s.genere != "rampa"]
+    giri = []                                                  # le rotatorie: (voce, [(strada, metri del centro)])
+    for r in P.rotatorie:
+        qui = [(st, st.s[j]) for st in strade for j, p in enumerate(st.p) if math.dist(p, (r["x"], r["z"])) < 0.05]
+        for st, s in qui:
+            st.tagli.append((s, r["taglio"] + 1))
+        giri.append((r, qui))
+        rotatoria(X, r, strade)
     pezzo = {id(r): i for i, (r, _) in enumerate(P.pezzi)}
     nodo = lambda st, s: (pezzo[id(st.r)], min(range(len(st.p)), key=lambda j: abs(st.s[j] - s)))
     fuori_paese = lambda p, m=0: P.paese_di(p, m) is None
@@ -212,8 +283,43 @@ def main():
         """I versi in cui si arriva a s: 1 da prima, -1 da dopo."""
         return ([1] if s > 40 else []) + ([-1] if st.L - s > 40 else [])
 
+    def direzioni(bracci, metri):
+        """Direzioni con i chilometri, prima di un incrocio: per ogni braccio (strada, metri, verso) i paesi che si raggiungono prima di là."""
+        mete, nodi, incrocio = {}, {nodo(st, s) for st, s, _ in bracci}, bracci[0][0].a(bracci[0][1])[0]
+        bracci = [b for b in bracci if (b[0].L - b[1] if b[2] > 0 else b[1]) > 40]
+        for b in bracci:
+            st, s, v = b
+            n = nodo(st, s)
+            mete[id(b)] = P.distanze((n[0], n[1] + v), nodi)
+        for st, s, v in bracci:                                # chi arriva da questo braccio va nel verso opposto
+            u = st.verso(s + v * 12, 6)
+            u = (-u[0] * v, -u[1] * v)
+            righe = []
+            for b in bracci:
+                if b[0] is st and b[2] == v and b[1] == s:
+                    continue
+                w = b[0].verso(b[1] + b[2] * 12, 6)
+                a = angolo(u, (w[0] * b[2], w[1] * b[2]))
+                mio = {k: d for k, d in mete[id(b)].items() if k in P.t and d <= min(x.get(k, 1e18) for x in mete.values()) + 1}
+                f = "↑" if abs(a) < 40 else "→" if a > 0 else "←"
+                for k in P.scelti(mio, 2):
+                    righe.append((f, "blu", f"{P.nome(k)} {P.km(incrocio, k)}"))
+            righe.sort(key=lambda r: "↑←→".index(r[0]))
+            if righe:
+                t = pannelli([(c, f"{t} →" if f == "→" else f"{f} {t}") for f, c, t in righe], 0.16)
+                X.cartello(st, s + v * metri, -v, t[::-1], fuori=1.9, base=1.5)
+
+    for r, qui in giri:
+        for st, s in qui:
+            for senso in arrivi(st, s):
+                X.cartello(st, s - senso * (r["taglio"] + 75), senso, ["pericolo_rotatoria"])
+                X.cartello(st, s - senso * (r["taglio"] + 125), senso, ["limite_50"])
+                X.continua(st, *sorted((s - senso * (r["taglio"] + 1), s - senso * (r["taglio"] + 45))))
+        direzioni([(st, s, v) for st, s in qui if st.genere != "rampa" for v in (1, -1)], r["taglio"] + 28)
+    tonde = {(id(st), s) for _, qui in giri for st, s in qui}
     for m, sm, g, sg in bivi:
-        incrocio = m.a(sm)[0]
+        if (id(m), sm) in tonde:
+            continue
         X.occupato.setdefault(id(m), [])
         for senso in arrivi(m, sm):
             s = sm - senso * (g.larga / 2 + 1.6)
@@ -239,31 +345,7 @@ def main():
             X.cartello(g, sg + senso * 22, senso, ["diritto_precedenza"])
             a = sorted((sg - senso * (m.larga / 2 + 3), sg - senso * 60))
             X.continua(g, *a)
-        # direzioni con i chilometri: per ogni braccio i paesi che si raggiungono prima di là
-        bracci = [(st, s, v) for st, s in ((m, sm), (g, sg)) for v in (1, -1) if (st.L - s if v > 0 else s) > 40]
-        mete = {}
-        nodi = {nodo(m, sm), nodo(g, sg)}
-        for b in bracci:
-            st, s, v = b
-            n = nodo(st, s)
-            mete[id(b)] = P.distanze((n[0], n[1] + v), nodi)
-        for st, s, v in bracci:                                # chi arriva da questo braccio va nel verso opposto
-            u = st.verso(s + v * 12, 6)
-            u = (-u[0] * v, -u[1] * v)
-            righe = []
-            for b in bracci:
-                if b[0] is st and b[2] == v and b[1] == s:
-                    continue
-                w = b[0].verso(b[1] + b[2] * 12, 6)
-                a = angolo(u, (w[0] * b[2], w[1] * b[2]))
-                mio = {k: d for k, d in mete[id(b)].items() if k in P.t and d <= min(x.get(k, 1e18) for x in mete.values()) + 1}
-                f = "↑" if abs(a) < 40 else "→" if a > 0 else "←"
-                for k in P.scelti(mio, 2):
-                    righe.append((f, "blu", f"{P.nome(k)} {P.km(incrocio, k)}"))
-            righe.sort(key=lambda r: "↑←→".index(r[0]))
-            if righe:
-                t = pannelli([(c, f"{t} →" if f == "→" else f"{f} {t}") for f, c, t in righe], 0.16)
-                X.cartello(st, s + v * 55, -v, t[::-1], fuori=1.9, base=1.5)
+        direzioni([(st, s, v) for st, s in ((m, sm), (g, sg)) for v in (1, -1)], 55)
     X.bivi = [(m.a(sm)[0]) for m, sm, _, _ in bivi]
 
     # ---- passaggi a livello: preavviso, tacche (tre, due, una) e scritta a terra
