@@ -312,6 +312,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - Cibo e Spirito, Dettagli, Lalò, Spagnulu e Alfabeto sono lettere sul muro senza fondo, dipende dal colore della casa;
     - Alfabeto è alta quasi due metri, e Il Pellegrino e Dettagli hanno il muro basso (4-4,6 m): che non arrivino al tetto né alla porta;
     - di notte Fuori Orario, Sempreverde e L'Alba: che le luci non abbaglino.
+  - Quattordicesimo e quindicesimo giro, 31/12/2026: le ultime 42 (`Tools/insegne_vere_giro14.py`, `_giro15.py`): **San Pancrazio è finita, 91 su 91**. **Non provate in gioco.** Da guardare:
+    - il muro è basso (3,7-4,8 m) per Del Parco, Del Pieno, Da Miliu, Agritutto, Alma Moda, Piccinni, Lo Scrittore, Piccone, Rochiro, Terra Nostra e Sonietta: che non arrivino al tetto;
+    - Dafne Interni, Sonietta, Piccinni e Km 1 hanno scritte senza fondo, dipende dal colore della casa;
+    - di notte Sise, Luna Piena, Di Renzo ed Esperto: che le luci non abbaglino.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
