@@ -259,7 +259,7 @@ namespace Salento.World
                     : area.kind == "parcheggio" ? mats.Asfalto : mats.PratoDi(pts[0]);
                 // le piazze a chianche stanno sotto l'asfalto, come le vie del centro (lastricate prima)
                 float y = area.kind == "piazza" ? ChiancheY + 0.004f : 0.068f;
-                if (area.pietra == 0) Flat(props.Get(m), pts, y);
+                if (area.pietra == 0) FlatColBuco(world, props.Get(m), pts, y);
                 if (area.kind == "parco")
                 {
                     PlantTrees(world, pts, props, buildings, mats, rng, natura);
@@ -334,15 +334,15 @@ namespace Salento.World
                     if (vicolo)
                     {
                         // vie del centro: chianche da muro a muro, qualche cm sotto asfalto e cemento venuti dopo
-                        mbBasolato.AddRibbon(pts, way.width + 2f * marc, ChiancheY, true);
+                        StrisciaColBuco(world, mbBasolato, pts, way.width + 2f * marc, ChiancheY, true);
                         continue;
                     }
                     if (marc > 0f)
                     {
-                        (historic ? mbBasolato : mbLastrico).AddRibbon(pts, way.width + 2f * marc, 0.036f);
+                        StrisciaColBuco(world, historic ? mbBasolato : mbLastrico, pts, way.width + 2f * marc, 0.036f);
                         RaisedSidewalks(buildings.Get(historic ? mats.Basolato : mats.Lastrico), mbCordolo,
                             pts, way.width * 0.5f, marc, SidewalkGaps(pts, w, nodi, data.ways, marc, carreggiate),
-                            way.sosta != 0 && !historic ? (props.Get(mats.RigaGialla), props.Get(mats.VerniceNera)) : default);
+                            way.sosta != 0 && !historic ? (props.Get(mats.RigaGialla), props.Get(mats.VerniceNera)) : default, world);
                     }
                 }
                 if (way.kind == "footway" && natura != null && natura.Attraversa(pts))
@@ -355,7 +355,7 @@ namespace Salento.World
                     : isTrack ? mats.Sterrato : way.fondo == 2 ? mats.Basolato : mats.AsfaltoDi(way.kind, way.name, out sotto);
                 if (isPedestrian)
                 {
-                    props.Get(m).AddRibbon(pts, way.width, way.kind == "footway" ? ChiancheY + 0.002f : ChiancheY + 0.001f, true);
+                    StrisciaColBuco(world, props.Get(m), pts, way.width, way.kind == "footway" ? ChiancheY + 0.002f : ChiancheY + 0.001f, true);
                     continue;
                 }
                 // l'asfalto è steso sopra: bordo verticale di 5 cm dove finisce sulle chianche o sul cemento
@@ -2768,6 +2768,60 @@ namespace Salento.World
                 mb.triangles.Add(start + idx);
         }
 
+        /// <summary>Come Flat, ma lascia il buco sopra gli scavi: piazze e prati coprivano l'anfiteatro di Lecce e il fossato
+        /// di Corigliano.</summary>
+        static void FlatColBuco(SalentoWorld world, MeshBuilder mb, List<Vector3> pts, float y)
+        {
+            var piano = new MeshBuilder();
+            Flat(piano, pts, y);
+            StendiColBuco(world, mb, piano);
+        }
+
+        /// <summary>Copia in mb i triangoli in piano di "piano", lasciando il buco sopra gli scavi: vicino a uno scavo si
+        /// spezzano fino a 2 m e quelli che lo toccano non vengono stesi.</summary>
+        static void StendiColBuco(SalentoWorld world, MeshBuilder mb, MeshBuilder piano)
+        {
+            void Pezzo(Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc)
+            {
+                float ab = (b - a).sqrMagnitude, bc = (c - b).sqrMagnitude, ca = (a - c).sqrMagnitude;
+                float lungo = Mathf.Max(ab, Mathf.Max(bc, ca));
+                Vector2 a2 = new Vector2(a.x, a.z), b2 = new Vector2(b.x, b.z), c2 = new Vector2(c.x, c.z);
+                bool vicino = world.ScavoVicino(Vector2.Min(a2, Vector2.Min(b2, c2)), Vector2.Max(a2, Vector2.Max(b2, c2)));
+                if (vicino && lungo > 4f)
+                {
+                    // il lato più lungo diventa ab, senza cambiare il verso del triangolo
+                    if (bc >= ab && bc >= ca) { (a, b, c) = (b, c, a); (ua, ub, uc) = (ub, uc, ua); }
+                    else if (ca >= ab && ca >= bc) { (a, b, c) = (c, a, b); (ua, ub, uc) = (uc, ua, ub); }
+                    Vector3 m = (a + b) * 0.5f;
+                    Vector2 um = (ua + ub) * 0.5f;
+                    Pezzo(a, m, c, ua, um, uc);
+                    Pezzo(m, b, c, um, ub, uc);
+                    return;
+                }
+                if (vicino && (world.InScavo(a2) || world.InScavo(b2) || world.InScavo(c2) || world.InScavo((a2 + b2 + c2) / 3f))) return;
+                int v = mb.vertices.Count;
+                mb.vertices.Add(a); mb.vertices.Add(b); mb.vertices.Add(c);
+                for (int k = 0; k < 3; k++) mb.normals.Add(Vector3.up);
+                mb.uvs.Add(ua); mb.uvs.Add(ub); mb.uvs.Add(uc);
+                mb.triangles.Add(v); mb.triangles.Add(v + 1); mb.triangles.Add(v + 2);
+            }
+            var t = piano.triangles;
+            for (int i = 0; i + 2 < t.Count; i += 3)
+                Pezzo(piano.vertices[t[i]], piano.vertices[t[i + 1]], piano.vertices[t[i + 2]],
+                    piano.uvs[t[i]], piano.uvs[t[i + 1]], piano.uvs[t[i + 2]]);
+        }
+
+        /// <summary>Striscia in piano di una via (vedi MeshBuilder.AddRibbon) che non passa sopra gli scavi.</summary>
+        static void StrisciaColBuco(SalentoWorld world, MeshBuilder mb, List<Vector3> pts, float width, float y, bool uvMondo = false)
+        {
+            Vector2 min = new Vector2(pts[0].x, pts[0].z), max = min;
+            foreach (var p in pts) { min = Vector2.Min(min, new Vector2(p.x, p.z)); max = Vector2.Max(max, new Vector2(p.x, p.z)); }
+            if (!world.ScavoVicino(min, max, width)) { mb.AddRibbon(pts, width, y, uvMondo); return; }
+            var piano = new MeshBuilder();
+            piano.AddRibbon(pts, width, y, uvMondo);
+            StendiColBuco(world, mb, piano);
+        }
+
         static void PlantTrees(SalentoWorld world, List<Vector3> pts, MeshBatcher deco, MeshBatcher solid, SalentoMaterials mats, System.Random rng, Natura natura)
         {
             var poly = new List<Vector2>(pts.Count);
@@ -2921,7 +2975,7 @@ namespace Salento.World
         /// <summary>Marciapiedi rialzati con cordolo sui due lati della via, interrotti negli intervalli <paramref name="gaps"/>.
         /// Il piano ha UV in coordinate mondo, così i pezzi che si sovrappongono nelle curve non si notano.</summary>
         static void RaisedSidewalks(MeshBuilder top, MeshBuilder curb, List<Vector3> pts, float half, float marc, List<Vector2> gaps,
-            (MeshBuilder giallo, MeshBuilder nero) divieto = default)
+            (MeshBuilder giallo, MeshBuilder nero) divieto = default, SalentoWorld world = null)
         {
             float s0 = 0f;
             for (int i = 0; i < pts.Count - 1; i++)
@@ -2950,13 +3004,39 @@ namespace Salento.World
                     float t = from;
                     foreach (var c in cuts)
                     {
-                        if (c.x > t) SidewalkBox(top, curb, a, dir, t, c.x, half, marc, lato, divieto);
+                        if (c.x > t) MarciapiedeSulSodo(world, top, curb, a, dir, t, c.x, half, marc, lato, divieto);
                         t = Mathf.Max(t, c.y);
                     }
-                    if (to > t) SidewalkBox(top, curb, a, dir, t, to, half, marc, lato, divieto);
+                    if (to > t) MarciapiedeSulSodo(world, top, curb, a, dir, t, to, half, marc, lato, divieto);
                 }
                 s0 += len;
             }
+        }
+
+        /// <summary>SidewalkBox sui soli pezzi che non sporgono sopra uno scavo, guardati di metro in metro.</summary>
+        static void MarciapiedeSulSodo(SalentoWorld world, MeshBuilder top, MeshBuilder curb, Vector3 a, Vector3 dir, float t0, float t1,
+            float half, float marc, int lato, (MeshBuilder giallo, MeshBuilder nero) divieto)
+        {
+            Vector3 n = Vector3.Cross(Vector3.up, dir) * lato;
+            bool Vuoto(float t)
+            {
+                foreach (float k in new[] { half, half + marc * 0.5f, half + marc })
+                {
+                    Vector3 p = a + dir * t + n * k;
+                    if (world.InScavo(new Vector2(p.x, p.z))) return true;
+                }
+                return false;
+            }
+            float da = t0;
+            if (world != null)
+                for (float t = t0; t < t1; t += 1f)
+                {
+                    float fine = Mathf.Min(t + 1f, t1);
+                    if (!Vuoto(t) && !Vuoto(fine)) continue;
+                    if (t > da) SidewalkBox(top, curb, a, dir, da, t, half, marc, lato, divieto);
+                    da = fine;
+                }
+            if (t1 > da) SidewalkBox(top, curb, a, dir, da, t1, half, marc, lato, divieto);
         }
 
         static readonly List<Vector2> s_cuts = new List<Vector2>();
