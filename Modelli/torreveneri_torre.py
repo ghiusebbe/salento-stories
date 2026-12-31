@@ -322,7 +322,7 @@ def main():
     kit.save()
 
 
-def bucherellata(nome, seme, n=256):
+def bucherellata(nome, seme, n=256, prefisso="tven_"):
     """la pietra di qui, mangiata dal mare: grana e tanti buchi piccoli. Una sola per tutto il muro."""
     rng = np.random.default_rng(seme)
     y, x = np.mgrid[0:n, 0:n]
@@ -340,7 +340,7 @@ def bucherellata(nome, seme, n=256):
         buco = dx * dx + dy * dy * 1.5 < r * r
         t[np.roll(buco, 2, 0) & ~buco] *= 1.08
         t[buco] *= 0.68
-    return salva(nome, np.clip(t, 0, 1), "tven_")
+    return salva(nome, np.clip(t, 0, 1), prefisso)
 
 
 def texture():
