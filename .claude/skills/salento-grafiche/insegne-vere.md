@@ -1,7 +1,7 @@
 # Insegne che sembrano vere (il metodo, da dicembre 2026)
 
 È il metodo per ogni insegna. Attrezzi in `Tools/insegne_officina.py` (materiali, lettere, luci) e `Tools/insegne_sagome.py` (sagome e montaggi già pronti: con questi una funzione sta in 6-12 righe).
-Una funzione per insegna in `Tools/insegne_vere.py`, `insegne_vere_giro9.py`, `_giro10`, `_giro11` (le nuove vanno nell'ultimo, o in un file `insegne_vere_giro<n>.py` se sono tante) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 551 da guardare e da cui copiare i pezzi.
+Una funzione per insegna in `Tools/insegne_vere.py`, `insegne_vere_giro9.py`, `_giro10`, `_giro11`, `_giro12` (le nuove vanno nell'ultimo, o in un file `insegne_vere_giro<n>.py` se sono tante) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 551 da guardare e da cui copiare i pezzi.
 Nomi, misure, muri e catene restano quelli di `insegne-varieta.md`.
 
 ## Che cosa vuole l'utente (dalle sue correzioni, in ordine)
@@ -45,6 +45,8 @@ Dall'undicesimo giro: catena di bicicletta, telecomando, tastiera, quattro altop
 petardo con la miccia, ipercubo al neon, pianta di casa, fischietto, spina staccata, banana-virgola, graffetta, tre moke, igloo, disco volante, collana sul velluto, torta a strati, tromba col drappo, ombrello, nastro trasportatore, scena del crimine, mezzo pneumatico,
 pannello forato con vite e chiodo, manico di chitarra, castelli di sabbia, materassino, strisce pedonali, barchetta di giornale, lamiera piegata a spigolo, centralina con la sirena, cetriolino, compasso su carta millimetrata, rocchetto, divano, aquilone, podio,
 riccio di mare, naso di Pinocchio, piatto riparato con l'oro, penna d'oca, cartoncino di bottoni, tavola dell'oculista.
+Dal dodicesimo giro: asta che misura l'acqua, tappi a corona, macchia di caffè al posto della O, facciata a scalini di travertino, cartelli attaccati sul cassonetto, carta unta del fritto, sole a strisce sul mare, assi bruciate con la brace dietro,
+tavola dei tagli del maiale, gratta e vinci, testa di pantera, numero 91 della tombola, schiuma da barba, francobollo, corsivo con la foglia per accento, pezzo d'ala coi rivetti, civetta al neon, eclissi.
 
 ## Scrivere una funzione
 
@@ -110,6 +112,9 @@ Il telo largo 3,2 è la tela, non l'insegna: tenersi entro x ±1,48. L'altezza d
 | La sagoma dell'oggetto ne ricorda un altro (la stanghetta degli occhiali sembrava un coltello) | cambiare idea, non ritoccarla: se a 250 px non si capisce subito, non si capirà |
 | Nome marchiato a fuoco (o dipinto) su un legno con vena forte e nodi: non si legge | `oak_veneer_01` schiarito, o vernice crema `legno=True` sotto le lettere; `rough_wood`, `coated_pine_02` e `smoked_walnut_veneer` solo dove non si scrive |
 | Pezzetti sparsi (pasta, foglie, briciole) che spuntano fuori dalla scatola | si sorteggiano dentro la finestra meno metà della loro lunghezza |
+| Un rasoio aperto grande quanto l'insegna sembra una mannaia | un attrezzo che ne ricorda un altro si cambia: per il barbiere la schiuma |
+| Fra due lettere del corsivo si vede il muro, e pare una macchia nera | contorno largo e poi stretto: `margine(margine(b, .13), -.07)` |
+| `Argument list too long` | troppi punti nelle forme fuse insieme: `ovale(a, b, 24)` |
 | Alone grigio attorno a un cassonetto di giorno | `alone` .03-.05; solo neon, led e luce dietro vanno oltre .5 |
 
 ## Il giro
