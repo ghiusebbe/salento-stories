@@ -30,6 +30,45 @@ namespace Salento.World
         /// <summary>Shader per le immagini con parti trasparenti (insegne, stemmi delle auto). Sta in Resources, così c'è anche nell'eseguibile.</summary>
         internal static Shader Insegna => s_insegna != null ? s_insegna : (s_insegna = Resources.Load<Shader>("Salento/Insegna"));
 
+        /// <summary>Quanto spessore dare a una superficie senza mappa del rilievo, dal nome della sua texture: la pietra molto,
+        /// intonaci e terra poco, il resto (ferro, foglie, vetri, legno, insegne) resta liscio.</summary>
+        static float ForzaGrana(string tex)
+        {
+            foreach (var n in s_ruvide)
+                if (tex.Contains(n)) return 3f;
+            foreach (var n in s_leggere)
+                if (tex.Contains(n)) return 1.5f;
+            return 0f;
+        }
+
+        static readonly string[] s_ruvide = { "conci", "pietr", "tufo", "roccia", "lastre", "lastric", "basol", "cordon", "gradini",
+            "zoccolo", "muratura", "muretto", "coppi", "mattoni" };
+        static readonly string[] s_leggere = { "intonaco", "facciata", "cemento", "terra", "parapetti", "asfalto", "guaina" };
+
+        /// <summary>Accende il rilievo calcolato dalla texture (shader Salento/Mondo): nessun triangolo e nessuna texture in più.</summary>
+        static void Grana(Material m)
+        {
+            if (!m.HasProperty("_Grana") || m.mainTexture == null) return;
+            float forza = ForzaGrana(m.mainTexture.name.ToLowerInvariant());
+            if (forza <= 0f) return;
+            m.SetFloat("_Grana", forza);
+            m.EnableKeyword("_NORMALMAP");
+        }
+
+        /// <summary>I materiali opachi dei modelli 3D (FBX, shader Standard) passano allo shader leggero del mondo con il
+        /// rilievo, se la loro texture è di quelle ruvide. Vetri, ritagli e superfici lisce restano come sono.</summary>
+        internal static void RendiRuvido(Material m)
+        {
+            var sh = Mondo;
+            if (sh == null || m.mainTexture == null || !m.HasProperty("_Mode") || m.GetFloat("_Mode") != 0f) return;
+            if (ForzaGrana(m.mainTexture.name.ToLowerInvariant()) <= 0f) return;
+            if (m.GetTexture("_BumpMap") != null) return;       // ha già la sua mappa
+            bool acceso = m.IsKeywordEnabled("_EMISSION");
+            m.shader = sh;
+            if (!acceso) m.SetColor("_EmissionColor", Color.black);
+            Grana(m);
+        }
+
         public Material Get(string name, Color color, float smoothness = 0.1f, Texture2D tex = null, float alpha = 1f, bool cutout = false)
         {
             if (m_cache.TryGetValue(name, out var m) && m != null) return m;
@@ -43,6 +82,7 @@ namespace Salento.World
                 // rilievo: <texture>_n (Tools/normal_map.py) e, sulle facciate, la grana dell'intonaco (ambientCG)
                 var n = LoadTex(tex.name + "_n");
                 if (n != null) { m.SetTexture("_BumpMap", n); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); }
+                else Grana(m);
                 bool facciata = tex.name.StartsWith("facciata");
                 var d = facciata || tex.name.StartsWith("intonaco") ? LoadTex("dettaglio_intonaco_n") : null;
                 if (d != null && m.HasProperty("_DetailAlbedoMap"))   // lo shader Mondo non ha la grana di dettaglio

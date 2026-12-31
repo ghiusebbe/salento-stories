@@ -59,16 +59,30 @@ def punto(az, r, z):
     return kit.P(r * math.sin(a), z, -r * math.cos(a))
 
 
-def fuori(z):
-    return R - S * max(z, 0.0)
+# le spaccature che scendono lungo il muro (foto): angolo, profondità, quota da cui partono
+FESSURE = ((160, 0.55, 5.2), (207, 0.3, 4.2), (297, 0.35, 6.3))
+
+
+def rientro(az, z):
+    """quanto il muro è spaccato all'indietro: il labbro è netto da una parte, a scivolo dall'altra, e va a zigzag."""
+    for centro, fondo, alto in FESSURE:
+        zigzag = 3.5 * (2 * abs((z / 1.7 + centro * 0.13) % 2 - 1) - 1)
+        d = (az - centro - zigzag + 180) % 360 - 180
+        if -1.0 <= d < 15 and z < alto:
+            return fondo * (1 - max(d, 0.0) / 15)
+    return 0.0
+
+
+def fuori(z, az=None):
+    return R - S * max(z, 0.0) - (0.0 if az is None else rientro(az, z))
 
 
 def pezzo(mat, a0, a1, z0, z1, r0, r1=None):
     """uno spicchio di muro fra due angoli: dentro a r0 (a piombo), fuori a scarpa (o a r1)."""
     v = []
     for z in (z0, z1):
-        re = fuori(z) if r1 is None else r1
-        v += [punto(a0, r0, z), punto(a1, r0, z), punto(a1, re, z), punto(a0, re, z)]
+        e0, e1 = (fuori(z, a0), fuori(z, a1)) if r1 is None else (r1, r1)
+        v += [punto(a0, r0, z), punto(a1, r0, z), punto(a1, e1, z), punto(a0, e0, z)]
     kit.add(mat, v, [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
 
 
@@ -88,7 +102,7 @@ def faccia(mat, az, z, larga, alta, spicco, caso):
     """una pietra che sporge dalla faccia esterna."""
     n, giro = 5, caso.uniform(0, 1.2)
     punti = [(larga * caso.uniform(0.8, 1.25) * math.cos(giro + 6.283 * j / n), alta * caso.uniform(0.8, 1.25) * math.sin(giro + 6.283 * j / n)) for j in range(n)]
-    v = [punto(az + math.degrees(a * f / fuori(z)), fuori(z + b * f) + q, z + b * f) for f, q in ((1.0, -0.03), (0.66, spicco)) for a, b in punti]
+    v = [punto(az + math.degrees(a * f / fuori(z)), fuori(z + b * f, az + math.degrees(a * f / fuori(z))) + q, z + b * f) for f, q in ((1.0, -0.03), (0.66, spicco)) for a, b in punti]
     kit.add(mat, v, [[j, (j + 1) % n, n + (j + 1) % n, n + j] for j in range(n)] + [list(range(n, 2 * n))])
 
 
@@ -98,7 +112,12 @@ def muro():
     for i in range(SPICCHI):
         a0, a1 = i * passo, (i + 1) * passo
         alto = cima(a0 + passo / 2) + caso.uniform(-0.12, 0.1)
-        pezzo(m.SE, a0, a1, FONDO, alto, RI + caso.uniform(-0.08, 0.08))
+        dentro_r = RI + caso.uniform(-0.08, 0.08)
+        quote = [FONDO, alto]
+        if any(rientro(a, z * 0.4) for a in (a0, a1) for z in range(22)):     # sulle spaccature il muro va a fette
+            quote = [FONDO] + [0.4 * k for k in range(1, int(alto / 0.4))] + [alto]
+        for z0, z1 in zip(quote, quote[1:]):
+            pezzo(m.SE, a0, a1, z0, z1, dentro_r)
         for _ in range(4):                                      # pietre rotte sulla cima
             sasso(caso.choice((m.SE, m.SE, m.PI, m.PC)), a0 + caso.uniform(0, passo), caso.uniform(RI + 0.15, fuori(alto) - 0.18),
                   alto - 0.02, caso.uniform(0.1, 0.26), caso)
@@ -109,19 +128,21 @@ def pelle():
     caso = random.Random(SEME + 1)
     z = 0.45
     while z < 8.4:
-        alta = caso.uniform(0.09, 0.15)
+        alta = caso.uniform(0.085, 0.14)
         az = caso.uniform(0, 4)
         fine = az + 360
         while az < fine:
             larga = caso.uniform(0.11, 0.3)
-            passo = math.degrees((2 * larga + caso.uniform(0.02, 0.1)) / fuori(z))
+            passo = math.degrees((1.85 * larga + caso.uniform(0.0, 0.04)) / fuori(z))
             mezzo = az + passo / 2
             zz = z + caso.uniform(-0.05, 0.05)
-            if zz + alta < min(cima(mezzo - 2), cima(mezzo), cima(mezzo + 2)) - 0.12 and caso.random() < 0.8:
+            if zz + alta < min(cima(mezzo - 2), cima(mezzo), cima(mezzo + 2)) - 0.12 and caso.random() < 0.93:
                 mat = caso.choices((PELLE, PELLE_CHIARA, m.PO), (6, 3, 1))[0]
-                faccia(mat, mezzo, zz, larga, alta, caso.uniform(0.015, 0.06), caso)
+                if 0.3 < rientro(mezzo, zz) and caso.random() < 0.5:                     # in fondo alle spaccature la pietra è più scura
+                    mat = m.PC
+                faccia(mat, mezzo, zz, larga, alta, caso.uniform(0.01, 0.05), caso)
             az += passo
-        z += 2 * alta * 0.92
+        z += 2 * alta * 0.9
 
 
 def dentro():

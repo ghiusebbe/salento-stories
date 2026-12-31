@@ -223,6 +223,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Filtro leggero: immagine a 720 righe, morbida e con i bordi lisciati, e una correzione colore che cambia con l'ora: giorno caldo e saturo senza bianchi bruciati, tramonto arancio, notte blu scura con la luna che fa ombre e le pozze dei lampioni che si staccano.
 - I fari si accendono al tramonto col loro ritmo vero (Punta Palascia un lampo ogni 5 secondi, Leuca tre ogni 15, Torre San Giovanni due secondi accesa e due spenta, San Cataldo due accesa e tre spenta).
+- Pietre, conci, coppi, intonaci e cemento non sono lisci: la luce segue il disegno della texture (fughe incavate, pietre in fuori), anche sui modelli 3D, senza triangoli in più.
 - Luce ambiente a tre toni (cielo, orizzonte, riflesso della pietra da terra); texture piccole ma filtrate, misure degli edifici vere (DBT Puglia).
 - Le regole sono in [STILE.md](STILE.md).
 

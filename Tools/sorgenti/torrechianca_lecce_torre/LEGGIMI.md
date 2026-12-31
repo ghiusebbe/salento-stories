@@ -19,6 +19,7 @@ Rudere di una torre costiera tonda del XVI secolo, sulla riva a Torre Chianca (m
 Planimetrie o rilievi non trovati online (cercati il 31/12/2026).
 - Diametro al piede 12,8 m, letto sull'ortofoto.
 - Scarpa 0,145 m per metro, dalle quattro foto (scarto 2-6 pixel; `camere.json`).
+- Spaccature verticali a circa 160, 207 e 297 gradi di bussola, lette dalle foto (profondità stimata).
 - Cima: fra 3,9 e 8,5 m, ricavata ogni 6 gradi incrociando i profili delle quattro foto. Le direzioni di due foto
   vengono dal GPS, delle altre due dall'incrocio dei profili stessi.
 
