@@ -317,6 +317,7 @@ python3 Tools/fondi_aerea.py <id paese>                             # poi: asfal
 python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
 python3 Tools/correggi_vie.py <id paese>                            # poi, se il paese è in sorgenti/vie.json: vie storte sotto gli archi
 python3 Tools/isole.py <id paese>                                   # poi: rotatorie e spartitraffico (serve shapely); guardali con --foto <cartella> <paese>, correzioni in sorgenti/isole.json ("misure" = diametro e prato veri di ogni rotonda, letti sulla foto; "forme" = isolette disegnate a mano): una rotonda nuova va sempre misurata
+python3 Tools/piazze_anello.py <id paese>                           # poi: le piazze disegnate come contorno non sono strade per il traffico
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
 

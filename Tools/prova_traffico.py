@@ -32,6 +32,10 @@ def esporta(fuori):
         q=lambda v:[(cx+sx+a,cz+sz+b) for a,b in zip(v[::2],v[1::2])]
         for w in d['ways']:
             if w['kind'] not in D or len(w['points'])<4: continue
+            if w.get('piazza'):
+                a=q(w.get('attraversa',[]))
+                for i in range(0,len(a)-1,2): o.write(f"P 5 6 0 1 0 0 0 {t['id']} {f(a[i:i+2])}\n")
+                continue
             p=q(w['points']); s=w.get('senso',0); p=p[::-1] if s<0 else p; v=sp(w['kind']); l=w.get('limite',0)
             if l>0: v=min(v,l/3.6) if l<=50 else min(l/3.6,20)
             o.write(f"P {v:.2f} {w.get('width',7)-w.get('stalli',0):.2f} {pr(w['kind'])} 1 0 {int(s!=0)} {int(w.get('ztl',0)!=0)} {t['id']} {f(p)}\n")

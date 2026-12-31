@@ -21,6 +21,10 @@ namespace Salento.World
         public int fondo;
         /// <summary>Metri di carreggiata presi dai posti auto dipinti lungo la via (Tools/segnali_minori.py): il traffico sta più al centro.</summary>
         public float stalli;
+        /// <summary>1 = è il contorno di una piazza, non una strada (Tools/piazze_anello.py): il traffico non ci gira attorno; 'attraversa' = i passaggi dritti
+        /// (x1, y1, x2, y2...) per le vie che finivano sul contorno.</summary>
+        public int piazza;
+        public List<float> attraversa = new List<float>();
         public List<float> points = new List<float>();
     }
 

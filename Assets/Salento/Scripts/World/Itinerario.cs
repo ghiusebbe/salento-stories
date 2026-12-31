@@ -75,10 +75,21 @@ namespace Salento.World
             while (m_nodi.Count < 24 && (m_nodi.Count < 4 || metri < Orizzonte + 40f))
             {
                 int k = m_nodi.Count - 1, n = m_net.PickNextNode(m_nodi[k - 1], m_nodi[k], m_rng);
+                for (int prova = 0; prova < 5 && TornaIndietro(k, n); prova++) n = m_net.PickNextNode(m_nodi[k - 1], m_nodi[k], m_rng);
                 if (n == m_nodi[k] || !m_net.TryGetEdge(m_nodi[k], n, out var e)) break;
                 m_nodi.Add(n); m_vie.Add(e);
                 metri += Lunga(m_vie.Count - 1);
             }
+        }
+
+        /// <summary>Andando dall'ultimo nodo a 'n' farebbe un'inversione in pochi metri (entra in una rotatoria ed esce dal ramo accanto)?</summary>
+        bool TornaIndietro(int ultimo, int n)
+        {
+            Vector3 via = (Piano(m_net.nodes[n].pos) - P(ultimo)).normalized;
+            float metri = 0f;
+            for (int i = ultimo - 1; i >= 0 && metri < 14f; metri += Lunga(i), i--)
+                if (Vector3.Dot(Verso(i), via) < -0.7f) return true;
+            return false;
         }
 
         // ---- la forma della strada

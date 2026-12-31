@@ -112,6 +112,13 @@ namespace Salento.World
                     }
 
                     if (!Drivable.Contains(way.kind)) continue;
+                    if (way.piazza != 0)
+                    {
+                        for (int i = 0; i + 3 < way.attraversa.Count; i += 4)
+                            net.AddPolyline(world, new List<Vector3> { c + new Vector3(way.attraversa[i] + shift.x, 0, way.attraversa[i + 1] + shift.y),
+                                c + new Vector3(way.attraversa[i + 2] + shift.x, 0, way.attraversa[i + 3] + shift.y) }, 5f, 6f, 0, true);
+                        continue;
+                    }
                     if (way.senso < 0) pts.Reverse();
                     float v = TownSpeed(way.kind);
                     if (way.limite > 0) v = way.limite <= 50 ? Mathf.Min(v, way.limite / 3.6f) : Mathf.Min(way.limite / 3.6f, 20f);

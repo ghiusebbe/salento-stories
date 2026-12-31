@@ -74,6 +74,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   controlla_dialoghi.py segnala le battute da rileggere (skill salento-dialoghi); controlla_storia.py mette in fila la storia (skill salento-storia)
   genera_copione.py     rifà il copione di doppiaggio (Docs/Salento/COPIONE_DOPPIAGGIO.md) dalle missioni e dai file delle attività
   compila_csharp.py     compila il C# del gioco senza aprire Unity e dice gli errori, come la Console (sessioni cloud e GitHub); prima librerie_unity.sh
+  piazze_anello.py      segna le piazze che OSM disegna come contorno, così il traffico non ci gira attorno: dopo viabilita.py
   prova_traffico.py     fa girare auto finte sulla rete vera con le regole del gioco e conta urti e blocchi, senza Unity (prova_traffico.cs); prima librerie_unity.sh
   librerie_unity.sh     scarica le librerie di Unity e un compilatore per compila_csharp.py (una volta per sessione cloud; niente licenza)
   scrivi_prefab.py      prefab di un monumento senza aprire Unity (sessioni cloud)
