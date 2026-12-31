@@ -51,6 +51,9 @@ HA_GIA_I_FARI = {"547"}               # quattro fari supplementari di serie
 SENZA_SPECCHIETTI = {"401"}           # tutte le altre d'epoca ne hanno già almeno uno sulla porta: sarebbero doppi
 
 
+ANCHE_FUORISTRADA = {"407"}           # portellone, ma con le quattro ruote motrici
+
+
 def di_servizio(ident):
     v = DATI[ident]
     return v.get("targa") in ("carabinieri", "polizia", "vigili") or v["marca"].startswith("Taxi")
@@ -173,11 +176,16 @@ class Auto:
 
     def tema(self):
         """Il gusto degli accessori, oltre ai pezzi della coda."""
-        if di_servizio(self.id) or self.forma() in ("cassone", "fuoristrada"):
+        if di_servizio(self.id):
             return None
+        if self.forma() in ("cassone", "fuoristrada") or self.id in ANCHE_FUORISTRADA:
+            return "fuoristrada"
         return "epoca" if DATI[self.id].get("targa") == "nera" else None
 
     def accessori(self):
+        if self.tema() == "fuoristrada":
+            posti = (("paracolpi", posto_paracolpi), ("snorkel", posto_snorkel), ("cesto", posto_cesto), ("rollbar", posto_rollbar), ("fari_tetto", posto_fari_tetto))
+            return [nome for nome, posto in posti if posto(self)]
         if self.tema() != "epoca":
             return []
         # ognuno si propone solo se trova il suo posto
@@ -246,13 +254,16 @@ class Pezzo:
     def tubo(self, mat, punti, r, chiuso=False, n=6):
         """Tubo tondo lungo una linea di punti."""
         pp = [Vector(q) for q in punti]
-        anelli = []
+        anelli, a = [], None
         for i, q in enumerate(pp):
             prima = pp[i - 1] if i or chiuso else q
             dopo = pp[(i + 1) % len(pp)] if i < len(pp) - 1 or chiuso else q
             t = (dopo - prima).normalized()
-            su = Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))
-            a = t.cross(su).normalized()
+            if a is None or chiuso:
+                su = Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))
+                a = t.cross(su).normalized()
+            else:                                # nelle curve il giro di punti segue quello prima, se no il tubo si strozza
+                a = (a - t * a.dot(t)).normalized()
             b = a.cross(t)
             anelli.append([q + a * (r * math.cos(k * math.tau / n)) + b * (r * math.sin(k * math.tau / n)) for k in range(n)])
         if chiuso:
@@ -975,7 +986,273 @@ def doppio_scarico(auto):
     return p
 
 
-CATALOGO = {"ala_enorme": ala_enorme, "spoiler_rally": spoiler_rally, "visiera": visiera, "labbro_baule": labbro_baule,
+# ---- fuoristrada e pickup ---------------------------------------------------------------------------
+def raccorda(punti, r, n=5):
+    """Una linea spezzata con gli angoli piegati a raggio r, come un tubo curvato."""
+    pp = [Vector(q) for q in punti]
+    fuori = [pp[0]]
+    for a, b, c in zip(pp, pp[1:], pp[2:]):
+        u, v = (a - b), (c - b)
+        d = min(r, u.length * 0.48, v.length * 0.48)
+        p0, p1 = b + u.normalized() * d, b + v.normalized() * d
+        fuori += [p0 * (1 - t) ** 2 + b * (2 * t * (1 - t)) + p1 * t * t for t in (k / n for k in range(n + 1))]
+    return fuori + [pp[-1]]
+
+
+def dall_alto(auto, x, y):
+    """Come Auto.quota, ma conta anche i dettagli: il tetto di tela o bianco di un fuoristrada sta lì."""
+    q = [h.z for s in (-1, 1) if (h := auto.muso_intero.ray_cast(Vector((s * x, y, 5)), GIU)[0]) is not None]
+    return max(q) if q else None
+
+
+def di_lato(auto, y, z):
+    """Dove comincia la lamiera sul lato destro (x negativo), guardando da fuori."""
+    h = auto.muso_intero.ray_cast(Vector((-3, y, z)), Vector((1, 0, 0)))[0]
+    return h.x if h is not None and h.x < -auto.larga * 0.28 else None
+
+
+def campo_tetto(auto):
+    """(y davanti, y dietro) della parte piana del tetto."""
+    ys = [auto.muso + k * 0.02 for k in range(int((auto.coda - auto.muso) / 0.02))]
+    cime = [(y, z) for y in ys if (z := dall_alto(auto, 0.05, y)) is not None]
+    alto = max(z for _, z in cime)
+    piani = [y for y, z in cime if z > alto - 0.07]
+    return piani[0], piani[-1]
+
+
+def posto_paracolpi(auto):
+    """(mezza larghezza, z sotto, z sopra, y sotto, y sopra): davanti alla mascherina, fuori dalla targa, senza toccare niente."""
+    fari = auto._punti("FariAnt")
+    davanti = [v for v in fari if v.y < auto.muso + 0.45]
+    alto = max(v.z for v in davanti)
+    xw = min(0.36, auto.larga * 0.235)
+    # i tubi dritti non passano davanti ai fari: o stanno più in dentro, o più in fuori
+    xs = sorted(abs(v.x) for v in davanti if v.z > alto - 0.12)
+    if xs[0] - 0.035 < xw:
+        xw = xs[0] - 0.035 if xs[0] > 0.26 else min(next((a for a, b in zip(xs, xs[1:]) if b - a > 0.06), xs[-1]) + 0.045, auto.larga / 2 - 0.12)
+    prof = {}
+    for k in range(60):
+        z = 0.25 + k * 0.015
+        q = [y for x in (0.0, xw * 0.5, xw - 0.03, xw + 0.03) if (y := auto.davanti(x, z)) is not None]
+        if q:
+            prof[z] = min(q)
+    punta = min(prof.values())
+    paraurti = [z for z, y in prof.items() if y < punta + 0.05 and z < alto - 0.12]
+    if not paraurti:
+        return None
+    z0, z1 = max(paraurti[0] + 0.03, 0.34), alto + 0.03
+    targa = [v for v in auto._punti("Targhe") if v.y < 0] if "Targhe" in auto.pezzi else []
+    if targa and any(min(v.x for v in targa) - 0.03 < s * xw < max(v.x for v in targa) + 0.03 for s in (-1, 1)):
+        z0 = max(z0, max(v.z for v in targa) + 0.045)             # i piedi stanno sopra la targa
+    y0 = punta - 0.055
+    # in alto segue la mascherina, ma fra i due capi il tubo è dritto: arretra solo finché non tocca niente
+    y1 = min(min(y for z, y in prof.items() if abs(z - z1) < 0.06) - 0.06, y0 + 0.10)
+    for z, y in prof.items():
+        if z0 < z < z1:
+            t = (z - z0) / (z1 - z0)
+            if t > 0.1 and y0 + (y1 - y0) * t > y - 0.035:
+                y1 = min(y1, y0 + (y - 0.035 - y0) / t)
+    return xw, z0, z1, y0, y1
+
+
+def paracolpi(auto):
+    """Paracolpi a tubi davanti alla mascherina."""
+    p = Pezzo("Mod_Opt_Paracolpi")
+    xw, z0, z1, y0, y1 = posto_paracolpi(auto)
+    y = lambda z: y0 + (y1 - y0) * (z - z0) / (z1 - z0)
+    arco = [(-xw, y0 + 0.10, z0), (-xw, y0, z0), (-xw * 0.94, y(z1), z1), (xw * 0.94, y(z1), z1), (xw, y0, z0), (xw, y0 + 0.10, z0)]
+    p.tubo(NERO, raccorda(arco, 0.09), 0.023, n=10)
+    # la traversa sta sopra la targa
+    t = [v.z for v in auto._punti("Targhe") if v.y < 0] if "Targhe" in auto.pezzi else []
+    zt = min(max(z0 + (z1 - z0) * 0.55, (max(t) + 0.05) if t else 0), z1 - 0.10)
+    xt = xw * (1 - 0.06 * (zt - z0) / (z1 - z0))
+    p.tubo(NERO, [(-xt, y(zt), zt), (xt, y(zt), zt)], 0.017, n=8)
+    for s in (-1, 1):
+        x = s * xw * 0.42
+        p.tubo(NERO, [(x, y(zt), zt), (x, y(z1), z1)], 0.014, n=8)
+        p.loft(NERO, [[(s * xw + a, y0 + d, z0 + b) for a, b in ((-0.03, -0.035), (0.03, -0.035), (0.03, 0.035), (-0.03, 0.035))] for d in (0.035, 0.12)])
+        if t and z0 > max(t):                    # piede alzato sopra la targa: una staffa scende fino al paraurti
+            p.loft(NERO, [[(s * xw + a, y0 + d, z0 + b) for a, b in ((-0.022, -0.12), (0.022, -0.12), (0.022, 0.03), (-0.022, 0.03))] for d in (0.085, 0.118)])
+        p.bullone(Vector((s * xw, y0 + 0.037, z0 - 0.028)), Vector((0, -1, 0)), 0.007, 0.006)
+    return p
+
+
+def posto_snorkel(auto):
+    """Il giro della presa d'aria: esce dal parafango destro e sale lungo il montante del parabrezza fin sopra il tetto."""
+    vetro = auto._punti("Vetro_Parabrezza") if "Vetro_Parabrezza" in auto.pezzi else []
+    if not vetro:
+        return None
+    bassi = [v for v in vetro if v.z < min(q.z for q in vetro) + 0.06]
+    alti = [v for v in vetro if v.z > max(q.z for q in vetro) - 0.06]
+    b, a = max(bassi, key=lambda v: abs(v.x)), max(alti, key=lambda v: abs(v.x))         # gli angoli del vetro: lì accanto c'è il montante
+    yb, zb, yt, zt = b.y, b.z, a.y, a.z
+    y_fine = campo_tetto(auto)[0]
+    return yb, zb, yt, zt, y_fine
+
+
+def snorkel(auto):
+    """Presa d'aria alta, da guado, sul lato destro."""
+    p = Pezzo("Mod_Opt_Snorkel")
+    yb, zb, yt, zt, _ = posto_snorkel(auto)
+    tetto = max(dall_alto(auto, 0.05, yt + 0.1) or 0, zt)
+    r = 0.030
+
+    def fuori(y, z):
+        q = [x for d in (-0.03, 0, 0.03) for e in (-0.03, 0, 0.03) if (x := di_lato(auto, y + d, z + e)) is not None]
+        return (min(q) if q else None)
+    y_par = yb - 0.22
+    z_par = min(zb, dall_alto(auto, 0.05, y_par)) - 0.10          # sotto l'orlo del cofano
+    linea = []
+    x = fuori(y_par, z_par)
+    linea.append((x - r * 0.6, y_par, z_par))
+    linea.append((x - r * 0.6, yb - 0.03, z_par + 0.03))
+    # lungo il montante: una retta sola, scostata quanto basta per non entrare nella lamiera (specchietti esclusi)
+    n = 6
+    prese = []
+    for k in range(n + 1):
+        t = k / n
+        for d in (0.0, 0.03, 0.06, 0.09):
+            h = auto.pelle.ray_cast(Vector((-3, yb + (yt - yb) * t + d, zb + (zt - zb) * t)), Vector((1, 0, 0)))[0]
+            if h is not None and h.x < -auto.larga * 0.25:
+                prese.append((t, h.x))
+                break
+    m, q0 = np.polyfit(*np.array(prese).T, 1)
+    q0 += min(x - (m * t + q0) for t, x in prese) - r * 0.9
+    linea += [(float(m * k / n + q0), yb + (yt - yb) * k / n - 0.01, zb + (zt - zb) * k / n) for k in range(1, n + 1)]
+    x1, y1, _ = linea[-1]
+    linea.append((x1, y1 + 0.01, tetto + 0.09))
+    p.tubo(NERO, raccorda(linea, 0.07), r, n=10)
+    # borchia sul parafango, fascette sul montante, testa girata avanti
+    xa, ya, za = linea[0]
+    p.loft(NERO, [[(xa + d, ya + e * a, za + e * b) for a, b in ((-0.075, -0.045), (0.09, -0.045), (0.105, 0.0), (0.09, 0.05), (-0.055, 0.05), (-0.085, 0.0))]
+                  for d, e in ((0.045, 1.0), (-0.004, 1.0), (-0.020, 0.82))])
+    for t in (3, 6):
+        q = Vector(linea[t])
+        p.tornito(METALLO, q - Vector((0, 0, 0.012)), Vector(linea[t + 1]) - Vector(linea[t - 1]), [(r + 0.004, 0.0), (r + 0.004, 0.022)], 10)
+    z = tetto + 0.09
+    b, h = 0.042, 0.055
+    p.loft(NERO, [[(x1 + e * i, y1 + d, z + h * 0.55 + e * j) for i, j in ((-b, -h), (b, -h), (b * 1.0, h * 0.6), (b * 0.6, h), (-b * 0.6, h), (-b, h * 0.6))]
+                  for d, e in ((0.055, 0.75), (0.035, 1.0), (-0.055, 1.0), (-0.065, 0.93))])
+    for k in range(4):                           # griglia
+        zz = z + h * 0.55 - h * 0.7 + k * h * 0.42
+        p.tubo(METALLO, [(x1 - b * 0.75, y1 - 0.067, zz), (x1 + b * 0.75, y1 - 0.067, zz)], 0.0035)
+    return p
+
+
+def posto_cesto(auto):
+    if auto.forma() == "cassone":
+        return None
+    a, b = campo_tetto(auto)
+    a, b = a + 0.30, b - 0.12                    # davanti resta il posto per la barra dei fari
+    if b - a < 0.8:
+        return None
+    b = min(b, a + 1.35)
+    xw = auto.larga * 0.5 - 0.20
+    cima = dall_alto(auto, 0.05, (a + b) / 2)
+    while xw > 0.40 and cima - (dall_alto(auto, xw, (a + b) / 2) or 0) > 0.035:      # su un tetto bombato si stringe
+        xw -= 0.01
+    while b - a > 0.9 and cima - (dall_alto(auto, xw, b) or 0) > 0.06:
+        b -= 0.02
+    q = np.array([(y, z) for k in range(9) for x in (0.05, xw * 0.5, xw) if (z := dall_alto(auto, x, (y := a + (b - a) * k / 8))) is not None])
+    m, z0 = np.polyfit(q[:, 0], q[:, 1], 1)
+    return xw, a, b, float(m), float(z0 + (q[:, 1] - m * q[:, 0] - z0).max())
+
+
+def cesto(auto):
+    """Portapacchi a cesto nero, largo quasi quanto il tetto."""
+    p = Pezzo("Mod_Opt_Cesto")
+    xw, y0, y1, m, z0 = posto_cesto(auto)
+    z = lambda y, su=0.0: z0 + m * y + 0.05 + su
+    giro = lambda su: raccorda([(0, y0, z(y0, su)), (xw, y0, z(y0, su)), (xw, y1, z(y1, su)), (-xw, y1, z(y1, su)), (-xw, y0, z(y0, su)), (0, y0, z(y0, su))], 0.09)[:-1]
+    p.tubo(NERO, giro(0), 0.014, True, 8)
+    p.tubo(NERO, giro(0.11), 0.014, True, 8)
+    n = 8
+    for k in range(1, n):                        # doghe
+        y = y0 + (y1 - y0) * k / n
+        p.loft(NERO, [[(x, y + a, z(y) + b) for a, b in ((-0.022, -0.006), (0.022, -0.006), (0.022, 0.006), (-0.022, 0.006))] for x in (-xw, xw)])
+    for s in (-1, 1):
+        for t in (0.1, 0.37, 0.63, 0.9):
+            y = y0 + (y1 - y0) * t
+            p.tubo(NERO, [(s * xw, y, z(y)), (s * xw, y, z(y, 0.11))], 0.010)
+        for t in (0.1, 0.5, 0.9):                # piedi: scendono fino alla lamiera
+            y = y0 + (y1 - y0) * t
+            q = dall_alto(auto, xw * 0.97, y)
+            p.tubo(NERO, [(s * xw * 0.97, y, z(y)), (s * xw * 0.97, y, q + 0.005)], 0.013)
+            p.loft(NERO, [[(s * xw * 0.97 + a * e, y + b * e, q + d) for a, b in ((-0.03, -0.035), (0.03, -0.035), (0.03, 0.035), (-0.03, 0.035))]
+                          for e, d in ((1, -0.012), (1, 0.008), (0.7, 0.016))])
+        for x in (0.45,):
+            for y in (y0, y1):
+                p.tubo(NERO, [(s * xw * x, y, z(y)), (s * xw * x, y, z(y, 0.11))], 0.010)
+    return p
+
+
+def posto_rollbar(auto):
+    """(y, mezza larghezza, z della sponda, z in alto, y dei piedi dei puntoni) subito dietro la cabina."""
+    if auto.forma() != "cassone":
+        return None
+    _, dietro = campo_tetto(auto)
+    xw = auto.larga / 2 - 0.11
+    y = dietro + 0.05
+    tetto = dall_alto(auto, 0.05, dietro - 0.1)
+    while y < auto.coda - 0.9 and ((q := dall_alto(auto, xw * 0.9, y)) is None or q > tetto - 0.30):
+        y += 0.02
+    y += 0.10
+    return y, xw, dall_alto(auto, xw, y), tetto + 0.05, min(y + 0.75, auto.coda - 0.35)
+
+
+def rollbar(auto):
+    """Roll-bar sul cassone: due archi vicini e i puntoni all'indietro."""
+    p = Pezzo("Mod_Opt_RollBar")
+    y, xw, z0, z1, yp = posto_rollbar(auto)
+    xs = xw * 0.80
+    for d in (0.0, 0.13):
+        zb = [dall_alto(auto, xw, y + d) or z0 for _ in (0,)][0]
+        p.tubo(NERO, raccorda([(-xw, y + d, zb), (-xs, y + d, z1 - d * 0.25), (xs, y + d, z1 - d * 0.25), (xw, y + d, zb)], 0.14, 7), 0.028, n=10)
+    for s in (-1, 1):
+        zp = dall_alto(auto, xw, yp) or z0
+        t = 0.80
+        alto = Vector((s * (xw + (xs - xw) * t), y + 0.13, z0 + (z1 - z0) * t))
+        p.tubo(NERO, [alto, (s * xw, yp, zp)], 0.022, n=8)
+        for t in (0.45, 0.80):
+            a = (s * (xw + (xs - xw) * t), y, z0 + (z1 - z0) * t)
+            p.tubo(NERO, [a, (a[0], y + 0.13, a[2])], 0.016)
+        for yy, zz, l in ((y + 0.065, z0, 0.13), (yp, zp, 0.06)):          # piastre sulla sponda
+            p.loft(NERO, [[(s * xw + a * e, yy + b * e, zz + d) for a, b in ((-0.045, -l), (0.045, -l), (0.045, l), (-0.045, l))]
+                          for e, d in ((1, -0.012), (1, 0.008), (0.92, 0.014))])
+            for b in (-l * 0.8, l * 0.8):
+                p.bullone(Vector((s * (xw - 0.033), yy + b, zz + 0.012)), Vector((0, 0, 1)), 0.008, 0.006)
+    return p
+
+
+def posto_fari_tetto(auto):
+    a, b = campo_tetto(auto)
+    return (a + 0.12, auto.larga * 0.5 - 0.24) if b - a > 0.45 else None
+
+
+def fari_tetto(auto):
+    """Esagerato: cinque fari tondi su una barra sopra il parabrezza."""
+    p = Pezzo("Mod_Opt_FariTetto")
+    y, xw = posto_fari_tetto(auto)
+    r = min(0.078, xw / 4.9)
+    n = 5
+    xs = [(k - (n - 1) / 2) * (xw - r) * 2 / (n - 1) for k in range(n)]
+    zt = max(dall_alto(auto, abs(x), y + d) for x in xs for d in (-0.06, 0, 0.06))
+    zb = zt + 0.035
+    for x in xs:
+        faro(p, (x, y - r * 0.55, zb + r + 0.014), r, NERO)
+        p.tubo(NERO, [(x, y, zb), (x, y, zb + r * 0.6)], 0.011)
+    p.tubo(NERO, [(-xw, y, zb), (xw, y, zb)], 0.015, n=8)
+    for s in (-1, 1):
+        x = s * xw * 0.93
+        q = dall_alto(auto, abs(x), y)
+        p.tubo(NERO, [(x, y, zb), (x, y, q)], 0.014)
+        p.loft(NERO, [[(x + a * e, y + b * e, q + d) for a, b in ((-0.03, -0.035), (0.03, -0.035), (0.03, 0.035), (-0.03, 0.035))]
+                      for e, d in ((1, -0.012), (1, 0.008), (0.7, 0.016))])
+    return p
+
+
+CATALOGO = {"paracolpi": paracolpi, "snorkel": snorkel, "cesto": cesto, "rollbar": rollbar, "fari_tetto": fari_tetto,
+            "ala_enorme": ala_enorme, "spoiler_rally": spoiler_rally, "visiera": visiera, "labbro_baule": labbro_baule,
             "portapacchi": portapacchi, "fari_tondi": fari_tondi, "quattro_fari": quattro_fari,
             "aletta": aletta, "lamelle": lamelle, "specchietti": specchietti, "parafanghi": parafanghi, "doppio_scarico": doppio_scarico}
 

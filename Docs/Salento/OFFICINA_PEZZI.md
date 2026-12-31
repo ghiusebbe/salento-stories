@@ -47,6 +47,18 @@ scelta stona si cambia la regola.
 Un pezzo nuovo vuole la sua funzione in `CATALOGO`, la sua regola in `Auto.scelta` o `Auto.accessori`, la `zona` (due pezzi della stessa zona si
 montano uno al posto dell'altro) e la sua riga in `OfficinaModShop.cs` (prezzo, e l'elenco dei moduli da ricordare).
 
+### Fuoristrada e pickup (forme pronte, in attesa dell'ok: non ancora in vendita)
+
+| Pezzo | Auto | Regola |
+|---|---|---|
+| Paracolpi a tubi | 400, 407, 422, 423, 543 | davanti alla mascherina, mai davanti a un faro; se la targa è di lato i piedi stanno sopra |
+| Snorkel | 400, 407, 423, 543 | a destra, dal parafango lungo il montante (la 422 non ha il parabrezza separato) |
+| Portapacchi a cesto | 400, 407, 423 | tetto lungo almeno 0,8 m; su un tetto bombato si stringe |
+| Roll-bar | 422, 543 | sulle sponde, subito dietro la cabina |
+| *Cinque fari sul tetto* | tutte e cinque | davanti al cesto: stanno insieme |
+
+La 410 ha già di serie il suo allestimento da rally: niente.
+
 ### Come arrivano nel gioco
 
 1. `scegli`, poi `esporta`: un file per auto in `Resources/Salento/VeicoliPezzi/<id>.bytes` (formato in `Tools/pezzi_officina.py`) e il vetro dei fari.
