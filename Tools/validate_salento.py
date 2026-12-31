@@ -70,7 +70,7 @@ def binari_contro_salite(world):
             for k in range(max(1, math.ceil(n))):
                 q = k / max(1, math.ceil(n))
                 su = max(0.0, 1 - min(max(0.0, da - s - n * q, s + n * q - al) for da, al in luci) / 120)     # Ferrovia.Rampa
-                if 4.6 * su * su * (3 - 2 * su) > 0.5:                                                      # Ferrovia.Alto
+                if 5.1 * su * su * (3 - 2 * su) > 0.5:                                                      # Ferrovia.Alto
                     x, z = a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q
                     celle.setdefault((int(x // 10), int(z // 10)), []).append((x, z))
             s += n
