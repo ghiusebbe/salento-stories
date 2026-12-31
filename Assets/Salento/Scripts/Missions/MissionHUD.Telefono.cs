@@ -31,6 +31,7 @@ namespace Salento.Missions
             public bool caro;                       // non bastano i soldi
             public Telefono.Contatto contatto;
             public TownData citta;
+            public Vector3? punto;                  // il taxi fino al punto segnato sulla mappa
             public AutoCercata auto;                // la lista di Don Mimmo, o l'auto di cui si chiama il padrone
             public string iniziale;                 // marca senza stemma: la sua lettera
         }
@@ -289,6 +290,7 @@ namespace Salento.Missions
                     save.Store();
                     break;
                 case Pagina.Taxi:
+                    m_puntoTaxi = m_righeTel[s].punto;
                     Chiama(m_righeTel[s].contatto.nome, m_righeTel[s].contatto, m_righeTel[s].citta);
                     break;
                 case Pagina.Mimmo:
@@ -406,6 +408,15 @@ namespace Salento.Missions
                 var paesi = new List<(float km, TownData t)>();
                 foreach (var t in SalentoWorld.Instance.Data.towns) if (t != qui) paesi.Add((SalentoActivities.KmPerAndare(t), t));
                 paesi.Sort((a, b) => a.km.CompareTo(b.km));
+                // il punto segnato sulla mappa, se c'è, è la prima voce
+                var spillo = SalentoMinimap.Instance != null ? SalentoMinimap.Instance.Segnaposto : null;
+                if (spillo.HasValue)
+                {
+                    var vicino = SalentoActivities.PaeseVicino(spillo.Value);
+                    float km = SalentoActivities.KmFinoA(spillo.Value);
+                    int costo = CostoTaxi(uno, km);
+                    m_righeTel.Add(new RigaTel { nome = "Il punto segnato", sotto = "Verso " + vicino.name, destra = Hud.Euro(costo), caro = costo > mm.Save.money, contatto = uno, citta = vicino, punto = spillo });
+                }
                 foreach (var (km, t) in paesi)
                 {
                     int costo = CostoTaxi(uno, t);
@@ -436,7 +447,9 @@ namespace Salento.Missions
             m_telScelta = Mathf.Max(0, scelta);
         }
 
-        static int CostoTaxi(Telefono.Contatto c, TownData a) => c.costo + Mathf.RoundToInt(SalentoActivities.KmPerAndare(a) * c.alKm);
+        static int CostoTaxi(Telefono.Contatto c, TownData a) => CostoTaxi(c, SalentoActivities.KmPerAndare(a));
+        static int CostoTaxi(Telefono.Contatto c, float km) => c.costo + Mathf.RoundToInt(km * c.alKm);
+        Vector3? m_puntoTaxi;                   // la corsa chiesta va al punto segnato e non in un paese
 
         // ------------------------------------------------------------------ chiamare
 
@@ -504,7 +517,8 @@ namespace Salento.Missions
                 return lui != null && (lui.transform.position - ped.transform.position).sqrMagnitude < 40f * 40f ? "qui" : null;
             if (WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0) return "stelle";
             bool missione = mm.ActiveMission != null, gratis = Telefono.Gratis(c, mm.Save);
-            int costo = gratis ? 0 : citta != null ? CostoTaxi(c, citta) : c.costo;
+            Vector3? punto = c.fa == "taxi" ? m_puntoTaxi : null;
+            int costo = gratis ? 0 : punto.HasValue ? CostoTaxi(c, SalentoActivities.KmFinoA(punto.Value)) : citta != null ? CostoTaxi(c, citta) : c.costo;
             bool Paga() => costo == 0 || mm.Save.TrySpend(costo);
             switch (c.fa)
             {
@@ -538,7 +552,12 @@ namespace Salento.Missions
                         return "abusivo";
                     }
                     if (mm.Save.money < costo) return "senza_soldi";
-                    dopo = () => { if (acts != null && Paga()) acts.PrendiIlTaxi(citta); };
+                    dopo = () =>
+                    {
+                        if (acts == null || !Paga()) return;
+                        if (punto.HasValue) acts.PrendiIlTaxiFino(punto.Value);
+                        else acts.PrendiIlTaxi(citta);
+                    };
                     return "normale";
                 case "ripara":
                 {

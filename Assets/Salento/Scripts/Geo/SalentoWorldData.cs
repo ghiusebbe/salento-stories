@@ -65,6 +65,8 @@ namespace Salento.Geo
         public bool lobiModerni;
         /// <summary>0..1: quanto è fitto il centro storico.</summary>
         public float density = 0.7f;
+        /// <summary>Dove si compare arrivando in paese (metri dal centro, x = est, y = nord): la piazza o la via principale.</summary>
+        public Vector2 arrivo;
         /// <summary>true se la città si affaccia sul mare (genera un porticciolo).</summary>
         public bool coastal;
         /// <summary>Una marina senza centro antico: vie d'asfalto con le strisce dappertutto, niente chianche.</summary>

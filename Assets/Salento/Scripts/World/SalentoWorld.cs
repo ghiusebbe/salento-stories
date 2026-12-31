@@ -74,6 +74,15 @@ namespace Salento.World
         public Vector3 GetTownCenter(string townId) =>
             m_townCenters.TryGetValue(townId, out var p) ? Rilievo.A(p) : throw new KeyNotFoundException($"Città '{townId}' non trovata");
 
+        /// <summary>Dove si compare arrivando in un paese (taxi, ospedale, caserma): la piazza o la via principale, campo
+        /// "arrivo" in world.json. Il punto geografico del centro cadeva spesso dentro una casa o in un cortile.</summary>
+        public Vector3 GetTownArrival(string townId)
+        {
+            Vector3 c = GetTownCenter(townId);
+            var a = Data.GetTown(townId)?.arrivo ?? Vector2.zero;
+            return Rilievo.A(c + new Vector3(a.x, 0f, a.y));
+        }
+
         /// <summary>Posizione (alla quota del terreno) e orientamento di un luogo o del centro di un paese.</summary>
         public bool TryGetPoi(string id, out Vector3 position, out Quaternion rotation)
         {
@@ -431,6 +440,7 @@ namespace Salento.World
             if (aPassi) yield return NextFrame;
             ResolvePois();
             SpianaMonumenti();
+            Lap("luoghi+misura dei modelli");
 
             Segna("Terreno e mare...", 0.21f);
             if (aPassi) yield return NextFrame;

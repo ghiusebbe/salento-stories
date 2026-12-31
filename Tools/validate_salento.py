@@ -204,6 +204,12 @@ def main():
         f = os.path.join(RES_ROOT, "Salento", "towns", t["id"] + ".json")
         dati = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
         controlla_segnali(f"towns/{t['id']}.json", dati, "viabilita.py")
+        ax, ay = (t.get("arrivo") or {}).get("x", 0), (t.get("arrivo") or {}).get("y", 0)
+        for b in dati["buildings"]:
+            giro = list(zip(b["points"][::2], b["points"][1::2]))
+            if sum((y > ay) != (v > ay) and ax < (u - x) * (ay - y) / (v - y) + x for (x, y), (u, v) in zip(giro, giro[1:] + giro[:1])) % 2:
+                errors.append(f"world.json: l'arrivo di {t['id']} cade dentro una casa: spostalo su una via o una piazza")
+                break
         if len(dati.get("stalli", [])) % 3:
             errors.append(f"towns/{t['id']}.json: posti auto sbagliati (rilancia Tools/viabilita.py)")
         for o in dati.get("oggetti", []):
