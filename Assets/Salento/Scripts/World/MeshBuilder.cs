@@ -385,7 +385,7 @@ namespace Salento.World
 
         public bool HasCollider => m_addCollider;
         /// <summary>Mesh create da questo batcher (da distruggere a mano: Destroy del GameObject non le libera).</summary>
-        public readonly List<Mesh> Meshes = new List<Mesh>();
+        public List<Mesh> Meshes { get; private set; } = new List<Mesh>();
 
         public MeshBatcher(Transform parent, string name, bool addCollider, float tileSize = TileSize)
         {
@@ -393,6 +393,19 @@ namespace Salento.World
             m_parent = parent;
             m_name = name;
             m_addCollider = addCollider;
+        }
+
+        MeshBatcher m_arredi;
+        bool m_staccabile;
+        /// <summary>Dove va la geometria dei pali e degli arredi che un'auto butta giù (Abbattibili): mesh a parte, tenute anche in
+        /// RAM, da cui si ritaglia il pezzo che cade. Si svuota insieme a questo batcher.</summary>
+        public MeshBatcher Arredi
+        {
+            get
+            {
+                if (m_arredi == null) m_arredi = new MeshBatcher(m_parent, m_name, false, Mathf.Min(m_tile, 400f)) { m_staccabile = true, Meshes = Meshes };
+                return m_arredi;
+            }
         }
 
         // ---- palazzi rigidi: tutta la geometria chiesta fra Ancora e FineAncora si posa a una quota sola
@@ -528,6 +541,8 @@ namespace Salento.World
                 AddBakedCollider(go, mesh, Leggibile);
             else if (m_addCollider)
                 s_pendingColliders.Add((go, mesh));   // il collider arriva in BakePendingColliders, calcolato in parallelo
+            else if (m_staccabile && Application.isPlaying)
+                Abbattibili.Unita(go.GetComponent<MeshFilter>(), mesh.bounds);
             else
                 mesh.UploadMeshData(true);   // senza collider nessuno la rilegge: via la copia in RAM, resta solo sulla GPU
             return mr;
@@ -542,6 +557,7 @@ namespace Salento.World
                 yield return null;
             }
             EmettiLontani();
+            if (m_arredi != null) yield return m_arredi.FlushSteps();
         }
 
         public void Flush()
@@ -549,6 +565,7 @@ namespace Salento.World
             foreach (var kv in m_builders)
                 FlushOne(kv.Key, kv.Value);
             EmettiLontani();
+            m_arredi?.Flush();
         }
 
         static readonly List<(GameObject go, Mesh mesh)> s_pendingColliders = new List<(GameObject, Mesh)>();
