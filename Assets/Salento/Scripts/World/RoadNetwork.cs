@@ -242,7 +242,8 @@ namespace Salento.World
                 outDir.y = 0;
                 float align = outDir.sqrMagnitude > 0.001f ? Vector3.Dot(inDir, outDir.normalized) : 0f;
                 float w = Mathf.Lerp(0.35f, 3.2f, (align + 1f) * 0.5f) * (0.7f + e.priority * 0.55f);
-                if (align < -0.4f) w *= 0.02f;   // quasi un'inversione (il ramo accanto di uno sbocco a due corsie): non ci si gira
+                bool vicoli = da.width < 5f && e.width < 5f && Vector3.Cross(inDir, outDir).y > 0f;      // a destra, da un vicolo a un altro: oltre l'angolo retto non ci si sta
+                if (align < (vicoli ? -0.08f : -0.4f)) w *= 0.02f;   // quasi un'inversione (il ramo accanto di uno sbocco a due corsie): non ci si gira
                 if (e.ztl && !giaInZtl) w *= 0.12f;
                 if (e.cieca) w *= 0.0001f;   // solo se non c'è altro
                 totalW += w;

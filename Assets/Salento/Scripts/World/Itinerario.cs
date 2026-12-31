@@ -235,6 +235,12 @@ namespace Salento.World
                 if (lungo < -0.2f && m_vie[i - 1].width >= 5.7f && m_net.TryGetEdge(e.to, m_nodi[i], out var arriva) && !arriva.contromano) largo = Mathf.Max(largo, 7f);
                 // un braccio che arriva quasi dalla mia stessa parte: ci si ferma dove le due corsie sono ancora staccate
                 if (lungo < 0f) largo = Mathf.Max(largo, Mathf.Min(11f, 1.5f / Mathf.Sqrt(Mathf.Max(0.001f, (1f + lungo) * 0.5f))));
+                if (lungo < -0.5f)       // e il muso non deve sporgere nella corsia di là: 0,9 m è mezza auto
+                {
+                    Vector3 b = (Piano(m_net.nodes[e.to].pos) - P(i)).normalized;
+                    float mio = Vector3.Dot(b, Destra(v)) > 0f ? Corsia(m_vie[i - 1]) + 0.9f : 0.9f - Corsia(m_vie[i - 1]);
+                    largo = Mathf.Max(largo, Mathf.Min(9f, (Corsia(e) + 0.9f - mio * lungo) / Mathf.Sqrt(Mathf.Max(0.01f, 1f - lungo * lungo))));
+                }
             }
             return largo + 1f;
         }
@@ -357,7 +363,7 @@ namespace Salento.World
             int fine = i;
             float oltre = 0f;
             if (!nellAnello)
-                while (fine + 1 < m_vie.Count && !m_vie[fine].rotatoria && (oltre = m_net.nodes[m_nodi[fine]].strettoia && m_net.nodes[m_nodi[fine + 1]].strettoia ? Lunga(fine) : oltre + Lunga(fine)) < o.mezza * 2f + 2f)
+                while (fine + 1 < m_vie.Count && !m_vie[fine].rotatoria && (oltre = m_net.nodes[m_nodi[fine]].strettoia && m_net.nodes[m_nodi[fine + 1]].strettoia || Vicoletto(fine) ? Lunga(fine) : oltre + Lunga(fine)) < (Vicoletto(fine) ? 14f : o.mezza * 2f + 2f))
                 {
                     if (!m_net.nodes[m_nodi[fine + 1]].ATurno) { if (fine + 2 >= m_vie.Count) break; fine++; continue; }
                     fine++;
@@ -379,6 +385,9 @@ namespace Salento.World
             if (m_attende == nodo) { m_attende = -1; m_attesaDa = -1f; }
             return true;
         }
+
+        /// <summary>Un pezzo di vicolo corto dove si entra svoltando: se due ci entrano dai due capi non si incrociano, quindi si prende tutto o niente.</summary>
+        bool Vicoletto(int i) => i > 0 && !m_vie[i].unico && m_vie[i].width < 4.4f && Lunga(i) < 14f && Gradi(i) > 40f;
 
         bool Ferma(int nodo, float linea, in Vista o, ref float vmax)
         {
