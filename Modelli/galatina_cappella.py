@@ -35,9 +35,9 @@ IN, UM, CT, CH, TU, TO, OR, SP, PZ, CC, FO = ("gsp_intonaco", "gsp_umido", "gsp_
 BI, VI, GL, MU, AL, SA, MV, MA, MB = ("gsp_bianco", "gsp_viola", "gsp_giallino", "gsp_muffa", "gsp_altare", "gsp_sabbia", "gsp_verde", "gsp_marmo", "gsp_lapide")
 CT2, CT3, LS, LN, LN2, CR, RO, RO2, AZ, OT = ("gsp_cotto_scuro", "gsp_cotto_chiaro", "gsp_legno_nero", "gsp_noce", "gsp_noce_scuro", "gsp_carta", "gsp_rosso", "gsp_mogano",
                                               "gsp_celeste", "gsp_ottone")
-UC, MR, FO2 = "gsp_umido_chiaro", "gsp_marmo_rosa", "gsp_foglie_chiare"
+UC, MR, FO2, LG = "gsp_umido_chiaro", "gsp_marmo_rosa", "gsp_foglie_chiare", "gsp_leggenda"
 kit.COLORS.update({
-    FO2: (0.27, 0.40, 0.27), UC: (0.83, 0.78, 0.68), MR: (0.62, 0.50, 0.42), BI: (0.93, 0.92, 0.88), VI: (0.64, 0.59, 0.60), GL: (0.90, 0.84, 0.67), MU: (0.45, 0.42, 0.39), AL: (0.86, 0.81, 0.70), SA: (0.80, 0.73, 0.60), MV: (0.22, 0.42, 0.33),
+    LG: (0.93, 0.89, 0.78), FO2: (0.27, 0.40, 0.27), UC: (0.83, 0.78, 0.68), MR: (0.62, 0.50, 0.42), BI: (0.93, 0.92, 0.88), VI: (0.64, 0.59, 0.60), GL: (0.90, 0.84, 0.67), MU: (0.45, 0.42, 0.39), AL: (0.86, 0.81, 0.70), SA: (0.80, 0.73, 0.60), MV: (0.22, 0.42, 0.33),
     MA: (0.58, 0.58, 0.55), MB: (0.68, 0.71, 0.69), CT2: (0.65, 0.395, 0.285), CT3: (0.72, 0.445, 0.32), LS: (0.15, 0.115, 0.10), LN: (0.29, 0.16, 0.11), LN2: (0.21, 0.115, 0.09),
     CR: (0.93, 0.89, 0.78), RO: (0.70, 0.13, 0.18), RO2: (0.36, 0.12, 0.10), AZ: (0.16, 0.56, 0.70), OT: (0.62, 0.50, 0.28),
     M: (0.88, 0.79, 0.66), ME: (0.85, 0.76, 0.63), SO: (0.63, 0.55, 0.44), SC: (0.22, 0.18, 0.14), CO: (0.56, 0.51, 0.43), OM: (0.40, 0.33, 0.26), FI: (0.82, 0.75, 0.62), RU: (0.78, 0.69, 0.55),
@@ -909,17 +909,14 @@ def fianco_sinistro(sol, rng):
         prism(TO, [(x - 0.036, 0.985), (x, 0.92), (x + 0.036, 0.985)], g + 0.372, g + 0.378)
     box(CA, m - 0.24, m + 0.10, 0.985, 0.992, g + 0.10, g + 0.33)                        # registro aperto
     box(MU, m - 0.072, m - 0.068, 0.992, 0.994, g + 0.10, g + 0.33)
-    wedge(RO, r - 0.32, r - 0.05, [(g + 0.20, 0.985), (g + 0.26, 0.985), (g + 0.12, 1.36), (g + 0.06, 1.36)])                             # raccoglitore rosso
+    wedge(RO, r - 0.32, r - 0.05, [(g + 0.20, 0.985), (g + 0.26, 0.985), (g + 0.12, 1.25), (g + 0.06, 1.25)])                             # raccoglitore rosso
     box(RO, r - 0.38, r - 0.10, 0.53, 0.56, g + 0.10, g + 0.32)
     box(TO, l + 0.08, l + 0.34, 0.53, 0.55, g + 0.08, g + 0.32)
-    # la leggenda: solo il titolo si legge
+    # la leggenda: il testo sta nella texture (foglio_leggenda), in rilievo peserebbe 40.000 triangoli
     z0, z1, d = 1.20, 1.98, fondo + 0.03
     box(LS, m - 0.56, m + 0.56, z0, z1, fondo, d)
-    box(CR, m - 0.515, m + 0.515, z0 + 0.045, z1 - 0.045, d - 0.01, d + 0.003)
-    kit.inscription("LEGGENDA SULLA VENUTA", m - 0.36, m + 0.36, 1.875, 0.045, d + 0.005, SC, res=2)
-    kit.inscription("DI SAN PAOLO", m - 0.22, m + 0.22, 1.815, 0.045, d + 0.005, SC, res=2)
-    righe_scritte(m - 0.47, m + 0.47, 1.75, 1.36, 13, d + 0.004)
-    kit.inscription("DE TARANTULAE MORSU", m + 0.02, m + 0.46, 1.29, 0.026, d + 0.005, SC, res=2)
+    box(OT, m - 0.523, m + 0.523, z0 + 0.037, z1 - 0.037, d - 0.01, d + 0.003)
+    box(LG, m - FOGLIO[0] / 2, m + FOGLIO[0] / 2, z0 + 0.045, z0 + 0.045 + FOGLIO[1], d - 0.01, d + 0.007)
     # nastri della taranta appesi al chiodo, sullo spigolo destro
     x = b + 0.045
     for k, col in enumerate((AZ, RO, OR, FO, AZ, RO)):
@@ -1440,6 +1437,83 @@ def pittura(nome, file, fondo, disegno, larga, alta):
     return img
 
 
+FOGLIO = (1.03, 0.69)                                      # la carta della leggenda, in metri
+LEGGENDA = (                                               # la storia del cartello vero, raccontata con parole nostre
+    "Una notte, navigando lungo le nostre coste, l'apostolo Paolo sbarcò vicino a Leuca e venne di nascosto a Galatina, per salutare i primi cristiani.",
+    "Lo ospitò un uomo pio, nella casa che da allora tutti chiamano Casa di San Paolo.",
+    "Per ringraziarlo, il santo ottenne da Dio un dono per lui e per i suoi discendenti: guarire chi era stato morso da tarante, scorpioni e vipere, "
+    "con un segno di croce sulla ferita e un sorso d'acqua del pozzo.",
+    "Finita quella famiglia, i malati continuarono a venire: bevevano al pozzo, pregavano San Paolo e tornavano a casa guariti.")
+
+
+def foglio_leggenda(file, lato=512, k=4):
+    """stampa titolo, racconto e fonte su una texture: righe giustificate, lettere dal carattere vero. Niente librerie oltre a Blender."""
+    larga, alta = FOGLIO
+    via = next((f for f in ("C:/Windows/Fonts/timesbd.ttf", "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf") if os.path.exists(f)), None)
+    font = bpy.data.fonts.load(via) if via else None
+    n = lato * k
+    nero = np.zeros((n, n), bool)
+
+    def riga(testo, corpo, spazio=1.0):
+        cu = bpy.data.curves.new("txt", "FONT")
+        cu.body, cu.size, cu.space_word, cu.resolution_u = testo, corpo, spazio, 3
+        if font:
+            cu.font = font
+        ob = bpy.data.objects.new("txt", cu)
+        bpy.context.scene.collection.objects.link(ob)
+        bpy.context.view_layer.update()
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        me.calc_loop_triangles()
+        v = np.array([c.co[:2] for c in me.vertices])
+        t = np.array([q.vertices[:] for q in me.loop_triangles])
+        bpy.data.objects.remove(ob)
+        bpy.data.curves.remove(cu)
+        bpy.data.meshes.remove(me)
+        return v - (v[:, 0].min(), 0), t, np.ptp(v[:, 0])
+
+    def stampa(v, t, x, y):
+        """x da sinistra, y dall'alto fino al piede delle lettere, in metri."""
+        w = np.stack([(v[:, 0] + x) / larga * n, (y - v[:, 1]) / alta * n], axis=1)
+        for a, b, c in w[t]:
+            x0, y0 = np.floor(np.minimum(np.minimum(a, b), c)).astype(int)
+            x1, y1 = np.ceil(np.maximum(np.maximum(a, b), c)).astype(int) + 1
+            yy, xx = np.mgrid[y0:y1, x0:x1] + 0.5
+            e = [(q[0] - p[0]) * (yy - p[1]) - (q[1] - p[1]) * (xx - p[0]) for p, q in ((a, b), (b, c), (c, a))]
+            nero[y0:y1, x0:x1] |= (np.minimum(np.minimum(*e[:2]), e[2]) >= 0) | (np.maximum(np.maximum(*e[:2]), e[2]) <= 0)
+
+    v, t, w = riga("LEGGENDA SULLA VENUTA DI SAN PAOLO", 0.040)
+    stampa(v, t, (larga - w) / 2, 0.075)
+    corpo, passo, bordo, y = 0.0455, 0.0455, 0.035, 0.135
+    giusta = larga - 2 * bordo
+    for capoverso in LEGGENDA:
+        parole, r = capoverso.split(), []
+        while parole:
+            r.append(parole.pop(0))
+            testo = " ".join(r)
+            if parole and riga(testo + " " + parole[0], corpo)[2] <= giusta:
+                continue
+            v, t, w = riga(testo, corpo)
+            if parole and len(r) > 1:                      # riga piena: si allargano gli spazi fino al margine
+                v, t, _ = riga(testo, corpo, 1 + (giusta - w) / (riga(testo, corpo, 2.0)[2] - w))
+            stampa(v, t, bordo, y)
+            y, r = y + passo, []
+    print("leggenda: ultima riga a", round(y - passo, 3), "di", alta)
+    v, t, w = riga("Nicola Caputo, De tarantulae anatome et morsu", 0.032)
+    stampa(v, t, larga - bordo - w, 0.650)
+    m = nero.reshape(lato, k, lato, k).mean((1, 3))[..., None]
+    rng = np.random.default_rng(1741)
+    carta = np.array(kit.COLORS[LG]) * (1 + rng.uniform(-0.012, 0.012, (lato, lato, 1)))
+    im = (carta * (1 - m) + np.array((0.12, 0.10, 0.09)) * m)[::-1]
+    if LG in bpy.data.images:
+        bpy.data.images.remove(bpy.data.images[LG])
+    img = bpy.data.images.new(LG, lato, lato)
+    img.pixels[:] = np.concatenate([np.clip(im, 0, 1), np.ones((lato, lato, 1))], axis=2).astype(np.float32).ravel()
+    img.filepath_raw = os.path.join(kit.HERE, "textures", file)
+    img.file_format = "PNG"
+    img.save()
+    return img
+
+
 def tela(forma, ovale, linea):
     """dalla foto: San Paolo in piedi, capelli e barba lunghi, tunica verde e manto rosso; colomba e cherubini in alto, a destra l'angelo
     col libro aperto, a sinistra l'uomo in blu e la donna, il mare scuro dietro."""
@@ -1534,13 +1608,14 @@ def stendi(ob, nome):
     k = me.materials.find(nome)
     facce = [p for p in me.polygons if p.material_index == k]
     v = [me.vertices[i].co for p in facce for i in p.vertices]
-    x0, x1, z0, z1 = min(c.x for c in v), max(c.x for c in v), min(c.z for c in v), max(c.z for c in v)
-    verso = 1 if nome == SP else -1                        # l'affresco si guarda dalla corte, dall'altra parte
+    a = 1 if nome == LG else 0                             # la leggenda sta sulla parete sinistra: la larghezza corre lungo y
+    x0, x1, z0, z1 = min(c[a] for c in v), max(c[a] for c in v), min(c.z for c in v), max(c.z for c in v)
+    verso = -1 if nome == PZ else 1                        # l'affresco si guarda dalla corte, dall'altra parte
     uv = me.uv_layers["UVMap"].data
     for p in facce:
         for li in p.loop_indices:
             c = me.vertices[me.loops[li].vertex_index].co
-            u = (c.x - x0) / (x1 - x0)
+            u = (c[a] - x0) / (x1 - x0)
             uv[li].uv = (0.01 + 0.98 * (u if verso > 0 else 1 - u), 0.01 + 0.98 * (c.z - z0) / (z1 - z0))
 
 
@@ -1585,7 +1660,8 @@ def main():
         CH: ("conci", 256, 6, 4, 0.08, 0.76, 0.12), TU: r(128, 0.09, 0.004), TO: r(64, 0.03, 0.0), OR: r(64, 0.12, 0.0), CC: r(64, 0.12, 0.01), FO: r(64, 0.22, 0.0)})
     img[SP] = pittura(SP, "galatina_sp_tela.png", [(0.0, (0.36, 0.22, 0.13)), (0.22, (0.46, 0.33, 0.22)), (0.45, (0.30, 0.31, 0.29)), (0.65, (0.30, 0.25, 0.17)), (1.0, (0.12, 0.09, 0.07))], tela, 256, 256)
     img[PZ] = pittura(PZ, "galatina_sp_affresco.png", [(0.0, (0.24, 0.42, 0.78)), (0.30, (0.42, 0.56, 0.84)), (0.48, (0.86, 0.66, 0.52)), (0.8, (0.78, 0.50, 0.38)), (1.0, (0.88, 0.76, 0.62))], affresco, 128, 256)
-    for n in (SP, PZ):
+    img[LG] = foglio_leggenda("galatina_sp_leggenda.png")
+    for n in (SP, PZ, LG):
         stendi(ob, n)
     scultura.vesti(ob, img)
     scultura.lontano_fine(ob, ID + "_lontano")

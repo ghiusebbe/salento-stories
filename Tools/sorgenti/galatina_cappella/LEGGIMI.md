@@ -2,7 +2,7 @@
 
 La cappella delle tarantate non è una chiesetta isolata, com'era nel primo modello (inventato): è una stanza al piano terra di
 **Palazzo Tondi-Vignola** (poi Congedo), corso Garibaldi. Perciò il modello è il palazzo intero, con la cappella, l'androne e la
-corte del pozzo in cui si entra. Tutto geometria (`Modelli/galatina_cappella.py`), niente foto incollate: 119.194 triangoli da
+corte del pozzo in cui si entra. Tutto geometria (`Modelli/galatina_cappella.py`), niente foto incollate: 116.820 triangoli da
 vicino, 17.656 da lontano, 580 per le collisioni.
 
 - **Pianta e posto**: ortofoto della Regione Puglia (SIT Puglia). Il palazzo è largo 14,8 m: è la misura che dà la scala. Altezza
@@ -34,6 +34,8 @@ occhi a 1,4-1,6 m e la mensa è alta 1,10. Margine circa ±5%. Numeri e fotocame
 - Il verde di Natale c'è ma è semplificato: ciuffi di foglie e un fiore chiaro sulla lastra, senza pigne.
 - La foto del 1954 appesa al muro ritrae persone vere: qui c'è un quadretto con sagome senza volto. Il cartello "vietato danzare" è accorciato
   e senza firma; sul pannello fuori non ci sono i marchi.
+- Il quadretto con la leggenda si legge: stessa storia del cartello vero (da Nicola Caputo), raccontata con parole nostre perché la traduzione
+  esposta può avere diritti. Il testo è `LEGGENDA` nello script, stampato su una texture 512x512.
 
 ## Stimati o plausibili
 
