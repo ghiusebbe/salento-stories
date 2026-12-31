@@ -120,6 +120,10 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   `"livrea": {"materiale": ..., "dipinto": "veicoli_esterni/dipinto_<id>", "retro": [rgb]}`: ogni faccia di
   carrozzeria prende i colori dalla vista verso cui guarda; muso e coda il colore pieno `retro`.
   Fatti così: Gazzella 414, Pantera 415, ambulanza 416, taxi 420. Manda all'utente **un file solo**, non dodici.
+- **Scritte e righe sgranate** (l'utente l'ha visto sulla Gazzella, 31/12/2026) → il dipinto è a 200 px/m e lo script ne buttava via metà →
+  si ridisegna a forme piene **sopra** il dipinto, stesse posizioni e stesso carattere (non il nostro font): modello `Tools/livrea_gazzella.py`,
+  500 px/m, viste riempite del colore dell'auto anche fuori dalla sagoma. Una scritta vicina a muso o coda va tenuta dentro le facce
+  del fianco: quelle girate oltre 45 gradi prendono il colore pieno `retro` e la tagliano. 415, 416 e 420 sono ancora col dipinto piccolo.
 - `Modelli/veicoli.py` salta gli id che stanno in `veicoli_esterni.json`.
 - Crediti: `Modelli/veicoli_esterni/LEGGIMI.md` e `Docs/Salento/CREDITI.md` (CC-BY: il nome dell'autore va nei crediti).
 

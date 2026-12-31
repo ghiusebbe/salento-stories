@@ -14,7 +14,7 @@
       "id": "414", "nome": "Milano '95 Interceptor", "zip": "milano_95_interceptor.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/milano-95-interceptor-low-poly-model-0c89233ec030458dbeceda99dbb8533f",
       "muso": "+X", "lunghezza": 3.95, "togli": "lightbar|copstuff", "barra_blu": true, "targa": "CC123AB",
-      "livrea": {"materiale": "blu_cc", "dipinto": "veicoli_esterni/dipinto_414", "retro": [0.02, 0.03, 0.10]}
+      "livrea": {"materiale": "blu_cc", "dipinto": "veicoli_esterni/dipinto_414", "retro": [0.016, 0.02, 0.122]}
     },
     {
       "id": "466", "nome": "Asti Stradale '89", "zip": "asti_stradale_89.zip",

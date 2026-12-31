@@ -171,6 +171,21 @@ def riduci(arr, px=TEX_PX):
     return arr.reshape(h // fy, fy, w // fx, fx, 4).mean(axis=(1, 3))
 
 
+def a_misura(arr, n):
+    """Porta a n righe facendo la media (o sfumando, se si ingrandisce): prendere una riga ogni tanto sgrana scritte e bordi."""
+    h = arr.shape[0]
+    if n >= h:
+        q = np.clip((np.arange(n) + 0.5) * h / n - 0.5, 0, h - 1)
+        i = np.minimum(q.astype(int), h - 2)
+        t = (q - i)[:, None, None]
+        return (arr[i] * (1 - t) + arr[i + 1] * t).astype(np.float32)
+    somma = np.concatenate([np.zeros_like(arr[:1], dtype=np.float64), np.cumsum(arr, axis=0, dtype=np.float64)])
+    q = np.arange(n + 1) * h / n
+    i = np.minimum(q.astype(int), h - 1)
+    ai_bordi = somma[i] + (q - i)[:, None, None] * arr[i]
+    return ((ai_bordi[1:] - ai_bordi[:-1]) * n / h).astype(np.float32)
+
+
 def immagine_ridotta(img, nome):
     return salva_png(nome, riduci(pixel(img)))
 
@@ -612,8 +627,8 @@ def dipinto(finali, vern, liv, nome_id):
     for v, (x0, y0) in posto.items():
         a = img[v]
         atlante[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] = a
-    passo = max(1, int(math.ceil(max(W, H) / 1024)))
-    tex = salva_png(f"dipinto_{nome_id}", atlante[::passo, ::passo].copy())
+    lati = [2 ** min(11, max(8, round(math.log2(q)))) for q in (H, W)]       # potenze di 2, al massimo 2048: Unity non la riscala
+    tex = salva_png(f"dipinto_{nome_id}", a_misura(a_misura(atlante, lati[0]).swapaxes(0, 1), lati[1]).swapaxes(0, 1))
     mat = materiale(liv["materiale"], (1, 1, 1), tex)
 
     def uv(v, p):
