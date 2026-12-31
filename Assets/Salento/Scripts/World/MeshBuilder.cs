@@ -30,6 +30,21 @@ namespace Salento.World
         }
 
         /// <summary>Aggiunge un'altra geometria; con scalaMondo > 0 la texture segue le coordinate mondo.</summary>
+        /// <summary>Oltre questo numero di posti una lista vuota si restituisce (vedi <see cref="Stringi"/>).</summary>
+        public const int PostiTenuti = 4096;
+
+        /// <summary>Da vuoto, restituisce la memoria delle liste cresciute molto: Clear le lascia grandi com'erano, e un paese
+        /// caricato si teneva per sempre le liste con cui era stato costruito. Quelle piccole restano, per chi le riusa spesso.</summary>
+        public void Stringi()
+        {
+            if (vertices.Count != 0 || triangles.Count != 0) return;
+            if (vertices.Capacity > PostiTenuti) vertices.Capacity = 0;
+            if (normals.Capacity > PostiTenuti) normals.Capacity = 0;
+            if (uvs.Capacity > PostiTenuti) uvs.Capacity = 0;
+            if (triangles.Capacity > PostiTenuti) triangles.Capacity = 0;
+            if (ancore.Capacity > PostiTenuti) ancore.Capacity = 0;
+        }
+
         public void Unisci(MeshBuilder altra, float scalaMondo = 0f)
         {
             int o = vertices.Count;
@@ -557,7 +572,20 @@ namespace Salento.World
                 yield return null;
             }
             EmettiLontani();
+            Alleggerisci();
             if (m_arredi != null) yield return m_arredi.FlushSteps();
+        }
+
+        /// <summary>A svuotamento finito restituisce la memoria di lavoro cresciuta molto: i paesi caricati tengono il loro
+        /// MeshBatcher (per l'elenco delle mesh), e con lui restavano liste da decine di MB che non servono più.</summary>
+        void Alleggerisci()
+        {
+            foreach (var b in m_builders.Values) b.Stringi();
+            m_part.Stringi();
+            if (m_remap.Length > MeshBuilder.PostiTenuti) { m_remap = new int[0]; m_stamp = new int[0]; }
+            bool grande = false;
+            foreach (var l in m_tiles.Values) grande |= l.Capacity > MeshBuilder.PostiTenuti;
+            if (grande) m_tiles.Clear();
         }
 
         public void Flush()
@@ -565,6 +593,7 @@ namespace Salento.World
             foreach (var kv in m_builders)
                 FlushOne(kv.Key, kv.Value);
             EmettiLontani();
+            Alleggerisci();
             m_arredi?.Flush();
         }
 

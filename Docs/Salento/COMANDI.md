@@ -25,7 +25,7 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i ta
 | **J** | Diario delle missioni | |
 | **Tab** | Mappa grande (rotellina = zoom dove punti, trascina o frecce = sposta, **clic** = metti il segnaposto, clic sul segnaposto = toglilo, clic su una voce dell'elenco = vai alla più vicina, **C** = torna da Uccio) | |
 | **Esc** | Pausa: il gioco si ferma, coi suoni. Da lì mappa, diario, [opzioni](#opzioni), abbandona la missione, esci dal gioco | Pausa |
-| **F3** | Fotogrammi al secondo e memoria in alto a sinistra (sul telefono: quattro dita sullo schermo); nel primo minuto anche quanto è durato l'avvio e i sei pezzi più lenti | Fotogrammi al secondo |
+| **F3** | Fotogrammi al secondo e memoria (divisa fra script, grafica e audio) in alto a sinistra (sul telefono: quattro dita sullo schermo); nel primo minuto anche quanto è durato l'avvio e i sei pezzi più lenti | Fotogrammi al secondo |
 
 ## Gym
 

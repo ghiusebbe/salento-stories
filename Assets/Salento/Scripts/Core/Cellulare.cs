@@ -30,6 +30,9 @@ namespace Salento.Core
         public static float Vista => Attivo ? 0.67f : 1f;
         /// <summary>Fin dove si disegnano i dettagli delle case (balconi, cornici, insegne): oltre resta il pezzo a tinte piatte.</summary>
         public static float Dettagli => Attivo ? 200f : 320f;
+        /// <summary>Oltre questa distanza dal suo bordo un paese si toglie dalla memoria (si carica a 700 m): sul telefono prima,
+        /// così ne restano in memoria di meno. Più vicino di così, girando attorno a un paese lo si rifarebbe di continuo.</summary>
+        public static float Scarica => Attivo ? 900f : 1200f;
         /// <summary>Lampioni che fanno luce vera attorno a chi gioca (gli altri restano accesi ma non illuminano).</summary>
         public static int Lampioni => Attivo ? 3 : 6;
 

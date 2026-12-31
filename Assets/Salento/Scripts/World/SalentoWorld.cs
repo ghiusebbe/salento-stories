@@ -565,7 +565,8 @@ namespace Salento.World
         // ------------------------------------------------------------------ paesi caricati a zone
 
         /// <summary>Un paese si carica entro questa distanza dal suo bordo e si scarica oltre UnloadDistance.</summary>
-        public const float LoadDistance = 700f, UnloadDistance = 1200f;
+        public const float LoadDistance = 700f;
+        public static float UnloadDistance => Salento.Core.Cellulare.Scarica;   // 1200 m; sul telefono 900
 
         class TownChunk { public Transform root; public MeshBatcher solid, deco; public readonly List<Mesh> nav = new List<Mesh>(); public readonly List<Bounds> navBoxes = new List<Bounds>(); }
         readonly Dictionary<string, TownChunk> m_loadedTowns = new Dictionary<string, TownChunk>();
