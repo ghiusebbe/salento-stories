@@ -162,7 +162,9 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   Se sopra passa una strada del paese (Lecce, Viale Japigia) il suo tratto va in `ponti`: `terrapieni.py` taglia le vie che ci passano sotto e mette il pezzo di mezzo in `sottovie`. Prima, in
   `vie.json`, si spostano le corsie: quelle di sotto dentro i muri, i controviali fuori, quelle sul ponte ad almeno 3,6 m l'una dall'altra. Ordine: `correggi_vie.py`, `isole.py`, `terrapieni.py`.
 - **Via di paese che si ferma prima della strada fra i paesi**: `allunga` in `vie.json` (l'ultimo punto è un vertice della strada, meglio uno dove si arriva senza tornare indietro), poi `isole.py`,
-  `bordi_strade.py --solo-attacchi` e `segnali_strade.py --solo-attacchi` (aprono muretti e guard-rail, spostano i cartelli) e `prova_traffico.py` prima e dopo.
+  `bordi_strade.py --solo-attacchi` e `segnali_strade.py --solo-attacchi` (aprono muretti e guard-rail, spostano i cartelli) e `prova_traffico.py` prima e dopo. Se lì
+  la foto aerea mostra una **rotatoria**, falla (chiesto dall'utente): `strada` accorcia la strada fra i paesi, `nuova` aggiunge anello (chiuso, antiorario) e imbocchi larghi 4,8; `isole.py` ci mette l'aiuola. Chi entra
+  arriva col muso verso destra, mai contro il giro, e fra un imbocco e l'uscita dopo servono almeno 7 m di anello.
 - **Viadotto dentro un paese** (la tangenziale di Otranto): `viadotti` nella voce del paese: `asse` [x, y, quota] del piano da una testata all'altra,
   `largo` da bordo a bordo, `rilevati` = gli accessi, dove è il terreno a mettersi alla quota della strada. Il piano è uno strato di genere `viadotto`,
   sotto resta il terreno; cemento, guard-rail e piloni li fa `Viadotti.Impalcato`. Le testate stanno ad almeno 50 m da quello che passa sotto, se no la

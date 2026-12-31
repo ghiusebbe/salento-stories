@@ -271,6 +271,20 @@ def main():
     if "--solo-attacchi" in sys.argv:
         out = json.load(open(os.path.join(RES, "segnali_strade.json"), encoding="utf-8"))
         out["segnali"] = sgombra(out["segnali"], P)
+        # dove una strada è stata accorciata ('strada' in vie.json) restano le righe e i paletti di prima
+        strade = [(p, (6 if r.get("tipo") == "rampa" else 9 if r.get("tipo") == "raccordo" else P.larga[r["id"]]) / 2) for r, p in P.pezzi]
+        vie = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sorgenti", "vie.json"), encoding="utf-8"))
+        centro = lambda t: P.pro.gioco(*next((c["lat"], c["lon"]) for c in P.w["towns"] if c["id"] == t))
+        capi = [min((q for r, p in P.pezzi if r["id"] == v["strada"] for q in (p[0], p[-1])), key=lambda q: math.dist(q, centro(t)))
+                for t, voci in vie.items() if t[0] != "_" for v in voci if "strada" in v]
+        orfano = lambda q, m: any(math.dist(q, c) < 90 for c in capi) and all(distanza(q, a, b) > w + m for p, w in strade for a, b in zip(p, p[1:]) if math.dist(a, q) < 700 or math.dist(b, q) < 700)
+        for k, m in (("segnali", 4), ("terra", 0)):
+            for s in out[k]:
+                resta = [p for p in zip(*[iter(s["p"])] * 5) if k == "segnali" and s["k"][0] == "=" or not orfano(p[:2], m)]
+                if len(resta) * 5 < len(s["p"]):
+                    print(f"  {k} {s['k']}: {len(s['p']) // 5 - len(resta)} rimasti senza strada, tolti", [q[:2] for q in zip(*[iter(s["p"])] * 5) if q not in resta][:3])
+                    s["p"] = [n for p in resta for n in p]
+            out[k] = [s for s in out[k] if s["p"]]
         json.dump(out, open(os.path.join(RES, "segnali_strade.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         return
     caso = random.Random(7)

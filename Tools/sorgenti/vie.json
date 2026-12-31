@@ -1,5 +1,5 @@
 {
-  "_note": "Punti di vie da spostare: OSM li dà storti di un paio di metri e un'auto finirebbe contro un muro vero. 'da' = punto come sta nel file del paese (metri dal centro), 'a' = punto giusto. 'senzaVernice' = [x, y, raggio]: lì niente righe e frecce a terra. 'cartelli' = punto dei cartelli da portare in 'a'. 'larghezza' = un punto di una via (che non si sposta), con in 'a' quanto è larga davvero. 'marciapiede' = nome di una via, con in 'a' i metri giusti per lato. 'allunga' = capo di una via tagliata al bordo del paese, 'fino' = i punti che mancano fino alla strada fra i paesi (l'ultimo è un suo vertice), 'largo' = se il pezzo è largo in modo diverso. 'varco' = [xa, ya, xb, yb]: apre il muro di cinta fra quei due punti (senza, il gioco toglierebbe un lato intero del muro o ne lascerebbe uno davanti alla porta). Lo applica Tools/correggi_vie.py.",
+  "_note": "Punti di vie da spostare: OSM li dà storti di un paio di metri e un'auto finirebbe contro un muro vero. 'da' = punto come sta nel file del paese (metri dal centro), 'a' = punto giusto. 'senzaVernice' = [x, y, raggio]: lì niente righe e frecce a terra. 'cartelli' = punto dei cartelli da portare in 'a'. 'larghezza' = un punto di una via (che non si sposta), con in 'a' quanto è larga davvero. 'marciapiede' = nome di una via, con in 'a' i metri giusti per lato. 'nuova' = punti di una via che manca, nel verso di marcia (anelli e imbocchi di rotatorie). 'strada' = strada fra i paesi da far finire al suo vertice 'capo'. 'allunga' = capo di una via tagliata al bordo del paese, 'fino' = i punti che mancano fino alla strada fra i paesi (l'ultimo è un suo vertice), 'largo' = se il pezzo è largo in modo diverso. 'varco' = [xa, ya, xb, yb]: apre il muro di cinta fra quei due punti (senza, il gioco toglierebbe un lato intero del muro o ne lascerebbe uno davanti alla porta). Lo applica Tools/correggi_vie.py.",
   "tricase": [
     {"da": [525.6, -161.9], "a": [526.6, -158.6], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
     {"da": [-546.6, 60.7], "a": [-546.2, 64.8], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
@@ -64,8 +64,11 @@
     {"da": [-382.1, 21.1], "a": [-382.1, 21.9], "perche": "Santuario di San Giuseppe: le due vie sfioravano gli spigoli della facciata, si passa in mezzo fra la chiesa e le case"},
     {"da": [-368.2, 16.7], "a": [-368.2, 17.6], "perche": "come sopra, spigolo di levante"},
     {"da": [-397.3, 11.4], "a": [-397.6, 12.2], "perche": "come sopra, spigolo di ponente"},
-    {"da": [-543.0, -255.2], "a": [-544.1, -252.9], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
-    {"allunga": [-544.1, -252.9], "fino": [[-550, -258.3], [-558.5, -259.6], [-566, -255.5], [-569.8, -248], [-575, -240.5], [-597.4, -234.3]], "perche": "mezza rotatoria vera, tagliata dal bordo del paese: di qua entra chi arriva da Porto Cesareo"}
+    {"da": [-543.0, -255.2], "a": [-544.1, -252.9], "perche": "l'uscita comincia sull'anello"},
+    {"strada": "sp_cesareo", "capo": [-597.4, -234.3], "perche": "finiva dentro la rotatoria"},
+    {"nuova": [[-552.4, -234.3], [-557.5, -233.4], [-562.2, -234.7], [-566.2, -237.8], [-568.7, -242.1], [-569.5, -246.9], [-568.4, -251.8], [-565.7, -255.9], [-561.6, -258.8], [-556.8, -259.9], [-551.9, -259.2], [-547.6, -256.7], [-544.1, -252.9]], "largo": 9, "kind": "tertiary", "nome": "", "perche": "rotatoria vera al bordo del paese, tagliata da OSM"},
+    {"nuova": [[-566.2, -237.8], [-575, -233.5], [-597.4, -234.3]], "largo": 4.8, "kind": "tertiary", "nome": "", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[-597.4, -234.3], [-581, -241.5], [-569.5, -246.9]], "largo": 4.8, "kind": "tertiary", "nome": "", "perche": "rotatoria vera, l'imbocco"}
   ],
   "gallipoli": [
     {"larghezza": [-15.2, -17.2], "a": 4.6, "perche": "Cappella di Santa Cristina: fra il retro e il filo della banchina ci sono 4,6 m (foto aerea), la stradina disegnata larga 5,6 entrava nella cappella"},
@@ -97,11 +100,23 @@
     {"allunga": [-366.7, 204.8], "fino": [[-380, 210.5], [-392, 204], [-405, 196], [-422.66, 189.67]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
   ],
   "cutrofiano": [
-    {"allunga": [-447.6, -46.7], "fino": [[-466, -58.5], [-481, -64], [-485.33, -54.19]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
+    {"strada": "st_aradeo", "capo": [-522.23, -43.04], "perche": "passava in mezzo alla rotatoria"},
+    {"nuova": [[-478.8, -45.2], [-480.1, -41.8], [-482.4, -38.9], [-486.3, -36.4], [-490.9, -35.3], [-495.5, -36.0], [-499.6, -38.2], [-502.7, -41.8], [-504.2, -46.3], [-504.1, -51.0], [-502.3, -55.4], [-499.1, -58.8], [-494.9, -60.8], [-490.2, -61.2], [-485.6, -60.0], [-481.9, -57.1], [-479.3, -53.2], [-478.4, -49.2], [-478.8, -45.2]], "largo": 9, "kind": "tertiary", "nome": "", "perche": "rotatoria vera al bordo del paese, tagliata da OSM"},
+    {"nuova": [[-478.8, -45.2], [-466, -42], [-448.8, -33.1]], "largo": 4.8, "kind": "tertiary", "nome": "Via Risorgimento", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[-448.8, -33.1], [-468, -34], [-482.4, -38.9]], "largo": 4.8, "kind": "tertiary", "nome": "Via Risorgimento", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[-447.6, -46.7], [-457, -55.5], [-468, -58.5], [-479.3, -53.2]], "largo": 4.8, "kind": "tertiary", "nome": "Via Aradeo", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[-502.7, -41.8], [-522.2, -43.0]], "largo": 4.8, "kind": "tertiary", "nome": "", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[-522.2, -43.0], [-504.1, -51.0]], "largo": 4.8, "kind": "tertiary", "nome": "", "perche": "rotatoria vera, l'imbocco"}
   ],
   "portocesareo": [
-    {"allunga": [-149.4, 477.2], "fino": [[-136.1, 481.1], [-127.7, 483.4]], "perche": "rotatoria vera, tagliata dal bordo del paese"},
-    {"allunga": [-127.7, 483.4], "fino": [[-127.5, 492], [-131.5, 500.5], [-139.5, 506], [-149.84, 513.5]], "perche": "come sopra"}
+    {"strada": "st_cesareo_nord", "capo": [-166.23, 525.07], "perche": "passava in mezzo alla rotatoria"},
+    {"nuova": [[-148.2, 506.0], [-151.9, 504.2], [-154.9, 501.3], [-156.8, 497.4], [-157.3, 493.1], [-156.3, 488.9], [-154.0, 485.2], [-151.3, 482.9], [-148.0, 481.5], [-144.4, 481.0], [-140.8, 481.5], [-137.5, 483.1], [-135.2, 485.0], [-133.4, 487.4], [-131.9, 491.5], [-131.9, 495.8], [-133.3, 499.9], [-136.0, 503.4], [-139.7, 505.7], [-143.9, 506.6], [-148.2, 506.0]], "largo": 9, "kind": "secondary", "nome": "", "perche": "rotatoria vera al bordo del paese, tagliata da OSM"},
+    {"nuova": [[-148.2, 506.0], [-153, 517], [-166.2, 525.1]], "largo": 4.8, "kind": "secondary", "nome": "Strada Provinciale SP340 Porto Cesareo - Punta Prosciutto", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[-166.2, 525.1], [-162, 512], [-154.9, 501.3]], "largo": 4.8, "kind": "secondary", "nome": "Strada Provinciale SP340 Porto Cesareo - Punta Prosciutto", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[-154.0, 485.2], [-158.0, 474.4]], "largo": 4.8, "kind": "tertiary", "nome": "Via Amerigo Vespucci", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[-149.4, 477.2], [-148.0, 481.5]], "largo": 4.8, "kind": "tertiary", "nome": "Via Amerigo Vespucci", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[-137.5, 483.1], [-136.1, 481.1]], "largo": 4.8, "kind": "secondary", "nome": "Strada Provinciale SP340 Porto Cesareo - Punta Prosciutto", "perche": "rotatoria vera, l'imbocco"},
+    {"nuova": [[-127.7, 483.4], [-133.4, 487.4]], "largo": 4.8, "kind": "secondary", "nome": "Strada Provinciale SP340 Porto Cesareo - Punta Prosciutto", "perche": "rotatoria vera, l'imbocco"}
   ],
   "sancataldo": [
     {"allunga": [-357.2, -129.7], "fino": [[-372, -134], [-403.28, -134.16]], "largo": 8, "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},

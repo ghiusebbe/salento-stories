@@ -5,6 +5,8 @@ mandare le auto contro il pilone. Dove serve toglie anche le righe dipinte a ter
 Dove OSM fa un gomito al posto di una curva larga ci mette i punti giusti ('giro').
 Le vie tagliate al bordo del paese pochi passi prima della strada fra i paesi le allunga fin lì ('allunga').
 Corregge anche le vie disegnate troppo larghe ('larghezza'), i marciapiedi stimati troppo larghi ('marciapiede') e apre nei muri di cinta il passaggio di un cancello fatto dal modello ('varco').
+Aggiunge le vie vere che mancano ('nuova': gli anelli delle rotatorie al bordo del paese, coi loro imbocchi) e fa finire una strada fra i paesi
+a un suo vertice, più indietro ('strada'), per lasciare il posto alla rotatoria.
 
 Si può rilanciare quante volte si vuole; va rilanciato dopo aver reimportato il paese (dopo viabilita.py).
 
@@ -36,6 +38,42 @@ def varco(muri, a, b):
                 return "aperto"
     capi = [tuple(m["points"][j:j + 2]) for m in muri for j in (0, len(m["points"]) - 2)]
     return "già aperto" if all(any(math.dist(c, r) < 0.6 for c in capi) for r in (a, b)) else None
+
+
+def accorcia(paese, dati, id, capo):
+    """La strada fra i paesi 'id' ora comincia (o finisce) al suo vertice 'capo', in metri dal centro del paese: i pezzi dopo si tolgono."""
+    from rete_paesi import Paesi
+    P = Paesi()
+    t = next(t for t in P.w["towns"] if t["id"] == paese)
+    gx, gz = map(float, P.pro.gioco(t["lat"], t["lon"]))
+    x = gx + (dati["centerLon"] - t["lon"]) * 111320 * math.cos(math.radians(P.w["origin"]["lat"])) + capo[0]
+    z = gz + (dati["centerLat"] - t["lat"]) * 110574 + capo[1]
+    file = os.path.join(PAESI, "..", "strade.json")
+    strade = json.load(open(file, encoding="utf-8"))
+    for r in strade["roads"]:
+        p = [tuple(r["points"][i:i + 2]) for i in range(0, len(r["points"]), 2)]
+        j = min(range(len(p)), key=lambda j: math.dist(p[j], (x, z)))
+        if r["id"] != id or math.dist(p[j], (x, z)) > 0.3:
+            continue
+        if j in (0, len(p) - 1):
+            return "già a posto"
+        s = [0.0]
+        for a, b in zip(p, p[1:]):
+            s.append(s[-1] + math.dist(a, b))
+        da, a = (s[j], s[-1]) if j < len(p) / 2 else (0.0, s[j])
+        assert not any(r.get(k) for k in ("ponti", "rialzi")), "da spostare anche i ponti"
+        r["points"] = [n for q in (p[j:] if da else p[:j + 1]) for n in q]
+        bordi = []
+        for lato, tipo, m, n in zip(*[iter(r.get("bordi", []))] * 4):      # in metri dall'inizio della strada
+            m, n = max(m, da) - da, min(n, a) - da
+            if n - m >= 6:
+                bordi += [lato, tipo, round(m, 1), round(n, 1)]
+        r.pop("bordi", None)
+        if bordi:
+            r["bordi"] = bordi
+        json.dump(strade, open(file, "w", encoding="utf-8"), separators=(",", ":"))
+        return f"accorciata di {da or s[-1] - a:.0f} m"
+    return "ATTENZIONE: vertice non trovato"
 
 
 def main():
@@ -92,6 +130,16 @@ def main():
                         via["points"] = [n for q in p[:i + 1] + mezzo + p[j:] for n in q]
                         break
                 print(f"{paese} giro {capi}: {esito}")
+                continue
+            if "strada" in v:
+                print(f"{paese} strada {v['strada']}: {accorcia(paese, dati, v['strada'], v['capo'])}")
+                continue
+            if "nuova" in v:                               # nel verso dei punti si va a senso unico
+                p = [n for q in v["nuova"] for n in q]
+                c = any(w["points"] == p for w in dati["ways"])
+                if not c:
+                    dati["ways"].append({"kind": v["kind"], "width": v["largo"], "name": v.get("nome", ""), "points": p, "senso": 1, "fondo": 1})
+                print(f"{paese} via nuova da {v['nuova'][0]}: {'già a posto' if c else 'aggiunta'}")
                 continue
             if "allunga" in v:                             # dal capo di una via (dove non arriva nient'altro) fino alla strada fra i paesi
                 capo, pezzo, esito = v["allunga"], v["fino"], "ATTENZIONE: capo non trovato"
