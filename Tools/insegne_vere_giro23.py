@@ -45,7 +45,7 @@ def f():
         x0, x1, y1, g = -1.180 + .472 * k, -1.180 + .472 * k + (.05, -.06, .04, -.03, .07, -.04)[k], (.330, .470, .260, .440, .300, .420)[k], (-12, 9, -7, 11, -14, 8)[k]
         n = 72
         tubo([(x0 + (x1 - x0) * j / n + .066 * math.cos(2 * math.pi * j / 12), -.360 + (y1 - .02 + .230) * j / n, .044 + .026 * math.sin(2 * math.pi * j / 12)) for j in range(n + 1)], .009, acc)
-        zp = pannello(rett(.420, .420, .06), pittura(cc[k], .10, lucido=.5), .030, .070, x=x1, y=y1, gradi=g, smusso=.007)
+        zp = pannello(rett(.390, .390, .06), pittura(cc[k], .10, lucido=.5), .030, .070 + .012 * (k % 2), x=x1, y=y1, gradi=g, smusso=.007)
         piatta(t, BOWLBY, x1, y1, zp, None, .260, pittura("panna", .04), gradi=g)
     piatta("caffè in ghiaccio · latte di mandorla", OSWALD, 0, -.560, z, 2.30, .130, pittura("panna", .04), peso=600)
 
@@ -122,7 +122,7 @@ def f():
 def f():
     """Trattoria: la coppola del brav'uomo, posata sull'insegna perché dentro ci si scopre il capo."""
     strada((3.2, 1.1))
-    twe = vero("rough_linen", .18, tinge=(.27, .22, .16), forza=.95, luce=1.0)
+    twe = vero("rough_linen", .18, tinge=(.27, .22, .16), forza=.95, luce=.42)
     c = curva([(.30, .130), (1.02, .110), (1.30, .080), (1.42, .110), (1.34, .200), (1.10, .270), (.98, .400), (.74, .490), (.46, .480), (.28, .360), (.24, .220)])
     z = pannello(rett(2.86, .620, .03), vero("wood_table_worn", 1.1, tinge=(.38, .21, .10), forza=.7, luce=1.3), .040, .010, y=-.210, smusso=.009)
     zc = pannello(c, twe, .070, .024, smusso=.030)
@@ -192,8 +192,8 @@ def f():
         x = -1.170 + .390 * k
         if k == 1:
             for i in range(9):
-                sagomato([goccia(0, 0, .270, .150, 40 * i)], .010, pittura("fucsia" if i % 2 else "salmone", .05), z + .004 + .0040 * (i % 3) + .0006 * i, .003, x, .270)
-            zz = pannello(poligono(30, .110), pittura("giallo", .06), .012, z + .022, x=x, y=.270, smusso=.004)
+                sagomato([goccia(0, 0, .270, .150, 40 * i)], .010, pittura("fucsia" if i % 2 else "salmone", .05), z + .0165 + .0022 * i, .003, x, .270)
+            zz = pannello(poligono(30, .110), pittura("giallo", .06), .012, z + .042, x=x, y=.270, smusso=.004)
         else:
             zz = pannello(rett(.320, .320, .05), pittura("panna", .10), .014, z, x=x, y=.270, smusso=.004)
         piatta(t, JOSEFINO, x, .268, zz, None, .150, pittura("bordeaux" if k == 6 else "bosco", .02), peso=700)
@@ -352,13 +352,19 @@ def f():
 @insegna("corigliano_fratacchione")
 def f():
     """Arredamento: la pancia del frate, col cordone e i tre nodi."""
-    strada((3.2, 1.5))
+    strada((3.2, 1.98))
+    pel = pittura("salmone", .06)
+    pannello(ovale(.200, .215, 40), pittura("cacao", .10), .040, .008, y=.740, smusso=.014)
+    zf = pannello(ovale(.165, .190, 40), pel, .010, .046, y=.725, smusso=.005)
+    pannello(ovale(.120, .050, 30), pel, .012, .0465, y=.895, smusso=.005)
+    for s in (-1, 1):
+        sagomato([poligono(14, .017)], .002, pittura("nero", 0), zf, .0005, s * .066, .790)
     sa = stoffa((.30, .165, .075), .22)
     a = curva([(-1.20, .640), (-.40, .680), (.40, .680), (1.20, .640), (1.36, .300), (1.42, -.060), (1.30, -.440), (1.04, -.660), (0, -.690), (-1.04, -.660), (-1.30, -.440), (-1.42, -.060), (-1.36, .300)])
     z = pannello(a, sa, .090, .010, smusso=.046)
     cor = corda_((.80, .72, .54))
     for d in (0, .034):
-        tubo([(x, -.225 - .055 * math.cos(1.1 * x) - d, .070 + .046 * math.cos(1.05 * x)) for x in [-1.40 + .10 * k for k in range(29)]], .019, cor)
+        tubo([(x, -.225 - .055 * math.cos(1.1 * x) - d, .070 + .046 * math.cos(1.05 * x)) for x in [-1.345 + .0961 * k for k in range(29)]], .019, cor)
     tubo([(.86, -.270, z + .020), (.90, -.44, z + .018), (.88, -.640, z + .016)], .018, cor)
     tubo([(.94, -.270, z + .024), (1.02, -.42, z + .018), (1.04, -.560, z + .010)], .018, cor)
     for y in (-.370, -.470, -.570):
@@ -433,7 +439,7 @@ def f():
     piatta("Grazie", PLAYBALL, 0, .190, z + .002, .90, .270, pittura("bordeaux", .03), grasso=.004)
     piatta("MILLE", CINZEL, 0, -.100, z + .002, 1.10, .240, ink, peso=900)
     piatta("taglio · piega", CINZEL, 0, -.300, z, .86, .088, pittura("bordeaux", .02), peso=800)
-    piatta("pagabili a vista alla cassa", PARISIENNE, 0, -.430, z, .96, .070, ink)
+    piatta("pagabili a vista alla cassa", CAVEAT, 0, -.430, z, 1.16, .090, ink)
 
 
 @insegna("corigliano_grin_garden")
@@ -473,14 +479,14 @@ def f():
         s = 1 if k % 2 else -1
         x, y, g = .52 + r.uniform(0, .17), s * .330 + r.uniform(-.13, .13), r.uniform(-40, 40)
         if k % 3 == 0:
-            sagomato([poligono(6, .042), poligono(16, .020)[::-1]], .018, acc, .030 + .003 * k, .004, x, y, g)
+            sagomato([poligono(6, .042), poligono(16, .020)[::-1]], .018, acc, .014 + .013 * (k // 2), .004, x, y, g)
         elif k % 3 == 1:
-            pannello(fusa(rett(.120, .018, .002), spostata(rett(.018, .056, .004), -.055, 0), tondo=.001), acc, .014, .030 + .003 * k, x=x, y=y, gradi=g, smusso=.003)
+            pannello(fusa(rett(.120, .018, .002), spostata(rett(.018, .056, .004), -.055, 0), tondo=.001), acc, .010, .014 + .013 * (k // 2), x=x, y=y, gradi=g, smusso=.003)
         else:
-            pannello(rett(.090, .050, .008), plastica("nero"), .016, .030 + .003 * k, x=x, y=y, gradi=g, smusso=.003)
+            pannello(rett(.090, .050, .008), plastica("carminio"), .010, .014 + .013 * (k // 2), x=x, y=y, gradi=g, smusso=.003)
     z = pannello(rett(1.96, .330, .04), pittura("notte", .12, lucido=.5), .024, .012, x=.440, smusso=.006)
     piatta("Trovabili", AUDIO, .420, .000, z, 1.70, .190, pittura("panna", .04))
-    sul_muro("elettronica", AUDIO, 1.060, .330, .66, .090, pittura("notte", .04))
+    sul_muro("elettronica", AUDIO, 1.110, .330, .60, .090, pittura("notte", .04))
     sul_muro("casa", AUDIO, 1.060, -.330, None, .090, pittura("notte", .04))
 
 
