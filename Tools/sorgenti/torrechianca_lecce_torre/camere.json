@@ -1,0 +1,134 @@
+{
+ "est": {
+  "modello": {
+   "scala": 1,
+   "origine": [
+    0,
+    0
+   ],
+   "asse": [
+    1,
+    0
+   ]
+  },
+  "foto": {
+   "est": {
+    "file": "03A - Torre Chianca (Lecce).jpg",
+    "lato": [
+     1280,
+     853
+    ],
+    "camera": [
+     0.9662,
+     -0.0,
+     1.5708,
+     0.0,
+     28.23176,
+     0.65258,
+     -0.0,
+     0.13917,
+     -0.04181
+    ]
+   }
+  }
+ },
+ "sud": {
+  "modello": {
+   "scala": 1,
+   "origine": [
+    0,
+    0
+   ],
+   "asse": [
+    1,
+    0
+   ]
+  },
+  "foto": {
+   "sud": {
+    "file": "03B - Torre Chianca (Lecce).jpg",
+    "lato": [
+     1280,
+     853
+    ],
+    "camera": [
+     0.96977,
+     0.0,
+     0.03491,
+     0.0,
+     0.93413,
+     1.29378,
+     26.75011,
+     0.14752,
+     -0.03033
+    ]
+   }
+  }
+ },
+ "nordovest": {
+  "modello": {
+   "scala": 1,
+   "origine": [
+    0,
+    0
+   ],
+   "asse": [
+    1,
+    0
+   ]
+  },
+  "foto": {
+   "nordovest": {
+    "file": "Torre Chianca vista Adriatico Nord.jpg",
+    "lato": [
+     1280,
+     960
+    ],
+    "camera": [
+     0.7405,
+     0.0,
+     -1.88496,
+     0.0,
+     -17.85419,
+     1.81667,
+     -5.80118,
+     0.03553,
+     -0.10492
+    ]
+   }
+  }
+ },
+ "sudest": {
+  "modello": {
+   "scala": 1,
+   "origine": [
+    0,
+    0
+   ],
+   "asse": [
+    1,
+    0
+   ]
+  },
+  "foto": {
+   "sudest": {
+    "file": "Torre Chianca vista Adriatico Sud.jpg",
+    "lato": [
+     1280,
+     960
+    ],
+    "camera": [
+     0.74458,
+     -0.0,
+     -5.81195,
+     -0.0,
+     10.22985,
+     1.70875,
+     20.07721,
+     0.0578,
+     0.00364
+    ]
+   }
+  }
+ }
+}

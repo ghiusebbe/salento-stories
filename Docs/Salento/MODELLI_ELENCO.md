@@ -108,8 +108,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
 
 **Torri costiere** (tabella con i punti in "Da fare")
-- ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace · Torre del Serpe · Torre dell'Orso · Torre dell'Orte · Torre del Pizzo · Torre Sant'Emiliano · Torre del Sasso · Torre Palane · Torre Nasparo (ruderi) · Torre Specchia Grande · Torre del Ricco (ruderi) · Torre di Porto Novaglie (ruderi) · Torre dell'Omomorto · Torre Marchiello (ruderi) · Torre Pali · Torre Sinfono (ruderi) · Torre Suda · Torre San Giovanni la Pedata · Torre Sabea · Torre Vado · Torre Mozza · Torre delle Saline (ruderi) · Torre dell'Alto Lido · Torre Specchiolla · Torre Rinalda (ruderi)
-- ❌ Le altre 12 della costa, fra Torre Chianca di Lecce e la Torre di Andrano
+- ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace · Torre del Serpe · Torre dell'Orso · Torre dell'Orte · Torre del Pizzo · Torre Sant'Emiliano · Torre del Sasso · Torre Palane · Torre Nasparo (ruderi) · Torre Specchia Grande · Torre del Ricco (ruderi) · Torre di Porto Novaglie (ruderi) · Torre dell'Omomorto · Torre Marchiello (ruderi) · Torre Pali · Torre Sinfono (ruderi) · Torre Suda · Torre San Giovanni la Pedata · Torre Sabea · Torre Vado · Torre Mozza · Torre delle Saline (ruderi) · Torre dell'Alto Lido · Torre Specchiolla · Torre Rinalda (ruderi) · Torre Chianca di Lecce (ruderi)
+- ❌ Le altre 11 della costa, fra Torre Veneri e la Torre di Andrano
 
 **Paesi nuovi** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`: per ora ci sono Squinzano, Frigole e San Pancrazio)
 - ❌ 22 per primi, 20 in più, 29 scelti nella seconda ricerca, 33 minori e 7 in più per San Pancrazio: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
@@ -135,7 +135,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 194 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (12), monumenti ai caduti, pochi altri luoghi e 111 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
+| Luoghi | 194 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (11), monumenti ai caduti, pochi altri luoghi e 111 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 598 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -157,7 +157,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Lecce — Torre Chianca | `torrechianca_lecce_torre` | `claude/serene-curie-ozkdaw` | 31/12/2026 |
 | Galatina — Cappella di San Paolo (interno da foto) | `galatina_cappella` | `prova-cellulare` | 30/12/2026 |
 
 ## Fatti
@@ -177,6 +176,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Manduria (Salina dei Monaci) | Torre delle Saline (ruderi) | `torresaline_torre` | scritto, da provare in gioco | nuovi, 30/12/2026, verificata su ortofoto, scheda ufficiale **CartApulia** (`TABIU000116`, *Salina dei Monaci - Edificio*, coordinate CTR **`40.303721, 17.732756`**, correggendo l'errore di ~570 m della tabella; nessuna planimetria misurata pubblica), foto ufficiale Regione Puglia (`25_Torre+della+Salina.jpg`, Interreg AI-SMART), 6 foto reali Wikimedia Commons (set 2023 e gen 2024, CC BY-SA 4.0) e 3 fonti scritte (Wikipedia, `torricostieredelsalento.com`, `manduriaingiro.it`): complesso formato dal **deposito del sale a 3 campate** sul fronte verso l'acqua (~19,5 m: campata sinistra a estradosso curvo liscio con feritoia, campata centrale con arco ribassato buio e ghiera radiale a cuneo, campata destra con grande volta a botte in sezione e doppia ghiera radiale), pendio/duna chiuso in macchia mediterranea e **due grandi muraglioni spessi della torre quadrata** (rudere, la tabella diceva "no") con base larga, **cordone marcapiano continuo a 5,40 m**, spigolo destro rotto a gradoni diagonali, imposta curva della volta a botte crollata sul fianco sinistro dello squarcio, muretto basso di collegamento sul retro e rilievi in tufo dorato-ocra (3–8,5 cm); 6.233 triangoli (3.070 da lontano, collisioni 478); vedi `Tools/sorgenti/torresaline_torre/LEGGIMI.md`; non ancora vista in gioco |
 | Casalabate | Torre Specchiolla | `torrespecchiolla_torre` | scritto, da provare in gioco | nuova, 31/12/2026, tre foto Wikimedia Commons risolte insieme (`camere.json`) e ortofoto: quadrata, 10,9 m al piede e 11,3 m di altezza, scarpa, tre caditoie ad arco per lato, cordone, parapetto consumato, casotto della scala, portone e finestra ad arco verso il mare; 47.784 triangoli (5.338 da lontano, collisioni 36); stimati la profondità dei vani, il terrazzo e le singole pietre; non fatti il muro sulla punta e le barche |
 | Torre Rinalda (Lecce) | Torre Rinalda (rudere) | `torrerinalda_torre` | scritto, da provare in gioco | nuova, 31/12/2026, tre foto Wikimedia Commons risolte insieme (`camere.json`) e ortofoto: quadrata, 11 m di lato, muri a scarpa rotti fra 4,35 e 11,5 m, porticina, passaggio a volta nello spessore del muro, feritoie, conci gialli al piede, sala scoperchiata con rialzo di macerie, ringhiera su tre lati e pilastro; 34.268 triangoli (3.898 da lontano, collisioni 21); stimati l'interno e il lato nord-est; non fatta la recinzione |
+| Torre Chianca (Lecce) | Torre Chianca (rudere) | `torrechianca_lecce_torre` | scritto, da provare in gioco | nuova, 31/12/2026, quattro foto Wikimedia Commons (`camere.json`) e ortofoto: tonda, 12,8 m al piede, muro a scarpa di pietrame spesso, cima rotta fra 3,9 e 8,5 m ricavata dai profili, zoccolo, liste di conci, macerie e cespugli; 61.966 triangoli (8.858 da lontano, collisioni 20); stimati l'interno e le singole pietre |
 | Corsano | Torre Specchia Grande | `torrespecchiagrande_torre` | scritto, da provare in gioco | nuova, 29/12/2026, modellata su due foto Wikimedia Commons (`30A`, `30B`, CC BY-SA 4.0) e Wikipedia: basamento troncoconico intonacato crema caldo con cordone torico, parapetto e doccione, scala esterna elicoidale in muratura (24 gradini), casermetta quadrangolare addossata in conci chiari con finestra inferriata color ferro ruggine, portone e muretto a secco; 2.706 triangoli (1.487 da lontano, collisioni 192); stimati retro casermetta e pavimento terrazzo (vedi `Tools/sorgenti/torrespecchiagrande_torre/LEGGIMI.md`); non ancora vista in gioco |
 | Tiggiano | Torre Nasparo (ruderi) | `torrenasparo_torre` | scritto, da provare in gioco | nuova, 29/12/2026, modellata su tre foto Wikimedia Commons e Wikipedia (la tabella diceva "rudere: no", ma dalle foto è un rudere cavo): base troncoconica di 11 m, cordone torico, dime verticali, dente alto in conci dorati (~10,6 m), breccia a V invasa da vegetazione gialla e verde, muretto a secco curvo del belvedere con camminamento tangente di lastroni e scogliera calcarea; 7.250 triangoli (4.132 da lontano, collisioni 389); stimati parete interna e terreno interno (vedi `Tools/sorgenti/torrenasparo_torre/LEGGIMI.md`); non ancora vista in gioco |
 | Tricase (Marina Serra) | Torre Palane | `torrepalane_torre` | scritto, da provare in gioco | nuova, 29/12/2026, modellata con `Modelli/torri_cesareo.py` su cinque foto Wikimedia Commons e Wikipedia: base a scarpa in arenaria, cordone torico, fila fitta di beccatelli, sopraelevazione con grande caditoia sporgente e finestrella rettangolare, finestra ad arco a tutto sesto, finestrelle ribassate con inferriate leggibili, porta alla base, terrazzino con pilastrini e catene e scogliera continua sui fianchi; 10.890 triangoli (5.934 da lontano, collisioni 489); stimati fianco nord-est e cupoletta sul terrazzo (vedi `Tools/sorgenti/torrepalane_torre/LEGGIMI.md`); non ancora vista in gioco |
@@ -689,14 +689,14 @@ Carmiano e Monteruga: un modello solo per tutte; quella di San Pancrazio, 40.416
 
 Da non fare: statue e busti di persone vere, cantine e tenute con un marchio, chiese moderne.
 
-Con le tre torri a nord (Specchiolla e Rinalda, già fatte, e Chianca di Lecce, qui sotto) sono 107.
+Con le tre torri a nord (Specchiolla, Rinalda e Chianca di Lecce, già fatte) sono 107.
 
 ### Torri costiere, tutte (chieste dall'utente il 25/12/2026)
 
 L'utente le vuole **tutte**. Nella mappa ce ne stanno 52 ancora esistenti (50 in provincia di Lecce, 2 di Manduria):
 
-- **39 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca, Torre Uluzzo, Torre dell'Alto, Torre Inserraglio, Torre Sant'Isidoro, Torre Squillace, Torre del Serpe, Torre dell'Orso, Torre dell'Orte, Torre del Pizzo, Torre Sant'Emiliano, Torre del Sasso, Torre Palane, Torre Nasparo, Torre Specchia Grande, Torre del Ricco, Torre di Porto Novaglie, Torre dell'Omomorto, Torre Marchiello, Torre Pali, Torre Sinfono, Torre Vado, Torre Mozza, Torre Suda, Torre San Giovanni la Pedata, Torre Sabea, Torre dell'Alto Lido, Torre delle Saline, Torre Specchiolla, Torre Rinalda.
-- **12 da fare**, nella tabella (più Torre Montelungo, che non esiste più), in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Quelle col rilievo in scala nella tesi
+- **40 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca, Torre Uluzzo, Torre dell'Alto, Torre Inserraglio, Torre Sant'Isidoro, Torre Squillace, Torre del Serpe, Torre dell'Orso, Torre dell'Orte, Torre del Pizzo, Torre Sant'Emiliano, Torre del Sasso, Torre Palane, Torre Nasparo, Torre Specchia Grande, Torre del Ricco, Torre di Porto Novaglie, Torre dell'Omomorto, Torre Marchiello, Torre Pali, Torre Sinfono, Torre Vado, Torre Mozza, Torre Suda, Torre San Giovanni la Pedata, Torre Sabea, Torre dell'Alto Lido, Torre delle Saline, Torre Specchiolla, Torre Rinalda, Torre Chianca di Lecce.
+- **11 da fare**, nella tabella (più Torre Montelungo, che non esiste più), in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Quelle col rilievo in scala nella tesi
   di Loris Palese (Pizzo, Sant'Emiliano e Sasso) sono fatte: <https://webthesis.biblio.polito.it/15043/>. La tesi ha anche il rilievo del faro di Torre San Giovanni, già in gioco: utile se si rifà.
 
 Elenco e forma da [Wikivoyage](https://it.wikivoyage.org/wiki/Torri_costiere_del_Salento) e
@@ -707,7 +707,6 @@ Per una torre quadrata si parte da `Modelli/torri_cesareo.py`; se sta su una pun
 
 | Torre | Comune | Punto (lat, lon) | Rudere | Strada | Note |
 |---|---|---|---|---|---|
-| Torre Chianca (Lecce) | Lecce | 40.459612, 18.214197 | sì | 180 m | da quando la mappa arriva a Casalabate; non è quella di Porto Cesareo, già fatta: l'id sia diverso, `torrechianca_lecce_torre` |
 | Torre Veneri | Lecce | 40.418786, 18.269206 | no | 350 m |  |
 | Torre Specchia Ruggeri | Vernole | 40.327744, 18.375102 | sì | 170 m |  |
 | Torre Fiumicelli | Otranto | 40.224901, 18.464368 | sì | 200 m |  |
