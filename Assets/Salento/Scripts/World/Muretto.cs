@@ -7,7 +7,7 @@ namespace Salento.World
     /// Muretto a secco a moduli da 2 m circa: un nucleo a trapezio (nella mesh unita, con la collisione, e da lontano
     /// basta lui) e da vicino le pietre vere di Tools/modelli/muretto_secco.py, disegnate in instancing.
     /// Il disegno non si ripete: 16 moduli diversi, scelti a caso fra quelli che combaciano e girati a caso, e ogni
-    /// muretto ha la sua altezza, la sua tinta e il suo stato (tenuto bene o mezzo crollato).
+    /// muretto ha la sua altezza, la sua tinta e il suo stato (tenuto bene o mezzo crollato). Un'auto lanciata lo sfonda: CrolloMuretti.
     /// </summary>
     public static class Muretto
     {
@@ -19,6 +19,8 @@ namespace Salento.World
         /// <summary>I pezzi, nell'ordine di MODULI in muretto_secco.py (è anche l'ordine delle caselle nella texture del
         /// nucleo). Le due lettere sono i giunti ai capi: si accostano solo capi uguali. "r" = mezzo crollato.</summary>
         static readonly string[] Pezzi = { "aa1", "ab1", "ac1", "bb1", "bc1", "cc1", "aa2", "ab2", "ac2", "bb2", "bc2", "cc2", "abr", "bcr", "acr", "bbr" };
+        /// <summary>I nomi di tutti i pezzi, testate comprese.</summary>
+        internal static readonly string[] Nomi = System.Array.ConvertAll(new[] { "testa_1", "testa_2", "aa1", "ab1", "ac1", "bb1", "bc1", "cc1", "aa2", "ab2", "ac2", "bb2", "bc2", "cc2", "abr", "bcr", "acr", "bbr" }, p => "muretto_" + p);
         static readonly Color32[] Tinte = { new Color32(255, 255, 255, 255), new Color32(226, 228, 222, 255), new Color32(242, 226, 202, 255) };
 
         /// <summary>Il carattere di un muretto: si tiene lo stesso per tutta la sua lunghezza.</summary>
@@ -61,7 +63,7 @@ namespace Salento.World
             if (len < 0.8f) return;
             Vector3 dir = (b - a) / len;
             float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
-            var nucleo = solid.Get(m.MurettoSecco("muretto_secco_" + stile.tinta, "muretto_secco", Tinte[stile.tinta]));
+            var nucleo = m.MurettoSecco("muretto_secco_" + stile.tinta, "muretto_secco", Tinte[stile.tinta]);
 
             // moduli lunghi un po' diversi, che insieme fanno la lunghezza giusta
             var lunghi = new float[Mathf.Max(1, Mathf.RoundToInt(len / Modulo))];
@@ -80,7 +82,7 @@ namespace Salento.World
                 bool rotto = !capo && rng.NextDouble() < stile.crolli;
                 int k = Scegli(rng, stile, rotto, arrivo, out bool giro);
                 float alto = stile.alto * (0.98f + (float)rng.NextDouble() * 0.04f), y = giro ? yaw + 180f : yaw;
-                Nucleo(nucleo, c, l, y, (rotto ? AltoRotto : Alto) * alto, k);
+                solid.Muri.Add(nucleo, new NucleiMuretti.Modulo { x = c.x, z = c.z, gradi = y, lungo = l, alto = (rotto ? AltoRotto : Alto) * alto, k = (byte)k });
                 pietra("muretto_" + Pezzi[k], Matrice(c, y, new Vector3(1f, alto, l / Modulo)));
             }
             if (testaB) pietra(Testa(rng), Matrice(b, yaw, new Vector3(1f, stile.alto, 1f)));
@@ -116,22 +118,35 @@ namespace Salento.World
             return t;
         }
 
-        /// <summary>Il trapezio, vestito con la casella 'k' della texture (4 x 4): la faccia dello stesso modulo che lo copre.</summary>
-        static void Nucleo(MeshBuilder mb, Vector3 c, float lungo, float yaw, float alto, int k)
+        /// <summary>Il trapezio, vestito con la casella 'k' della texture (4 x 4): la faccia dello stesso modulo che lo copre.
+        /// h = il profilo che resta dopo un crollo (PietreMuretto.Tratti + 1 altezze da terra); null = tutto in piedi.</summary>
+        internal static void Nucleo(MeshBuilder mb, in NucleiMuretti.Modulo m, float[] h)
         {
-            Quaternion r = Quaternion.Euler(0f, yaw, 0f);
-            float hl = lungo * 0.5f, b = Base * 0.5f, t = Cima * 0.5f;
-            Vector3 P(float x, float y, float z) => c + r * new Vector3(x, y, z);
-            Vector3 lb0 = P(-b, 0, -hl), lb1 = P(-b, 0, hl), lt0 = P(-t, alto, -hl), lt1 = P(-t, alto, hl);
-            Vector3 rb0 = P(b, 0, -hl), rb1 = P(b, 0, hl), rt0 = P(t, alto, -hl), rt1 = P(t, alto, hl);
+            float a = m.gradi * Mathf.Deg2Rad, b = Base * 0.5f, t = Cima * 0.5f, alto = m.alto;
+            Vector3 c = new Vector3(m.x, 0f, m.z), dx = new Vector3(Mathf.Cos(a), 0f, -Mathf.Sin(a)), dz = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+            Vector3 P(float x, float y, float z) => c + dx * x + Vector3.up * y + dz * z;
             const float M = 0.02f;      // margine: le caselle accanto non devono trasparire
+            int k = m.k;
             float U(float u) => (k % 4 + M + (1f - 2f * M) * u) * 0.25f;
             float V(float v) => 1f - (k / 4 + 1f - M - (1f - 2f * M) * Mathf.Min(1f, v)) * 0.25f;
-            mb.QuadUV(lb1, lt1, lt0, lb0, U(1), U(0), V(0), V(alto));
-            mb.QuadUV(rb0, rt0, rt1, rb1, U(0), U(1), V(0), V(alto));
-            mb.QuadUV(rt0, lt0, lt1, rt1, U(0), U(1), V(0.2f), V(0.2f + Cima));   // cima: la stessa pietra vista di piatto
-            mb.QuadUV(lb0, lt0, rt0, rb0, U(0), U(Base * 0.5f), V(0), V(alto));
-            mb.QuadUV(rb1, rt1, lt1, lb1, U(0), U(Base * 0.5f), V(0), V(alto));
+
+            int tratti = h == null ? 1 : PietreMuretto.Tratti;
+            for (int i = 0; i < tratti; i++)
+            {
+                float u0 = (float)i / tratti, u1 = (float)(i + 1) / tratti, z0 = (u0 - 0.5f) * m.lungo, z1 = (u1 - 0.5f) * m.lungo;
+                // le pietre sporgono di qualche centimetro sopra il nucleo
+                float y0 = h == null ? alto : Mathf.Min(alto, h[i] - 0.05f), y1 = h == null ? alto : Mathf.Min(alto, h[i + 1] - 0.05f);
+                if (y0 < 0.02f && y1 < 0.02f) continue;
+                y0 = Mathf.Max(0.02f, y0); y1 = Mathf.Max(0.02f, y1);
+                float t0 = b + (t - b) * y0 / alto, t1 = b + (t - b) * y1 / alto;      // più è basso, più la cima è larga
+                Vector3 lb0 = P(-b, 0, z0), lb1 = P(-b, 0, z1), lt0 = P(-t0, y0, z0), lt1 = P(-t1, y1, z1);
+                Vector3 rb0 = P(b, 0, z0), rb1 = P(b, 0, z1), rt0 = P(t0, y0, z0), rt1 = P(t1, y1, z1);
+                mb.QuadUV(lb1, lt1, lt0, lb0, U(u1), U(u0), V(0), V((y0 + y1) * 0.5f));
+                mb.QuadUV(rb0, rt0, rt1, rb1, U(u0), U(u1), V(0), V((y0 + y1) * 0.5f));
+                mb.QuadUV(rt0, lt0, lt1, rt1, U(u0), U(u1), V(0.2f), V(0.2f + Cima));   // cima: la stessa pietra vista di piatto
+                if (i == 0) mb.QuadUV(lb0, lt0, rt0, rb0, U(0), U(Base * 0.5f), V(0), V(y0));
+                if (i == tratti - 1) mb.QuadUV(rb1, rt1, lt1, lb1, U(0), U(Base * 0.5f), V(0), V(y1));
+            }
         }
     }
 }
