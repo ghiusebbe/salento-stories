@@ -25,6 +25,8 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 
 1. Pianta da OSM e ortofoto. **Controlla la larghezza OSM della facciata sull'ortofoto**: a San Domenico era 13,7 m contro 17,2 m, con l'asse spostato di 2,3 m.
 2. Dalla categoria di Commons servono: una foto di fronte, una da lontano, una di lato, più fianco, retro, campanile e primi piani delle sculture. Se non bastano dillo subito.
+   **La foto aerea da sola non basta mai**: dall'alto un guscio ad archi alto due metri sembra un disegno per terra, e i cespugli attorno sembrano il bordo della vasca (fontana di piazza Diaz a Nardò, rifatta da capo).
+   Prima cerca una foto da terra, anche piccola: articoli su restauri e guasti ("fontana spenta", "riattivata"), concorsi, pagine del Comune. Se non c'è, il modello è una stima: scrivilo e chiedi la foto all'utente.
 3. **Controlla che cos'è davvero**: la Cappella di San Paolo era stata fatta come chiesetta isolata, invece è una stanza dentro un palazzo. Leggi una guida e cerca l'ingresso sulla foto aerea prima di disegnare. Se sta dentro un isolato, il suo rettangolo va tolto da `towns/<paese>.json`, ruotato con la strada (come in `Tools/sorgenti/galatina_cappella/LEGGIMI.md`).
 4. Le foto stanno nello scratchpad. Nel repo vanno solo le misure e l'elenco con autori e licenze (`LEGGIMI.md`).
 
@@ -308,3 +310,6 @@ capo sul rilievo dopo quattro giri a occhio sulle foto.
 - **Torre tonda a scarpa, muretti, muri senza rotture**: più semplice e veloce del volume scavato → pietre tagliate in piano e posate con una mappa (metri lungo il giro, quota, sporgenza). `posa()` in `Modelli/andrano_torre.py` va bene per qualunque muro, dritto o curvo.
 - **Elementi ripetuti attorno a una torre (catene, beccatelli, merli)**: misurarne il passo in gradi su due foto prese da lati diversi; se viene lo stesso, 360 diviso il passo dà il numero vero e dice dove stanno quelli che non si vedono.
 - **Conci che spariscono**: sporgenza minore di quella della malta → almeno 2-3 cm in più, anche quelli consumati.
+- **Ovali, losanghe o riquadri su un pilastro**: guarda da vicino che cosa c'è dentro prima di farli piatti. Falci d'ombra ai due lati e centro a filo = una colonna tonda chiusa in un pilastro quadrato: le aperture la fanno solo spuntare. `ovali()` in `Modelli/squinzano_san_nicola.py`.
+- **Porte, nicchie e balaustre che sembrano tappate** → le scatole di collisione sono finite anche nel modello che si vede → scriverle solo in `scultura._COLL`, come `urti()` nello stesso file.
+- **Fotocamera di una foto lontana che scivola** (modello più grande o più piccolo del vero) → segnare anche punti lontani già noti dalla pianta (spigolo del transetto, campanile) e fissare stretta una sola larghezza misurata dall'alto.

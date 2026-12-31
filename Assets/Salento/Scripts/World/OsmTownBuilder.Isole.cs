@@ -32,6 +32,21 @@ namespace Salento.World
             return sagome;
         }
 
+        /// <summary>Quanto è rialzato il suolo dell'isola in quel punto del paese (coordinate del file), 0 fuori dalle isole.</summary>
+        static float AltezzaIsola(OsmTownData data, float x, float y)
+        {
+            foreach (var isola in data.isole)
+            {
+                if (isola.kind == "zebra" || isola.kind == "asfalto") continue;
+                bool dentro = false;
+                var q = isola.points;
+                for (int i = 0, j = q.Count - 2; i + 1 < q.Count; j = i, i += 2)
+                    if (q[i + 1] > y != q[j + 1] > y && x < (q[j] - q[i]) * (y - q[i + 1]) / (q[j + 1] - q[i + 1]) + q[i]) dentro = !dentro;
+                if (dentro) return AltMarc;
+            }
+            return 0f;
+        }
+
         /// <summary>Un'isola sola, coi punti già in coordinate di gioco (serve anche alle rotatorie fra i paesi).</summary>
         internal static void Isola(SalentoWorld world, OsmIsola isola, List<Vector3> pts, List<Vector3> erba, MeshBatcher solido, MeshBatcher props, SalentoMaterials mats)
         {

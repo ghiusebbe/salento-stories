@@ -11,7 +11,7 @@ namespace Salento.World
     /// Acqua viva nella vasca di un modello 3D, dal campo "fontana" del luogo in world.json: pelo dell'acqua increspato, zampilli
     /// a calice che salgono e ricadono (la forma viene dalla fisica del getto, il disegno ci scorre sopra alla velocità vera),
     /// gocce e cerchi, rumore d'acqua da vicino e, di notte, i fari sott'acqua. Lontano dalla telecamera si ferma tutto.
-    /// Quello che serve solo alle fontane grandi (coppe, veli che cadono, archi, getti alti) è in Fontana.Coppe.cs.
+    /// Quello che serve solo alle fontane grandi (coppe, veli che cadono, archi, getti alti) è in Fontana.Coppe.cs; le fontane dei paesi in Fontana.Paesi.cs.
     /// </summary>
     public partial class Fontana : MonoBehaviour
     {
@@ -22,16 +22,16 @@ namespace Salento.World
         static readonly Color LuceGiorno = new Color(0.96f, 0.98f, 1f), LuceNotte = new Color(0.50f, 0.72f, 0.66f);
         static readonly Color Faro = new Color(0.62f, 1f, 0.86f);
 
-        static Material s_velo, s_alone;
+        static Material s_velo, s_alone, s_acceso;
 
         FontanaData m_dati;
         Transform[] m_getti;
         Mesh m_specchio;
-        Forma m_aloni;
+        Forma m_aloni, m_acceso;
         readonly List<Forma> m_acque = new List<Forma>();              // tutto quello che scorre: cambia colore con l'ora
         readonly List<GameObject> m_scorre = new List<GameObject>();   // e si spegne da lontano
         Color m_faro = Faro, m_notte = LuceNotte;
-        Renderer m_disegnoAloni;
+        Renderer m_disegnoAloni, m_disegnoAcceso;
         Light[] m_luci = new Light[0];
         AudioSource m_suono;
         Transform m_cam;
@@ -40,12 +40,15 @@ namespace Salento.World
         Color m_colore = LuceGiorno;
 
         /// <summary>Mette l'acqua nel modello appena posato. Senza dati (raggio 0) non fa niente.</summary>
-        public static void Crea(Transform modello, FontanaData dati, SalentoMaterials m)
+        public static void Crea(Transform modello, FontanaData dati, SalentoMaterials m) =>
+            Crea(modello.parent, modello.position, modello.rotation, dati, m);      // accanto al modello, non dentro: non ne eredita la scala
+
+        static void Crea(Transform padre, Vector3 dove, Quaternion verso, FontanaData dati, SalentoMaterials m)
         {
             if (dati == null || dati.raggio <= 0f) return;
             var go = new GameObject("Fontana");
-            go.transform.SetParent(modello.parent, false);              // accanto al modello, non dentro: non ne eredita la scala
-            go.transform.SetPositionAndRotation(modello.position, modello.rotation);
+            go.transform.SetParent(padre, false);
+            go.transform.SetPositionAndRotation(dove, verso);
             go.AddComponent<Fontana>().Prepara(dati, m);
         }
 
@@ -61,7 +64,7 @@ namespace Salento.World
             if (s_alone == null) s_alone = Effetti.Materiale("alone", true);
 
             m_specchio = Specchio(dati.raggio + 0.02f, Punti(dati.specchio, 2));
-            Pezzo("acqua", m_specchio, m.AcquaVasca, new Vector3(0f, dati.acqua, 0f));
+            Pezzo("acqua", m_specchio, dati.limpida ? m.AcquaLimpida : m.AcquaVasca, new Vector3(0f, dati.acqua, 0f));
 
             // un getto lanciato in alto: sale di "alto", poi cade fino all'acqua, sempre allargandosi
             const float g = 9.81f;
@@ -94,6 +97,7 @@ namespace Salento.World
                 }
                 m_aloni = Aloni(fari);
                 m_disegnoAloni = Pezzo("aloni", m_aloni.Chiudi("fontana_aloni"), s_alone, new Vector3(0f, dati.acqua + 0.006f, 0f)).GetComponent<Renderer>();
+                Acceso();
                 var luci = Punti(dati.luce, 4);
                 if (luci.Count == 0) luci.Add(new[] { fari[0][0], fari[0][1], dati.acqua + 0.2f, dati.raggio * 1.9f });
                 m_luci = new Light[luci.Count];
@@ -128,6 +132,7 @@ namespace Salento.World
         {
             foreach (var f in m_acque) SalentoWorld.SafeDestroy(f.mesh);
             if (m_aloni != null) SalentoWorld.SafeDestroy(m_aloni.mesh);
+            if (m_acceso != null) SalentoWorld.SafeDestroy(m_acceso.mesh);
             if (m_specchio != null) SalentoWorld.SafeDestroy(m_specchio);
             if (m_specchi != null) SalentoWorld.SafeDestroy(m_specchi);
         }
@@ -178,9 +183,10 @@ namespace Salento.World
             float buio = Mathf.Clamp01(Shader.GetGlobalFloat("_SalentoLampade"));      // lo stesso crepuscolo dei lampioni
             if (Mathf.Abs(buio - m_buio) > 0.02f || (buio != m_buio && (buio == 0f || buio == 1f))) Colora(buio);
             if (m_disegnoAloni != null) m_disegnoAloni.enabled = vicino && buio > 0.02f;
+            if (m_disegnoAcceso != null) m_disegnoAcceso.enabled = vicino && buio > 0.02f;
             foreach (var l in m_luci) l.enabled = vicino && buio > 0.02f;
 
-            bool siSente = dist < SiSenteDa;
+            bool siSente = dist < SiSenteDa && m_acque.Count > 0;      // un laghetto fermo non fa rumore
             if (siSente)
             {
                 if (m_suono.clip == null) m_suono.clip = SalentoAudio.GetClip("fontana");
@@ -223,6 +229,7 @@ namespace Salento.World
             foreach (var f in m_acque) f.Colora(m_colore, 1f);
             if (m_aloni == null) return;
             m_aloni.Colora(m_faro, buio);
+            if (m_acceso != null) m_acceso.Colora(m_faro, buio);
             foreach (var l in m_luci) l.intensity = 1.8f * buio;
         }
 
@@ -241,10 +248,21 @@ namespace Salento.World
             return go;
         }
 
-        /// <summary>Pelo dell'acqua: un disco o, se la vasca non è tonda, il ventaglio dal centro ai punti (x, d) del suo contorno.</summary>
+        /// <summary>Pelo dell'acqua: un disco o, se la vasca non è tonda, la faccia chiusa dai punti (x, d) del suo contorno: un ventaglio dal
+        /// centro se da lì si vedono tutti, se no (vasche a rene, canali curvi) triangoli ritagliati.</summary>
         static Mesh Specchio(float raggio, List<float[]> contorno)
         {
             bool tondo = contorno.Count < 3;
+            if (!tondo && !DalCentro(contorno))
+            {
+                var giro = contorno.ConvertAll(q => new Vector2(q[0], -q[1]));
+                var piatta = new Mesh { name = "fontana_acqua" };
+                piatta.SetVertices(giro.ConvertAll(q => new Vector3(q.x, 0f, q.y)));
+                piatta.SetNormals(giro.ConvertAll(_ => Vector3.up));
+                piatta.SetTriangles(PolygonUtil.Triangulate(giro), 0);
+                piatta.RecalculateBounds();
+                return piatta;
+            }
             int n = tondo ? 48 : contorno.Count;
             var v = new Vector3[n + 1];
             var su = new Vector3[n + 1];
@@ -266,6 +284,21 @@ namespace Salento.World
                 t[i * 3 + 2] = area > 0f ? i : dopo;
             }
             return new Mesh { name = "fontana_acqua", vertices = v, normals = su, triangles = t };
+        }
+
+        /// <summary>Dal centro si vede tutto il contorno? Girandogli attorno l'angolo deve andare sempre dalla stessa parte, per un giro solo.</summary>
+        static bool DalCentro(List<float[]> contorno)
+        {
+            int versi = 0;
+            float giro = 0f;
+            for (int i = 0; i < contorno.Count; i++)
+            {
+                float[] a = contorno[i], b = contorno[(i + 1) % contorno.Count];
+                float croce = a[0] * b[1] - a[1] * b[0];
+                versi |= croce > 0f ? 1 : 2;
+                giro += Mathf.Atan2(croce, a[0] * b[0] + a[1] * b[1]);
+            }
+            return versi != 3 && Mathf.Abs(giro) > 6f;
         }
 
         /// <summary>
@@ -324,7 +357,44 @@ namespace Salento.World
                     if (k < n) f.Faccia(o + n, o + (k + 1) % n, o + k);
                 }
             }
+            // bagliore di ogni faretto: tre quadretti incrociati, che si vede da ogni parte. La mesh è posata sul pelo dell'acqua
+            int primo = fari.Count * (n + 1);
+            foreach (var l in Punti(m_dati.lampade, 4))
+                for (int piano = 0; piano < 3; piano++, primo += 4)
+                {
+                    var c = new Vector3(l[0], l[2] - m_dati.acqua - 0.006f, -l[1]);
+                    Vector3 a = (piano == 2 ? Vector3.forward : Vector3.right) * l[3], b = (piano == 0 ? Vector3.forward : Vector3.up) * l[3];
+                    f.Punto(c - a - b, new Vector2(0f, 0f), 0.7f);
+                    f.Punto(c + a - b, new Vector2(1f, 0f), 0.7f);
+                    f.Punto(c - a + b, new Vector2(0f, 1f), 0.7f);
+                    f.Punto(c + a + b, new Vector2(1f, 1f), 0.7f);
+                    f.Faccia(primo, primo + 2, primo + 1);
+                    f.Faccia(primo + 1, primo + 2, primo + 3);
+                }
             return f;
+        }
+
+        /// <summary>Quello che i faretti illuminano di notte: la texture del modello che si somma a sé stessa, quindi le tessere si schiariscono e non spariscono.</summary>
+        void Acceso()
+        {
+            const int colonne = 5;
+            var punti = Punti(m_dati.acceso, 6);
+            int striscia = colonne * m_dati.accesoFile;
+            if (m_dati.accesoFile < 2 || punti.Count < striscia) return;
+            if (s_acceso == null)
+            {
+                s_acceso = Effetti.Materiale("alone", true);
+                var tex = Resources.Load<Texture2D>("Salento/Textures/" + m_dati.accesoTex);
+                if (tex != null) s_acceso.mainTexture = tex;
+            }
+            m_acceso = new Forma();
+            for (int i = 0; i + striscia <= punti.Count; i += striscia)
+            {
+                for (int k = i; k < i + striscia; k++)
+                    m_acceso.Punto(new Vector3(punti[k][0], punti[k][2], -punti[k][1]), new Vector2(punti[k][3], punti[k][4]), punti[k][5]);
+                m_acceso.Rete(colonne - 1, m_dati.accesoFile - 1);
+            }
+            m_disegnoAcceso = Pezzo("acceso", m_acceso.Chiudi("fontana_acceso"), s_acceso, Vector3.zero).GetComponent<Renderer>();
         }
 
         /// <summary>"a,b;a,b;..." con almeno "quanti" numeri per voce; le voci sbagliate si saltano.</summary>

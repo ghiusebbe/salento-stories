@@ -15,7 +15,7 @@ giocare. Quello che c'è già è stato controllato nel codice il 26/12/2026; dov
   - Come si gioca: chiami Don Mimmo, ti dice marca, modello e la zona dove gira. La trovi, la rubi, semini i carabinieri e la consegni. Ogni botta abbassa il prezzo.
   - Alla consegna scegli: a Don Mimmo per i ricambi (meno soldi, subito) o il **cavallo di ritorno**: chiami il padrone e gliela rivendi (più soldi, ma all'appuntamento può
     esserci chi non ti aspetti). Da `CRONACA.md`: la telefonata fatta dal proprio cellulare, l'auto lasciata "in quarantena" qualche giorno per vedere se ha il localizzatore.
-  - C'è già: il furto con le stelle (`WantedSystem.NotifyCarStolen`), 76 veicoli in `veicoli.json`, i danni (`Car.Health`), Don Mimmo in rubrica (oggi ripara e basta).
+  - C'è già: il furto con le stelle (`WantedSystem.NotifyCarStolen`), 77 veicoli in `veicoli.json`, i danni (`Car.Health`), Don Mimmo in rubrica (oggi ripara e basta).
   - Da non ripetere: le missioni *Cavallo di ritorno* e *L'Alfa Remo di Don Mimmo* usano già il tema. La lista si apre dopo la prima.
 - [x] **17. Tassista abusivo** (poco lavoro): turisti ubriachi, spose in ritardo, emigranti alla stazione.
   - **Fatta il 26/12/2026** (Lecce, nove clienti, e anche il tassista vero che si offende), da provare in Unity: [DA_FARE.md](DA_FARE.md). Com'è: [COSA_CE.md](COSA_CE.md).

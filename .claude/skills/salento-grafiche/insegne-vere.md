@@ -1,7 +1,7 @@
 # Insegne che sembrano vere (il metodo, da dicembre 2026)
 
 È il metodo per ogni insegna. Attrezzi in `Tools/insegne_officina.py` (materiali, lettere, luci) e `Tools/insegne_sagome.py` (sagome e montaggi già pronti: con questi una funzione sta in 6-12 righe).
-Una funzione per insegna in `Tools/insegne_vere.py`, `insegne_vere_giro9.py`, `_giro10`, `_giro11`, `_giro12`, `_giro13`, `_giro14`, `_giro15`, `_giro16` (le nuove vanno nell'ultimo, o in un file `insegne_vere_giro<n>.py` se sono tante) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 649 da guardare e da cui copiare i pezzi.
+Una funzione per insegna in `Tools/insegne_vere.py`, `insegne_vere_giro9.py`, `_giro10`, `_giro11`, `_giro12`, `_giro13`, `_giro14`, `_giro15`, `_giro16`, `_giro17`, `_giro18`, `_giro19` (le nuove vanno nell'ultimo, o in un file `insegne_vere_giro<n>.py` se sono tante) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 729 da guardare e da cui copiare i pezzi.
 Nomi, misure, muri e catene restano quelli di `insegne-varieta.md`.
 
 ## Che cosa vuole l'utente (dalle sue correzioni, in ordine)
@@ -55,9 +55,14 @@ puntatore sulla mappa, cravatta, trenino, rullo della macchina da scrivere, matt
 nome che si specchia nell'acqua, megafono, piccone, panchina, comò, baffi, profumo del pane, sacchetto coi filoni, catasta di legna, lista della spesa, coda di rondine, cippo chilometrico.
 Dal sedicesimo giro (Squinzano): bigodino, ciuffo di ricci, ghiacciolo morso, camino acceso, lettere che rimpiccioliscono col cartello, smeraldo, guidone da barca, pista d'atletica, tazza col tetto, lente coi colori, targa romana con le orecchie, letto con l'alba,
 pacchetto con sette sigarette, mare piatto con la barca, tavolata dall'alto, onda di tubi, maglioni piegati, cartello da porta, rustico a strati, spighe di ferro.
+Dal diciassettesimo al diciannovesimo (Squinzano finita, Salice finita): rossetto, braccialetto coi ciondoli, lettere tutte diverse, spazzola, boccale di scura, madia, pentola, colline coi cipressi, santino di pizzo, paparo, diapason, bocca di forno, tappo col cavatappi, fiammifero, bocca aperta,
+borsetta, telaio da ricamo, angolo piegato, cintura, rubinetto che perde, libro di favole, stella del camerino, fiocco, rasoio, molletta clic-clac, salame a fette, calzino, bilanciere di pagnotte, annaffiatoio, cartellino del prezzo, corona d'alloro, pettorale,
+pane morso con la macchia di vino, calendario a blocco, forbici, battito al neon, lattuga e carne, ginestra, cono stradale, oblò, torcia col raggio, lente sul gessato, scatola di scarpe, righello, orologio da polso, omini di carta, pacco di sale, lampada di Aladino,
+occhi che spuntano, videocassetta, bomboletta, corona fiorita, tagliere, caciocavallo, rete da pesca, tavolo con la lampada; turcinieddhu, microonde, calice coricato, barattolo di lucciole, martello, lettera anonima, fusto, tridente con le corna, dune,
+busta della spesa, penna rigata, valle fiorita, occhiali sulla liana, pacco spedito, sciarpa, biglietti del cinema, mascherina da notte, pennello da barba, citofono, braciere, biscotto arrotolato, sottomarino, contagocce, fetta di anguria.
 
-Errori già fatti: due sagome sottili sovrapposte alla **stessa quota** fanno macchie nere (alzarne una di 0,2 mm); `striscia` si assottiglia ai capi, per righe tutte larghe uguali c'è `riga` (`_giro14`); dentro Blender non c'è shapely;
-scritte piccole senza fondo: `sul_muro` (`_giro13`), quasi piatte, se no l'ombra le impasta.
+Errori già fatti: due sagome sottili sovrapposte alla **stessa quota** fanno macchie nere (alzarne una di 0,2 mm); `striscia` si assottiglia ai capi, per righe tutte larghe uguali c'è `riga`; dentro Blender non c'è shapely;
+scritte piccole senza fondo: `sul_muro`, quasi piatte, se no l'ombra le impasta. Per un oggetto steso per lungo `coricato(profilo)`, per un colore dentro una sagoma `ritaglia`, per allargarla `largo_`: stanno tutti in `insegne_sagome.py`.
 
 ## Scrivere una funzione
 

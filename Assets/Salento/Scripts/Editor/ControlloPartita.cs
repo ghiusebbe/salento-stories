@@ -105,7 +105,9 @@ namespace Salento.EditorTools
             if (EditorApplication.timeSinceStartup >= s_nextSample)
             {
                 s_nextSample = EditorApplication.timeSinceStartup + 2.0;
-                int v = Object.FindObjectsByType<CarabinieriLightbar>(FindObjectsSortMode.None).Length;
+                int v = 0;
+                foreach (var l in Object.FindObjectsByType<CarabinieriLightbar>(FindObjectsSortMode.None))
+                    if (l.GetComponent<World.MezzoSoccorso>() == null) v++;      // ambulanze e pompieri non sono volanti
                 if (v > SessionState.GetInt(Key + ".volanti", 0)) SessionState.SetInt(Key + ".volanti", v);
             }
             if (EditorApplication.timeSinceStartup - s_start < Durata) return;

@@ -79,7 +79,15 @@ namespace Salento.Core
         bool m_sorpassa;         // sulla corsia di sinistra per superare uno lento
         float m_codaDa = -1f, m_fermaDa = -1f, m_strisceAlle, m_suonaAlle;
         bool m_strisce; Vector3 m_strisciaDi; float m_strisciaDa = -1f;
+        /// <summary>Più di così non corre, in m/s: chi porta l'auto a qualcuno non arriva come una volante.</summary>
+        [System.NonSerialized] public float alMassimo = float.MaxValue;
         float m_shiftHoldUntil;  // tiene lo scarto laterale finché ha superato l'ostacolo
+
+        // di corsa a un intervento (Corri)
+        static readonly List<int> s_rotta = new List<int>();
+        bool m_corsa;
+        Vector3 m_meta;
+        float m_distanza;
 
         enum Block { None, Pedestrian, Car, Static }
         Block m_blockKind;
@@ -132,6 +140,7 @@ namespace Salento.Core
         public void SetPursuit(Transform target, float aggression = 0.9f)
         {
             BindVehicle();
+            FineCorsa();
             m_mode = Mode.Pursuit;
             m_pursuitTarget = target;
             m_targetPed = target != null ? target.GetComponent<Ped>() : null;
@@ -143,6 +152,7 @@ namespace Salento.Core
         public void SetWaypoints(List<Vector3> waypoints, bool loop = false, float speedFactor = 1.15f)
         {
             BindVehicle();
+            FineCorsa();
             m_mode = Mode.Waypoint;
             m_waypoints = waypoints;
             m_waypointIndex = 0;
@@ -155,8 +165,58 @@ namespace Salento.Core
         {
             m_panicUntil = Mathf.Max(m_panicUntil, Time.time + duration);
             if (m_mode == Mode.Traffic) m_mode = Mode.PanicFlee;
+            FineCorsa();
             ReleaseReserved();
         }
+
+        /// <summary>Di corsa a sirena accesa fin vicino a 'meta' (l'autopompa che va a un incendio): prende la via più corta, passa col rosso e agli
+        /// stop, e si ferma a 'distanza' metri. Falso se non c'è una strada che ci arriva. Quando si è fermata, <see cref="Arrivata"/>.</summary>
+        public bool Corri(Vector3 meta, float distanza)
+        {
+            BindVehicle();
+            FineCorsa();
+            if ((m_via == null || !m_via.Valido || m_mode != Mode.Traffic) && !ResumeTraffic()) return false;
+            if (!m_net.TrattoVicino(meta, 60f, CarRoadWidth, out int a, out int b, out Vector3 punto)) return false;
+            int da = m_via.Da, verso = m_via.A;
+            s_rotta.Clear();
+            float dopo;                             // quanto è più lungo il giro, fino al suo ultimo nodo, della strada fino al punto
+            if ((da == a && verso == b) || (da == b && verso == a))
+            {
+                // è già sulla via giusta: se il punto è rimasto indietro ma vicino si ferma dov'è, senza girarsi in mezzo alla strada
+                Vector3 qui = transform.position, fine = m_net.nodes[verso].pos;
+                bool passato = Vector3.Dot(punto - qui, fine - m_net.nodes[da].pos) < 0f;
+                if (passato && Piano(punto, qui) > 30f) return false;
+                dopo = Piano(fine, passato ? qui : punto);
+            }
+            else
+            {
+                if (verso != a)
+                {
+                    if (!Cerca(verso, a, da, true)) return false;
+                    for (int n = a; n != verso; n = s_from[n]) s_rotta.Add(n);
+                    s_rotta.Reverse();
+                }
+                int prima = s_rotta.Count > 1 ? s_rotta[s_rotta.Count - 2] : s_rotta.Count == 1 ? verso : da;
+                if (prima != b) s_rotta.Add(b);      // se ad 'a' ci arriva da 'b' il punto l'ha già incontrato
+                dopo = Piano(m_net.nodes[s_rotta.Count > 0 ? s_rotta[s_rotta.Count - 1] : verso].pos, punto);
+            }
+            float fuori = Piano(meta, punto);       // quanto sta lontano dalla strada: di fianco ci si arriva solo a quella distanza
+            if (!m_via.Segui(s_rotta, dopo + Mathf.Sqrt(Mathf.Max(0f, distanza * distanza - fuori * fuori)))) return false;
+            m_meta = meta;
+            m_distanza = distanza;
+            m_profile = new DriverProfile { speedFactor = 1.35f, caution = 0.9f, aggression = 1f };
+            m_corsa = true;
+            return true;
+        }
+
+        /// <summary>Sta correndo a un intervento, o ci è arrivata.</summary>
+        public bool InCorsa => m_corsa;
+        /// <summary>Si è fermata dove le aveva detto <see cref="Corri"/>.</summary>
+        public bool Arrivata { get; private set; }
+
+        void FineCorsa() => m_corsa = Arrivata = false;
+
+        static float Piano(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
 
         /// <summary>Rilascia il controllo (es. quando il giocatore ruba l'auto).</summary>
         public void Release()
@@ -165,13 +225,7 @@ namespace Salento.Core
             // i civili scesi diventano pedoni come gli altri; agenti e personaggi delle missioni (PedAI) restano a chi li gestisce
             if (m_driver != null && !m_driver.IsInVehicle && m_driver.GetComponent<PedAI>() == null)
             {
-                var w = m_driver.GetComponent<Salento.World.SalentoWalker>();
-                if (w == null)
-                {
-                    w = m_driver.gameObject.AddComponent<Salento.World.SalentoWalker>();
-                    w.Init(m_driver, Random.Range(1, int.MaxValue));
-                }
-                Salento.World.PedestrianManager.Adopt(w);
+                Salento.World.SalentoWalker.Diventa(m_driver);
             }
             if (Vehicle != null) Vehicle.calma = false;
             enabled = false;   // smette subito di toccare i comandi (Destroy vale solo a fine frame)
@@ -183,6 +237,7 @@ namespace Salento.Core
         public bool ResumeTraffic()
         {
             BindVehicle();
+            FineCorsa();
             m_pursuitTarget = null;
             m_mode = Mode.Traffic;
             m_profile = DriverProfile.Default;
@@ -306,6 +361,8 @@ namespace Salento.Core
                 targetPoint = ComputeRoadTarget(speed, out targetSpeed, out shouldYield);
             }
 
+            targetSpeed = Mathf.Min(targetSpeed, alMassimo);
+
             // 3) Sterzo fluido Pure Pursuit (evita di lanciarsi in mare durante inseguimenti vicino ai porti)
             Vector3 fwd = transform.forward; fwd.y = 0;
             if (fwd.sqrMagnitude < 0.0001f) fwd = Vector3.forward; else fwd.Normalize();
@@ -318,7 +375,7 @@ namespace Salento.Core
                 targetSpeed = 0f;
                 m_blockKind = Block.Static;
             }
-            if (m_mode == Mode.Traffic) Strisce(ref targetSpeed);
+            if (m_mode == Mode.Traffic && !m_corsa) Strisce(ref targetSpeed);
             Vector3 toTarget = targetPoint - transform.position;
             toTarget.y = 0;
 
@@ -368,7 +425,9 @@ namespace Salento.Core
                         // Ultima risorsa dopo troppi blocchi consecutivi: si riaggancia alla via più vicina (passando solo al nodo
                         // dopo, a ogni giro il bersaglio si allontanava e l'auto puntava dritta contro le case)
                         m_unstickAttempts = 0;
+                        bool corsa = m_corsa;
                         if (m_mode == Mode.Traffic) ResumeTraffic();
+                        if (corsa) Corri(m_meta, m_distanza);
                     }
                 }
             }
@@ -389,6 +448,13 @@ namespace Salento.Core
             bool panic = m_mode == Mode.PanicFlee;
             if (panic)
                 targetSpeed = m_via.Fuga();      // né semafori né precedenze
+            else if (m_corsa)
+            {
+                targetSpeed = m_via.Corsa(Time.time);
+                if (m_via.Mancano < 2.5f && Mathf.Abs(speed) < 0.6f) Arrivata = true;
+                if (Arrivata) targetSpeed = 0f;
+                Freccia = Arrivata ? 0 : m_via.Freccia(18f + speed * 2f);
+            }
             else
             {
                 Vector3 muso = pos + transform.forward * mezza;
@@ -528,7 +594,16 @@ namespace Salento.Core
         /// ponytail: lista aperta con ricerca lineare e limite di 2500 nodi; heap se le pattuglie diventano tante.</summary>
         void RoadPath(int start, int goal, List<Vector3> path)
         {
-            if (start < 0 || goal < 0 || start == goal) return;
+            if (!Cerca(start, goal, -1, false)) return;
+            for (int n = goal; n != start; n = s_from[n]) path.Add(m_net.nodes[n].pos);
+            path.Reverse();
+        }
+
+        /// <summary>Riempie s_from, da leggere all'indietro dal traguardo. prima = il nodo da cui si arriva: tornarci subito vuol dire girarsi in mezzo
+        /// alla strada. comoda = meglio le vie larghe e nel verso giusto, se il giro non è molto più lungo.</summary>
+        bool Cerca(int start, int goal, int prima, bool comoda)
+        {
+            if (start < 0 || goal < 0 || start == goal) return false;
             Vector3 gp = m_net.nodes[goal].pos;
             s_g.Clear(); s_from.Clear(); s_open.Clear();
             s_g[start] = 0f; s_open.Add(start);
@@ -543,22 +618,20 @@ namespace Salento.Core
                 }
                 int cur = s_open[bi];
                 s_open[bi] = s_open[s_open.Count - 1]; s_open.RemoveAt(s_open.Count - 1);
-                if (cur == goal)
-                {
-                    for (int n = goal; n != start; n = s_from[n]) path.Add(m_net.nodes[n].pos);
-                    path.Reverse();
-                    return;
-                }
+                if (cur == goal) return true;
                 var cn = m_net.nodes[cur];
                 foreach (var e in cn.edges)
                 {
                     if (e.width < CarRoadWidth) continue;
-                    float g = s_g[cur] + Vector3.Distance(cn.pos, m_net.nodes[e.to].pos);
+                    float lungo = Vector3.Distance(cn.pos, m_net.nodes[e.to].pos);
+                    if (comoda) lungo = lungo * (e.contromano ? 6f : 1f) * (e.width < 5f ? 1.5f : 1f) + (cur == start && e.to == prima ? 200f : 0f);
+                    float g = s_g[cur] + lungo;
                     if (s_g.TryGetValue(e.to, out float old) && old <= g) continue;
                     if (!s_g.ContainsKey(e.to)) s_open.Add(e.to);
                     s_g[e.to] = g; s_from[e.to] = cur;
                 }
             }
+            return false;
         }
 
         /// <summary>Niente muri tra a e b (ignora se stessa, il bersaglio e le persone).</summary>
@@ -669,7 +742,7 @@ namespace Salento.Core
                 m_spazio = hit.distance; m_davanti = otherSpeed;
                 otherCar.TryGetComponent<VehicleAI>(out var altro);
                 // solo dietro a uno che va dalla mia parte, e non in eterno: se no due che si guardano si aspetterebbero a vicenda
-                bool coda = altro != null && altro.Attende && hit.distance < 12f && Vector3.Dot(altro.transform.forward, fwd) > 0.5f;
+                bool coda = !m_corsa && altro != null && altro.Attende && hit.distance < 12f && Vector3.Dot(altro.transform.forward, fwd) > 0.5f;
                 m_codaDa = !coda ? -1f : m_codaDa < 0f ? Time.time : m_codaDa;
                 m_inCoda = coda && Time.time - m_codaDa < 40f;
                 if (m_inCoda) m_blockedSince = -1f;
@@ -684,7 +757,7 @@ namespace Salento.Core
                 }
                 if (traffico && !m_rosso && Sorpasso(otherCar, otherSpeed, hit.distance, targetSpeed, speed)) return;
 
-                if (otherStopped && !alreadyYielding && !m_rosso && !m_inCoda && (!inCarreggiata || panic || pursuit || ferma > 5f) && m_edgeWidth >= 4.5f && hit.distance < 12f)
+                if (otherStopped && !alreadyYielding && !m_rosso && !m_inCoda && (!inCarreggiata || panic || pursuit || m_corsa || ferma > 5f) && m_edgeWidth >= 4.5f && hit.distance < 12f)
                 {
                     // Verifica se la corsia sinistra (opposta) è libera per aggirare l'auto parcheggiata/ferma
                     Vector3 leftOrigin = origin - transform.right * (Vehicle.HalfWidth * 2.1f);

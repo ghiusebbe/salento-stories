@@ -830,7 +830,7 @@ namespace Salento.Missions
             if (tag == null || !m_tagged.TryGetValue(tag, out var list)) return;
             foreach (var go in list)
             {
-                if (go == null || Incendio.Spegni(go) || FuochiArtificio.Spegni(go)) continue;   // finiscono da soli, piano
+                if (go == null || Incendio.Finisci(go) || FuochiArtificio.Spegni(go)) continue;   // finiscono da soli, piano (l'incendio coi pompieri)
                 var p = Ped.Instance;
                 if (p != null && p.CurrentVehicle != null && p.CurrentVehicle.gameObject == go)
                     p.ExitVehicle();

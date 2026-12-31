@@ -135,6 +135,8 @@ namespace Salento.Geo
         // Insegna composta dal gioco (locali generati da Tools/genera_negozi.py senza immagine PNG)
         /// <summary>Negozio in cui si entra con l'auto dalla serranda (officine): vedi OfficinaGarage.</summary>
         public bool garage;
+        /// <summary>Serrande del garage del giocatore, "x,z,larga,alta;...": vedi GarageSerrande.</summary>
+        public string serrande;
         public string signNome;
         public string signTitolo;
         public string signMotto;
@@ -245,6 +247,8 @@ namespace Salento.Geo
         public string specchio;
         /// <summary>Altezza del pelo dell'acqua.</summary>
         public float acqua;
+        /// <summary>Acqua trasparente, che lascia vedere un fondo disegnato o il lastricato bagnato. Se no è quella verde-azzurra di tutte le vasche.</summary>
+        public bool limpida;
         /// <summary>Punti degli ugelli: "x,d;x,d;...".</summary>
         public string getti;
         /// <summary>Altezza della bocca degli ugelli.</summary>
@@ -257,6 +261,13 @@ namespace Salento.Geo
         public string fari;
         /// <summary>Colore dei fari, "r,g,b" da 0 a 1. Vuoto = verde acqua.</summary>
         public string coloreFari;
+        /// <summary>Faretti che di notte si vedono accesi: "x,d,altezza,raggio del bagliore;...".</summary>
+        public string lampade;
+        /// <summary>Quello che i faretti illuminano (il mosaico di piazza Diaz a Nardò), un dito sopra la superficie: punti "x,d,altezza,u,v,forza;...", in
+        /// strisce da "accesoFile" file di cinque punti, con la stessa texture ("accesoTex") del modello.</summary>
+        public string acceso;
+        public string accesoTex;
+        public int accesoFile;
         /// <summary>Dove sta la luce vera, "x,d,altezza,portata;...". Vuoto = una sul primo faro. In più d'una (massimo quattro) sono più leggere: si calcolano sui vertici.</summary>
         public string luce;
 
