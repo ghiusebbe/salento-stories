@@ -417,6 +417,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   | Ape 50 | | Disegno in proiezione ortogonale: combacia al 95-97% con le tre viste |
   | Lancetta Stratosfera | Fari a scomparsa | Disegni quotati, sagoma controllata sopra al disegno |
   | Fiet 128 (402) | Utilitaria anni '70: muso inclinato, paraurti con la gomma, sportelli che si aprono | Disegno a quattro viste e scheda tecnica: 95-99% |
+  | Fiet Bis (474) | La piccola squadrata degli anni '70 col motore dietro: feritoie sul cofano, passaruota sporgenti, paraurti cromati, targa nera, sportelli che si aprono | Disegno quotato a quattro viste: 94-97% |
   | Fiet Duo (436) | Utilitaria di fine anni '80 a tre porte: paraurti di plastica nera, fasce sui fianchi, sportelli che si aprono | Disegno a quattro viste: 95-99% |
   | Fiet Cinquino (401) | La piccola tonda degli anni '60: mezzo tetto di tela, feritoie del motore dietro, sportelli che si aprono | Disegno a quattro viste: 95-97% |
   | Lancetta Ipsilon (427) | Utilitaria del 2011 a cinque porte: scudo cromato, maniglie di dietro nascoste, fanali alti sui fianchi, sportelli davanti che si aprono | Dieci foto di due esemplari e scheda tecnica: lunghezza e altezza tornano al centimetro |

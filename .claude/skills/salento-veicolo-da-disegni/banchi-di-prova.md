@@ -381,3 +381,17 @@ Cosa ha insegnato:
 - **pieghe basse del cofano** (25-35 gradi): `lucida` le spianava. Vanno segnate vive e saltate (`lucida(corpo, intera, salta)`); al contrario uno spigolo che nel disegno
   non c'è si tiene tondo con `kit.liscia(..., morbidi=...)`;
 - **linea dello sportello sopra la cintura**: il montante pende. Se si salta il punto in cima, la linea taglia l'angolo del vetro e si vede un filo di lamiera in tinta.
+
+## 24. Fiet Bis: piccola squadrata col motore dietro (dicembre 2026)
+
+Modello `474`, da un disegno quotato di 1569 px (314 px/m): 95,4 fianco / 94,8 fronte / 96,6 dietro / 93,8 sopra già al primo giro. Triangoli: 17.500 nella zip,
+24.200 nell'FBX, 2.400 da lontano.
+
+Cosa ha insegnato:
+- **misure intere prima della ricetta**: binari, vetri e dettagli tutti in `misure.json` prima di scrivere codice; la sagoma è venuta giusta subito, i giri sono serviti solo per i dettagli;
+- **passaruota sporgenti frastagliati** → tagliare la scocca attorno all'arco e spostare i vertici lascia tagli incrociati → il labbro si fa come fascia a parte che
+  segue l'arco (`labbri` in `fiet_bis.py`), e il buco nella scocca è 1 cm più largo, così il bordo resta coperto;
+- **cornici dei fari con le tacche** → `decalco` appoggia solo i vertici del poligono, fra due vertici lontani la lamiera curva buca il pezzo → infittire il contorno (2-3 cm);
+- **triangolo in tinta visto dal parabrezza** → `guscio_interno` salta le facce coi vertici tutti vicini all'arco, e dopo `alleggerisci` lo è la fiancata fra porta e
+  ruota → passargli i raggi ridotti di 10 cm;
+- **vetro fatto a mano**: se il seme cade su una linea, `vetri` prende mezza auto. Il contorno si guarda sempre nell'immagine.

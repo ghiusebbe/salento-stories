@@ -69,6 +69,7 @@
     { "model": 437, "marca": "Ferrovie del Sud Estremo", "modello": "Pullman", "ispirato_a": "Ferrovie del Sud Est",   "peso": 0,  "tipo": "bus", "classe": "bus" },
     { "model": 401, "valore": 260, "marca": "Fiet",        "modello": "Cinquino",         "ispirato_a": "Fiat 500",                 "peso": 6,  "classe": "utilitaria", "maxSpeed": 26.4, "targa": "nera" },
     { "model": 403, "marca": "Smalt",       "modello": "Forbis",           "ispirato_a": "Smart Fortwo (2007)",      "peso": 4,  "classe": "utilitaria", "maxSpeed": 40.3 },
+    { "model": 474, "marca": "Fiet",        "modello": "Bis",              "ispirato_a": "Fiat 126",                 "peso": 4,  "classe": "utilitaria", "maxSpeed": 30.6, "targa": "nera" },
     { "model": 402, "marca": "Fiet",        "modello": "128",              "ispirato_a": "Fiat 127",                 "peso": 5,  "classe": "utilitaria", "maxSpeed": 37.5, "targa": "nera" },
     { "model": 406, "marca": "Fiet",        "modello": "Punta",            "ispirato_a": "Fiat Punto",               "peso": 9,  "classe": "utilitaria", "maxSpeed": 40.3 },
     { "model": 408, "marca": "Fiet",        "modello": "Seicentu",         "ispirato_a": "Fiat Seicento a tre porte (1998)", "peso": 9,  "classe": "utilitaria", "maxSpeed": 41.7 },
