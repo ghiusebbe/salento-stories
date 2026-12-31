@@ -157,6 +157,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Veicoli — Fiet Bis (403), rifatta da zero dal disegno | `fiet_bis` | `claude/hopeful-hopper-9be7cu` | 31/12/2026 |
 
 ## Fatti
 
