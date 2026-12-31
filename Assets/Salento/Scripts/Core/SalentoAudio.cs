@@ -64,7 +64,7 @@ namespace Salento.Core
         float m_hornCooldown;
         float m_lastCrashAt = -10f;
         float m_lastScoppiettoAt = -10f;
-        float m_lastBottoAt = -10f;
+        float m_lastBottoAt = -10f, m_lastPietreAt = -10f;
         float m_nextAmbientCheck;
         bool m_nearSea;
         AudioClip m_desiredAmbient;
@@ -200,6 +200,7 @@ namespace Salento.Core
             Register("thunder",  () => SynthThunder(1.8f));
             Register("botto",    () => SynthBotto(1.7f));
             Register("crepitio", () => SynthCrepitio(0.9f));
+            Register("pietre",   () => SynthPietre(1.9f));
             Register("siren",    () => SynthItalianSirenLoop(1.2f));
             Register("jet",      () => SynthJetLoop(1.6f));
             Register("allarme",  () => SynthAllarmeLoop(4f));
@@ -475,6 +476,14 @@ namespace Salento.Core
             if (Time.time - Instance.m_lastCrashAt < 0.28f) return;
             Instance.m_lastCrashAt = Time.time;
             Instance.Play3D("crash", pos, Mathf.Clamp(intensity01, 0.22f, 0.95f), UnityEngine.Random.Range(0.86f, 1.12f));
+        }
+
+        /// <summary>Un muretto a secco che viene giù: il tonfo e poi i sassi che rotolano.</summary>
+        public static void PlayPietre(Vector3 pos, float volume)
+        {
+            if (Instance == null || Time.time - Instance.m_lastPietreAt < 0.22f) return;
+            Instance.m_lastPietreAt = Time.time;
+            Instance.Play3D("pietre", pos, Mathf.Clamp01(volume), UnityEngine.Random.Range(0.88f, 1.12f));
         }
 
         public static void PlayThunder(float vol = 0.65f)
@@ -1249,6 +1258,37 @@ namespace Salento.Core
                 data[i] = Mathf.Clamp(lp * schiocco * Mathf.Clamp01((1f - u) * 6f), -1f, 1f);
             }
             return MakeClip("crepitio", data);
+        }
+
+        /// <summary>Pietre che cadono una sull'altra: colpi sordi di calcare, prima fitti e forti e poi radi, sopra un tonfo di terra.</summary>
+        static AudioClip SynthPietre(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(1312);
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate;
+                lp = lp * 0.965f + (float)(rng.NextDouble() * 2.0 - 1.0) * 0.035f;
+                data[i] = lp * (2.6f * Mathf.Exp(-t * 9f) + 0.5f * Mathf.Exp(-t * 2.4f)) * Mathf.Clamp01(t * 300f);
+            }
+            for (int k = 0; k < 52; k++)
+            {
+                float u = (float)rng.NextDouble(), quando = u * u * dur * 0.82f, forza = (0.25f + 0.6f * (float)rng.NextDouble()) * (1f - 0.7f * quando / dur);
+                float f1 = 260f + 620f * (float)rng.NextDouble(), f2 = f1 * (1.7f + 0.9f * (float)rng.NextDouble()), spegne = 60f + 90f * (float)rng.NextDouble();
+                int da = (int)(quando * SampleRate), lunga = Mathf.Min(n - da, SampleRate / 12);
+                float graffio = 0f;
+                for (int i = 0; i < lunga; i++)
+                {
+                    float t = (float)i / SampleRate;
+                    graffio = graffio * 0.6f + (float)(rng.NextDouble() * 2.0 - 1.0) * 0.4f;
+                    data[da + i] += forza * 0.42f * (Mathf.Sin(2f * Mathf.PI * f1 * t) * 0.7f + Mathf.Sin(2f * Mathf.PI * f2 * t) * 0.35f
+                        + graffio * 1.2f * Mathf.Exp(-t * 160f)) * Mathf.Exp(-t * spegne) * Mathf.Clamp01(t * 2500f);
+                }
+            }
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i] * Mathf.Clamp01((float)(n - i) / SampleRate * 6f), -1f, 1f);
+            return MakeClip("pietre", data);
         }
 
         static AudioClip SynthItalianSirenLoop(float dur)

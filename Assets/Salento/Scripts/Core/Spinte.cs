@@ -22,11 +22,14 @@ namespace Salento.Core
         static readonly HashSet<EntityId> s_persone = new HashSet<EntityId>();
         static readonly Dictionary<EntityId, Mezzo> s_mezzi = new Dictionary<EntityId, Mezzo>();
 
+        static readonly HashSet<EntityId> s_sassi = new HashSet<EntityId>();
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Ascolta()
         {
             s_persone.Clear();
             s_mezzi.Clear();
+            s_sassi.Clear();
             Physics.ContactModifyEvent -= Limita;
             Physics.ContactModifyEventCCD -= Limita;
             Physics.ContactModifyEvent += Limita;
@@ -45,6 +48,11 @@ namespace Salento.Core
 
         public static void TogliCarrozzeria(Collider c) { if (!ReferenceEquals(c, null)) s_mezzi.Remove(c.GetEntityId()); }
 
+        /// <summary>Una pietra di muretto caduta (CrolloMuretti): i mezzi la spingono via come se non pesasse niente. Quello che
+        /// il muro toglie all'auto è già stato contato quando si è rotto.</summary>
+        public static void Sasso(Collider c) => s_sassi.Add(c.GetEntityId());
+        public static void TogliSassi() => s_sassi.Clear();
+
         static void Limita(PhysicsScene scena, NativeArray<ModifiableContactPair> coppie)
         {
             for (int k = 0; k < coppie.Length; k++)
@@ -52,6 +60,15 @@ namespace Salento.Core
                 var p = coppie[k];
                 Mezzo m;
                 bool primo;     // il mezzo è il primo dei due
+                if (s_sassi.Count > 0 && ((primo = s_sassi.Contains(p.otherColliderEntityId)) || s_sassi.Contains(p.colliderEntityId)))
+                {
+                    if (!s_mezzi.ContainsKey(primo ? p.colliderEntityId : p.otherColliderEntityId)) continue;
+                    var masse = p.massProperties;
+                    if (primo) masse.inverseMassScale = masse.inverseInertiaScale = 0f;
+                    else masse.otherInverseMassScale = masse.otherInverseInertiaScale = 0f;
+                    p.massProperties = masse;
+                    continue;
+                }
                 if (s_mezzi.TryGetValue(p.colliderEntityId, out m) && s_persone.Contains(p.otherColliderEntityId)) primo = true;
                 else if (s_mezzi.TryGetValue(p.otherColliderEntityId, out m) && s_persone.Contains(p.colliderEntityId)) primo = false;
                 else continue;
