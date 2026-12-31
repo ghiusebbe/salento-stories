@@ -353,6 +353,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - il muro è basso (4,0-4,6 m) per Estroso, L'Angoletto, Favoloso, Da Totò, Macio, Morso e Vino, Cibo di Strada, Da Rai, Caputone, Santuccio 1995, Il Botteghino e Mellone: che non arrivino al tetto;
     - Fraria, Estroso, Paparo, Acqua e Tubi, Gigì, La Gente, Chiodo Fisso e Goccia a Goccia hanno scritte senza fondo, dipende dal colore della casa;
     - di notte Valzanetti, Stile Vivo, Da Rai, Edisone, Iperforno, Luciola e La Roscia te lu Fucalire: che le luci non abbaglino.
+  - Ventesimo e ventunesimo giro, 31/12/2026: altre 44 (`Tools/insegne_vere_giro20.py`, `_giro21.py`): **finiti Torre Colimena, San Cataldo, Sogliano, Melpignano e Soleto**. **Non provate in gioco.** Da guardare:
+    - il muro è basso a Torre Colimena (2,7-3,1 m), a Sogliano per Tramonto (4,3), a San Cataldo per Pasticceria Ibone e a Melpignano per Plaza Cafè (3,9): che non arrivino al tetto;
+    - scritte direttamente sul muro: Ghirigoro 7.0, Ma Cosa?, Da Nicora, Central Bar, Cibarius, Maniglia, Atelier Lucciola: che si leggano;
+    - di notte Light Lounge, Lido Jork e Roast Mitt: che le luci non abbaglino.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
