@@ -11,8 +11,9 @@ namespace Salento.World
     /// Acqua viva nella vasca di un modello 3D, dal campo "fontana" del luogo in world.json: pelo dell'acqua increspato, zampilli
     /// a calice che salgono e ricadono (la forma viene dalla fisica del getto, il disegno ci scorre sopra alla velocità vera),
     /// gocce e cerchi, rumore d'acqua da vicino e, di notte, i fari sott'acqua. Lontano dalla telecamera si ferma tutto.
+    /// Quello che serve solo alle fontane grandi (coppe, veli che cadono, archi, getti alti) è in Fontana.Coppe.cs.
     /// </summary>
-    public class Fontana : MonoBehaviour
+    public partial class Fontana : MonoBehaviour
     {
         const float SiVede = 140f, SiSchizza = 45f, SiSente = 30f;     // metri dalla telecamera
         const int Spicchi = 18, Fette = 14;                            // facce di un calice: attorno e lungo il getto
@@ -25,11 +26,13 @@ namespace Salento.World
 
         FontanaData m_dati;
         Transform[] m_getti;
-        Mesh m_calice, m_aloni, m_specchio;
-        Color32[] m_coloriCalice, m_coloriAloni;
-        float[] m_alfaCalice, m_alfaAloni;
+        Mesh m_specchio;
+        Forma m_aloni;
+        readonly List<Forma> m_acque = new List<Forma>();              // tutto quello che scorre: cambia colore con l'ora
+        readonly List<GameObject> m_scorre = new List<GameObject>();   // e si spegne da lontano
+        Color m_faro = Faro, m_notte = LuceNotte;
         Renderer m_disegnoAloni;
-        Light m_luce;
+        Light[] m_luci = new Light[0];
         AudioSource m_suono;
         Transform m_cam;
         float m_salita, m_versoFuori, m_controllo, m_gocce, m_cerchi, m_buio = -1f;
@@ -65,29 +68,49 @@ namespace Salento.World
             m_salita = Mathf.Sqrt(2f * dati.alto / g);
             float volo = m_salita + Mathf.Sqrt(2f * Mathf.Max(0.02f, dati.alto + dati.ugello - dati.acqua) / g);
             m_versoFuori = dati.largo / volo;
-            m_calice = Calice(volo, g);
             var punti = Punti(dati.getti, 2);
             m_getti = new Transform[punti.Count];
+            Mesh calice = null;
+            if (m_getti.Length > 0)
+            {
+                var f = new Forma();
+                Calice(f, dati.ugello - dati.acqua, dati.alto, dati.largo);
+                calice = Scorre(f, "fontana_getto");
+            }
             for (int i = 0; i < m_getti.Length; i++)
             {
-                m_getti[i] = Pezzo("getto", m_calice, s_velo, new Vector3(punti[i][0], dati.acqua, -punti[i][1])).transform;
+                m_getti[i] = Acqua("getto", calice, new Vector3(punti[i][0], dati.acqua, -punti[i][1])).transform;
                 m_getti[i].localRotation = Quaternion.Euler(0f, i * 97f, 0f);
             }
+            Coppe(m);
 
             var fari = Punti(dati.fari, 3);
             if (fari.Count > 0)
             {
+                if (Terna(dati.coloreFari, out var tinta))
+                {
+                    m_faro = new Color(tinta[0], tinta[1], tinta[2]);
+                    m_notte = Color.Lerp(new Color(0.72f, 0.72f, 0.70f), m_faro, 0.35f);
+                }
                 m_aloni = Aloni(fari);
-                m_disegnoAloni = Pezzo("aloni", m_aloni, s_alone, new Vector3(0f, dati.acqua + 0.006f, 0f)).GetComponent<Renderer>();
-                var l = new GameObject("faro");
-                l.transform.SetParent(transform, false);
-                l.transform.localPosition = new Vector3(fari[0][0], dati.acqua + 0.2f, -fari[0][1]);
-                m_luce = l.AddComponent<Light>();
-                m_luce.type = LightType.Point;
-                m_luce.range = dati.raggio * 1.9f;
-                m_luce.color = Faro;
-                m_luce.shadows = LightShadows.None;
-                m_luce.enabled = false;
+                m_disegnoAloni = Pezzo("aloni", m_aloni.Chiudi("fontana_aloni"), s_alone, new Vector3(0f, dati.acqua + 0.006f, 0f)).GetComponent<Renderer>();
+                var luci = Punti(dati.luce, 4);
+                if (luci.Count == 0) luci.Add(new[] { fari[0][0], fari[0][1], dati.acqua + 0.2f, dati.raggio * 1.9f });
+                m_luci = new Light[luci.Count];
+                for (int i = 0; i < m_luci.Length; i++)
+                {
+                    var l = new GameObject("faro");
+                    l.transform.SetParent(transform, false);
+                    l.transform.localPosition = new Vector3(luci[i][0], luci[i][2], -luci[i][1]);
+                    m_luci[i] = l.AddComponent<Light>();
+                    m_luci[i].type = LightType.Point;
+                    m_luci[i].range = luci[i][3];
+                    m_luci[i].color = m_faro;
+                    m_luci[i].shadows = LightShadows.None;
+                    // in più d'una si calcolano sui vertici: ogni luce per pixel ridisegnerebbe da capo tutto il monumento
+                    if (m_luci.Length > 1) m_luci[i].renderMode = LightRenderMode.ForceVertex;
+                    m_luci[i].enabled = false;
+                }
             }
 
             m_suono = gameObject.AddComponent<AudioSource>();
@@ -97,14 +120,16 @@ namespace Salento.World
             m_suono.dopplerLevel = 0f;
             m_suono.rolloffMode = AudioRolloffMode.Linear;
             m_suono.minDistance = dati.raggio;
-            m_suono.maxDistance = SiSente;
+            m_suono.maxDistance = SiSenteDa;
             Colora(0f);
         }
 
         void OnDestroy()
         {
-            foreach (var mesh in new[] { m_calice, m_aloni, m_specchio })
-                if (mesh != null) SalentoWorld.SafeDestroy(mesh);
+            foreach (var f in m_acque) SalentoWorld.SafeDestroy(f.mesh);
+            if (m_aloni != null) SalentoWorld.SafeDestroy(m_aloni.mesh);
+            if (m_specchio != null) SalentoWorld.SafeDestroy(m_specchio);
+            if (m_specchi != null) SalentoWorld.SafeDestroy(m_specchi);
         }
 
         void Update()
@@ -124,8 +149,14 @@ namespace Salento.World
                 float su = Mathf.PerlinNoise(t * 2.3f, i * 7.7f) - 0.5f, giu = Mathf.PerlinNoise(i * 3.1f, t * 1.7f) - 0.5f;
                 m_getti[i].localScale = new Vector3(1f + giu * 0.12f, 1f + su * 0.16f, 1f + giu * 0.12f);
             }
+            for (int i = 0; i < m_colonne.Count; i++)
+                m_colonne[i].localScale = new Vector3(1f, 1f + (Mathf.PerlinNoise(t * 1.3f, 40f + i * 5.3f) - 0.5f) * 0.10f, 1f);
             if (m_schizza && m_getti.Length > 0) Schizza();
+            if (m_schizza && m_giroVeli > 0f) SchizzaVeli();
         }
+
+        /// <summary>Una fontana grande si sente da più lontano.</summary>
+        float SiSenteDa => Mathf.Max(SiSente, m_dati.raggio * 4.5f);
 
         /// <summary>Quattro volte al secondo: distanza dalla telecamera, giorno o notte, volume.</summary>
         void Controlla()
@@ -142,14 +173,14 @@ namespace Salento.World
             if (vicino != m_vicino)
             {
                 m_vicino = vicino;
-                foreach (var g in m_getti) g.gameObject.SetActive(vicino);
+                foreach (var g in m_scorre) g.SetActive(vicino);
             }
             float buio = Mathf.Clamp01(Shader.GetGlobalFloat("_SalentoLampade"));      // lo stesso crepuscolo dei lampioni
             if (Mathf.Abs(buio - m_buio) > 0.02f || (buio != m_buio && (buio == 0f || buio == 1f))) Colora(buio);
             if (m_disegnoAloni != null) m_disegnoAloni.enabled = vicino && buio > 0.02f;
-            if (m_luce != null) m_luce.enabled = vicino && buio > 0.02f;
+            foreach (var l in m_luci) l.enabled = vicino && buio > 0.02f;
 
-            bool siSente = dist < SiSente;
+            bool siSente = dist < SiSenteDa;
             if (siSente)
             {
                 if (m_suono.clip == null) m_suono.clip = SalentoAudio.GetClip("fontana");
@@ -188,23 +219,11 @@ namespace Salento.World
         void Colora(float buio)
         {
             m_buio = buio;
-            m_colore = Color.Lerp(LuceGiorno, LuceNotte, buio);
-            Color32 c = m_colore;
-            for (int i = 0; i < m_coloriCalice.Length; i++)
-            {
-                c.a = (byte)(m_alfaCalice[i] * 255f);
-                m_coloriCalice[i] = c;
-            }
-            m_calice.colors32 = m_coloriCalice;
+            m_colore = Color.Lerp(LuceGiorno, m_notte, buio);
+            foreach (var f in m_acque) f.Colora(m_colore, 1f);
             if (m_aloni == null) return;
-            c = Faro;
-            for (int i = 0; i < m_coloriAloni.Length; i++)
-            {
-                c.a = (byte)(m_alfaAloni[i] * buio * 255f);
-                m_coloriAloni[i] = c;
-            }
-            m_aloni.colors32 = m_coloriAloni;
-            m_luce.intensity = 1.8f * buio;
+            m_aloni.Colora(m_faro, buio);
+            foreach (var l in m_luci) l.intensity = 1.8f * buio;
         }
 
         // ------------------------------------------------------------------ forme
@@ -250,66 +269,43 @@ namespace Salento.World
         }
 
         /// <summary>
-        /// Zampillo a calice, con l'origine sul pelo dell'acqua, sotto l'ugello (lì resta fermo quando il getto si alza e si abbassa): due veli uno dentro l'altro e, dove ricadono, la schiuma che si
+        /// Zampillo a calice, con l'origine sul pelo dell'acqua, sotto l'ugello alto "bocca" (lì resta fermo quando il getto si alza e si abbassa): due veli uno dentro l'altro e, dove ricadono, la schiuma che si
         /// allarga. La V della texture è il tempo di volo: scorrendo a velocità costante l'acqua rallenta in cima e accelera cadendo.
         /// </summary>
-        Mesh Calice(float volo, float g)
+        static void Calice(Forma f, float bocca, float alto, float largo)
         {
-            var v = new List<Vector3>();
-            var uv = new List<Vector2>();
-            var alfa = new List<float>();
-            var t = new List<int>();
-            float vy = g * m_salita, bocca = m_dati.ugello - m_dati.acqua;
+            const float g = 9.81f;
+            float salita = Mathf.Sqrt(2f * alto / g), vy = g * salita, volo = salita + Mathf.Sqrt(2f * Mathf.Max(0.02f, alto + bocca) / g);
+            float versoFuori = largo / volo;
             for (int velo = 0; velo < 3; velo++)
             {
                 bool schiuma = velo == 2;
-                int fette = schiuma ? 3 : Fette, da = v.Count;
-                for (int j = 0; j <= fette; j++)
+                int righe = schiuma ? 3 : Fette;
+                for (int j = 0; j <= righe; j++)
                 {
-                    float u = (float)j / fette, s = u * volo;
-                    float r = schiuma ? m_dati.largo * Mathf.Lerp(0.75f, 1.75f, u) : 0.024f + m_versoFuori * s * (velo == 0 ? 1f : 0.86f);
+                    float u = (float)j / righe, s = u * volo;
+                    float r = schiuma ? largo * Mathf.Lerp(0.75f, 1.75f, u) : 0.024f + versoFuori * s * (velo == 0 ? 1f : 0.86f);
                     float y = schiuma ? 0.010f : Mathf.Max(0f, bocca + vy * s - 0.5f * g * s * s) * (velo == 0 ? 1f : 0.95f);
                     if (j == 0 && !schiuma) y = bocca - 0.04f;            // parte da dentro l'ugello
                     // il velo è pieno alla bocca e sull'orlo, dove si arriccia, e si strappa cadendo
                     float a = schiuma ? 0.55f * (1f - u) * (j == 0 ? 0.6f : 1f)
-                        : Mathf.Lerp(0.95f, 0.42f, u) + 0.30f * Mathf.Exp(-Mathf.Pow((s - m_salita) / 0.06f, 2f));
+                        : Mathf.Lerp(0.95f, 0.42f, u) + 0.30f * Mathf.Exp(-Mathf.Pow((s - salita) / 0.06f, 2f));
                     for (int i = 0; i <= Spicchi; i++)
                     {
                         float ang = i * 6.2832f / Spicchi;
-                        v.Add(new Vector3(Mathf.Cos(ang) * r, y, Mathf.Sin(ang) * r));
-                        uv.Add(new Vector2((float)i / Spicchi * (velo == 1 ? 3f : 2f) + velo * 0.37f, (schiuma ? 0.12f * u : s) / Giro + velo * 0.5f));
-                        alfa.Add(Mathf.Clamp01(velo == 1 ? a * 0.7f : a));
+                        f.Punto(new Vector3(Mathf.Cos(ang) * r, y, Mathf.Sin(ang) * r),
+                            new Vector2((float)i / Spicchi * (velo == 1 ? 3f : 2f) + velo * 0.37f, (schiuma ? 0.12f * u : s) / Giro + velo * 0.5f), velo == 1 ? a * 0.7f : a);
                     }
                 }
-                int riga = Spicchi + 1;
-                for (int j = 0; j < fette; j++)
-                    for (int i = 0; i < Spicchi; i++)
-                    {
-                        int k = da + j * riga + i;
-                        t.Add(k); t.Add(k + riga); t.Add(k + 1);
-                        t.Add(k + 1); t.Add(k + riga); t.Add(k + riga + 1);
-                    }
+                f.Rete(Spicchi, righe);
             }
-            m_alfaCalice = alfa.ToArray();
-            m_coloriCalice = new Color32[m_alfaCalice.Length];
-            var mesh = new Mesh { name = "fontana_getto" };
-            mesh.SetVertices(v);
-            mesh.SetUVs(0, uv);
-            mesh.SetTriangles(t, 0);
-            mesh.RecalculateBounds();
-            mesh.MarkDynamic();
-            return mesh;
         }
 
         /// <summary>Chiarore dei fari visto attraverso l'acqua: un ventaglio per faro, tagliato dove incontra il muro della vasca.</summary>
-        Mesh Aloni(List<float[]> fari)
+        Forma Aloni(List<float[]> fari)
         {
             const int n = 20;
-            var v = new Vector3[fari.Count * (n + 1)];
-            var uv = new Vector2[v.Length];
-            var t = new int[fari.Count * n * 3];
-            m_alfaAloni = new float[v.Length];
-            m_coloriAloni = new Color32[v.Length];
+            var f = new Forma();
             for (int i = 0; i < fari.Count; i++)
             {
                 int o = i * (n + 1);
@@ -324,15 +320,11 @@ namespace Salento.World
                         float muro = Mathf.Sqrt(Mathf.Max(0f, lungo * lungo - c.sqrMagnitude + m_dati.raggio * m_dati.raggio)) - lungo;
                         r = Mathf.Min(fari[i][2], muro);
                     }
-                    v[o + k] = new Vector3(c.x + d.x * r, 0f, c.y + d.y * r);
-                    uv[o + k] = new Vector2(0.5f, 0.5f) + d * (0.5f * r / Mathf.Max(0.01f, fari[i][2]));
-                    m_alfaAloni[o + k] = 0.8f;
-                    if (k == n) continue;
-                    int q = (i * n + k) * 3;
-                    t[q] = o + n; t[q + 1] = o + (k + 1) % n; t[q + 2] = o + k;
+                    f.Punto(new Vector3(c.x + d.x * r, 0f, c.y + d.y * r), new Vector2(0.5f, 0.5f) + d * (0.5f * r / Mathf.Max(0.01f, fari[i][2])), 0.8f);
+                    if (k < n) f.Faccia(o + n, o + (k + 1) % n, o + k);
                 }
             }
-            return new Mesh { name = "fontana_aloni", vertices = v, uv = uv, triangles = t };
+            return f;
         }
 
         /// <summary>"a,b;a,b;..." con almeno "quanti" numeri per voce; le voci sbagliate si saltano.</summary>

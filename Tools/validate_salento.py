@@ -288,8 +288,8 @@ def main():
         if p.get("fontana"):                       # acqua viva nella vasca (World/Fontana.cs)
             f = p["fontana"]
             try:
-                getti = [[float(n) for n in v.split(",")] for v in f["getti"].split(";")]
-                fari = [[float(n) for n in v.split(",")] for v in f["fari"].split(";")] if f.get("fari") else []
+                voci = lambda c: [[float(n) for n in v.split(",")] for v in f[c].split(";")] if f.get(c) else []
+                getti, fari = voci("getti"), voci("fari")
                 if f["raggio"] <= 0 or any(len(g) != 2 for g in getti) or any(len(x) != 3 for x in fari):
                     errors.append(f"POI '{p['id']}': fontana con raggio nullo, o getti non 'x,d' o fari non 'x,d,raggio'")
                 elif any(math.hypot(*q[:2]) >= f["raggio"] for q in getti + fari):
@@ -301,8 +301,21 @@ def main():
                     versi = {a[0] * b[1] - a[1] * b[0] > 0 for a, b in zip(giro, giro[1:] + giro[:1])}
                     if len(versi) != 1:
                         errors.append(f"POI '{p['id']}': il contorno dell'acqua della fontana torna indietro visto dal centro")
-                if f["ugello"] <= f["acqua"]:
+                if getti and f["ugello"] <= f["acqua"]:
                     errors.append(f"POI '{p['id']}': gli ugelli della fontana sono sott'acqua")
+                # fontane a più vasche (World/Fontana.Coppe.cs): quanti numeri per voce, e niente acqua che cade in su
+                quanti = {"specchi": 4, "zampilli": 5, "archi": 7, "veli": 5, "luce": 4, "coloreFari": 3}
+                storte = [c for c, n in quanti.items() if any(len(v) != n for v in voci(c))]
+                if storte:
+                    errors.append(f"POI '{p['id']}': fontana, voci con troppi o pochi numeri in {', '.join(storte)}")
+                elif not getti and not voci("zampilli") and not voci("veli") and not voci("archi"):
+                    errors.append(f"POI '{p['id']}': fontana senza acqua che scorre (getti, zampilli, veli o archi)")
+                elif any(v[2] <= v[4] for v in voci("veli")) or any(a[2] + a[6] <= a[5] or a[6] < 0 for a in voci("archi")):
+                    errors.append(f"POI '{p['id']}': un velo o un arco della fontana cade più in alto di dove parte")
+                elif len(voci("luce")) > 4:
+                    errors.append(f"POI '{p['id']}': la fontana ha più di quattro luci")
+                elif any(z[2] <= f["acqua"] or z[3] <= 0 or z[4] <= 0 for z in voci("zampilli")):
+                    errors.append(f"POI '{p['id']}': uno zampillo della fontana è sott'acqua o non ha misura")
             except (KeyError, ValueError, AttributeError) as e:
                 errors.append(f"POI '{p['id']}': campo fontana scritto male ({e!r})")
 
