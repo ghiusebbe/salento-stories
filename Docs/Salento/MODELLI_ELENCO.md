@@ -159,6 +159,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Caserme dei Carabinieri, commissariati e Vigili del Fuoco (30 luoghi veri) | `caserma_*` | `claude/loving-bell-rihnit` | 31/12/2026 |
 
 ## Fatti
 
