@@ -56,6 +56,9 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Vanno messi dove sono nella realtà: le rotonde con l'isola in mezzo, gli spartitraffico fra le corsie. I sensi di marcia delle rotatorie vengono già da OpenStreetMap, ma questo non basta a vederle in strada.
 - [ ] **Fontane vere**: vanno messe quelle che esistono davvero, col loro aspetto e al loro posto (chiesto dall'utente il 31/12/2026)
   - **In lavorazione** dal 31/12/2026 sul ramo `claude/blissful-carson-cz09t7`: non cominciarla da un'altra sessione.
+  - Fatta per prima la **Fontana di Piazza Mazzini a Lecce**, `lecce_fontana_mazzini` (31/12/2026, sessione cloud, **non provata in gioco**; il C# compila). Mancano tutte le altre e le fontanine dell'Acquedotto.
+    - Da guardare: nessun errore in Console; l'acqua sta sotto il livello della piazza e riempie i quattro lobi; i veli cadono dagli orli delle sei coppe; di notte i fari azzurri; si scavalca il muretto e si riesce a uscire dalla vasca; il prato copre il bordo dello scavo, senza buchi attorno; fotogrammi al secondo da vicino.
+    - Uguali a prima devono restare la Pupa di Galatina e il Monumento ai Caduti di Gallipoli: il codice dell'acqua è lo stesso.
 - [ ] **Altezze di terreni e palazzi**: vanno fatte corrette, come nella realtà (chiesto dall'utente il 31/12/2026)
 
 - [ ] **Combattimento**: mira assistita, coperture, nemici che si spostano e reagiscono (il codice di armi e nemici è molto corto: da verificare)
