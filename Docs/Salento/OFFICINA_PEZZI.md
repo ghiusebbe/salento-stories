@@ -44,9 +44,22 @@ Le correzioni per le auto strane stanno nella scheda (una riga), non nel modello
 | Cofano | presa d'aria, sfoghi | copia la lamiera del cofano |
 | Parafanghi | *allargati e imbullonati* | copiano la lamiera attorno alle ruote |
 | Assetto | ribassato, *raso terra* | serve codice nel gioco |
-| Strisce | da corsa, *fiamme* | da provare: è la parte meno sicura |
 
 In *corsivo* quelli esagerati.
+
+## Verniciature
+
+Si fanno in officina e, come i pezzi, **si adattano da sole al modello**: una grafica si disegna una volta e il sarto
+la stende su ogni auto con le misure della scheda (fiancata, cofano, tetto, ruote, porte).
+
+| Verniciatura | Esempi |
+|---|---|
+| Tinta unita | c'è già: 8 colori |
+| Due colori | tetto o cofano diversi, fascia bassa |
+| Strisce | da corsa sul cofano e sul tetto, filetti sul fianco |
+| Grafiche | fiamme, onde, adesivi inventati (niente marchi veri) |
+
+Le grafiche si interrompono bene su vetri, fari e ruote e seguono le porte quando si aprono.
 
 ## Regole di qualità
 
@@ -66,7 +79,8 @@ Ogni passo si mostra e si approva prima del successivo. Ogni novità si prova pr
 2. Pezzi "uguali per tutte": scarichi, poi cerchi.
 3. Pezzi che seguono la carrozzeria: minigonne, labbro, alettoni.
 4. Cofani e parafanghi larghi.
-5. Assetto e strisce.
+5. Assetto.
+6. Verniciature: prima due colori e strisce, poi le grafiche.
 
 ## Com'è oggi il gioco (da cambiare)
 
