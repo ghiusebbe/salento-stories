@@ -38,6 +38,11 @@ namespace Salento.World
             /// <summary>Quante vie ci si incontrano, contando anche quelle a senso unico da cui si arriva soltanto (0 = non contate).</summary>
             internal int vie;
             public bool IsIntersection => (vie > 0 ? vie : edges.Count) > 2;
+
+            /// <summary>Una curva dove in due non ci si passa (un gomito, o una piega in una via stretta).</summary>
+            internal bool strettoia;
+            /// <summary>Si passa solo dopo averlo chiesto: incroci e strettoie.</summary>
+            public bool ATurno => strettoia || IsIntersection;
         }
 
         public readonly List<Node> nodes = new List<Node>();
@@ -182,6 +187,7 @@ namespace Salento.World
             net.SegnaCieche();
             net.ContaVie();
             net.SegnaRotatorie();
+            net.SegnaStrettoie();
             Debug.Log($"[Salento] Rete stradale: {net.nodes.Count} nodi, {net.sidewalks.Count} punti di marciapiede");
             return net;
         }
@@ -250,7 +256,55 @@ namespace Salento.World
         }
 
         bool SiTagliano(int nodo, in Precedenze.Manovra x, int da, int a) =>
-            Precedenze.Incrociano(Verso(nodo, x.da), Verso(nodo, x.a), Verso(nodo, da), Verso(nodo, a), x.da == da, x.a == a);
+            Precedenze.Incrociano(Verso(nodo, x.da), Verso(nodo, x.a), Verso(nodo, da), Verso(nodo, a), x.da == da, x.a == a)
+            || nodes[nodo].strettoia && x.da == a && x.a == da
+            || x.da != da && (Scarto(nodo, x.da, x.a) + Scarto(nodo, da, a) < 1.9f       // due sensi unici: tutti e due sul centro
+                || x.a == da && Stretta(nodo, da, a, x.da) || x.da == a && Stretta(nodo, a, da, x.a));
+
+        /// <summary>Quanto passa a destra del centro chi fa questa manovra.</summary>
+        float Scarto(int nodo, int da, int a) =>
+            (TryGetEdge(da, nodo, out var e) ? Itinerario.Corsia(e) * 0.5f : 0.9f) + (TryGetEdge(nodo, a, out var u) ? Itinerario.Corsia(u) * 0.5f : 0.9f);
+
+        /// <summary>Due che si incrociano nello stesso braccio: se è stretto e uno dei due sta svoltando, o è un gomito, non ci passano insieme.</summary>
+        bool Stretta(int nodo, int braccio, int mio, int suo)
+        {
+            float piega = Mathf.Max(Mathf.Abs(Precedenze.Svolta(Verso(nodo, braccio), Verso(nodo, mio))), Mathf.Abs(Precedenze.Svolta(Verso(nodo, braccio), Verso(nodo, suo))));
+            return piega > Gomito || piega > Piega && TryGetEdge(nodo, braccio, out var e) && e.width < ViaStretta;
+        }
+
+        /// <summary>Gradi di una curva dove due auto non si incrociano: su ogni via, e su una più stretta di tanti metri.</summary>
+        const float Gomito = 100f, Piega = 22f, ViaStretta = 5.7f;
+
+        void SegnaStrettoie()
+        {
+            foreach (var n in nodes)
+            {
+                if (n.edges.Count != 2 || n.IsIntersection || n.edges[0].unico || n.edges[1].unico) continue;
+                float g = Mathf.Abs(Precedenze.Svolta(Verso(n.id, n.edges[0].to), Verso(n.id, n.edges[1].to)));
+                n.strettoia = g > Gomito || g > Piega && Mathf.Min(n.edges[0].width, n.edges[1].width) < ViaStretta
+                    || g > 5f && Mathf.Abs(Giro(n.id, n.edges[0].to) - Giro(n.id, n.edges[1].to)) > Gomito;
+            }
+        }
+
+        /// <summary>Di quanto gira la via da un nodo in poi, in una dozzina di metri, partendo verso un vicino: da sommare a quella dall'altra parte
+        /// per riconoscere un gomito disegnato a pezzetti. La piega del nodo stesso è divisa a metà fra i due versi.</summary>
+        float Giro(int nodo, int verso)
+        {
+            var n = nodes[nodo];
+            int altro = n.edges[0].to == verso ? n.edges[1].to : n.edges[0].to;
+            float giro = Vector3.SignedAngle(Piatto(altro, nodo), Piatto(nodo, verso), Vector3.up) * 0.5f, metri = 0f;
+            for (int da = nodo, a = verso; ;)
+            {
+                metri += Piatto(da, a).magnitude;
+                var q = nodes[a];
+                if (metri > 13f || q.edges.Count != 2 || q.IsIntersection) return giro;
+                int poi = q.edges[0].to == da ? q.edges[1].to : q.edges[0].to;
+                giro += Vector3.SignedAngle(Piatto(da, a), Piatto(a, poi), Vector3.up);
+                da = a; a = poi;
+            }
+        }
+
+        Vector3 Piatto(int da, int a) { Vector3 d = nodes[a].pos - nodes[da].pos; d.y = 0f; return d; }
 
         /// <summary>Quanto conta la via da cui si arriva: chi gira in una rotatoria prima di tutti, chi ha lo stop o il triangolo dopo tutti.</summary>
         public int Rango(int da, int nodo, bool cede)
@@ -295,10 +349,21 @@ namespace Salento.World
                 if (ora > x.fino) { n.arrivi.RemoveAt(i); continue; }
                 if (x.chi == chi || x.quando - ora > margine || !SiTagliano(nodo, x, da, a)) continue;
                 if (aspettato > Precedenze.Pazienza * 2f) continue;
+                // un braccio stretto: prima esce chi c'è dentro, poi ci si infila chi svolta (se no si trovano muso contro muso)
+                bool escePrima = x.da == a && Stretta(nodo, a, da, x.a), escoPrima = x.a == da && Stretta(nodo, da, a, x.da);
+                if (escePrima != escoPrima) { if (escePrima) return false; continue; }
                 if (Precedenze.PassaPrima(x.rango, Verso(nodo, x.da), Verso(nodo, x.a), rango, mioDa, mioA)) return false;
             }
             n.passaggi.Add(new Precedenze.Manovra { chi = chi, da = da, a = a, rango = rango, dal = ora, fino = ora + 2.5f });
             return true;
+        }
+
+        /// <summary>Qualcuno sta svoltando dentro a questo braccio, e non ci si passa in due?</summary>
+        public bool EntraDiTraverso(int nodo, int braccio, int chi, int mioA)
+        {
+            foreach (var p in nodes[nodo].passaggi)
+                if (p.chi != chi && p.a == braccio && p.da != braccio && Stretta(nodo, braccio, p.da, mioA)) return true;
+            return false;
         }
 
         /// <summary>È già in mezzo all'incrocio, permesso o no: gli altri aspettano.</summary>

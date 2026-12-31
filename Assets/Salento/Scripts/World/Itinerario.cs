@@ -32,6 +32,8 @@ namespace Salento.World
         int m_prima = -1;               // il nodo prima di m_nodi[0]
         float m_percorsi, m_lungo;      // metri fatti prima di questo tratto, e dentro questo tratto
         int m_cede = -1, m_fermati = -1;// incrocio dove ha il triangolo o lo stop; e quello dove deve ancora fermarsi del tutto
+        float m_fuori, m_curva;         // metri dalla sua corsia; e a che punto era l'ultima svolta stretta
+        bool m_storta;                  // appena uscita da una svolta stretta
         int m_attende = -1; float m_attesaDa = -1f, m_ora;
 
         public Itinerario(RoadNetwork net, int id, System.Random rng) { m_net = net; m_id = id; m_rng = rng; }
@@ -50,6 +52,7 @@ namespace Salento.World
             m_nodi.Clear(); m_vie.Clear();
             m_prima = m_cede = m_fermati = m_attende = -1;
             m_percorsi = m_lungo = 0f;
+            m_storta = false;
             if (!m_net.TryGetEdge(da, a, out var e)) return;
             m_nodi.Add(da); m_nodi.Add(a); m_vie.Add(e);
             Riempi();
@@ -90,7 +93,7 @@ namespace Salento.World
         public static float Corsia(in RoadNetwork.Edge e) => e.unico ? 0f : Mathf.Clamp(e.width * 0.25f, e.width < 4.4f ? 1.2f : 1.35f, 3f);
 
         /// <summary>La velocità della via; dove in due ci si passa appena si va piano.</summary>
-        static float Limite(in RoadNetwork.Edge e) => !e.unico && e.width < 5f ? Mathf.Min(e.speed, 6.5f) : e.speed;
+        static float Limite(in RoadNetwork.Edge e) => !e.unico && e.width < 5f ? Mathf.Min(e.speed, e.width < 4.2f ? 5f : 6.5f) : e.speed;
 
         /// <summary>Lo spigolo della corsia al nodo i; 'dopo' = il secondo, dove si torna indietro (i due versi non hanno uno spigolo solo).</summary>
         Vector3 Spigolo(int i, bool dopo = false)
@@ -103,7 +106,11 @@ namespace Salento.World
             Vector3 r1 = Destra(d1), r2 = Destra(d2);
             if (Vector3.Dot(d1, d2) < -0.5f) return dopo ? q + r2 * l2 : q + r1 * l1;
             Vector3 b = (r1 + r2).normalized;
-            return q + b * ((l1 + l2) * 0.5f / Mathf.Max(0.7f, Vector3.Dot(b, r1)));
+            float l = (l1 + l2) * 0.5f;
+            // dove il doppio senso diventa senso unico si resta sulla destra fino in fondo: di là arrivano ancora
+            if (i > 0 && c2 && m_vie[i - 1].unico != m_vie[i].unico)
+                l = Mathf.Max(l, Mathf.Min(Mathf.Max(l1, l2), (m_vie[i - 1].unico ? m_vie[i - 1] : m_vie[i]).width * 0.5f - 0.8f));
+            return q + b * (l / Mathf.Max(0.7f, Vector3.Dot(b, r1)));
         }
 
         /// <summary>Quanto è lontano un punto dalla corsia del tratto i.</summary>
@@ -118,15 +125,17 @@ namespace Salento.World
             m_percorsi += Lunga(0);
             for (int i = 0; i < m_tiene.Count; i++)
                 if (m_tiene[i].nodo == m_nodi[1] && m_tiene[i].metri < 0f) m_tiene[i] = (m_nodi[1], m_percorsi);
+            if (!m_vie[1].unico && (m_net.nodes[m_nodi[1]].strettoia || Gradi(1) > (m_vie[1].width < 5.7f ? 20f : 60f))) { m_storta = true; m_curva = m_percorsi; }
             m_prima = m_nodi[0];
             m_nodi.RemoveAt(0); m_vie.RemoveAt(0);
         }
 
         /// <summary>Quanti metri avanti si guarda per sterzare.</summary>
-        public static float Sguardo(float velocita) => Mathf.Clamp(4f + Mathf.Max(0f, velocita) * 0.55f, 4.5f, 18f);
+        public float Sguardo(float velocita) => m_storta ? Mathf.Clamp(2f + Mathf.Max(0f, velocita) * 0.55f, 3.2f, 8f)     // appena girato: si raddrizza subito
+            : Mathf.Clamp(4f + Mathf.Max(0f, velocita) * 0.55f, 4.5f, 18f);
 
         /// <summary>Aggiorna a che punto è l'auto (il centro) e lascia gli incroci che ha alle spalle.</summary>
-        public void Avanza(Vector3 pos, float mezza)
+        public void Avanza(Vector3 pos, Vector3 muso, float mezza)
         {
             pos = Piano(pos);
             // finito lontano dalla sua corsia (una curva troppo stretta, un ostacolo aggirato): riprende dal tratto più vicino fra i prossimi
@@ -156,9 +165,13 @@ namespace Salento.World
                 Scorri();
                 Riempi();
             }
+            // dopo una svolta stretta si finisce larghi: piano, e l'incrocio resta suo, finché non è tornata nella sua corsia
+            m_fuori = Distanza(0, pos);
+            bool dritta = m_fuori < 0.4f && Vector3.Dot(Piano(muso).normalized, Verso(0)) > 0.985f;
+            if (m_storta && (dritta && m_percorsi + m_lungo - m_curva > 2f || m_percorsi + m_lungo - m_curva > 18f)) m_storta = false;
             float qui = m_percorsi + Mathf.Max(0f, m_lungo);
             for (int i = m_tiene.Count - 1; i >= 0; i--)
-                if (m_tiene[i].metri >= 0f && qui - m_tiene[i].metri > mezza + 2f) { m_net.Lascia(m_tiene[i].nodo, m_id); m_tiene.RemoveAt(i); }
+                if (m_tiene[i].metri >= 0f && qui - m_tiene[i].metri > mezza + (m_storta && !m_vie[0].unico ? 14f : 2f)) { m_net.Lascia(m_tiene[i].nodo, m_id); m_tiene.RemoveAt(i); }
         }
 
         /// <summary>Il punto della sua corsia fra tanti metri; 'scarto' = quanto ne sta fuori, a destra (sorpassi, ostacoli).</summary>
@@ -192,7 +205,8 @@ namespace Salento.World
         /// <summary>Metri dal centro di un incrocio a dove ci si ferma: il bordo della via più larga che si incrocia, più uno.</summary>
         float Bordo(int i)
         {
-            float largo = 2f;
+            float largo = m_vie[i - 1].unico || m_vie[i - 1].width >= 5.7f ? 2f : 3f;       // nei vicoli chi svolta passa rasente
+            if (m_net.nodes[m_nodi[i]].strettoia && m_vie[i - 1].width >= 5.7f) largo = 8f;      // da un gomito si esce larghi
             Vector3 v = Verso(i - 1);
             foreach (var e in m_net.nodes[m_nodi[i]].edges)
             {
@@ -207,6 +221,25 @@ namespace Salento.World
 
         float Gradi(int i) => Vector3.Angle(Verso(i - 1), Verso(i));
 
+        /// <summary>Una curva stretta disegnata a pezzetti: ogni punto piega poco, ma tutti insieme (in una decina di metri) fanno un giro.</summary>
+        float InTondo(int i)
+        {
+            float giro = 0f, lungo = 0f;
+            int k = i;
+            bool dentro = i == 1 && m_prima >= 0 && Lunga(0) < 7f;      // è già nel giro: conta anche il punto appena passato
+            if (dentro) { giro = Vector3.SignedAngle(P(0) - Piano(m_net.nodes[m_prima].pos), Verso(0), Vector3.up); lungo = Lunga(0); }
+            for (; k < m_vie.Count; k++)
+            {
+                giro += Vector3.SignedAngle(Verso(k - 1), Verso(k), Vector3.up);
+                if (k + 1 >= m_vie.Count || lungo + Lunga(k) > 10f) break;
+                lungo += Lunga(k);
+            }
+            if (k == i && !dentro || Mathf.Abs(giro) < 50f || k >= m_vie.Count) return float.PositiveInfinity;
+            lungo += (dentro ? 2f : Mathf.Min(5f, Lunga(i - 1)) * 0.5f) + Mathf.Min(5f, Lunga(k)) * 0.5f;
+            float raggio = lungo / (Mathf.Abs(giro) * Mathf.Deg2Rad) + (giro > 0f ? -1f : 1f) * Corsia(m_vie[i]);     // a destra si gira più stretti
+            return Mathf.Max(3.2f, Mathf.Sqrt(Precedenze.DiLato * Mathf.Max(1f, raggio)));
+        }
+
         /// <summary>La velocità giusta adesso, contando limiti, curve, semafori e precedenze (non chi sta davanti: quello lo vede chi guida).</summary>
         public float Velocita(in Vista o)
         {
@@ -214,8 +247,9 @@ namespace Salento.World
             m_ora = o.ora;
             for (int i = 0; i < m_tiene.Count; i++) if (m_tiene[i].metri >= 0f) m_net.Tieni(m_tiene[i].nodo, m_id, o.ora);
             float vmax = Limite(m_vie[0]) * o.fattore;
-            if (m_prima >= 0 && m_lungo < 4f)       // la curva appena fatta: si riprende quando l'auto è dritta
+            if (m_prima >= 0 && (m_storta || m_lungo < 4f))       // la curva appena fatta: si riprende quando l'auto è dritta
                 vmax = Mathf.Min(vmax, Precedenze.InCurva(Vector3.Angle(P(0) - Piano(m_net.nodes[m_prima].pos), Verso(0)), Lunga(0), Lunga(0), m_net.nodes[Da].IsIntersection));
+            if (m_storta && !m_vie[0].unico) vmax = Mathf.Min(vmax, m_vie[0].width < 5.7f ? 3f : 4.5f);     // è ancora di traverso, e di là può arrivare qualcuno
             if (o.rosso < float.PositiveInfinity)
             {
                 vmax = o.rosso < 1.3f ? 0f : Mathf.Min(vmax, Precedenze.Verso(0f, o.rosso - 1f));
@@ -229,6 +263,7 @@ namespace Salento.World
                 float l1 = Lunga(i - 1), l2 = Lunga(i);
                 bool incrocio = m_net.nodes[m_nodi[i]].IsIntersection;
                 vmax = Mathf.Min(vmax, Precedenze.Verso(Precedenze.InCurva(Gradi(i), l1, l2, incrocio), d - 4f));
+                vmax = Mathf.Min(vmax, Precedenze.Verso(InTondo(i), d - 2f));
                 vmax = Mathf.Min(vmax, Precedenze.Verso(Limite(m_vie[i]) * o.fattore, d));
                 float muso = d - o.mezza;
                 if (o.linea < muso + 1f && o.linea > prima - o.mezza)       // il cartello sta prima di questo incrocio
@@ -236,7 +271,7 @@ namespace Salento.World
                     if (o.stop && m_cede != m_nodi[i]) m_fermati = m_nodi[i];
                     m_cede = m_nodi[i];
                 }
-                if (incrocio && !fermo)
+                if (m_net.nodes[m_nodi[i]].ATurno && !fermo)
                 {
                     if (o.rosso < muso) { Molla(m_nodi[i]); fermo = true; }     // ha il rosso: l'incrocio resta a chi ha il verde
                     else if (!Impegna(i, d, o, ref vmax)) fermo = true;
@@ -302,15 +337,15 @@ namespace Salento.World
             int fine = i;
             float oltre = 0f;
             if (!nellAnello)
-                while (fine + 1 < m_vie.Count && !m_vie[fine].rotatoria && (oltre += Lunga(fine)) < o.mezza * 2f + 2f)
+                while (fine + 1 < m_vie.Count && !m_vie[fine].rotatoria && (oltre = m_net.nodes[m_nodi[fine]].strettoia && m_net.nodes[m_nodi[fine + 1]].strettoia ? Lunga(fine) : oltre + Lunga(fine)) < o.mezza * 2f + 2f)
                 {
-                    if (!m_net.nodes[m_nodi[fine + 1]].IsIntersection) { if (fine + 2 >= m_vie.Count) break; fine++; continue; }
+                    if (!m_net.nodes[m_nodi[fine + 1]].ATurno) { if (fine + 2 >= m_vie.Count) break; fine++; continue; }
                     fine++;
                 }
             for (int k = i; k <= fine; k++)
             {
                 int n = m_nodi[k];
-                if (k > i && !m_net.nodes[n].IsIntersection) continue;
+                if (k > i && !m_net.nodes[n].ATurno) continue;
                 if (m_net.Passa(n, m_id, m_nodi[k - 1], m_nodi[k + 1], Rango(k), o.ora, m_attende == nodo ? m_attesaDa : -1f))
                 {
                     if (!Tiene(n)) m_tiene.Add((n, -1f));
@@ -319,7 +354,7 @@ namespace Salento.World
                 if (suo) return true;       // era già partito: finisce
                 for (int j = i; j < k; j++) Molla(m_nodi[j]);
                 if (n != nodo) Annuncia(i, o.ora + Mathf.Max(d / Mathf.Max(v, 3f), 1.5f));
-                return Ferma(nodo, linea, o, ref vmax);
+                return Ferma(nodo, Indietro(k, linea, d, o.mezza), o, ref vmax);
             }
             if (m_attende == nodo) { m_attende = -1; m_attesaDa = -1f; }
             return true;
@@ -329,10 +364,14 @@ namespace Salento.World
         {
             if (m_attende != nodo) { m_attende = nodo; m_attesaDa = -1f; }
             if (o.velocita < 0.5f && m_attesaDa < 0f) m_attesaDa = o.ora;
-            vmax = linea < 0.25f ? 0f : Mathf.Min(vmax, Precedenze.Verso(0f, linea));
+            vmax = linea < 1f ? 0f : Mathf.Min(vmax, Precedenze.Verso(0f, linea - 0.8f));      // i freni arrivano un attimo dopo: si punta un po' prima
             Aspetta = true;
             return false;
         }
+
+        /// <summary>In una via stretta, se uno ci sta entrando di traverso, si aspetta più indietro: gli serve tutta la larghezza.</summary>
+        float Indietro(int i, float linea, float d, float mezza) =>
+            m_net.EntraDiTraverso(m_nodi[i], m_nodi[i - 1], m_id, m_nodi[i + 1]) ? Mathf.Min(linea, d - mezza - 10f) : linea;
 
         int Rango(int i) => m_net.Rango(m_nodi[i - 1], m_nodi[i], m_cede == m_nodi[i]);
 

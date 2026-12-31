@@ -4,6 +4,7 @@ si provano in Unity.
 
   bash Tools/librerie_unity.sh                              # una volta per sessione
   python3 Tools/prova_traffico.py                           # i posti di ZONE, circa un minuto
+  python3 Tools/prova_traffico.py --giri 6 --minuti 6 --auto 16 nardo         # per confrontare due versioni: un giro solo cambia troppo per caso
   python3 Tools/prova_traffico.py --minuti 5 --auto 40 galatina,0,0,350      # nome,x,z,raggio in coordinate di gioco (o solo un paese)
 """
 import argparse, glob, json, math, os, re, shutil, subprocess, sys, tempfile
@@ -111,6 +112,7 @@ def main():
     ap.add_argument("zone", nargs="*", default=ZONE)
     ap.add_argument("--minuti", default="4")
     ap.add_argument("--auto", default="40")
+    ap.add_argument("--giri", default="1", help="quante volte per posto, ogni volta con altre auto")
     ap.add_argument("--raggio", default="350")
     args = ap.parse_args()
 
@@ -138,7 +140,7 @@ def main():
     v = os.path.basename(sdk)
     with open(os.path.join(tmp, "prova.runtimeconfig.json"), "w") as f:
         json.dump({"runtimeOptions": {"tfm": "net" + ".".join(v.split(".")[:2]), "framework": {"name": "Microsoft.NETCore.App", "version": v}}}, f)
-    sys.exit(subprocess.run([csc[0], exe, os.path.join(tmp, "rete.txt"), args.minuti, args.auto] + zone).returncode)
+    sys.exit(subprocess.run([csc[0], exe, os.path.join(tmp, "rete.txt"), args.minuti, args.auto, args.giri] + zone).returncode)
 
 
 if __name__ == "__main__":

@@ -384,7 +384,7 @@ namespace Salento.Core
             shouldYield = false;
             Vector3 pos = transform.position;
             float mezza = Vehicle.BodySize.z * 0.5f;
-            m_via.Avanza(pos, mezza);
+            m_via.Avanza(pos, transform.forward, mezza);
             m_edgeWidth = m_via.Via.width;
             bool panic = m_mode == Mode.PanicFlee;
             if (panic)
@@ -409,7 +409,7 @@ namespace Salento.Core
 
             m_laneShift = Mathf.MoveTowards(m_laneShift, m_laneShiftTarget, Time.fixedDeltaTime * 2.4f);
             if (m_sorpassa && m_laneShiftTarget == 0f && m_laneShift == 0f) m_sorpassa = false;
-            Vector3 p = m_via.Punto(pos, Itinerario.Sguardo(speed), m_laneShift, Vehicle.HalfWidth);
+            Vector3 p = m_via.Punto(pos, m_via.Sguardo(speed), m_laneShift, Vehicle.HalfWidth);
             p.y = pos.y;
             return p;
         }

@@ -45,7 +45,7 @@ namespace Salento.World
                         break;
                 }
             }
-            net.SegnaCieche(); net.ContaVie(); net.SegnaRotatorie();
+            net.SegnaCieche(); net.ContaVie(); net.SegnaRotatorie(); net.SegnaStrettoie();
             return net;
         }
     }
@@ -83,20 +83,34 @@ namespace Salento.World
             var righe = File.ReadAllLines(a[0]);
             float minuti = float.Parse(a[1], CultureInfo.InvariantCulture);
             int quante = int.Parse(a[2]);
-            var zone = a.Skip(3).Select(z => z.Split(',')).ToArray();       // nome,x,z,raggio
-            var esiti = new string[zone.Length];
-            Parallel.For(0, zone.Length, new ParallelOptions { MaxDegreeOfParallelism = 3 }, i =>
+            int giri = int.Parse(a[3]);         // la stessa zona più volte, ogni volta con altre auto: un giro solo dice poco
+            var zone = a.Skip(4).Select(z => z.Split(',')).ToArray();       // nome,x,z,raggio
+            var esiti = new Esito[zone.Length * giri];
+            Parallel.For(0, esiti.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, n =>
             {
+                int i = n / giri;
                 float F(int k) => float.Parse(zone[i][k], CultureInfo.InvariantCulture);
-                esiti[i] = Zona(RoadNetwork.Carica(righe), zone[i][0], new Vector3(F(1), 0f, F(2)), F(3), minuti, quante);
+                esiti[n] = Zona(RoadNetwork.Carica(righe), zone[i][0], new Vector3(F(1), 0f, F(2)), F(3), minuti, quante, 7 + n % giri * 1000);
             });
-            foreach (var e in esiti) Console.WriteLine(e);
+            for (int i = 0; i < zone.Length; i++)
+            {
+                var g = esiti.Skip(i * giri).Take(giri).ToArray();
+                double m = g.Sum(e => e.metri), t = g.Sum(e => e.tempo);
+                var urti = g.SelectMany(e => e.urti).ToList(); var ferme = g.SelectMany(e => e.ferme).ToList();
+                Console.WriteLine($"{zone[i][0],-26} {m / 1000:0} km  media {m / t * 3.6:0} km/h  ferme a dare la precedenza {100 * g.Sum(e => e.attese) / t:0}%  frenate brusche {g.Sum(e => e.frenate) / (t / 3600):0.0} s/ora  " +
+                    $"in curva troppo forte {100 * g.Sum(e => e.stretta) / t:0.0}%\n    si toccano {urti.Count} (ogni 100 km: {urti.Count / m * 1e5:0.0}) {Dove(urti)}\n    ferme oltre 45 s {ferme.Count} {Dove(ferme)}");
+            }
         }
 
-        static string Zona(RoadNetwork net, string nome, Vector3 centro, float raggio, float minuti, int quante)
+        class Esito { public double metri, tempo, attese, stretta, frenate; public List<Vector3> urti, ferme; }     // i posti: metri dal centro della zona
+
+        static string Dove(IEnumerable<Vector3> l) => string.Join(" ", l.GroupBy(p => (Mathf.RoundToInt(p.x / 12f) * 12, Mathf.RoundToInt(p.z / 12f) * 12))
+            .OrderByDescending(q => q.Count()).Take(6).Select(q => $"({q.Key.Item1},{q.Key.Item2})x{q.Count()}"));
+
+        static Esito Zona(RoadNetwork net, string nome, Vector3 centro, float raggio, float minuti, int quante, int seme)
         {
             const float dt = 0.05f;
-            var rng = new System.Random(7);
+            var rng = new System.Random(seme);
             var auto = new List<Auto>(); var urti = new Dictionary<(int, int), Vector3>(); var bloccate = new List<Vector3>();
             var linee = net.linee.Where(l => (l.p - centro).magnitude < raggio + 100f).ToList();
             int prossimo = 1; double metri = 0, tempo = 0, attese = 0; double stretta = 0; int frenate = 0;
@@ -107,7 +121,7 @@ namespace Salento.World
                     int n = net.RandomNodeAround(centro, 0f, raggio, rng);
                     var buone = net.nodes[n].edges.Where(e => !e.contromano && !e.cieca).ToList();
                     if (buone.Count == 0 || net.nodes[n].IsIntersection) continue;
-                    var via = new Itinerario(net, prossimo, new System.Random(prossimo * 31));
+                    var via = new Itinerario(net, prossimo, new System.Random(prossimo * 31 + seme));
                     via.Parti(n, buone[rng.Next(buone.Count)].to);
                     if (!via.Valido) continue;
                     Vector3 da = net.nodes[n].pos, d = net.nodes[via.A].pos - da;
@@ -120,7 +134,7 @@ namespace Salento.World
                 }
                 foreach (var c in auto)
                 {
-                    c.via.Avanza(c.pos, Auto.Mezza);
+                    c.via.Avanza(c.pos, c.muso, Auto.Mezza);
                     var o = new Itinerario.Vista { ora = ora, velocita = c.v, mezza = Auto.Mezza, fattore = c.fattore,
                         rosso = float.PositiveInfinity, linea = float.PositiveInfinity, spazio = float.PositiveInfinity };
                     Vector3 naso = c.pos + c.muso * Auto.Mezza;
@@ -141,7 +155,7 @@ namespace Salento.World
                     if (chi != null) voluta = Mathf.Min(voluta, Precedenze.InCoda(o.spazio, o.davanti, c.v, 1f));
                     float acc = Mathf.Clamp((voluta - c.v) * 2f, -7f, 2f);
                     if (acc < -5f) frenate++;
-                    Vector3 a = c.via.Punto(c.pos, Itinerario.Sguardo(c.v)) - c.pos;
+                    Vector3 a = c.via.Punto(c.pos, c.via.Sguardo(c.v)) - c.pos;
                     float ang = Vector3.SignedAngle(c.muso, a, Vector3.up) * Mathf.Deg2Rad;
                     float curva = Mathf.Clamp(2f * Mathf.Sin(Mathf.Clamp(ang, -1.5f, 1.5f)) / Mathf.Max(3f, a.magnitude), -0.21f, 0.21f);
                     c.v = Mathf.Max(0f, c.v + acc * dt);
@@ -164,10 +178,8 @@ namespace Salento.World
                     if (c.fermo > 45f || (c.pos - centro).magnitude > raggio + 60f) { c.via.Lascia(); auto.RemoveAt(i); }
                 }
             }
-            string Dove(IEnumerable<Vector3> l) => string.Join(" ", l.GroupBy(p => (Mathf.RoundToInt((p.x - centro.x) / 12f) * 12, Mathf.RoundToInt((p.z - centro.z) / 12f) * 12))
-                .OrderByDescending(q => q.Count()).Take(5).Select(q => $"({q.Key.Item1},{q.Key.Item2})x{q.Count()}"));
-            return $"{nome,-26} {metri / 1000:0} km  media {metri / tempo * 3.6:0} km/h  ferme a dare la precedenza {100 * attese / tempo:0}%  frenate brusche {frenate * dt / (tempo / 3600):0.0} s/ora  " +
-                $"in curva troppo forte {100 * stretta / tempo:0.0}%\n    si toccano {urti.Count} {Dove(urti.Values)}\n    ferme oltre 45 s {bloccate.Count} {Dove(bloccate)}";
+            return new Esito { metri = metri, tempo = tempo, attese = attese, stretta = stretta, frenate = frenate * dt,
+                urti = urti.Values.Select(p => p - centro).ToList(), ferme = bloccate.Select(p => p - centro).ToList() };
         }
     }
 }
