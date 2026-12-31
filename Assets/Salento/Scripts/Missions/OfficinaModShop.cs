@@ -655,6 +655,8 @@ namespace Salento.Missions
 
         // ------------------------------------------------------------------ disegno
 
+        int m_prima;      // la prima voce in vista, quando l'elenco scorre
+
         /// <summary>Da chiamare in OnGUI finché Active.</summary>
         public void Draw()
         {
@@ -665,14 +667,18 @@ namespace Salento.Missions
             string auto = VehicleCatalog.GetName(m_car.Model) ?? "Il tuo mezzo";
             // sopra dove sei, sotto cosa guardi: l'auto, o la categoria aperta
             var r = Menu.ApriFianco(m_cat < 0 ? auto : Aperta.title, m_cat < 0 ? m_title : auto, 540f, 310f + n * 54f + sotto);
-            float riga = Mathf.Min(54f * u, (r.height - sotto * u) / n);
+            // un elenco lungo su uno schermo basso non si schiaccia: scorre, tenendo in vista la voce scelta e la sua vicina
+            int stanno = Mathf.Clamp(Mathf.FloorToInt((r.height - sotto * u) / (38f * u)), 1, n);
+            int vicina = stanno > 2 ? 1 : 0;
+            m_prima = Mathf.Clamp(Mathf.Clamp(m_prima, sel + vicina - stanno + 1, sel - vicina), 0, n - stanno);
+            float riga = Mathf.Min(54f * u, (r.height - sotto * u) / stanno);
             m_fuori = Rect.MinMaxRect(r.xMax + 88f * u, 0f, Screen.width, Screen.height);      // oltre il bordo del legno
             bool tocco = Tocco.Attivo;
             var colori = m_cat < 0 ? null : Aperta.kind is Kind.Paint or Kind.Secondo ? SalentoActivities.s_paints : Aperta.kind == Kind.Wheels ? SalentoActivities.s_wheelPaints : null;
             int cliccata = -1;
-            for (int i = 0; i < n; i++)
+            for (int i = m_prima; i < m_prima + stanno; i++)
             {
-                var q = new Rect(r.x, r.y + i * riga, r.width, riga - 5f * u);
+                var q = new Rect(r.x, r.y + (i - m_prima) * riga, r.width, riga - 5f * u);
                 RowText(i, out string label, out string right, out bool enabled);
                 Menu.DisegnaVoce(q, i == sel, label, null, right, Hud.Tufo, enabled, colori != null ? 26f : 0f);
                 if (colori != null) Menu.Pallino(colori[i].color);
@@ -686,7 +692,8 @@ namespace Salento.Missions
             }
             bool detto = !string.IsNullOrEmpty(m_msg) && Time.unscaledTime < m_msgUntil;
             Hud.Testo(detto ? m_msg : Description(), new Rect(r.x + 4f * u, r.yMax - (sotto - 12f) * u, r.width - 8f * u, 66f * u), 25f * u, detto ? Hud.Tufo : Menu.Tenue, TextAnchor.UpperLeft, Hud.Mano.Corsivo, true);
-            if (!Salento.Core.Comandi.UsaPad) Hud.Testo(tocco ? "Col dito sull'auto giri la telecamera" : "Il tasto destro del mouse gira la telecamera", new Rect(r.x + 4f * u, r.yMax - 38f * u, r.width - 8f * u, 32f * u), 22f * u, Menu.Ferma);
+            if (stanno < n) Hud.Testo($"{sel + 1} di {n}: l'elenco continua", new Rect(r.x + 4f * u, r.yMax - 38f * u, r.width - 8f * u, 32f * u), 22f * u, Menu.Ferma);
+            else if (!Salento.Core.Comandi.UsaPad) Hud.Testo(tocco ? "Col dito sull'auto giri la telecamera" : "Il tasto destro del mouse gira la telecamera", new Rect(r.x + 4f * u, r.yMax - 38f * u, r.width - 8f * u, 32f * u), 22f * u, Menu.Ferma);
 
             // il pannello è stretto: prima i due tasti che servono, le frecce solo se c'è posto
             bool conferma = Menu.Comando(KeyCode.Return, m_cat < 0 || Aperta.kind == Kind.Disegni ? "Apri" : "Monta"), indietro = Menu.Comando(KeyCode.Escape, m_cat < 0 ? "Esci" : "Indietro");
