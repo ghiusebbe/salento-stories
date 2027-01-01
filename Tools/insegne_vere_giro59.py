@@ -168,7 +168,7 @@ def f():
     for k in range(40):
         x = r.uniform(-1.20, 1.16)
         y = r.choice((-1, 1)) * r.uniform(.22, .48) * (1 - .35 * abs(x))
-        sagomato([cerchio(.150, 30)], .080, vio[k % 3], .006 + .002 * (k % 9), .035, x, y + .04)
+        sagomato([cerchio(.150, 30)], .080, vio[k % 3], .006 + .0006 * k, .035, x, y + .04)
     for l, x in zip("MORUM", (-1.140, -.570, 0, .570, 1.140)):
         sagomato([cerchio(.310, 50)], .120, vio[1], .012, .060, x, .050)
         scritta(l, CINZEL, x, .050, .1325, None, .270, pittura("crema", .03), d=.006, smusso=.002, peso=900)
@@ -286,7 +286,7 @@ def f():
         a0, a1 = math.pi * (.03 + .94 * k / 13), math.pi * (.03 + .94 * (k + 1) / 13)
         am = (a0 + a1) / 2
         R = lambda a, q=0: ((1.44 + q) * math.cos(a), y0 + (1.18 + q) * math.sin(a))
-        sagomato([verso_su(curva([(.34 * math.cos(a0), y0 + .26 * math.sin(a0)), R(a0), R(am, .035), R(a1), (.34 * math.cos(a1), y0 + .26 * math.sin(a1))], True, 6))], .060, toni[k % 3], .010, .010)
+        sagomato([verso_su(curva([(.34 * math.cos(a0), y0 + .26 * math.sin(a0)), R(a0), R(am, .035), R(a1), (.34 * math.cos(a1), y0 + .26 * math.sin(a1))], True, 6))], .060, toni[k % 3], .010 + .004 * (k % 2), .010)
     z = pannello(ovale(1.02, .300, 90, .85), liscio((.93, .88, .82), .12, 1., .02), .026, .060, y=-.060, smusso=.012, filo=pittura("oro", .03), dentro=.030, spesso=.010)
     piatta("La Conchiglia", ITALIANA, 0, .040, z, 1.66, .230, pittura("petrolio", .03), grasso=.006)
     piatta("oro · argento", ITALIANA, 0, -.190, z, .90, .110, pittura("petrolio", .03), grasso=.004)
@@ -507,8 +507,7 @@ def f():
             buchi.append(goccia(1.165 * math.cos(t), .450 * math.sin(t), .115, .050, g))
     sagomato(margine([bo], 0, .001, meno=buchi), .008, liscio(col("bianco"), .8, .05, .05), .016, .001)
     z = pannello(ovale(1.10, .415, 110, .95), liscio(col("bianco"), .8, .05, .05), .006, .020, smusso=.002)
-    cio = liscio((.14, .055, .025), .2, .8, .03)
-    scritta("Dulcinea", GREAT, 0, .065, z, 1.66, .440, cio, d=.014, grasso=.011, smusso=.005)
+    scritta("Dulcinea", GREAT, 0, .065, z, 1.66, .440, pittura((.075, .028, .014), .03, lucido=.6), d=.014, grasso=.011, smusso=.005)
     piatta("pasticciotti · dolci salentini", PLAYBALL, 0, -.265, z, 1.34, .120, pittura("carminio", .03))
 
 
