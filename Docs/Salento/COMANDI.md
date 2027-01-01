@@ -11,7 +11,7 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i ta
 | **Tasto sinistro** / **destro** | Spara (senza arma: pugno; con la granata: tira) / mira (con la granata: fa vedere dove cade) | |
 | **Q**, **1–7** | Cambia arma. **Q** tenuto: ruota delle armi | Lo stesso |
 | In auto: **destro** + **sinistro** | Spara dal finestrino (solo pistola e mitraglietta): tieni il destro, gira la telecamera verso il bersaglio e spara | |
-| **Spazio** | Salta; salta la battuta di dialogo. Dopo il seggiolino del jet: apre il paracadute (da solo a 80 m dal suolo) | Freno a mano / derapata |
+| **Spazio** | Salta; salta la battuta di dialogo. A nuoto, vicino a uno scoglio o a un molo: ti tiri su. Dopo il seggiolino del jet: apre il paracadute (da solo a 80 m dal suolo) | Freno a mano / derapata |
 | **C** | Accovacciati | Guarda indietro (tenuto) |
 | **V** | | Cambia telecamera |
 | **H** | Accanto a un parcheggiatore abusivo: caccialo | Clacson |
@@ -62,7 +62,7 @@ Sul PC si vedono con **Salento > Prova il livello Cellulare sul PC**: lì il mou
 |---|---|
 | **Pollice sinistro**, in basso a sinistra | La leva: nasce dove posi il pollice. A piedi cammini, su auto e barca sterzi, sul jet è la cloche |
 | **Trascinare** sul resto dello schermo | Gira la visuale (quanto in fretta: *Opzioni > Dito*) |
-| **Pulsanti a destra, a piedi** | Spara o colpisci (tenuto) · salta (dopo il seggiolino diventa il paracadute) · corri (resta acceso finché ti muovi) · mira (si accende e si spegne; solo con un'arma da fuoco o la granata) · accovacciati · sali, quando sei vicino a un mezzo |
+| **Pulsanti a destra, a piedi** | Spara o colpisci (tenuto) · salta (a nuoto: ti tiri su; dopo il seggiolino diventa il paracadute) · corri (resta acceso finché ti muovi) · mira (si accende e si spegne; solo con un'arma da fuoco o la granata) · accovacciati · sali, quando sei vicino a un mezzo |
 | **Pulsanti a destra, su un mezzo** | Gas · freno e retromarcia · scendi (in volo: paracadute) · freno a mano · clacson · spara dal finestrino con pistola o mitraglietta (tenuto: compare il mirino). Sul jet: il cannone |
 | **In alto, accanto al radar** | Pausa (anche nelle scene) · telefono |
 | **Sotto il radar, su un mezzo** | Cambia visuale · radio: un tocco = stazione dopo, tenuto = ruota |
@@ -95,7 +95,7 @@ Tutto è in `Scripts/Core/Comandi.cs`.
 | **LT** | Mira | Freno e retromarcia |
 | **A** | Corri (tenuto) | Freno a mano |
 | **B** | Accovacciati | Guarda indietro |
-| **X** | Salta; salta la battuta di dialogo. Dopo il seggiolino del jet: apre il paracadute | Freno a mano |
+| **X** | Salta; salta la battuta di dialogo. A nuoto, vicino a uno scoglio o a un molo: ti tiri su. Dopo il seggiolino del jet: apre il paracadute | Freno a mano |
 | **Y** | Sali in auto o in barca | Scendi |
 | **LB** | Arma dopo. Tenuto: ruota delle armi | Lo stesso |
 | **Croce su** | Azione vicina: missione, attività, parcheggiatore (tenuta: compra il parcheggio) | Lavoro: consegne con l'Apetta, corsa a tempo da fermo; tenuta, a Lecce, tassista abusivo |

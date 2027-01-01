@@ -38,21 +38,23 @@ namespace Salento.World
             return o;
         }
 
-        /// <summary>Sezioni lungo la linea: una ogni 'passo' metri circa, e una su ogni vertice (con la bisettrice).</summary>
-        static List<Sezione> Sezioni(List<Vector3> line, float passo)
+        /// <summary>Sezioni lungo la linea: una ogni 'passo' metri circa, e una su ogni vertice (con la bisettrice). Solo fra 'da' e 'a' metri
+        /// (esclusi): ponti e ferrovia chiedono pochi metri per volta di linee lunghe chilometri.</summary>
+        static List<Sezione> Sezioni(List<Vector3> line, float passo, float da = float.MinValue, float a = float.MaxValue)
         {
             var o = new List<Sezione>();
             float s = 0f;
-            for (int i = 0; i < line.Count; i++)
+            for (int i = 0; i < line.Count && s < a; i++)
             {
+                float L = i < line.Count - 1 ? Vector3.Distance(line[i], line[i + 1]) : 0f;
+                if (s + L < da - 1f) { s += L; continue; }
                 Vector3 prima = i > 0 ? (line[i] - line[i - 1]).normalized : Vector3.zero, dopo = i < line.Count - 1 ? (line[i + 1] - line[i]).normalized : Vector3.zero;
                 Vector3 d = (prima + dopo).normalized;
-                o.Add(new Sezione { c = line[i], avanti = d, r = Vector3.Cross(Vector3.up, d), s = s });
+                if (s > da) o.Add(new Sezione { c = line[i], avanti = d, r = Vector3.Cross(Vector3.up, d), s = s });
                 if (i == line.Count - 1) break;
-                float L = Vector3.Distance(line[i], line[i + 1]);
                 int n = Mathf.CeilToInt(L / passo);
                 for (int k = 1; k < n; k++)
-                    o.Add(new Sezione { c = Vector3.Lerp(line[i], line[i + 1], k / (float)n), avanti = dopo, r = Vector3.Cross(Vector3.up, dopo), s = s + L * k / n });
+                    if (s + L * k / n > da && s + L * k / n < a) o.Add(new Sezione { c = Vector3.Lerp(line[i], line[i + 1], k / (float)n), avanti = dopo, r = Vector3.Cross(Vector3.up, dopo), s = s + L * k / n });
                 s += L;
             }
             return o;
@@ -190,7 +192,7 @@ namespace Salento.World
         internal static List<Sezione> Tratto(List<Vector3> line, float da, float a, float passo)
         {
             var o = new List<Sezione> { Punto(line, da) };
-            foreach (var z in Sezioni(line, passo)) if (z.s > da + 0.3f && z.s < a - 0.3f) o.Add(z);
+            if (a - da > 0.6f) o.AddRange(Sezioni(line, passo, da + 0.3f, a - 0.3f));
             o.Add(Punto(line, a));
             return o;
         }

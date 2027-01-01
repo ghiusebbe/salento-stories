@@ -73,7 +73,7 @@ namespace Salento.World
             giro = Direzione(c.u) + 90f * Mathf.Floor(c.Caso(8) * 4f);
             var p2 = new Vector2(p.x, p.z);
             if (!world.IsOnLand(p) || world.IsInsideAnyTown(p2, 30f + raggio) || world.IsInsidePoiClearance(p2, 12f + raggio) || world.PoiVicino(p2, 20f)) return false;
-            if (world.DistanceToNearestRoad(p2, out _) < raggio + 10f) return false;         // a 9 m dalla strada ci sono i cartelloni
+            if (world.StradaEntro(p2, raggio + 10f)) return false;         // a 9 m dalla strada ci sono i cartelloni
             for (int i = 0; i < 4; i++)
             {
                 var a = new Vector3(p.x + (i % 2 * 2 - 1) * (raggio + 2f), 0f, p.z + (i / 2 * 2 - 1) * (raggio + 2f));
@@ -299,7 +299,7 @@ namespace Salento.World
         /// <summary>Controlli costosi una volta per tutto quello che sta entro r da c: punto per punto solo dove servono.</summary>
         void Vicinanze(Vector2 c, float r)
         {
-            m_vicinoStrada = m_world.DistanceToNearestRoad(c, out _) < r + 10f;
+            m_vicinoStrada = m_world.StradaEntro(c, r + 10f);
             m_vicinoPaese = m_world.IsInsideAnyTown(c, 31f + r);
             m_vicinoLuogo = m_world.LuogoVicino(c, 9f + r);
             m_sgombri.Clear();
