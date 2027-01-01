@@ -464,6 +464,12 @@ namespace Salento.Core
             Instance?.Play3D("door", pos, 0.55f, UnityEngine.Random.Range(0.95f, 1.05f));
         }
 
+        /// <summary>La porta di un locale: lo scatto della maniglia quando si apre, il colpo piano quando si richiude.</summary>
+        public static void PlayAnta(Vector3 pos, bool apre)
+        {
+            Instance?.Play3D(apre ? "posa" : "door", pos, apre ? 0.45f : 0.35f, UnityEngine.Random.Range(0.9f, 1.05f));
+        }
+
         /// <summary>La serranda avvolgibile dell'autopompa: una raffica di stecche di lamiera.</summary>
         public static void PlaySerranda(Vector3 pos)
         {

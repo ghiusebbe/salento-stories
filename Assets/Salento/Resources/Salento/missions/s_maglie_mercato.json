@@ -70,8 +70,8 @@
       "poi": "maglie_scommesse",
       "model": 418,
       "offset": {
-        "x": -8,
-        "y": 8
+        "x": -5.92,
+        "y": -0.69
       },
       "heading": 180,
       "mustSurvive": true
@@ -84,8 +84,8 @@
       "behaviour": "hostile",
       "weapon": 336,
       "offset": {
-        "x": -8,
-        "y": 11
+        "x": -5.92,
+        "y": 2.31
       },
       "heading": 0,
       "models": [

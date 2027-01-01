@@ -35,6 +35,9 @@ namespace Salento.Missions
             public MissionMarker marker;
             public bool garage;   // officina con la serranda: al volante ci si entra da lì, non con E
             public bool pesce;    // ristorante sull'acqua: menu di mare al posto del bancone del bar
+            public bool vera;     // ci si entra a piedi dalla porta (World/StanzeVere.cs): niente cerchio in strada e niente tasto
+            public Vector3? fuori; // officina: da worldPos, verso dove compare in strada il mezzo noleggiato
+            public Vector3? banco; // locale in cui si entra (World/Interno.cs): si ordina qui dentro; worldPos resta fuori, per la mappa e i tavoli
         }
 
         /// <summary>Il menu delle modifiche è aperto (lo guarda OfficinaGarage per sapere quando riportare l'auto in strada).</summary>
@@ -291,6 +294,29 @@ namespace Salento.Missions
                 marker = MissionMarker.Create(wp, 2.2f, MissionMarker.Kind.Activity, title)
             };
             m_spots.Add(spot);
+            var stanza = StanzeVere.Di(poi);
+            if (stanza != null)
+            {
+                spot.vera = true;
+                Destroy(spot.marker.gameObject);
+                spot.marker = null;
+                world.TryGetPoi(poi, out _, out var verso);
+                spot.worldPos = PortaVera.Davanti(stanza, p, verso, type == ActivityType.Garage ? 3f : 1.2f);
+                if (type != ActivityType.Garage) return;
+                spot.fuori = verso * Vector3.back * 4f;
+                // a piedi si parla alla scrivania, dentro
+                spot.banco = OfficinaGarage.Scrivania(stanza, p, verso);
+                spot.marker = MissionMarker.Create(spot.banco.Value, 0.6f, MissionMarker.Kind.Activity, title);
+                return;
+            }
+            if (type != ActivityType.Food) return;
+
+            // locale in cui si entra: il cerchio sta davanti al banco, non fuori dalla porta
+            var luogo = world.Data.pois.Find(x => x.id == poi);
+            if (!Interno.Punto(world, luogo, luogo?.interno?.banco, out var banco)) return;
+            Destroy(spot.marker.gameObject);
+            spot.banco = banco;
+            spot.marker = MissionMarker.Create(banco, 0.6f, MissionMarker.Kind.Activity, title);
         }
 
         void AddCollectible(string id, string poi, string title, string note, Vector2 offset)
@@ -433,15 +459,20 @@ namespace Salento.Missions
             }
         }
 
+        /// <summary>L'attività di quel luogo; null se non c'è.</summary>
+        public ActivitySpot Del(string poi) => m_spots.Find(s => s.poi == poi);
+
         ActivitySpot FindNearbySpot(Vector3 pp)
         {
-            float r2 = interactRadius * interactRadius;
             for (int i = 0; i < m_spots.Count; i++)
             {
                 var s = m_spots[i];
-                float dx = pp.x - s.worldPos.x, dz = pp.z - s.worldPos.z;
+                if (s.vera && !s.banco.HasValue && s.type != ActivityType.Tabacchi) continue;      // si entra e basta; alla porta del tabacchi c'è il passamontagna
+                Vector3 q = s.banco ?? s.worldPos;
+                float r = s.banco.HasValue ? 1.5f : interactRadius;
+                float dx = pp.x - q.x, dz = pp.z - q.z;
                 // anche in altezza: dentro la sala slot (sotto terra) il marcatore della porta di sopra non conta
-                if (dx * dx + dz * dz <= r2 && Mathf.Abs(pp.y - s.worldPos.y) < 4f) return s;
+                if (dx * dx + dz * dz <= r * r && Mathf.Abs(pp.y - q.y) < 4f) return s;
             }
             return null;
         }
@@ -808,16 +839,16 @@ namespace Salento.Missions
                 string sub = NearbySpot.type switch
                 {
                     ActivityType.Betting => "Gioca ai virtualini di calcio, alle slot o ai cavalli",
-                    ActivityType.Food => NearbySpot.pesce ? "Cucina di mare, sull'acqua" : "Cibo salentino e caffè in ghiaccio",
+                    ActivityType.Food => NearbySpot.pesce ? "Cucina di mare, sull'acqua" : NearbySpot.banco.HasValue ? "Al banco: caffè in ghiaccio, pasticciotti, rustici" : "Cibo salentino e caffè in ghiaccio",
                     ActivityType.Weapons => "Attrezzi e difesa personale",
                     ActivityType.Bounty => "Incarichi rapidi e taglie del Maresciallo Greco",
                     ActivityType.Train => "Prendi il treno per un altro paese",
                     _ => Ped.Instance != null && Ped.Instance.IsInVehicle
                         ? "Vernice, pezzi ed elaborazioni per questo mezzo"
-                        : NearbySpot.garage ? "Ripara o noleggia un mezzo — per le modifiche entra con l'auto dalla serranda"
+                        : NearbySpot.garage ? "Ripara o noleggia un mezzo — per le modifiche porta dentro l'auto"
                         : "Ripara o noleggia un mezzo — al volante: vernice, pezzi, motore"
                 };
-                Hud.InvitoLuogo(NearbySpot.title, Hud.Tufo, sub, interactKey, "Entra");
+                Hud.InvitoLuogo(NearbySpot.title, Hud.Tufo, sub, interactKey, NearbySpot.garage && NearbySpot.vera ? "Parla" : NearbySpot.banco.HasValue ? "Ordina" : "Entra");
             }
 
             bool lavoro = SalentoJobs.Meta.HasValue;       // l'obiettivo del lavoro prende il posto della taglia

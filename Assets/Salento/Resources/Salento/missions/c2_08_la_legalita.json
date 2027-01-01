@@ -105,8 +105,8 @@
       "poi": "maglie_scommesse",
       "radius": 7,
       "offset": {
-        "x": -4,
-        "y": 11
+        "x": -1.92,
+        "y": 2.31
       }
     },
     {
@@ -117,8 +117,8 @@
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
-        "x": -26,
-        "y": 22
+        "x": -23.92,
+        "y": 13.31
       },
       "heading": 0,
       "mustSurvive": false,

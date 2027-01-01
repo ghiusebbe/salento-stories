@@ -91,6 +91,52 @@ namespace Salento.Core
             for (int i = 0; i < ManiManubrio.Braccio; i++) o[b + i].localRotation = Quaternion.Slerp(s_prima[i], o[b + i].localRotation, peso);
         }
 
+        /// <summary>
+        /// La mano aperta appoggiata su una cosa piatta (una porta che si spinge). punto: dove tocca il centro del palmo; palmo: da che parte
+        /// guarda, cioè dove spinge; su: da che parte stanno le dita. Il resto come in Stringi.
+        /// </summary>
+        public static void Appoggia(Transform[] o, int b, Vector3 punto, Vector3 palmo, Vector3 su, float peso, Transform io)
+        {
+            if (peso <= 0f) return;
+            for (int i = 0; i < ManiManubrio.Braccio; i++) s_prima[i] = o[b + i].localRotation;
+            float lato = b == 0 ? 1f : -1f;
+            Transform spalla = o[b], gomito = o[b + 1], mano = o[b + 2];
+            palmo.Normalize();
+            Vector3 dita = Vector3.ProjectOnPlane(su, palmo).normalized, pollice = -lato * Vector3.Cross(dita, palmo), s = spalla.position;
+            float l1 = Vector3.Distance(s, gomito.position), l2 = Vector3.Distance(gomito.position, mano.position);
+            float lunga = Vector3.Distance(mano.position, o[b + ManiManubrio.Medio].position);
+
+            Vector3 v = punto - dita * (lunga * 0.6f) - palmo * (Carne + 0.020f) - s;
+            float d = Mathf.Min(v.magnitude, (l1 + l2) * 0.985f);
+            v.Normalize();
+            float x = (l1 * l1 - l2 * l2 + d * d) / (2f * d);
+            Vector3 fuori = Vector3.ProjectOnPlane(io.right * (lato * 0.55f) - io.up - io.forward * 0.25f, v).normalized;
+            Vector3 piega = s + v * x + fuori * Mathf.Sqrt(Mathf.Max(l1 * l1 - x * x, 0f)), polso = s + v * d;
+            Gira(spalla, Quaternion.FromToRotation(gomito.position - s, piega - s));
+            Gira(gomito, Quaternion.FromToRotation(mano.position - gomito.position, polso - gomito.position));
+
+            Quaternion q = GiraMano(o, b, lato, dita, palmo);
+            Vector3 asse = (polso - piega).normalized, nocche = o[b + ManiManubrio.Indice].position - o[b + ManiManubrio.Mignolo].position;
+            float torsione = Vector3.SignedAngle(Vector3.ProjectOnPlane(nocche, asse), Vector3.ProjectOnPlane(q * nocche, asse), asse);
+            Gira(gomito, Quaternion.AngleAxis(torsione * 0.5f, asse));
+            Gira(mano, GiraMano(o, b, lato, dita, palmo));
+
+            for (int f = ManiManubrio.Indice; f < ManiManubrio.Pollice; f += 3)
+            {
+                // le dita distese, appena a ventaglio: l'indice verso il pollice, il mignolo dall'altra parte
+                Vector3 ora = Vector3.zero, tesa = (dita + pollice * (0.10f - 0.02f * (f - ManiManubrio.Indice))).normalized;
+                for (int k = 0; k < 3; k++)
+                {
+                    if (k < 2) ora = o[b + f + k + 1].position - o[b + f + k].position; else ora = tesa;
+                    Gira(o[b + f + k], Quaternion.FromToRotation(ora, tesa));
+                }
+            }
+            for (int k = 0; k < 2; k++) Punta(o, b + ManiManubrio.Pollice + k, (dita * (0.45f + 0.25f * k) + pollice * 0.8f).normalized);
+
+            if (peso >= 1f) return;
+            for (int i = 0; i < ManiManubrio.Braccio; i++) o[b + i].localRotation = Quaternion.Slerp(s_prima[i], o[b + i].localRotation, peso);
+        }
+
         /// <summary>Da che parte va una falange lunga l che parte da p perché la sua punta stia a distanza r dall'asse della cosa, girandole attorno.</summary>
         static Vector3 Tocca(Vector3 p, Vector3 centro, Vector3 barra, Vector3 attorno, float l, float r)
         {

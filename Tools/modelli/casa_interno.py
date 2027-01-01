@@ -29,6 +29,7 @@ import _comune  # noqa: E402
 import luce_cotta as LC  # noqa: E402
 import negozio as N  # noqa: E402
 import tabacchi as TB  # noqa: E402
+import apri_stanze  # noqa: E402
 from _comune import RADICE, _collega, box, cilindro, esporta_prop, materiale, nuova_scena, srgb  # noqa: E402
 from casa_fogli import FOGLIO  # noqa: E402
 from negozio import CARTELLA_TEX, T, palla, quadro, scatola, tondo, tornito  # noqa: E402
@@ -874,6 +875,7 @@ if __name__ == "__main__":
             peso[n] = peso.get(n, 0) + len(o.data.loop_triangles)
         print("PESI", sorted(peso.items(), key=lambda q: -q[1])[:24])
     esporta_prop("casa_quarto_interno")
+    apri_stanze.apri("casa_quarto_interno")                # la porta vera la mette il gioco: World/StanzeVere.cs
     if "--senza-anteprima" not in args:
         LC.anteprima()
         viste = [int(a[2:]) for a in args if a.startswith("-v")]

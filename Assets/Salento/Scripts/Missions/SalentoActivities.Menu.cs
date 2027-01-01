@@ -431,7 +431,7 @@ namespace Salento.Missions
 
         void Noleggia(SalentoSave save, int modello, string nome)
         {
-            Vector3 sp = SalentoWorld.Instance.FindFreeSpot(m_openSpot.worldPos + new Vector3(0f, 0f, 5f), 2.5f);
+            Vector3 sp = SalentoWorld.Instance.FindFreeSpot(m_openSpot.worldPos + (m_openSpot.fuori ?? new Vector3(0f, 0f, 5f)), 2.5f);
             var car = Car.Create(modello, sp, TrafficManager.LungoLaVia(sp, Quaternion.identity));
             car.nonRubata = true;
             if (save.carTurboLevel > 0 || save.carArmorLevel > 0 || save.carHandlingLevel > 0)
