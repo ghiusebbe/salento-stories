@@ -76,8 +76,8 @@ def f():
     x = -.90
     le = legno("medio")
     for u, h, g in ((-.30, .30, 18), (-.10, .42, 6), (.10, .40, -8), (.30, .30, -20)):
-        pezzo(goccia(0, 0, h, .22, 90), "arancio", .05, .02, x=x + u, y=.60, gradi=g)
-        pezzo(goccia(0, 0, h * .6, .12, 90), "giallo", .02, .07, x=x + u, y=.56, gradi=g)
+        pezzo(goccia(0, 0, h, .22, 90), "arancio", .05, .02, x=x + u, y=.50, gradi=g)
+        pezzo(goccia(0, 0, h * .6, .12, 90), "giallo", .02, .07, x=x + u, y=.47, gradi=g)
     z = duro([(x - .40, .52), (x + .40, .52), (x + .46, .10), (x + .36, -.62), (x + .18, -.80), (x - .18, -.80), (x - .36, -.62), (x - .46, .10)], le, .12, .04, .07)
     asse(x, .42, .82, .13, "verde", .03, z - .004, .03)
     for k in range(6):
@@ -221,13 +221,13 @@ def f():
         for v in (-.61, .61):
             pezzo(stella(0, 0, 4, .09, .03), "blu", .004, z, .001, x=x + u, y=v)
     ac = metallo("acciaio", .05, .1, .08)
-    striscia([(x - .34, .36), (x + .30, .36), (x + .16, .02), (x - .02, -.52)], .11, ac, .05, z, True)
+    pezzo([(x - .34, .42), (x + .36, .42), (x + .33, .30), (x + .05, -.54), (x - .08, -.50), (x + .18, .30), (x - .34, .30)], ac, .05, z)
     asse(x - .36, .36, .10, .26, ac, .05, z, .02)
     for v in (-.10, -.033, .033, .10):
         asse(x - .46, .36 + v, .16, .032, ac, .04, z + .004, .012)
     filo([(x - .52, .30), (x - .42, .22), (x - .38, .44), (x - .50, .46), (x - .46, .24), (x - .40, .12)], .024, "giallo", z + .05)
-    disco(x + .28, -.40, .13, "carminio", .09, z)
-    viso(x + .28, -.38, .045, .030, z + .12, "crema")
+    disco(x + .32, -.34, .12, "carminio", .09, z)
+    viso(x + .32, -.32, .045, .030, z + .12, "crema")
     scritta("blu", "giallo", YESEVA, "Al Civico 7", "cucina salentina", x=.76, w=1.34)
 
 
@@ -272,7 +272,7 @@ def f():
 def f():
     """Bar: la scatola degli oggetti smarriti: ombrello, guanto, dentiera, e qualcuno che chiede un cocktail."""
     strada((3.2, 1.9))
-    x = -.90
+    x = -.83
     filo([(x - .34, -.10), (x - .48, .46)], .020, "nero", .03, True)
     duro([(x - .48, .74), (x - .34, .30), (x - .62, .30)], "carminio", .07, .03, .03)
     striscia([(x - .10, -.10), (x - .12, .34)], .18, "giallo", .07, .05, True)
@@ -285,7 +285,7 @@ def f():
     disco(x + .46, .76, .07, "verde", .05, .09)
     z = duro([(x - .62, .10), (x + .62, .10), (x + .54, -.80), (x - .54, -.80)], granuloso((.76, .58, .36), (.64, .46, .26), 20, .003, .8), .13, .06, .02)
     for s in (-1, 1):
-        duro([(x + s * .62, .10), (x + s * .10, .10), (x + s * .16, -.10), (x + s * .74, -.06)], granuloso((.80, .62, .40), (.68, .50, .30), 20, .003, .8), .03, z - .01, .01)
+        duro([(x + s * .62, .10), (x + s * .10, .10), (x + s * .16, -.10), (x + s * .67, -.06)], granuloso((.80, .62, .40), (.68, .50, .30), 20, .003, .8), .03, z - .01, .01)
     viso(x, -.34, .15, .070, z, umore=0)
     asse(x, -.60, .34, .10, "bianco", .008, z, .01)
     piatta("FRAGILE", OSWALD, x, -.60, z + .010, .28, .06, pittura("carminio", 0))
@@ -342,11 +342,11 @@ def f():
     for s, c in ((1, "rosa"), (-1, "salmone")):
         for k in range(7):
             g = (20 + 23.3 * k) if s > 0 else -(20 + 23.3 * k)
-            r_ = .74 if s > 0 else .58
+            r_ = .62 if s > 0 else .52
             p = (x + r_ * math.cos(math.radians(g)), -.16 + r_ * math.sin(math.radians(g)) * (1 if s > 0 else .84))
             striscia([(x, -.16), p], .19 if s > 0 else .17, c if k % 2 else "cipria", .08 + (.02 if s < 0 else 0), .02 + .001 * k, True)
             disco(*p, .105 if s > 0 else .09, c if k % 2 else "cipria", .09 + (.02 if s < 0 else 0), .02 + .0012 * k)
-    asse(x, -.72, .30, .14, "salmone", .13, .03, .05)
+    asse(x, -.66, .30, .14, "salmone", .13, .03, .05)
     z = disco(x, .02, .23, pittura("bianco", 0, lucido=1.), .16, .10)
     viso(x, .04, .08, .040, z)
     pezzo([(-.16, 0), (.16, 0), (.19, .14), (.08, .06), (0, .18), (-.08, .06), (-.19, .14)], metallo("oro", .08, .1, .08), .05, .16, x=x, y=.20)
@@ -734,12 +734,12 @@ def f():
 def f():
     """Abbigliamento: la targhetta del 16 bis che ha messo la giacca: il bis sta nel taschino."""
     strada((3.2, 1.9))
-    x = -.90
+    x = -.84
     z = duro([(x - .30, .66), (x + .30, .66), (x + .60, .46), (x + .52, -.80), (x - .52, -.80), (x - .60, .46)], "petrolio", .10, .02, .06)
     zz = duro([(x - .20, .66), (x + .20, .66), (x + .06, -.30), (x - .06, -.30)], "bianco", .012, z, .01)
     for s in (-1, 1):
         duro([(x + s * .20, .68), (x + s * .36, .56), (x + s * .30, .36), (x + s * .05, -.30), (x + s * .14, .30)], "acqua", .030, z, .012)
-        striscia([(x + s * .56, .40), (x + s * .68, -.10), (x + s * .60, -.56)], .18, "petrolio", .09, .018)
+        striscia([(x + s * .54, .40), (x + s * .60, -.10), (x + s * .56, -.56)], .17, "petrolio", .09, .018)
     for v in (-.42, -.60):
         disco(x, v, .038, metallo("oro", .1, .1, .08), .03, z)
     zt = uovo(x, .36, .25, .25, pittura("bianco", 0, lucido=1.), .09, z + .02)
@@ -766,9 +766,9 @@ def f():
     duro([(x - .22, -.36), (x + .22, -.36), (x + .30, -.70), (x + .06, -.60), (x - .08, -.72), (x - .28, -.62)], "celeste", .05, z + .004, .03)
     for s in (-1, 1):
         disco(x + s * .25, -.48, .075, "salmone", .06, z + .03)
-    for u, v, q in ((-.44, .42, .07), (-.24, .56, .05), (.34, .46, .08), (.52, .60, .05)):
+    for u, v, q in ((-.44, .42, .07), (-.38, .68, .05), (.40, .42, .08), (.56, .62, .05)):
         pezzo(goccia(0, 0, q * 2, q * 1.2, 90), "verde" if u < 0 else "celeste", .03, .02, x=x + u, y=v)
-    piatta("ecciù!", KNEWAVE, x + .02, .66, .012, .56, .16, pittura("carminio", 0))
+    piatta("ecciù!", KNEWAVE, x + .04, .66, .012, .52, .16, pittura("carminio", 0))
     scritta("nero", "carminio", LILITA, "Susciamaki", "sushi · cucina giapponese")
 
 
@@ -800,10 +800,10 @@ def f():
     strada((3.2, 1.75))
     x = -.90
     ac = metallo("acciaio", .05, .1, .08)
-    a = x - .32
+    a = x - .25
     for s in (-1, 1):
         for k in range(3):
-            uovo(a + s * (.28 + .02 * k), .20 - .07 * k, .15 - .02 * k, .055, "bianco", .05, .02 + .002 * k, s * (26 - 22 * k))
+            uovo(a + s * (.25 + .02 * k), .20 - .07 * k, .15 - .02 * k, .055, "bianco", .05, .02 + .002 * k, s * (26 - 22 * k))
     z = disco(a, .10, .25, granuloso((.56, .32, .16), (.40, .20, .10), 10, .010, .7), .13, .05)
     viso(a, .12, .09, .046, z, "crema")
     anello(a, .48, .17, .030, metallo("oro", .08, .1, .08), .03, .05, .34)
@@ -853,9 +853,9 @@ def f():
 def f():
     """Gioielleria: la gallina Preziosina, che cova l'uovo con l'orologio dentro: segna l'ora dell'uovo."""
     strada((3.2, 1.9))
-    x = -.90
+    x = -.84
     for k, g in enumerate((150, 130, 112)):
-        striscia([(x - .30, .10), (x - .30 + .50 * math.cos(math.radians(g)), .10 + .56 * math.sin(math.radians(g)))], .13, ("carminio", "arancio", "giallo")[k], .07, .03 + .003 * k, True)
+        striscia([(x - .30, .10), (x - .30 + .40 * math.cos(math.radians(g)), .10 + .56 * math.sin(math.radians(g)))], .13, ("carminio", "arancio", "giallo")[k], .07, .03 + .003 * k, True)
     z = molle([(x - .46, .12), (x - .10, .08), (x + .10, .30), (x + .14, .60), (x + .34, .66), (x + .46, .44), (x + .44, .00), (x + .24, -.28), (x - .20, -.30), (x - .44, -.14)], "crema", .13, .04)
     for u, v in ((.20, .70), (.30, .74), (.39, .68)):
         disco(x + u, v, .060, "carminio", .07, .05)
@@ -925,11 +925,11 @@ def f():
 def f():
     """Libreria: la soffitta col tetto a punta e l'acqua a mezza parete: i libri hanno imparato a nuotare."""
     strada((3.2, 1.6))
-    x = -.90
+    x = -.84
     duro([(x - .60, .16), (x + .60, .16), (x + .60, -.72), (x - .60, -.72)], "sabbia", .05, .012, .01)
     z = duro([(x - .54, .12), (x + .54, .12), (x, .58)], "sabbia", .05, .0125, .01)
     for s in (-1, 1):
-        striscia([(x, .68), (x + s * .68, .12)], .10, legno("scuro"), .12, .02, True)
+        striscia([(x, .68), (x + s * .62, .15)], .10, legno("scuro"), .12, .02, True)
     disco(x, .28, .12, "celeste", .012, z)
     for g in (0, 90):
         asse(x, .28, .24, .020, legno("scuro"), .010, z + .012, .004, g)

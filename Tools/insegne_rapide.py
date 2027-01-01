@@ -55,18 +55,18 @@ def tinta(c):
 
 
 def pezzo(a, c, d=.06, z=.020, s=None, x=0, y=0, gradi=0):
-    """Una sagoma a punti. s: lo smusso, se non va bene quello da solo."""
-    return pannello(spostata(gi(a), x, y, gradi), tinta(c), d, z + _poco(), smusso=min(d * .38, .05) if s is None else s)
+    """Una sagoma a punti. s: lo smusso. Da solo resta piccolo: più largo dello spigolo, lascia spicchi neri agli angoli vivi."""
+    return pannello(spostata(gi(a), x, y, gradi), tinta(c), d, z + _poco(), smusso=min(d * .38, .018) if s is None else s)
 
 
 def molle(a, c, d=.08, z=.020, s=None, **k):
     """Una sagoma tonda che passa per i punti."""
-    return pezzo(curva(a), c, d, z, s, **k)
+    return pezzo(curva(a), c, d, z, min(d * .38, .05) if s is None else s, **k)
 
 
 def duro(a, c, d=.06, z=.020, r=.03, s=None, **k):
     """Una sagoma dritta con gli spigoli smussati."""
-    return pezzo(raccorda(gi(a), r), c, d, z, s, **k)
+    return pezzo(raccorda(gi(a), r), c, d, z, min(d * .38, max(r * .9, .012)) if s is None else s, **k)
 
 
 def disco(x, y, q, c, d=.06, z=.020, s=None):
@@ -80,12 +80,12 @@ def uovo(x, y, a, b, c, d=.06, z=.020, gradi=0, s=None):
 
 def asse(x, y, w, h, c, d=.05, z=.020, r=.02, gradi=0, s=None):
     """Un rettangolo."""
-    return pezzo(rett(w, h, min(r, w * .48, h * .48)), c, d, z, min(d * .38, w * .3, h * .3) if s is None else s, x, y, gradi)
+    return pezzo(rett(w, h, min(r, w * .48, h * .48)), c, d, z, min(d * .38, w * .3, h * .3, max(r * .9, .012)) if s is None else s, x, y, gradi)
 
 
 def striscia(p, largo, c, d=.05, z=.020, dritta=False):
     """Una fascia larga `largo` lungo i punti: gambe, braccia, code, nastri."""
-    return pezzo(riga(p if dritta else curva(p, False, 10), largo), c, d, z, min(d * .38, largo * .34))
+    return pezzo(riga(p if dritta else curva(p, False, 10), largo), c, d, z, min(d * .38, largo * .3, .020))
 
 
 def anello(x, y, q, spesso, c, d=.04, z=.020, a=1.):
