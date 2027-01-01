@@ -216,6 +216,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_targhe.py      disegna le targhe italiane (tutte in un foglio) con i numeri del gioco
   posa_targhe.py        misura dove attaccarle su ogni veicolo, da rilanciare quando se ne rifà uno (Blender; "anteprima" fa le foto)
   video_calcio.py       taglia gli spezzoni di calcio per il televisore della sala (da Tools/sorgenti/video_calcio/tagli.json; serve ffmpeg)
+  cameraman.py          l'inquadratura di quei filmati: dalla panoramica 4K fissa segue la palla come una telecamera da tribuna, e può scambiare le maglie
   anteprime_readme.py   le immagini del README, coi modelli di adesso (comandi in Docs/Salento/anteprime/LEGGIMI.md)
 ```
 

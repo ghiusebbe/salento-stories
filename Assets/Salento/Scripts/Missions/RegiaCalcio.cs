@@ -5,7 +5,7 @@ using UnityEngine.Video;
 namespace Salento.Missions
 {
     /// <summary>
-    /// La regia dei filmati di calcio sul televisore della sala: manda in onda spezzoni veri a bassa risoluzione
+    /// La regia dei filmati di calcio sul televisore della sala: manda in onda spezzoni veri
     /// (Resources/Salento/Video/Calcio, fatti da Tools/video_calcio.py) seguendo la partita virtuale in evidenza.
     /// Che cosa si vede lo decide CopioneCalcio; qui ci sono i due lettori che si danno il cambio (quello fermo prepara
     /// l'inquadratura dopo, già sul fotogramma giusto), i colori delle maglie, il sonoro.
@@ -14,7 +14,7 @@ namespace Salento.Missions
     public class RegiaCalcio
     {
         const string Cartella = "Salento/Video/Calcio/", Elenco = "Salento/video_calcio";
-        const int W = 512, H = 288;
+        const int W = 1024, H = 576;     // la misura dei filmati: la decide Tools/video_calcio.py
         const float Prima = 2f;     // quanto prima si prepara l'inquadratura dopo: sul telefono aprire un filmato e saltare al punto ci mette
 
         readonly CopioneCalcio m_copione;

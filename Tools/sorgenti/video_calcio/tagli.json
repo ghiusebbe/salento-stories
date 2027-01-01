@@ -8,8 +8,7 @@
     {"id": "118576", "file": "118576.mp4", "link": "https://huggingface.co/datasets/trackbench/soccertrack_v2/resolve/main/videos/118576.mp4", "autore": "SoccerTrack v2 (Atom Scott e altri)", "licenza": "CC BY 4.0", "panoramica": true, "partita": "giorno"},
     {"id": "117093", "file": "117093.mp4", "link": "https://huggingface.co/datasets/trackbench/soccertrack_v2/resolve/main/videos/117093.mp4", "autore": "SoccerTrack v2 (Atom Scott e altri)", "licenza": "CC BY 4.0", "panoramica": true, "partita": "giorno"},
     {"id": "128057", "file": "128057.mp4", "link": "https://huggingface.co/datasets/trackbench/soccertrack_v2/resolve/main/videos/128057.mp4", "autore": "SoccerTrack v2 (Atom Scott e altri)", "licenza": "CC BY 4.0", "panoramica": true, "partita": "giorno"},
-    {"id": "128058", "file": "128058.mp4", "link": "https://huggingface.co/datasets/trackbench/soccertrack_v2/resolve/main/videos/128058.mp4", "autore": "SoccerTrack v2 (Atom Scott e altri)", "licenza": "CC BY 4.0", "panoramica": true, "partita": "giorno"},
-    {"id": "132877", "file": "132877.mp4", "link": "https://huggingface.co/datasets/trackbench/soccertrack_v2/resolve/main/videos/132877.mp4", "autore": "SoccerTrack v2 (Atom Scott e altri)", "licenza": "CC BY 4.0", "panoramica": true, "partita": "giorno"}
+    {"id": "128058", "file": "128058.mp4", "link": "https://huggingface.co/datasets/trackbench/soccertrack_v2/resolve/main/videos/128058.mp4", "autore": "SoccerTrack v2 (Atom Scott e altri)", "licenza": "CC BY 4.0", "panoramica": true, "partita": "giorno"}
   ],
   "tagli": [
     {"id": "gol_g1", "sorgente": "118576", "da": 108.7, "a": 118.85, "tipo": "gol", "bianchi": "sx", "attacca": "altri", "momento": 9.8, "mira": [[0, 11, -26], [2.3, 19, -19], [5.3, 36, -24], [7.8, 42, -20], [9, 47, -14], [9.8, 47, -6], [10.3, 47, -4]]},
@@ -24,8 +23,6 @@
     {"id": "gol_s1b", "sorgente": "118578", "da": 2.6, "a": 12.9, "tipo": "gol", "bianchi": "dx", "attacca": "bianchi", "momento": 9.9, "scambia": true, "mira": [[0, -1, -9], [3.4, 7, -13], [6.4, 33, -13], [8.4, 40, -13], [9.2, 44, -11], [9.9, 47, -7], [10.3, 47, -5]]},
     {"id": "gol_s2b", "sorgente": "118578", "da": 112, "a": 121.93, "tipo": "gol", "bianchi": "dx", "attacca": "bianchi", "momento": 9.7, "scambia": true, "mira": [[0, 36, -22], [6, 37, -14], [8, 42, -5], [9.9, 46, 0]]},
     {"id": "gol_s3b", "sorgente": "118578", "da": 149.8, "a": 159.52, "tipo": "gol", "bianchi": "dx", "attacca": "bianchi", "momento": 9.55, "scambia": true, "mira": [[0, 0, -8], [4, 2, -7], [6, 14, 3], [8, 36, 8], [9.7, 46, 2]]},
-    {"id": "tiro_g1", "sorgente": "132877", "da": 205, "a": 217, "tipo": "tiro", "bianchi": "dx", "attacca": "altri", "momento": 8},
-    {"id": "angolo_g1", "sorgente": "128057", "da": 124, "a": 136, "tipo": "angolo", "bianchi": "sx", "attacca": "bianchi", "momento": 8.5},
     {"id": "azione_g1", "sorgente": "118576", "da": 0, "a": 13.5, "tipo": "azione", "bianchi": "sx", "attacca": "altri"},
     {"id": "parata_g1", "sorgente": "118576", "da": 11.5, "a": 22, "tipo": "parata", "bianchi": "sx", "attacca": "altri", "momento": 7.4},
     {"id": "azione_g2", "sorgente": "118576", "da": 75.5, "a": 92, "tipo": "azione", "bianchi": "dx", "attacca": "bianchi", "scambia": true},
@@ -34,24 +31,24 @@
     {"id": "azione_g5", "sorgente": "117093", "da": 183.5, "a": 198, "tipo": "azione", "bianchi": "sx", "attacca": "bianchi"},
     {"id": "azione_g6", "sorgente": "117093", "da": 128, "a": 144, "tipo": "azione", "bianchi": "sx", "attacca": "altri"},
     {"id": "azione_g7", "sorgente": "117093", "da": 23, "a": 37, "tipo": "azione", "bianchi": "dx", "attacca": "bianchi", "scambia": true},
-    {"id": "azione_g8", "sorgente": "128057", "da": 113, "a": 130, "tipo": "azione", "bianchi": "sx", "attacca": "bianchi"},
     {"id": "azione_g9", "sorgente": "128057", "da": 32, "a": 49, "tipo": "azione", "bianchi": "dx", "attacca": "bianchi", "scambia": true},
-    {"id": "azione_g10", "sorgente": "128057", "da": 73, "a": 88, "tipo": "azione", "bianchi": "sx", "attacca": "altri"},
+    {"id": "azione_g10", "sorgente": "128057", "da": 80.5, "a": 88, "tipo": "azione", "bianchi": "sx", "attacca": "altri"},
     {"id": "azione_g11", "sorgente": "128058", "da": 38, "a": 53.5, "tipo": "azione", "bianchi": "dx", "attacca": "altri"},
     {"id": "azione_g12", "sorgente": "128058", "da": 191, "a": 205, "tipo": "azione", "bianchi": "sx", "attacca": "bianchi", "scambia": true},
     {"id": "azione_g13", "sorgente": "128058", "da": 160, "a": 178, "tipo": "azione", "bianchi": "dx", "attacca": "bianchi"},
-    {"id": "azione_g14", "sorgente": "118576", "da": 37, "a": 53, "tipo": "azione", "bianchi": "sx", "attacca": "altri"},
-    {"id": "azione_g15", "sorgente": "117093", "da": 96, "a": 111, "tipo": "azione", "bianchi": "dx", "scambia": true},
-    {"id": "azione_g16", "sorgente": "128057", "da": 2, "a": 15, "tipo": "azione", "bianchi": "sx", "attacca": "altri"},
+    {"id": "azione_g14", "sorgente": "118576", "da": 37, "a": 46.5, "tipo": "azione", "bianchi": "sx", "attacca": "altri"},
+    {"id": "azione_g16", "sorgente": "128057", "da": 2, "a": 8.8, "tipo": "azione", "bianchi": "sx", "attacca": "altri"},
     {"id": "azione_g17", "sorgente": "128058", "da": 140, "a": 156, "tipo": "azione", "bianchi": "dx", "attacca": "altri"},
     {"id": "azione_g18", "sorgente": "117093", "da": 164, "a": 180, "tipo": "azione", "bianchi": "sx"},
-    {"id": "azione_s1", "sorgente": "118578", "da": 15, "a": 31, "tipo": "azione", "bianchi": "sx"},
-    {"id": "azione_s2", "sorgente": "118578", "da": 32, "a": 48, "tipo": "azione", "bianchi": "dx", "attacca": "bianchi", "scambia": true},
+    {"id": "azione_s1", "sorgente": "118578", "da": 48, "a": 61, "tipo": "azione", "bianchi": "sx"},
+    {"id": "azione_s2", "sorgente": "118578", "da": 32, "a": 38.5, "tipo": "azione", "bianchi": "dx", "attacca": "bianchi", "scambia": true},
     {"id": "azione_s3", "sorgente": "118578", "da": 61, "a": 79, "tipo": "azione", "bianchi": "sx", "attacca": "altri"},
     {"id": "azione_s4", "sorgente": "118578", "da": 82, "a": 97, "tipo": "azione", "bianchi": "dx", "attacca": "bianchi", "scambia": true},
     {"id": "azione_s5", "sorgente": "118578", "da": 98, "a": 111.5, "tipo": "azione", "bianchi": "sx", "attacca": "altri"},
-    {"id": "azione_s6", "sorgente": "118578", "da": 126, "a": 141, "tipo": "azione", "bianchi": "dx", "attacca": "bianchi", "scambia": true},
-    {"id": "azione_s7", "sorgente": "118578", "da": 165, "a": 181, "tipo": "azione", "bianchi": "sx", "attacca": "altri"},
-    {"id": "azione_s8", "sorgente": "118578", "da": 185, "a": 200, "tipo": "azione", "bianchi": "dx", "scambia": true}
+    {"id": "azione_s6", "sorgente": "118578", "da": 204.3, "a": 214, "tipo": "azione", "bianchi": "sx"},
+    {"id": "azione_s7", "sorgente": "118578", "da": 179, "a": 185, "tipo": "azione", "bianchi": "sx", "attacca": "altri"},
+    {"id": "azione_s8", "sorgente": "118578", "da": 185, "a": 200, "tipo": "azione", "bianchi": "dx", "scambia": true},
+    {"id": "azione_s9", "sorgente": "118578", "da": 214, "a": 220.5, "tipo": "azione", "bianchi": "dx", "scambia": true},
+    {"id": "azione_s10", "sorgente": "118578", "da": 228, "a": 239.5, "tipo": "azione", "bianchi": "sx"}
   ]
 }
