@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Salento.Core;
+using Salento.Geo;
 using UnityEngine;
 
 namespace Salento.World
@@ -7,11 +8,13 @@ namespace Salento.World
     /// <summary>
     /// Gente per strada nei paesi: nasce sui marciapiedi delle vie vere attorno al giocatore,
     /// passeggia da un punto all'altro (percorso sulla NavMesh), si ferma a chiacchierare in due o tre (Chiacchiera.cs), scappa se colpita.
+    /// Quanti sono e dove stanno dipende dal posto e dall'ora (Affluenza.cs).
     /// Il numero "model" sceglie l'aspetto (vedi Core/Looks.cs).
     /// </summary>
     public class PedestrianManager : MonoBehaviour
     {
-        public int maxPeds = 28;
+        /// <summary>I passanti nell'ora di punta in un centro pieno; altrove e nelle altre ore sono meno.</summary>
+        public int maxPeds;
         // A piedi la gente sta raccolta attorno a chi gioca: sparsa fino a 105 m, dei 28 ne restavano 3 o 4 entro 40 m e le vie
         // sembravano vuote (01/01/2027, conti in DA_FARE.md). Coi mezzi si va veloci: il cerchio resta largo.
         public float spawnMin = 18f;
@@ -36,7 +39,11 @@ namespace Salento.World
         float m_next;
         static PedestrianManager s_instance;
 
-        void Awake() => s_instance = this;
+        void Awake()
+        {
+            s_instance = this;
+            maxPeds = Cellulare.Passanti;
+        }
 
         /// <summary>Un pedone nato altrove (es. automobilista derubato) sparisce come gli altri: solo lontano e fuori vista.</summary>
         public static void Adopt(SalentoWalker w)
@@ -61,21 +68,54 @@ namespace Salento.World
         public static readonly List<int> LocalSidewalks = new List<int>();
         static Vector3 s_localCenter = new Vector3(1e9f, 0f, 0f);
 
-        static void RefreshLocal(RoadNetwork net, Vector3 focus)
+        static readonly List<float> s_somme = new List<float>();     // affluenza sommata fin qui, punto per punto: serve a Pesca
+        static float s_media, s_oraFatta = -1f;
+
+        static void RefreshLocal(SalentoWorld world, RoadNetwork net, TownData town, Vector3 focus)
         {
-            float raggio = RaggioVie;
-            if (raggio == s_raggioFatto && (focus - s_localCenter).sqrMagnitude < 20f * 20f) return;
+            float raggio = RaggioVie, ora = SalentoAtmosphere.Instance != null ? SalentoAtmosphere.Instance.Hours : 12f;
+            if (raggio == s_raggioFatto && Mathf.Abs(ora - s_oraFatta) < 0.2f && (focus - s_localCenter).sqrMagnitude < 20f * 20f) return;
             s_localCenter = focus;
             s_raggioFatto = raggio;
+            s_oraFatta = ora;
             LocalSidewalks.Clear();
+            s_somme.Clear();
+            bool conta = !Gym.Attiva && Affluenza.Pronta(world);
+            var adesso = conta ? Affluenza.Ora(ora) : default;
+            Vector3 centro = world.TownCenter(town);
+            float somma = 0f, gente = 0f;
             for (int i = 0; i < net.sidewalks.Count; i++)
             {
-                Vector3 d = net.sidewalks[i].pos - focus; d.y = 0f;
-                if (d.sqrMagnitude < raggio * raggio) LocalSidewalks.Add(i);
+                var sw = net.sidewalks[i];
+                Vector3 d = sw.pos - focus; d.y = 0f;
+                if (d.sqrMagnitude >= raggio * raggio) continue;
+                float peso = 1f;
+                if (conta)
+                {
+                    float qui = Affluenza.Gente(Affluenza.Attorno(new Vector2(sw.pos.x, sw.pos.z), sw.via.kind, sw.via.piazza != 0, sw.via.ztl != 0,
+                        Mathf.Clamp01(1.1f - Flat(sw.pos - centro) / Mathf.Max(100f, town.radius * 0.7f))), adesso);
+                    peso = Affluenza.Morbida(qui);
+                    gente += peso * qui;
+                }
+                LocalSidewalks.Add(i);
+                s_somme.Add(somma += peso);
             }
+            // la media di dove la gente sta davvero: una piazza piena conta più delle dieci vie vuote attorno
+            s_media = !conta ? -1f : somma > 0f ? gente / somma : 0f;
         }
 
-        void OnDestroy() { LocalSidewalks.Clear(); s_localCenter = new Vector3(1e9f, 0f, 0f); }
+        static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
+
+        /// <summary>Un punto di marciapiede a caso qui attorno: più spesso dove a quest'ora c'è gente. -1 se non ce n'è.</summary>
+        public static int Pesca(System.Random rng)
+        {
+            if (LocalSidewalks.Count == 0) return -1;
+            float x = (float)rng.NextDouble() * s_somme[s_somme.Count - 1];
+            int i = s_somme.BinarySearch(x);
+            return LocalSidewalks[Mathf.Min(i < 0 ? ~i : i, LocalSidewalks.Count - 1)];
+        }
+
+        void OnDestroy() { LocalSidewalks.Clear(); s_localCenter = new Vector3(1e9f, 0f, 0f); s_somme.Clear(); }
 
         void Update()
         {
@@ -107,13 +147,24 @@ namespace Salento.World
             // solo in paese (in campagna non c'è nessuno a passeggio)
             var town = world.GetNearestTown(focus, out _);
             if (town == null || world.FuoriPaese(town, focus) > 30f) return;
-            RefreshLocal(net, focus);
-            if (m_peds.Count >= maxPeds || LocalSidewalks.Count == 0) return;
-
-            int spawnBudget = buio ? 4 : m_peds.Count < maxPeds / 2 ? 2 : 1;
-            for (int attempt = 0; attempt < 55 && spawnBudget > 0 && m_peds.Count < maxPeds; attempt++)
+            RefreshLocal(world, net, town, focus);
+            int quanti = s_media < 0f ? maxPeds : Affluenza.Quanti(maxPeds, s_media);
+            // l'ora di punta è passata, o si è usciti dal centro: uno per volta se ne va chi non si vede
+            for (int i = m_peds.Count - 1; i >= 0 && m_peds.Count > quanti + 1; i--)
             {
-                var sw = net.sidewalks[LocalSidewalks[m_rng.Next(LocalSidewalks.Count)]];
+                Vector3 p = m_peds[i].transform.position;
+                if (Vector3.Distance(p, focus) < 35f || SiVede(p)) continue;
+                m_peds[i].Chiacchiera?.Lascia(m_peds[i]);
+                Destroy(m_peds[i].gameObject);
+                m_peds.RemoveAt(i);
+                break;
+            }
+            if (m_peds.Count >= quanti || LocalSidewalks.Count == 0) return;
+
+            int spawnBudget = buio ? 4 : m_peds.Count < quanti / 2 ? 2 : 1;
+            for (int attempt = 0; attempt < 55 && spawnBudget > 0 && m_peds.Count < quanti; attempt++)
+            {
+                var sw = net.sidewalks[Pesca(m_rng)];
                 float d = Vector3.Distance(sw.pos, focus);
                 if (d < spawnMin || d > SpawnMax) continue;
                 Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * (m_rng.NextDouble() < 0.5 ? -1f : 1f);
@@ -121,25 +172,25 @@ namespace Salento.World
                 if (!buio && d < Scoperto && SiVede(pos)) continue;
                 if (!Posto(world, pos)) continue;
                 // uno su cinque sta già parlando con qualcuno, in due o ogni tanto in tre
-                int quanti = m_rng.NextDouble() >= 0.2 ? 1 : m_rng.NextDouble() < 0.25 ? 3 : 2;
-                if (m_peds.Count + quanti > maxPeds) quanti = 1;
-                for (int k = 0; k < quanti && quanti > 1; k++)
-                    if (!Posto(world, Rilievo.A(Chiacchiera.Posto(pos, sw.dir, k, quanti)))) quanti = 1;
+                int insieme = m_rng.NextDouble() >= 0.2 ? 1 : m_rng.NextDouble() < 0.25 ? 3 : 2;
+                if (m_peds.Count + insieme > quanti) insieme = 1;
+                for (int k = 0; k < insieme && insieme > 1; k++)
+                    if (!Posto(world, Rilievo.A(Chiacchiera.Posto(pos, sw.dir, k, insieme)))) insieme = 1;
                 try
                 {
                     m_insieme.Clear();
-                    for (int k = 0; k < quanti; k++)
+                    for (int k = 0; k < insieme; k++)
                     {
-                        Vector3 q = quanti > 1 ? Rilievo.A(Chiacchiera.Posto(pos, sw.dir, k, quanti)) : pos;
+                        Vector3 q = insieme > 1 ? Rilievo.A(Chiacchiera.Posto(pos, sw.dir, k, insieme)) : pos;
                         int pedModel = CharacterCatalog.PickPedestrianModel(m_rng, models);
                         var ped = Ped.Spawn(pedModel, q + Vector3.up * 0.3f,   // sopra il marciapiede rialzato
-                            Quaternion.LookRotation(quanti > 1 ? new Vector3(pos.x - q.x, 0f, pos.z - q.z) : sw.dir));
+                            Quaternion.LookRotation(insieme > 1 ? new Vector3(pos.x - q.x, 0f, pos.z - q.z) : sw.dir));
                         var walker = ped.gameObject.AddComponent<SalentoWalker>();
                         walker.Init(ped, m_rng.Next());
                         m_peds.Add(walker);
                         m_insieme.Add(walker);
                     }
-                    if (quanti > 1) Chiacchiera.Insieme(m_insieme, pos);
+                    if (insieme > 1) Chiacchiera.Insieme(m_insieme, pos);
                     spawnBudget--;
                 }
                 catch (System.Exception e)
@@ -381,7 +432,7 @@ namespace Salento.World
                 float meno = float.MaxValue;
                 for (int i = 0; i < 30 && viste < 3; i++)
                 {
-                    var sw = net.sidewalks[local[m_rng.Next(local.Count)]];
+                    var sw = net.sidewalks[PedestrianManager.Pesca(m_rng)];
                     float d = Flat(sw.pos - here).magnitude;
                     if (d < 12f || d > 70f) continue;
                     viste++;

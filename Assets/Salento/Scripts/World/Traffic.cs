@@ -27,6 +27,36 @@ namespace Salento.World
         float m_nextCheck, m_soccorsoAlle = -1f;    // da che ora può passare il prossimo mezzo di soccorso
         const float SoccorsoMin = 60f, SoccorsoMax = 170f;
 
+        // quanto traffico porta ogni nodo: che via è e che cosa c'è attorno (Affluenza.cs). Il posto non cambia e si tiene, l'ora sì
+        readonly Dictionary<int, Affluenza.Posto> m_posti = new Dictionary<int, Affluenza.Posto>();
+        Affluenza.Posto m_adesso;
+        System.Func<RoadNetwork.Node, float> m_peso;
+        float m_luogo = 1f, m_luogoAlle;
+        const float ViaPiena = 0.85f;       // peso medio delle vie dove girano tutte le auto possibili
+
+        float Peso(RoadNetwork.Node n)
+        {
+            if (!m_posti.TryGetValue(n.id, out var posto))
+                m_posti[n.id] = posto = n.inTown ? Affluenza.Attorno(new Vector2(n.pos.x, n.pos.z), "", false, false, 0f) : default;
+            float max = 0f;
+            foreach (var e in n.edges)
+                if (!e.contromano && !e.cieca) max = Mathf.Max(max, Affluenza.Auto(posto, m_adesso, e.priority, e.ztl));
+            return max;
+        }
+
+        /// <summary>Da 0 a 1: quanto traffico c'è da queste parti. Sul viale tutto, fra i vicoli o su una stradina di campagna poco.</summary>
+        float Luogo(Vector3 focus)
+        {
+            float somma = 0f, quadrati = 0f;
+            foreach (int id in Network.Near(focus, 200f))
+            {
+                float w = Peso(Network.nodes[id]);
+                somma += w;
+                quadrati += w * w;
+            }
+            return somma > 0f ? Mathf.Pow(Mathf.Clamp01(quadrati / somma / ViaPiena), 0.7f) : 0f;
+        }
+
         void Update()
         {
             var world = SalentoWorld.Instance;
@@ -58,7 +88,18 @@ namespace Salento.World
             // di notte e nella controra gira meno gente: quelle in più spariscono lontano da chi gioca
             int quante = maxCars;
             if (!soloInPaese && SalentoAtmosphere.Instance != null)
-                quante = Mathf.Min(maxCars, Mathf.Max(3, Mathf.RoundToInt(maxCars * Precedenze.Traffico(SalentoAtmosphere.Instance.Hours))));
+            {
+                float ora = SalentoAtmosphere.Instance.Hours;
+                if (!Affluenza.Pronta(world)) m_peso = null;
+                else if (m_peso == null || Time.time >= m_luogoAlle)
+                {
+                    m_peso = m_peso ?? Peso;
+                    m_luogoAlle = Time.time + 3f;
+                    m_adesso = Affluenza.Ora(ora);
+                    m_luogo = Luogo(focus);
+                }
+                quante = Mathf.Clamp(Mathf.RoundToInt(maxCars * Precedenze.Traffico(ora) * m_luogo), Mathf.Min(1, maxCars), maxCars);
+            }
             for (int i = m_cars.Count - 1; i >= 0 && m_cars.Count > quante + 1; i--)
                 if (Vector3.Distance(m_cars[i].transform.position, focus) > 130f && !IsVisible(m_cars[i].transform.position))
                 {
@@ -77,12 +118,14 @@ namespace Salento.World
             var net = Network;
             for (int attempt = 0; attempt < 12; attempt++)
             {
-                int from = net.RandomNodeAround(focus, spawnMin, spawnMax, m_rng);
+                int from = net.RandomNodeAround(focus, spawnMin, spawnMax, m_rng, m_peso);
                 if (from < 0) return;
                 var node = net.nodes[from];
                 if (IsVisible(node.pos) && Vector3.Distance(node.pos, focus) < 160f) continue;
                 var edge = node.edges[m_rng.Next(node.edges.Count)];
-                if (edge.contromano || edge.cieca || (edge.ztl && m_rng.NextDouble() < 0.7)) continue;
+                // a un incrocio fra il viale e un vicolo, quasi sempre sul viale
+                if (m_peso != null && m_rng.NextDouble() * m_peso(node) > Affluenza.Auto(m_posti[from], m_adesso, edge.priority, edge.ztl)) continue;
+                if (edge.contromano || edge.cieca || (m_peso == null && edge.ztl && m_rng.NextDouble() < 0.7)) continue;
                 if (soloInPaese && (!node.inTown || net.nodes[edge.to].edges.Exists(e => !net.nodes[e.to].inTown))) continue;      // né fuori, né sul punto di uscirne
                 Vector3 dir = net.nodes[edge.to].pos - node.pos;
                 dir.y = 0;
