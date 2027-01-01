@@ -186,6 +186,8 @@ namespace Salento.World
                 if (Application.isPlaying && !string.IsNullOrEmpty(poi.serrande))
                     Salento.Missions.GarageSerrande.Crea(world, poi, p, r, m);
                 Fontana.Crea(go.transform, poi.fontana, m);
+                Interno.Crea(go.transform, poi.interno);
+                PortaVera.Crea(go.transform, poi, m);
                 Laghi.Crea(poi.id, poi.lago, Rilievo.A(p), r, world.BuildParent, m);
                 return;
             }
@@ -202,6 +204,7 @@ namespace Salento.World
                 if (libreria.Has(poi.modello + "_terra")) libreria.Add(poi.modello + "_terra", solid, deco, p, giro, 1f, fondi: true);
                 if (!string.IsNullOrEmpty(poi.town))
                     foreach (var l in libreria.Luci(poi.modello)) Lampioni.AddTesta(poi.town, p + Quaternion.Euler(0f, giro, 0f) * l);
+                if (StanzeVere.Di(poi.id) is { ingresso: not null } casa) PortaVera.Crea(world, poi, casa, p, r, m);
                 if (Ferrovia.EStazione(poi)) Ferrovia.Stazione(world, poi, p, r);
                 Arredi(poi.arredi, p, r, solid, deco, m, paese: poi.town);
                 CambiLuogo.Crea(poi, p, r, world.BuildParent, m);
@@ -238,13 +241,15 @@ namespace Salento.World
                         foreach (float sx in new[] { -1f, 1f })
                             P.Box(deco, m.PietraLeccese, sx * (lp / 2f + 0.17f), -0.1f, 0.34f, ap + 0.3f, 0.3f);
                         P.Box(deco, m.PietraLeccese, 0, -0.1f, lp + 0.68f, 0.3f, 0.3f, ap);
+                        // la stanza è dietro la serranda (StanzeVere): niente da disegnare nel vano
                         if (Application.isPlaying) Salento.Missions.OfficinaGarage.Crea(world, poi, p, r * Vector3.back, m);
                     }
                     else
                     {
                     var libV = OsmTownBuilder.Lib(m);
                     string vName = (poi.id.GetHashCode() & 1) == 0 ? "vetrina_1" : "vetrina_2";
-                    if (libV.Has(vName)) libV.Add(vName, deco, deco, P.L(0, 0, 0), yaw + 180f, 1f);
+                    if (StanzeVere.Di(poi.id) is { } stanza) PortaVera.Crea(world, poi, stanza, p, r, m);      // qui si entra davvero: la porta è vera
+                    else if (libV.Has(vName)) libV.Add(vName, deco, deco, P.L(0, 0, 0), yaw + 180f, 1f);
                     else
                     {
                         P.Box(deco, m.Infisso, -1.5f, -0.08f, 1.3f, 2.3f, 0.16f);

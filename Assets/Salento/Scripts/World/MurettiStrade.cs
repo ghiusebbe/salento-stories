@@ -3,6 +3,9 @@ using UnityEngine;
 
 namespace Salento.World
 {
+    using Pezzo = MurettiCampi.Pezzo;
+    using Blocco = MurettiCampi.Blocco;
+
     /// <summary>
     /// I muretti a secco lungo le strade (SalentoWorld.Muretti): in tutta la mappa sono centinaia di chilometri, quindi
     /// esistono solo attorno alla camera, fin dove arriva la nebbia. All'avvio CountrysideGenerator prende nota di ogni
@@ -20,12 +23,6 @@ namespace Salento.World
         {
             public Vector3 a, b; public Muretto.Stile stile; public char giuntoA, fine; public bool testaA, testaB; public int seme;
         }
-        class Pezzo { public Mesh mesh; public Material mat; public readonly List<Matrix4x4> m = new List<Matrix4x4>(); }
-        class Blocco
-        {
-            public GameObject go; public MeshBatcher nuclei; public Bounds bounds; public bool pieno;
-            public readonly List<(Pezzo pezzo, Matrix4x4 m)> pietre = new List<(Pezzo, Matrix4x4)>();
-        }
 
         SalentoWorld m_world;
         SalentoMaterials m_mats;
@@ -34,7 +31,6 @@ namespace Salento.World
         readonly Dictionary<Vector2Int, Blocco> m_blocchi = new Dictionary<Vector2Int, Blocco>();
         readonly Dictionary<(string, int), Pezzo> m_pezzi = new Dictionary<(string, int), Pezzo>();
         readonly List<Vector2Int> m_via = new List<Vector2Int>();
-        readonly Plane[] m_piani = new Plane[6];
 
         static Vector2Int ZonaDi(Vector3 p) => new Vector2Int(Mathf.FloorToInt(p.x / Zona), Mathf.FloorToInt(p.z / Zona));
 
@@ -68,20 +64,28 @@ namespace Salento.World
             m_via.Clear();
             foreach (var k in m_blocchi.Keys)
                 if (Mathf.Abs(k.x - qui.x) > raggio + 1 || Mathf.Abs(k.y - qui.y) > raggio + 1) m_via.Add(k);
-            foreach (var k in m_via) { Butta(m_blocchi[k]); m_blocchi.Remove(k); }
+            foreach (var k in m_via) { m_blocchi[k].Butta(); m_blocchi.Remove(k); }
 
             while (Crea(qui, raggio) && SalentoWorld.FattoUnPezzo()) { }
+        }
 
-            GeometryUtility.CalculateFrustumPlanes(cam, m_piani);
+        void OnEnable() => Inquadratura.Disegna(Disegna);
+        void OnDisable() => Inquadratura.Togli(Disegna);
+
+        void Disegna(Vector3 cp)
+        {
+            if (m_world == null || !m_world.IsBuilt) return;
             const float VistaSq = Muretto.Vista * Muretto.Vista;
             foreach (var p in m_pezzi.Values) p.m.Clear();
             foreach (var b in m_blocchi.Values)
             {
-                if (!b.pieno || b.bounds.SqrDistance(cp) > VistaSq || !GeometryUtility.TestPlanesAABB(m_piani, b.bounds)) continue;
+                if (!b.pieno || b.bounds.SqrDistance(cp) > VistaSq) continue;
+                var vista = Inquadratura.Zona(b.bounds);
+                if (vista == Inquadratura.Parte.Niente) continue;
                 foreach (var (pezzo, m) in b.pietre)
                 {
                     float dx = m.m03 - cp.x, dy = m.m13 - cp.y, dz = m.m23 - cp.z;
-                    if (dx * dx + dy * dy + dz * dz < VistaSq) pezzo.m.Add(m);
+                    if (dx * dx + dy * dy + dz * dz < VistaSq && (vista == Inquadratura.Parte.Tutta || Inquadratura.Vede(m, pezzo.raggio))) pezzo.m.Add(m);
                 }
             }
             foreach (var p in m_pezzi.Values)
@@ -114,17 +118,10 @@ namespace Salento.World
             return false;
         }
 
-        static void Butta(Blocco b)
-        {
-            if (b.nuclei != null) foreach (var mesh in b.nuclei.Meshes) SalentoWorld.SafeDestroy(mesh);
-            if (b.go != null) SalentoWorld.SafeDestroy(b.go);
-        }
-
         Blocco Riempi(Vector2Int k, List<Tratto> tratti)
         {
-            var b = new Blocco { go = new GameObject($"Muretti delle strade {k.x} {k.y}") };
-            b.go.transform.SetParent(transform, false);
-            b.nuclei = new MeshBatcher(b.go.transform, "Muretto", true) { Subito = true };
+            var b = new Blocco();
+            b.Nuclei($"Muretti delle strade {k.x} {k.y}", transform);
             foreach (var t in tratti)
             {
                 var stile = t.stile.Da(t.giuntoA);
@@ -146,6 +143,7 @@ namespace Salento.World
             }
             if (pezzo.mesh == null) return;
             m.m13 += Rilievo.Quota(m.m03, m.m23);
+            pezzo.raggio = Mathf.Max(pezzo.raggio, Inquadratura.Raggio(pezzo.mesh, m));
             b.pietre.Add((pezzo, m));
             var ingombro = new Bounds(m.GetColumn(3), new Vector3(3f, 4f, 3f));
             if (b.pieno) b.bounds.Encapsulate(ingombro); else { b.bounds = ingombro; b.pieno = true; }

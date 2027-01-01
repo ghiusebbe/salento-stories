@@ -6,8 +6,8 @@
   "giver": "Don Mimmo",
   "startPoi": "galatina_officina",
   "startOffset": {
-    "x": -3,
-    "y": 5
+    "x": -6.89,
+    "y": 13.49
   },
   "requires": [
     "s_mimmo_01_alfa_rubata"
@@ -23,8 +23,8 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -1,
-        "y": 3
+        "x": -4.89,
+        "y": 11.49
       },
       "heading": 180,
       "mustSurvive": false
@@ -60,8 +60,8 @@
       "poi": "galatina_officina",
       "model": 482,
       "offset": {
-        "x": -4,
-        "y": 7
+        "x": -7.89,
+        "y": 15.49
       },
       "heading": 0,
       "mustSurvive": true
@@ -147,8 +147,8 @@
       "poi": "galatina_officina",
       "radius": 10,
       "offset": {
-        "x": -3,
-        "y": 6
+        "x": -6.89,
+        "y": 14.49
       },
       "vehicleTag": "furgone_mimmo"
     },

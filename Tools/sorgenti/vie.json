@@ -150,5 +150,12 @@
   ],
   "maglie": [
     {"allunga": [-313.3, 822.3], "fino": [[-343, 874], [-379, 937], [-384, 946]], "perche": "la via vera per Melpignano continua dritta verso nord: qui fino alla caserma (Vigili del Fuoco), era tagliata al bordo del paese"}
+  ],
+  "squinzano": [
+    {"larghezza": [214.2, 586.8], "a": 5.8, "perche": "foto aerea 2016-2019: fra il cordolo della rotatoria e il sagrato dell'Annunziata ci sono 5,9 m; disegnata larga 9 saliva sui gradini"},
+    {"larghezza": [217.3, 590.4], "a": 6.5, "perche": "come sopra, imbocco di Via Torchiarolo"},
+    {"da": [210.6, 589.0], "a": [210.6, 588.2], "perche": "come sopra: in mezzo alla carreggiata vera"},
+    {"da": [206.8, 589.8], "a": [206.8, 588.8], "perche": "come sopra: in mezzo alla carreggiata vera"},
+    {"da": [203.0, 589.4], "a": [203.0, 588.5], "perche": "come sopra: in mezzo alla carreggiata vera"}
   ]
 }

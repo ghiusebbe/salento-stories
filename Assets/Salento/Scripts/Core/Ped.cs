@@ -265,6 +265,15 @@ namespace Salento.Core
             m_anim.CrossFadeInFixedTime(stato, dissolvenza, 0);
         }
 
+        float m_frena;
+        int m_frenaFino = -1;
+        /// <summary>Non più veloce di così, per questo fotogramma (chi spinge una porta di corsa).</summary>
+        public void Frena(float massimo) { m_frena = massimo; m_frenaFino = Time.frameCount + 1; }
+
+        /// <summary>Le mani che non tengono niente: la destra ha l'arma o il telefono, e un'arma da fuoco può volerle tutte e due.</summary>
+        public bool DestraLibera => !m_colTelefono && !AlTelefono && m_visualWeapon <= 0;
+        public bool SinistraLibera => !Armato;
+
         const float Rilassa = 3f;          // secondi in guardia dopo l'ultimo colpo dato o preso
         float m_guardiaFino, m_attesaDa;
         string m_attesa;
@@ -438,6 +447,7 @@ namespace Salento.Core
                 : IsRunOn ? runSpeed
                 : walkSpeed * (IsWalkOn ? 1f : 1.6f);
             if (m_entering) speed = runSpeed * 0.8f;
+            if (Time.frameCount <= m_frenaFino) speed = Mathf.Min(speed, m_frena);
             if (m_vela != null) speed = 7f;    // appeso al paracadute si va dove si vuole
             // appena lanciato dal jet il controller può ricordare ancora "a terra" dall'ultima volta che ha camminato
             // (lo aggiorna solo Move): quel fotogramma non vale, se no la spinta in su e il paracadute si annullerebbero

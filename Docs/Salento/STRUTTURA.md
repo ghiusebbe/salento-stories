@@ -99,8 +99,10 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   preview_town.py       disegna la pianta di un paese importato
   anteprima_missione.py distanze, tempi dei timer e mappa dei punti di una missione (porti agganciati alla riva come in gioco); avvisa se un punto cade dentro una casa o in mare
   tempi_strada.py       tempo in auto fra due punti per le strade del gioco, vie di paese comprese (lo usa anteprima_missione.py)
-  anteprima_modello.py  (con Blender) viste di un modello (col fossato aperto, se il luogo ha `scavo`; con `arredi` anche alberi e muretti, con `acqua` o `acqua=notte` la fontana che scorre) e confronto in scala con gli altri
+  anteprima_modello.py  (con Blender) viste di un modello (col fossato aperto, se il luogo ha `scavo`; con `arredi` anche alberi e muretti, con `acqua` o `acqua=notte` la fontana che scorre, con `interno` lampade e gente di un locale in cui si entra) e confronto in scala con gli altri
   anteprima_fontana.py  l'acqua del campo `fontana` in quelle viste, con le stesse formule di World/Fontana.cs e Fontana.Coppe.cs
+  foto_interni.py       (con Blender) foto da appendere negli interni: i personaggi del gioco in posa (squadra, partita, nozze, uliveto...)
+  figure_interni.py     fogli dei disegni di un interno: foto, calendario, listino, insegne dei giochi (li usa Modelli/interni.py)
   linea_sportelli.py    (con Blender) legge sul modello la linea degli sportelli e controlla come si aprono
   negozi_auto.py        nomi storpiati automatici per le attività vere di un paese (negozi_<paese>.json)
   negozi_overture.py    bar, locali e negozi veri che OpenStreetMap non ha, da Overture Maps
@@ -153,6 +155,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   modelli/confine.py    cantiere eterno, recinzioni e cartelli del confine della mappa, senza Blender (li posa World/Confine.cs lungo la linea `confine` di world.json)
   fbx_modello.py        rifà forme e colori di un modello dentro il suo FBX, senza Blender: nomi e prefab restano gli stessi
   togli_pezzo_fbx.py    toglie o accorcia un pezzo dentro un FBX, senza Blender
+  modelli/ingressi.py   (con Blender) porte, ante e cornici dei posti in cui si entra dalla strada (le monta World/StanzeVere.cs)
+  modelli/apri_stanze.py  toglie la parete della porta agli interni (Props/*_interno.json), senza Blender; lo richiamano gli script degli interni
   modelli/palazzi.py    facciate, insegne e pezzi dei condomini (balconi, tende, panni, condizionatori...), senza Blender: li monta World/OsmTownBuilder.Palazzi.cs
   andature_100style.py  i modi di camminare e di stare fermi dal dataset 100STYLE, senza Blender: li scarica, sceglie il giro migliore, li porta sul nostro scheletro e scrive clip e andature.json
   gesti_rocketbox.py    i gesti dei dialoghi e il modo di stare fermi dalle animazioni di Microsoft Rocketbox, senza Blender: sceglie il pezzo più calmo, scrive clip, gesti.json e gli stati di Personaggio.controller
@@ -160,6 +164,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   anteprima_sale_scende.py  le stesse mosse su un'auto vera, in immagini (Blender)
   prende_lancia.py      le mosse di chi prende la lancia dall'autopompa e la ripone (clip Prende_Lancia, Ripone_Lancia); tempi e percorsi li legge da Core/PrendeLancia.cs
   prova_tubo.py         il tubo del naspo mosso dal codice vero (Core/Tubo.cs), senza Unity: quanto si piega, quanto si allunga, e un disegno della passeggiata
+  spinge_porta.py       Uccio che spinge una porta, con gli stessi conti del gioco: controlla che il palmo resti sull'anta e che il corpo non la tocchi
   anteprima_prende_lancia.py  le stesse mosse accanto all'autopompa vera, in immagini (Blender)
   corporature.py        le corporature di passanti, scagnozzi e carabinieri, senza Blender: la differenza fra due corpi MakeHuman portata sui vestiti come forma dell'FBX (Corpo_*), con pancia e grosso tarati su misure di persone vere (VERE); si rilancia dopo aver rifatto un passante
   anziani.py            gli anziani (passanti, nonna Tetta, zia Filomena, za' Nunziata, donna Cesira, cummare Ndata, mesciu Chiccu), in Blender: la testa di un modello vecchio davvero (Sketchfab, voci "teste" di folla_salento.json) fusa col collo di un corpo Rocketbox, bocca che si apre coi denti, occhiali rifatti, corpo da anziano, scarpe basse, gonna più lunga; dopo genera_folla_rocketbox.py e prima di corporature.py
@@ -195,9 +200,10 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
   stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
   insegne_vere.py       le insegne dei negozi come le farebbe un artigiano, una funzione l'una (Blender)
-  insegne_vere_giro9.py, _giro10, _giro11, _giro12, _giro13, _giro14, _giro15, _giro16, _giro17, _giro18, _giro19, _giro20, _giro21, _giro22, _giro23, _giro24, _giro25, _giro26, _giro27, _giro28, _giro29, _giro30, _giro31, _giro32, _giro33, _giro34, _giro35, _giro36, _giro37, _giro38, _giro39, _giro40   le ultime ottocento, da tutti i paesi: le nuove si aggiungono nell'ultimo
+  insegne_vere_giro9.py, _giro10, _giro11, _giro12, _giro13, _giro14, _giro15, _giro16, _giro17, _giro18, _giro19, _giro20, _giro21, _giro22, _giro23, _giro24, _giro25, _giro26, _giro27, _giro28, _giro29, _giro30, _giro31, _giro32, _giro33, _giro34, _giro35, _giro36, _giro37, _giro38, _giro39, _giro40, _giro41, _giro42, _giro43, _giro44, _giro45, _giro46, _giro47, _giro48, _giro49, _giro50, _giro51   le ultime 1277, da tutti i paesi: le nuove si aggiungono nell'ultimo
   insegne_vere_galatina.py, _lecce, _costa, _paesi   le altre, divise per zona
   insegne_sagome.py     sagome, colori e montaggi già pronti per scriverne una in poche righe
+  insegne_rapide.py     gli stessi in forma ancora più corta: dischi, facce, tazze, targhe (da Casarano in poi)
   insegne_officina.py   i pezzi con cui sono fatte: legni e metalli fotografati, lettere tagliate, cassonetti, led, tende, minuteria
   insegne_materiali.py  scarica le foto dei materiali da Poly Haven (CC0), elenco in sorgenti/insegne/materiali.json
   insegne_blender.py    i pezzi con cui sono fatte: legno, marmo, pietra, maiolica, neon, cassonetto, lettere e figure (scritte da lettere.py)

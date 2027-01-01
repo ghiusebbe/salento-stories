@@ -61,14 +61,24 @@ namespace Salento.Missions
             ("palazzo", "palazzo"), ("porto", "porto"),
         };
 
-        /// <summary>Che bottega è, dal numero dell'icona della sua insegna (Tools/genera_negozi.py).</summary>
-        static readonly Dictionary<int, (string icona, string tipo)> s_botteghe = new Dictionary<int, (string icona, string tipo)>
+        /// <summary>L'icona di una bottega dalla prima parola del nome ("Panificio Il Panettiere"). Non dall'insegna: molte non ce l'hanno, e lì il disegno è solo simile.</summary>
+        static readonly Dictionary<string, string> s_botteghe = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            { 0, ("mangiare", "Bar") }, { 1, ("ristorante", "Ristorante") }, { 4, ("pasticceria", "Pasticceria") }, { 5, ("panificio", "Panificio") }, { 6, ("alimentari", "Alimentari") },
-            { 7, ("vino", "Enoteca") }, { 8, ("gelato", "Gelateria") }, { 9, ("tabacchi", "Tabacchi") }, { 10, ("libri", "Edicola") }, { 11, ("fiori", "Frutta e fiori") }, { 12, ("macelleria", "Macelleria") },
-            { 13, ("parrucchiere", "Parrucchiere") }, { 14, ("libri", "Libreria") }, { 16, ("gioielli", "Gioielleria") }, { 17, ("vestiti", "Abbigliamento") }, { 18, ("regali", "Regali") }, { 19, ("ferramenta", "Cartoleria e casalinghi") },
-            { 20, ("scarpe", "Calzature") }, { 21, ("pizza", "Rosticceria") }, { 22, ("telefoni", "Telefonia") }, { 23, ("birra", "Pub") }, { 24, ("arredamento", "Arredamento") }, { 25, ("ottica", "Ottica") },
-            { 26, ("animali", "Animali") }, { 27, ("alimentari", "Alimentari") }, { 28, ("profumi", "Profumeria") },
+            { "bar", "mangiare" }, { "caffè", "mangiare" }, { "caffé", "mangiare" }, { "café", "mangiare" }, { "cafè", "mangiare" },
+            { "caffetteria", "mangiare" }, { "cocktail", "mangiare" }, { "ristorante", "ristorante" }, { "restaurant", "ristorante" },
+            { "trattoria", "ristorante" }, { "osteria", "ristorante" }, { "braceria", "ristorante" }, { "pescheria", "ristorante" },
+            { "pizzeria", "pizza" }, { "rosticceria", "pizza" }, { "focacceria", "pizza" }, { "friggitoria", "pizza" },
+            { "pasticceria", "pasticceria" }, { "dolciumi", "pasticceria" }, { "gelateria", "gelato" }, { "cremeria", "gelato" },
+            { "panificio", "panificio" }, { "panetteria", "panificio" }, { "forno", "panificio" }, { "alimentari", "alimentari" },
+            { "supermercato", "alimentari" }, { "market", "alimentari" }, { "discount", "alimentari" }, { "enoteca", "vino" }, { "cantina", "vino" },
+            { "cantine", "vino" }, { "bevande", "vino" }, { "pub", "birra" }, { "tabacchi", "tabacchi" }, { "tabaccheria", "tabacchi" },
+            { "libreria", "libri" }, { "edicola", "libri" }, { "cartoleria", "libri" }, { "copisteria", "libri" }, { "fiori", "fiori" },
+            { "frutta", "fiori" }, { "erboristeria", "fiori" }, { "macelleria", "macelleria" }, { "parrucchiere", "parrucchiere" },
+            { "parrucchiera", "parrucchiere" }, { "barbiere", "parrucchiere" }, { "gioielleria", "gioielli" }, { "abbigliamento", "vestiti" },
+            { "boutique", "vestiti" }, { "sport", "vestiti" }, { "regali", "regali" }, { "giocattoli", "regali" }, { "bazar", "regali" },
+            { "ferramenta", "ferramenta" }, { "calzature", "scarpe" }, { "borse", "scarpe" }, { "accessori", "scarpe" }, { "telefonia", "telefoni" },
+            { "elettronica", "telefoni" }, { "arredamento", "arredamento" }, { "ottica", "ottica" }, { "animali", "animali" },
+            { "profumeria", "profumi" }, { "estetica", "profumi" }, { "lavanderia", "profumi" },
         };
 
         [Serializable] class FoglioIcone { public int lato = 8; public List<string> nomi = new List<string>(); }
@@ -107,6 +117,20 @@ namespace Salento.Missions
             if (r.width > 0f && Hud.Adesso) Bollo(r, new Segno { icona = m_iconaGruppo[g], colore = s_gruppi[g].colore }, 1f);
         }
 
+        // le missioni che si possono cominciare, prima le secondarie: cambiano di rado, si ricontrollano due volte al secondo
+        readonly List<MissionData> m_libere = new List<MissionData>();
+        float m_libereAlle = -1f;
+
+        void GuardaLibere(MissionManager mm)
+        {
+            if (Time.unscaledTime < m_libereAlle) return;
+            m_libereAlle = Time.unscaledTime + 0.5f;
+            m_libere.Clear();
+            for (int giro = 0; giro < 2; giro++)
+                for (int i = 0; i < mm.Missions.Count; i++)
+                    if (mm.Missions[i].IsSide == (giro == 0) && mm.IsAvailable(mm.Missions[i])) m_libere.Add(mm.Missions[i]);
+        }
+
         /// <summary>Le icone del momento, dalla meno alla più importante (l'ultima sta sopra).</summary>
         void Raccogli()
         {
@@ -142,14 +166,16 @@ namespace Salento.Missions
             }
 
             // inizio delle missioni disponibili (la posizione vera del cerchio a terra)
+            if (mm != null && mm.ActiveMission != null) m_libereAlle = -1f;      // finita questa, l'elenco è da rifare subito
             if (mm != null && mm.ActiveMission == null)
-                for (int giro = 0; giro < 2; giro++)
-                    foreach (var m in mm.Missions)
-                    {
-                        if (m.IsSide != (giro == 0) || !mm.IsAvailable(m)) continue;
-                        if (!mm.TryGetStartMarkerPosition(m.id, out var p) && !SalentoWorld.Instance.TryGetPoi(m.startPoi, out p, out _)) continue;
-                        Aggiungi(m.IsSide ? Gruppo.Secondarie : Gruppo.Missioni, m.title, m.giver, p, !m.IsSide);
-                    }
+            {
+                GuardaLibere(mm);
+                foreach (var m in m_libere)
+                {
+                    if (!mm.TryGetStartMarkerPosition(m.id, out var p) && !SalentoWorld.Instance.TryGetPoi(m.startPoi, out p, out _)) continue;
+                    Aggiungi(m.IsSide ? Gruppo.Secondarie : Gruppo.Missioni, m.title, m.giver, p, !m.IsSide);
+                }
+            }
 
             // in missione: i nemici, o se non ce ne sono la destinazione
             if (mm != null && mm.ActiveMission != null)
@@ -193,6 +219,8 @@ namespace Salento.Missions
             string Paese(string id) => id != null && paesi.TryGetValue(id, out var n) ? n : "Salento";
             var marrone = s_gruppi[(int)Gruppo.Luoghi].colore;
             var chiese = new List<Vector2>();
+            var attivita = new HashSet<string>();
+            if (SalentoActivities.Instance != null) foreach (var a in SalentoActivities.Instance.Spots) attivita.Add(a.poi);
 
             foreach (var poi in world.Data.pois)
             {
@@ -200,8 +228,9 @@ namespace Salento.Missions
                 var p = new Vector2(w.x, w.z);
                 if (poi.landmark == "negozio")
                 {
-                    if (string.IsNullOrEmpty(poi.signNome) || !s_botteghe.TryGetValue(poi.icon, out var b)) continue;
-                    m_fissi.Add(new Segno { gruppo = Gruppo.Botteghe, nome = poi.signNome, sotto = b.tipo, p = p, icona = Icona(b.icona), colore = s_gruppi[(int)Gruppo.Botteghe].colore, vista = 750f, scritta = 380f });
+                    if (attivita.Contains(poi.id)) continue;        // sale scommesse, ferramenta, officine: ci sono già
+                    if (!s_botteghe.TryGetValue(poi.name.Split(' ')[0], out string b)) b = "negozio";
+                    m_fissi.Add(new Segno { gruppo = Gruppo.Botteghe, nome = SenzaNota(poi.name), sotto = Paese(poi.town), p = p, icona = Icona(b), colore = s_gruppi[(int)Gruppo.Botteghe].colore, vista = 750f, scritta = 380f });
                     continue;
                 }
                 if (Ferrovia.EStazione(poi) || poi.landmark == "bar" || poi.landmark == "pasticceria") continue;     // sono già fra le attività

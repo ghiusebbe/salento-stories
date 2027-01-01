@@ -96,6 +96,7 @@ namespace Salento.World
                         Material mat;
                         if (nome.StartsWith("pietra_a_secco")) mat = mats.PietraSeccaTinta(nome, color);
                         else if (nome.StartsWith("lanterna")) mat = mats.Lanterna;
+                        else if (nome.StartsWith("vetro_chiaro")) mat = mats.Get("vetro_chiaro", new Color(0.8f, 0.9f, 0.95f), 0.95f, null, 0.16f);      // ci si guarda attraverso
                         else if (nome.StartsWith("vetro")) mat = mats.Vetro;
                         else if (!string.IsNullOrEmpty(pm.tex))
                             mat = mats.Get("prop_" + nome, color, 0.1f, Resources.Load<Texture2D>("Salento/Textures/" + pm.tex), cutout: pm.cutout);
@@ -292,7 +293,7 @@ namespace Salento.World
         const float DrawDistance = 900f;
         const int MaxPerCall = 1023;
 
-        class Batch { public Mesh mesh; public Material mat; public float maxSq = DrawDistance * DrawDistance; public bool ombre = true; public readonly List<Matrix4x4> m = new List<Matrix4x4>(); }
+        class Batch { public Mesh mesh; public Material mat; public float maxSq = DrawDistance * DrawDistance, raggio; public bool ombre = true; public readonly List<Matrix4x4> m = new List<Matrix4x4>(); }
         class Tile { public Bounds bounds; public bool hasBounds; public readonly List<Batch> batches = new List<Batch>(); }
 
         static PropInstancer s_inst;
@@ -315,7 +316,6 @@ namespace Salento.World
             foreach (var k in via) s_inst.m_batches.Remove(k);
             s_inst.m_disegni.Clear();   // non tenere in vita mesh e materiali del paese scaricato
         }
-        readonly Plane[] m_planes = new Plane[6];
 
         // misurato a Lecce il 13/12/2026: 125 forme di finestra per ogni zona = 1770 disegni e 9 ms a fotogramma
         class Disegno { public Mesh mesh; public Material mat; public bool ombre; public Bounds bounds; public int frame = -1; public readonly List<Matrix4x4> m = new List<Matrix4x4>(); }
@@ -342,6 +342,7 @@ namespace Salento.World
                 tile.batches.Add(b);
             }
             b.m.Add(m);
+            b.raggio = Mathf.Max(b.raggio, Inquadratura.Raggio(mesh, m));
             var wb = new Bounds(p, Vector3.one * (mesh.bounds.extents.magnitude + mesh.bounds.center.magnitude) * 2f * m.lossyScale.x);
             if (tile.hasBounds) tile.bounds.Encapsulate(wb); else { tile.bounds = wb; tile.hasBounds = true; }
         }
@@ -394,12 +395,11 @@ namespace Salento.World
 
         void OnDestroy() { if (s_inst == this) s_inst = null; }
 
-        void Update()
+        void OnEnable() => Inquadratura.Disegna(Disegna);
+        void OnDisable() => Inquadratura.Togli(Disegna);
+
+        void Disegna(Vector3 cp)
         {
-            var cam = Camera.main;
-            if (cam == null) return;
-            GeometryUtility.CalculateFrustumPlanes(cam, m_planes);
-            Vector3 cp = cam.transform.position;
             float maxSq = DrawDistance * DrawDistance;
             // Ombre solo per le copie entro la distanza delle ombre (+30 m per quelle lunghe che entrano da fuori): più in
             // là Unity non disegna ombre, ma con un disegno unico per forma le metteva tutte nella mappa delle ombre.
@@ -407,19 +407,28 @@ namespace Salento.World
             float ombraSq = (QualitySettings.shadowDistance + 30f) * (QualitySettings.shadowDistance + 30f);
             foreach (var tile in m_tiles.Values)
             {
-                if (tile.bounds.SqrDistance(cp) > maxSq || !GeometryUtility.TestPlanesAABB(m_planes, tile.bounds)) continue;
                 float dSq = tile.bounds.SqrDistance(cp);
+                if (dSq > maxSq) continue;
+                var vista = Inquadratura.Zona(tile.bounds);
+                if (vista == Inquadratura.Parte.Niente) continue;
+                bool tutta = vista == Inquadratura.Parte.Tutta;
                 foreach (var b in tile.batches)
                 {
                     if (dSq > b.maxSq) continue;
-                    if (!b.ombre || dSq > ombraSq) { Disegna(b.mesh, b.mat, false, tile.bounds).m.AddRange(b.m); continue; }
-                    // zona a cavallo: copia per copia
+                    if (!b.ombre || dSq > ombraSq)
+                    {
+                        var d = Disegna(b.mesh, b.mat, false, tile.bounds).m;
+                        if (tutta) d.AddRange(b.m); else Inquadratura.Scegli(b.m, d, b.raggio);
+                        continue;
+                    }
+                    // zona a cavallo: copia per copia. Chi fa ombra resta anche fuori vista: l'ombra può entrare
                     var vicine = Disegna(b.mesh, b.mat, true, tile.bounds);
                     var lontane = Disegna(b.mesh, b.mat, false, tile.bounds);
                     foreach (var m in b.m)
                     {
                         float dx = m.m03 - cp.x, dz = m.m23 - cp.z;
-                        (dx * dx + dz * dz < ombraSq ? vicine : lontane).m.Add(m);
+                        if (dx * dx + dz * dz < ombraSq) vicine.m.Add(m);
+                        else if (tutta || Inquadratura.Vede(m, b.raggio)) lontane.m.Add(m);
                     }
                 }
             }

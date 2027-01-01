@@ -6,16 +6,17 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// La Sala Slot SalentoBet vista da dentro, come gli interni di GTA: alla porta della sala (marcatore viola "€")
-    /// premi E, lo schermo si fa nero un attimo e sei dentro (stanza "sala_slot_interno", Tools/modelli/sala_slot.py),
+    /// La Sala Slot SalentoBet vista da dentro: ci si entra a piedi dalla strada, la porta si apre da sola (World/StanzeVere.cs)
+    /// e la stanza "sala_slot_interno" (Tools/modelli/sala_slot.py) sta lì dietro, nella casa vera. È
     /// arredata come un centro scommesse: parete di schermi, banconi delle schedine, cassa, totem, angolo slot.
     /// Dentro ci sono clienti e la cassiera. Ai banconi, ai totem e alla cassa premi E per il terminale SalentoBet
     /// (SalaBet: palinsesto dei virtualini, schedina, scontrino; alla cassa e al totem si riscuote), sotto il
     /// televisore della partita per la diretta a tutto schermo; alle slot ci si siede e si tira la leva (SlotTaranta);
-    /// davanti ai cavalli si sceglie chi vince guardando il televisore (CavalliTv); alla porta si esce.
+    /// davanti ai cavalli si sceglie chi vince guardando il televisore (CavalliTv).
     /// Tre schermi della parete fanno vedere i virtualini: la partita in diretta, il palinsesto con le quote (o i
     /// risultati) e la corsa dei cavalli.
-    /// Una sola stanza per tutte le sale: si mette 45 m sotto la sala in cui entri (come l'officina, OfficinaGarage).
+    /// Una sola stanza per tutte le sale: si mette dietro la porta di quella vicina. Nella Gym, dove non c'è una facciata, sta 45 m sotto
+    /// terra e ci si entra col tasto E, con lo schermo nero.
     /// </summary>
     public class SalaSlotInterno : MonoBehaviour
     {
@@ -49,6 +50,13 @@ namespace Salento.Missions
         SlotTaranta m_slot;                      // null se manca il modello: allora si gioca dal pannello
         CavalliTv m_cavalli;                       // null se manca il disegno: idem
 
+        // ---- la porta vera (nella Gym non c'è)
+        const float Arriva = 30f, VaVia = 55f;     // metri dalla porta: la gente compare e sparisce
+        PortaVera m_porta;
+        BoxCollider m_tappo;                       // il vano chiuso, dove la porta è finta
+        bool m_acceso;
+        readonly List<Light> m_luci = new List<Light>();
+
         /// <summary>Dove guardare i risultati (il televisore del palinsesto) e dove ritirare (la cassa), con il giocatore
         /// nella sala; da fuori, la porta della sala da cui si è entrati. Per la freccia di SalaBet.</summary>
         public static Vector3? TvRisultati => s_sala != null && s_sala.m_stato == Stato.Dentro ? s_sala.m_stanza.TransformPoint(new Vector3(TvX[1], TvY - TvH * 0.5f - 0.06f, TvZ)) : (Vector3?)null;   // sotto lo schermo
@@ -81,17 +89,37 @@ namespace Salento.Missions
         {
             var world = SalentoWorld.Instance;
             if (world == null || spot == null) return false;
-            if (s_sala == null)
-            {
-                var lib = OsmTownBuilder.Lib(world.Materials);
-                if (!lib.Has(Modello)) return false;
-                s_sala = new GameObject("Sala Slot (interno)").AddComponent<SalaSlotInterno>();
-                s_sala.Costruisci(lib);
-            }
+            if (!Pronta(world)) return false;
             if (s_sala.m_stato != Stato.Fuori) return true;
             s_sala.m_spot = spot;
             s_sala.m_stato = Stato.Entra;
             SalentoAudio.PlayUi("hit");
+            return true;
+        }
+
+        static bool Pronta(SalentoWorld world)
+        {
+            if (s_sala != null) return true;
+            var lib = OsmTownBuilder.Lib(world.Materials);
+            if (!lib.Has(Modello)) return false;
+            s_sala = new GameObject("Sala Slot (interno)").AddComponent<SalaSlotInterno>();
+            s_sala.Costruisci(lib);
+            return true;
+        }
+
+        /// <summary>La stanza va dietro questa porta. La chiede PortaVera quando chi gioca è in zona; vero quando c'è.</summary>
+        public static bool Dietro(PortaVera porta)
+        {
+            if (s_sala != null && s_sala.m_porta == porta) return true;
+            var spot = SalentoActivities.Instance != null ? SalentoActivities.Instance.Del(porta.Poi) : null;
+            if (spot == null || !Pronta(SalentoWorld.Instance)) return false;
+            s_sala.Svuota();
+            s_sala.m_stato = Stato.Fuori;
+            s_sala.m_porta = porta;
+            s_sala.m_spot = spot;
+            s_sala.m_tappo.enabled = false;
+            porta.Posa(s_sala.m_stanza);
+            s_sala.Accesa(false);
             return true;
         }
 
@@ -108,7 +136,8 @@ namespace Salento.Missions
             Muro(new Vector3(0f, 3.55f, 0f), new Vector3(9.6f, 0.3f, 12.6f));
             Muro(new Vector3(-4.65f, 1.7f, 0f), new Vector3(0.3f, 3.4f, 12.6f));
             Muro(new Vector3(4.65f, 1.7f, 0f), new Vector3(0.3f, 3.4f, 12.6f));
-            Muro(new Vector3(0f, 1.7f, -6.15f), new Vector3(9f, 3.4f, 0.3f));
+            PortaVera.Parete(gameObject, 4.5f, -6f, 3.4f, -1f, 1f, 2.45f);
+            m_tappo = Muro(new Vector3(0f, 1.23f, -6.15f), new Vector3(2f, 2.46f, 0.3f));
             Muro(new Vector3(0f, 1.7f, 6.15f), new Vector3(9f, 3.4f, 0.3f));
             Muro(new Vector3(-4.25f, 0.88f, -3.9f), new Vector3(0.5f, 1.75f, 2.2f));   // totem
             Muro(new Vector3(-3.75f, 1.0f, -2.35f), new Vector3(1.5f, 2.0f, 0.08f));   // divisorio dell'angolo slot
@@ -147,6 +176,7 @@ namespace Salento.Missions
 
             SalentoAtmosphere.Interni.Add((m_stanza, new Bounds(new Vector3(0f, 1.7f, 0f), new Vector3(9f, 3.6f, 12f))));
             gameObject.SetActive(true);
+            if (Gym.Attiva) { var chiusa = lib.CreaOggetto(Modello + "_porta", m_stanza); if (chiusa != null) Accendi(chiusa.Value.oggetto); }
         }
 
         /// <summary>Neon e schermi del modello: accesi (colore pieno, senza luce né ombra), come in una sala vera.</summary>
@@ -171,11 +201,12 @@ namespace Salento.Missions
             }
         }
 
-        void Muro(Vector3 centro, Vector3 misure)
+        BoxCollider Muro(Vector3 centro, Vector3 misure)
         {
             var c = gameObject.AddComponent<BoxCollider>();
             c.center = centro;
             c.size = misure;
+            return c;
         }
 
         void Luce(Vector3 dove, Color colore, float forza, float raggio)
@@ -188,6 +219,15 @@ namespace Salento.Missions
             l.intensity = forza;
             l.range = raggio;
             l.shadows = LightShadows.None;
+            m_luci.Add(l);
+        }
+
+        /// <summary>Lampade e televisori accesi solo quando si può vedere dentro: da chiusa la luce non deve uscire sul marciapiede.</summary>
+        void Accesa(bool si)
+        {
+            m_acceso = si;
+            foreach (var l in m_luci) l.enabled = si;
+            if (!si) { m_tvCalcio?.Ferma(); if (m_cavalli != null) m_cavalli.Ferma(); }
         }
 
         // ------------------------------------------------------------------ entrare, stare, uscire
@@ -197,6 +237,7 @@ namespace Salento.Missions
             var ped = Ped.Instance;
             var acts = SalentoActivities.Instance;
             float dt = Time.unscaledDeltaTime;
+            if (!Gym.Attiva) { DallaStrada(ped, acts); return; }
             switch (m_stato)
             {
                 case Stato.Fuori:
@@ -219,25 +260,7 @@ namespace Salento.Missions
                     m_nero = Mathf.MoveTowards(m_nero, 0f, dt * 3f);
                     // morto, arrestato o portato via da altro (ospedale, caricamento): la sala si svuota
                     if (ped == null || ped.IsDead || !DentroLaStanza(ped.transform.position)) { Svuota(); m_stato = Stato.Fuori; return; }
-                    m_vicino = Punto.Niente;
-                    if (acts == null || acts.IsOpen || SalaBet.Aperto || PlayerController.UiOpen || ped.IsInVehicle) break;
-                    m_vicino = PuntoVicino(m_stanza.InverseTransformPoint(ped.transform.position));
-                    if (m_vicino == Punto.Slot && m_slot != null && !m_slot.CiSiSiede(ped.transform.position)) m_vicino = Punto.Niente;
-                    if (m_vicino == Punto.Cavalli && m_cavalli != null && !m_cavalli.CiSiGuarda) m_vicino = Punto.Niente;
-                    if (m_vicino == Punto.Niente || !Comandi.Giu(KeyCode.E)) break;
-                    if (m_vicino == Punto.Slot && m_slot != null) { m_slot.Siediti(ped); break; }
-                    if (m_vicino == Punto.Cavalli && m_cavalli != null) { m_cavalli.Guarda(ped); break; }
-                    ped.TriggerInteract();
-                    switch (m_vicino)
-                    {
-                        case Punto.Porta: m_stato = Stato.Esce; SalentoAudio.PlayUi("hit"); break;
-                        case Punto.Slot: acts.ApriSala(m_spot, 1); break;
-                        case Punto.Cavalli: acts.ApriSala(m_spot, 2); break;
-                        case Punto.Cassa: m_bet.Apri(SalaBet.Banco.Cassa); break;
-                        case Punto.Totem: m_bet.Apri(SalaBet.Banco.Totem); break;
-                        case Punto.Tv: m_bet.Apri(SalaBet.Banco.Tv); break;
-                        default: m_bet.Apri(SalaBet.Banco.Bancone); break;
-                    }
+                    Gioca(ped, acts);
                     break;
 
                 case Stato.Esce:
@@ -251,10 +274,54 @@ namespace Salento.Missions
             if (m_stato == Stato.Dentro) AggiornaTv();
         }
 
+        /// <summary>La sala dietro una porta vera: nessun passaggio, si guarda solo dov'è chi gioca.</summary>
+        void DallaStrada(Ped ped, SalentoActivities acts)
+        {
+            m_nero = 0f;
+            float lontano = m_porta != null ? m_porta.Lontano : float.MaxValue;
+            bool dentro = ped != null && !ped.IsDead && m_porta != null && DentroLaStanza(ped.transform.position);
+            if (!dentro && m_stato == Stato.Dentro && m_bet != null) m_bet.Chiudi();
+            m_stato = dentro ? Stato.Dentro : Stato.Fuori;
+            m_vicino = Punto.Niente;
+            if (dentro || lontano < Arriva) { if (m_gente.Count == 0) Popola(); }
+            else if (lontano > VaVia && m_gente.Count > 0) Svuota();
+
+            bool vede = dentro || (m_porta != null && m_porta.Aperta > 0f);
+            if (vede != m_acceso) Accesa(vede);
+            // durante una missione si può entrare (anche a nascondersi), ma non si gioca
+            if (dentro && MissionManager.Instance != null && MissionManager.Instance.ActiveMission == null) Gioca(ped, acts);
+            if (vede) AggiornaTv();
+        }
+
+        /// <summary>Che cosa si può fare lì dove si è, e il tasto.</summary>
+        void Gioca(Ped ped, SalentoActivities acts)
+        {
+            m_vicino = Punto.Niente;
+            if (acts == null || acts.IsOpen || SalaBet.Aperto || PlayerController.UiOpen || ped.IsInVehicle) return;
+            m_vicino = PuntoVicino(m_stanza.InverseTransformPoint(ped.transform.position));
+            if (m_vicino == Punto.Porta && m_porta != null) m_vicino = Punto.Niente;
+            if (m_vicino == Punto.Slot && m_slot != null && !m_slot.CiSiSiede(ped.transform.position)) m_vicino = Punto.Niente;
+            if (m_vicino == Punto.Cavalli && m_cavalli != null && !m_cavalli.CiSiGuarda) m_vicino = Punto.Niente;
+            if (m_vicino == Punto.Niente || !Comandi.Giu(KeyCode.E)) return;
+            if (m_vicino == Punto.Slot && m_slot != null) { m_slot.Siediti(ped); return; }
+            if (m_vicino == Punto.Cavalli && m_cavalli != null) { m_cavalli.Guarda(ped); return; }
+            ped.TriggerInteract();
+            switch (m_vicino)
+            {
+                case Punto.Porta: m_stato = Stato.Esce; SalentoAudio.PlayUi("hit"); break;
+                case Punto.Slot: acts.ApriSala(m_spot, 1); break;
+                case Punto.Cavalli: acts.ApriSala(m_spot, 2); break;
+                case Punto.Cassa: m_bet.Apri(SalaBet.Banco.Cassa); break;
+                case Punto.Totem: m_bet.Apri(SalaBet.Banco.Totem); break;
+                case Punto.Tv: m_bet.Apri(SalaBet.Banco.Tv); break;
+                default: m_bet.Apri(SalaBet.Banco.Bancone); break;
+            }
+        }
+
         bool DentroLaStanza(Vector3 p)
         {
             Vector3 q = m_stanza.InverseTransformPoint(p);
-            return Mathf.Abs(q.x) < 5f && Mathf.Abs(q.z) < 6.5f && q.y > -2f && q.y < 4f;
+            return Mathf.Abs(q.x) < (m_porta != null ? 4.6f : 5f) && Mathf.Abs(q.z) < (m_porta != null ? 6.05f : 6.5f) && q.y > (m_porta != null ? -0.5f : -2f) && q.y < (m_porta != null ? 3.4f : 4f);
         }
 
         static Punto PuntoVicino(Vector3 q)
