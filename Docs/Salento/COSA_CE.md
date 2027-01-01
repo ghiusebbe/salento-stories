@@ -350,7 +350,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Officina come in GTA: arrivi al volante, la serranda si alza ed entri; dentro la telecamera gira attorno all'auto e scegli vernice, cerchi, alettoni e motore vedendoli prima di pagare.
   - Quarantaquattro auto hanno pezzi fatti su misura, e ognuna vede solo i suoi: ali e spoiler sulle sportive, sulle auto d'epoca fari in più, parafanghi larghi, lamelle, aletta parasole, doppio scarico e portapacchi cromato; su fuoristrada e pickup paracolpi a tubi, snorkel, cesto, roll-bar e fari sul tetto; su familiari e monovolume barre, paraspruzzi, tendalino e trombe da arrotino; sulle eleganti cromature, minigonne, mascotte e antenna a boomerang; su molte altre paraspruzzi, fendinebbia, lamelle, doppio scarico e tubi alti fin sopra il tetto. Restano solo su quell'auto; lasciandola in garage si ritrova così.
   - Oltre alla tinta unita ci sono otto verniciature a due colori fatte sulle linee di ogni auto (due toni, tetto a contrasto, fascia bassa, strisce da corsa, cofano scuro, banda, filetto...): prima il disegno, poi il secondo colore. E ci sono le grafiche: numero di gara, scacchi, saetta, onde, taranta sul cofano, luminarie della festa, fiamme, stella, graffi, righe anni '70, ragnatela, sole, geco, polpo, ramo d'ulivo, tribale, rosone barocco, fichi d'India e mimetico.
-- In mare si nuota e si guidano gozzi e motoscafi.
+- In mare si nuota e si guidano gozzi e motoscafi. Per uscire dall'acqua si nuota contro scogli, moli e banchine fino a un metro e mezzo d'altezza (o si preme Spazio): ci si tira su da soli.
 
 ### Aeroporto militare
 
