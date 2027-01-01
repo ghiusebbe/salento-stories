@@ -106,7 +106,18 @@ L'esempio più bello c'è già nella storia: il Ragioniere dice il conto nella p
 >
 > **Numero privato** — Antonio. Terza settimana: 546.363,50. È la matematica.
 
-Gli altri si scrivono dopo, uno per uno, con le regole del dialetto e la traduzione sotto. La foto di chi scrive è la faccia del suo modello 3D; il Ragioniere non ce l'ha.
+**I testi ci sono, la meccanica no** (1/1/2027, deciso dall'utente): 31 messaggi in `Resources/Salento/messaggi.json`, che nessun codice legge ancora. Sono **provvisori**: l'utente cambierà la storia e i messaggi cambiano con lei, quindi il codice si fa quando la storia è ferma.
+
+Chi cambia la storia:
+
+- lancia `python3 Tools/validate_salento.py`: segna come errore ogni messaggio attaccato a una missione che non c'è più. Un messaggio che non serve si toglie, non si tiene per forza;
+- rilegge anche quelli che restano, perché citano i fatti: i conti del Ragioniere (settimane, somme e centesimi), i venti euro di Don Totò, le tre ruote di Don Mimmo, Gino che tradisce, chi è creduto morto.
+
+Parole da far confermare all'utente prima dei testi definitivi: *rispundi, stìi, tajandu, fessarìa, ccatta, è rriata*; per Lecce *m'aggiu scurdatu*.
+
+Mancano le facce di Lu Mutu, Junior e Mesciu Ninu. Il messaggio dopo il finale è del Ragioniere: la nonna lì non scrive, perché «Allora nu ài spicciatu» è l'ultima battuta del gioco.
+
+La foto di chi scrive è la faccia del suo modello 3D; il Ragioniere non ce l'ha.
 
 ## Che aspetto ha
 
@@ -120,7 +131,7 @@ Gli altri si scrivono dopo, uno per uno, con le regole del dialetto e la traduzi
 ## In che ordine farlo
 
 1. ~~**Il telefono che si apre**: rubrica con nonna, Gino, taxi e don Mimmo; chi chiama con la faccia, anche nelle missioni; suoneria.~~ Fatto.
-2. **I messaggi**, poi le chiamate a sorpresa. Qui il grosso è scrivere.
+2. **I messaggi** (testi provvisori scritti, meccanica ferma finché cambia la storia), poi le chiamate a sorpresa.
 3. **Chi arriva dopo**: ~~commissaria~~ (fatta), Don Totò, Mesciu Ninu, Ninetta, il telefono di Gino.
 4. **Fotocamera** e biglietti di **SalentoBet**.
 

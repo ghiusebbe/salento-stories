@@ -21,6 +21,7 @@ CAVALLO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "caval
 TASSISTA = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "tassista.json")
 PARCHEGGI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "parcheggi.json")
 TELEFONO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "telefono.json")
+MESSAGGI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "messaggi.json")
 
 # (regex, messaggio): valgono per tutto il dialetto
 ERRORI = [
@@ -151,6 +152,10 @@ def main():
         for f in d["facce"]:        # come la nonna chiama chi ti cerca
             if f.get("dice"):
                 stampa("telefono:facce", "Nonna Tetta", f["dice"], controlla(f["dice"], "galatina", avvisi))
+
+    if os.path.exists(MESSAGGI):
+        for g in json.load(open(MESSAGGI, encoding="utf-8"))["messaggi"]:
+            battute("messaggi:" + g["id"], g["righe"])
 
     if os.path.exists(CAVALLO):
         d = json.load(open(CAVALLO, encoding="utf-8"))

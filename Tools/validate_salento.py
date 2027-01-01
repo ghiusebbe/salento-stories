@@ -1241,6 +1241,23 @@ def main():
     except (OSError, KeyError, json.JSONDecodeError) as e:
         errors.append(f"telefono.json non si legge ({e!r})")
 
+    # --- messaggi.json: i messaggi sul telefono. Se la storia cambia, qui si vede quali sono rimasti attaccati a una missione che non c'è più
+    try:
+        visti = set()
+        for g in json.load(open(os.path.join(ROOT, "messaggi.json"), encoding="utf-8"))["messaggi"]:
+            chi = f"messaggi.json: '{g['id']}'"
+            if g["id"] in visti:
+                errors.append(f"{chi} c'è due volte")
+            visti.add(g["id"])
+            for d in g["dopo"] or [None]:
+                if d not in missions:
+                    errors.append(f"{chi} arriva dopo la missione '{d}', che non esiste: da riscrivere o da spostare")
+            for l in g["righe"] or [{}]:
+                if not l.get("text") or l.get("speaker") not in ("Uccio", g["da"]):
+                    errors.append(f"{chi}: ogni riga vuole 'text' e chi scrive: 'Uccio' o '{g['da']}'")
+    except (OSError, KeyError, TypeError, json.JSONDecodeError) as e:
+        errors.append(f"messaggi.json non si legge ({e!r})")
+
     # --- gym.json: le stanze di prova. Avvisa anche se nel codice sono cambiati i numeri su cui sono misurate (salto, muretti, portate)
     guai, avvisi = genera_gym.verifica()
     errors.extend(f"Gym: {g}" for g in guai)
