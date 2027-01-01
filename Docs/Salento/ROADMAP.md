@@ -42,7 +42,7 @@ Il gioco non usa file di altri giochi: è partito da SanAndreasUnity e ora ha un
 1. **Provare in Unity quello che è stato fatto dal cloud.** Quasi tutto il lavoro di dicembre è scritto e controllato fuori da Unity,
    ma non ancora giocato: paesi nuovi, attività nuove, modelli, Gym. La lista di che cosa guardare è in [DA_FARE.md](DA_FARE.md);
    come farsi costruire il gioco senza PC è in [PROVE_CLOUD.md](PROVE_CLOUD.md).
-2. **Rapine ai negozi**, con la maschera o senza: l'ultima delle quattro attività scelte il 26/12/2026 ([ATTIVITA_IDEE.md](ATTIVITA_IDEE.md)).
+2. **Case da comprare e rapine ai negozi**: la prima casa e il primo negozio sono a Galatina, da allargare agli altri paesi dopo averli provati ([ATTIVITA_IDEE.md](ATTIVITA_IDEE.md)).
 3. **Paesi nuovi nelle zone vuote**: restano Calimera, Cellino San Marco, Presicce, Ruffano e Borgagne fra i primi, poi altri otto.
 4. **Modelli**: le altre 32 torri costiere e i monumenti dei paesi nuovi ([MODELLI_ELENCO.md](MODELLI_ELENCO.md)).
 

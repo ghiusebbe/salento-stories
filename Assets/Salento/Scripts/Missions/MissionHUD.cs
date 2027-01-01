@@ -144,7 +144,7 @@ namespace Salento.Missions
             GuardaEsito(MissionManager.Instance, !m_pannello && !eraPannello && !m_pausa);
 
             PlayerController.RuotaAperta = m_ruota || eraRuota;
-            PlayerController.UiOpen = m_pannello || m_pausa || FermoAFineMissione || eraPannello || eraPausa;
+            PlayerController.UiOpen = m_pannello || m_pausa || FermoAFineMissione || eraPannello || eraPausa || Casa.Dorme;
             IsShowingDialogue = m_line != null && Time.time < m_lineUntil;
 
             var world = SalentoWorld.Instance;

@@ -69,6 +69,15 @@ namespace Salento.World
             Grana(m);
         }
 
+        /// <summary>Gli interni con luci e ombre già nei vertici (Tools/modelli/luce_cotta.py): le luci della scena non li toccano.</summary>
+        public Material Interno(string nome, Color color, Texture2D tex)
+        {
+            string name = "prop_cotto_" + nome;
+            if (m_cache.TryGetValue(name, out var m) && m != null) return m;
+            return m_cache[name] = new Material(s_interno != null ? s_interno : s_interno = Resources.Load<Shader>("Salento/Interno")) { name = name, color = color, mainTexture = tex };
+        }
+        static Shader s_interno;
+
         public Material Get(string name, Color color, float smoothness = 0.1f, Texture2D tex = null, float alpha = 1f, bool cutout = false)
         {
             if (m_cache.TryGetValue(name, out var m) && m != null) return m;

@@ -100,7 +100,7 @@ namespace Salento.Missions
         void OnGUI()
         {
             if (!Hud.Adesso) return;
-            if (!m_su || !Tocco.Mostra || PlayerController.UiOpen || Tabacchi.Invita || !SiPuo || GuerraParcheggi.Vicino) return;
+            if (!m_su || !Tocco.Mostra || PlayerController.UiOpen || Tabacchi.Invita || Casa.Invita || !SiPuo || GuerraParcheggi.Vicino) return;
             if (SalentoActivities.Instance != null && SalentoActivities.Instance.NearbySpot != null) return;
             Hud.Invito(Tasto, Azione);
         }

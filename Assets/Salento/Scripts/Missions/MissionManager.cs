@@ -224,7 +224,7 @@ namespace Salento.Missions
         MissionData FindNearbyMission()
         {
             var ped = Ped.Instance;
-            if (ped == null || ped.IsDead || SalaSlotInterno.Dentro || Tabacchi.Dentro) return null;   // dalle stanze sotto terra no
+            if (ped == null || ped.IsDead || SalaSlotInterno.Dentro || Tabacchi.Dentro || Casa.DentroCasa) return null;   // dalle stanze sotto terra no
             // il cerchio più vicino, non il primo dell'elenco: dove due si toccano si sceglie camminando sull'uno o sull'altro
             Vector3 io = Flat(ped.transform.position);
             string vicina = null;

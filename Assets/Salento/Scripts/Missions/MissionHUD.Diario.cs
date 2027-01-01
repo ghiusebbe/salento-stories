@@ -14,6 +14,9 @@ namespace Salento.Missions
         int m_schedaDiario;
         bool m_lascia;      // "Abbandona" premuto una volta: aspetta la conferma
 
+        /// <summary>L'armadio di casa: il diario, aperto sui vestiti.</summary>
+        public void ApriVestiti() { m_journal = true; m_schedaDiario = 3; }
+
         void Diario(MissionManager mm)
         {
             var r = Menu.Apri("diario", m_schedaDiario, "Diario", "Storie de la Terra d'Otrantu", 1240f, 900f, mm.Save.money);
@@ -146,6 +149,7 @@ namespace Salento.Missions
                     SalentoActivities.ActivityType.Weapons => "Armi e giubbotto rinforzato",
                     SalentoActivities.ActivityType.Bounty => "Le taglie del Maresciallo Greco",
                     SalentoActivities.ActivityType.Tabacchi => "Un caffè al banco, o la cassa con le cattive",
+                    SalentoActivities.ActivityType.Casa => Case.Mia(MissionManager.Instance.Save, Case.Di(s.poi)) ? "Casa tua: si dorme, si salva, ci si cambia" : "In vendita a " + Hud.Euro(Case.Di(s.poi).prezzo) + ", col garage",
                     SalentoActivities.ActivityType.Train => "In treno da un paese all'altro, pagando il biglietto",
                     _ => "Riparazioni, noleggio e modifiche"
                 };

@@ -162,7 +162,7 @@ namespace Salento.Missions
         }
 
         /// <summary>Niente lavori, niente carte, niente carabinieri: si può rispondere al telefono.</summary>
-        internal static bool Tranquillo(Ped me) => !PlayerController.UiOpen && !PlayerController.CutsceneActive && !PlayerController.TelefonoAperto && !PlayerController.Seduto && !SalaSlotInterno.Dentro && !Tabacchi.Dentro
+        internal static bool Tranquillo(Ped me) => !PlayerController.UiOpen && !PlayerController.CutsceneActive && !PlayerController.TelefonoAperto && !PlayerController.Seduto && !SalaSlotInterno.Dentro && !Tabacchi.Dentro && !Casa.DentroCasa
             && !MissionHUD.IsShowingDialogue && !me.IsInPlane && !me.IsSwimming && (WantedSystem.Instance == null || WantedSystem.Instance.Stars == 0) && !SalentoJobs.Meta.HasValue
             && (SalentoJobs.Instance == null || !SalentoJobs.Instance.Active) && (CavalloDiRitorno.Instance == null || !CavalloDiRitorno.Instance.Fissato)
             && (SalentoActivities.Instance == null || SalentoActivities.Instance.GetActiveBountyPositions().Count == 0);

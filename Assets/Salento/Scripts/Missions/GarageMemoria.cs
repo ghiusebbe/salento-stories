@@ -18,7 +18,7 @@ namespace Salento.Missions
     }
 
     /// <summary>
-    /// La memoria del garage. L'auto che si lascia dentro (e da cui si scende) diventa di quel posto: colori e pezzi si
+    /// La memoria di un garage: quello della stazione (tre posti) o quello di una casa comprata (case.json). L'auto che si lascia dentro (e da cui si scende) diventa di quel posto: colori e pezzi si
     /// salvano con lei, anche se poi cambiano altrove, e si ritrova al posto suo quando non è più in giro.
     /// Sta sullo stesso oggetto delle serrande (GarageSerrande), nelle coordinate del garage.
     /// </summary>
@@ -27,15 +27,21 @@ namespace Salento.Missions
         const float Entro = 60f;          // da quanto vicino si fanno ricomparire le auto
         const float Dietro = 3.3f;        // il centro del posto, dalla serranda verso dentro
 
-        static GarageMemoria s_garage;
+        static readonly List<GarageMemoria> s_garage = new List<GarageMemoria>();
+        Case.Scheda m_casa;      // null = il garage della stazione
+        int m_primo;             // il primo dei suoi posti nel salvataggio
         Vector3[] m_posti;
         Car m_ultima;
         float m_prossimo;
         readonly Collider[] m_dentro = new Collider[16];
 
-        public void Posti(Vector3[] serrande)
+        void OnDestroy() => s_garage.Remove(this);
+
+        public void Posti(Vector3[] serrande, Case.Scheda casa)
         {
-            s_garage = this;
+            s_garage.Add(this);
+            m_casa = casa;
+            m_primo = casa != null ? casa.posto : 0;
             m_posti = new Vector3[serrande.Length];
             for (int i = 0; i < serrande.Length; i++) m_posti[i] = serrande[i] + new Vector3(0f, 0f, Dietro);
         }
@@ -78,13 +84,14 @@ namespace Salento.Missions
             if (mm.ActiveMission != null || (SalentoActivities.Instance != null && SalentoActivities.Instance.OfficinaAperta)) return;
 
             var save = mm.Save;
-            while (save.garage.Count < m_posti.Length) save.garage.Add(new AutoInGarage());
+            if (m_casa != null && !Case.Mia(save, m_casa)) return;
+            while (save.garage.Count < m_primo + m_posti.Length) save.garage.Add(new AutoInGarage());
 
-            if (auto == null && m_ultima != null && m_ultima.postoGarage < 0 && !m_ultima.IsWrecked && Dentro(m_ultima.transform.position))
+            if (auto == null && m_ultima != null && !Mio(m_ultima.postoGarage) && !m_ultima.IsWrecked && Dentro(m_ultima.transform.position))
                 Accogli(save, m_ultima);
 
             bool vicino = (ped.transform.position - transform.position).sqrMagnitude < Entro * Entro;
-            for (int i = 0; i < m_posti.Length; i++)
+            for (int i = m_primo; i < m_primo + m_posti.Length; i++)
             {
                 var posto = save.garage[i];
                 if (!posto.piena) continue;
@@ -102,6 +109,15 @@ namespace Salento.Missions
             }
         }
 
+        bool Mio(int posto) => posto >= m_primo && posto < m_primo + m_posti.Length;
+
+        /// <summary>Dove sta di casa l'auto di quel posto, per il telefono.</summary>
+        public static string Dove(int i)
+        {
+            var casa = s_garage.Find(g => g.Mio(i))?.m_casa;
+            return casa == null ? "Nel tuo garage" : "Nel garage di casa";
+        }
+
         /// <summary>L'auto di quel posto, se in questo momento esiste da qualche parte; null se non c'è (o è lontana, in garage).</summary>
         public static Car DelPosto(int i) => Car.All.Find(c => c != null && c.postoGarage == i);
 
@@ -109,13 +125,13 @@ namespace Salento.Missions
         public static bool InGiro(int i)
         {
             var car = DelPosto(i);
-            return car != null && !car.IsWrecked && !(s_garage != null && s_garage.Dentro(car.transform.position));
+            return car != null && !car.IsWrecked && !s_garage.Exists(g => g.Dentro(car.transform.position));
         }
 
         bool Dentro(Vector3 p)
         {
             Vector3 q = transform.InverseTransformPoint(p);
-            return Mathf.Abs(q.x) < 5.2f && q.z > 0.3f && q.z < 6.8f && Mathf.Abs(q.y) < 3f;
+            return q.x > m_posti[0].x - 1.9f && q.x < m_posti[m_posti.Length - 1].x + 1.9f && q.z > 0.3f && q.z < 6.8f && Mathf.Abs(q.y) < 3f;
         }
 
         void Accogli(SalentoSave save, Car car)
@@ -124,18 +140,22 @@ namespace Salento.Missions
             Vector3 q = transform.InverseTransformPoint(car.transform.position);
             int scelto = -1;
             for (int i = 0; i < m_posti.Length; i++)
-                if (!save.garage[i].piena && (scelto < 0 || Mathf.Abs(m_posti[i].x - q.x) < Mathf.Abs(m_posti[scelto].x - q.x))) scelto = i;
+                if (!save.garage[m_primo + i].piena && (scelto < 0 || Mathf.Abs(m_posti[i].x - q.x) < Mathf.Abs(m_posti[scelto].x - q.x))) scelto = i;
             m_ultima = null;        // il messaggio una volta sola
             if (scelto < 0)
             {
-                MissionManager.Instance.ShowBigMessage("Garage pieno", "Ci stanno tre auto: questa non resta");
+                if (car.postoGarage >= 0) return;      // ha già un posto suo nell'altro garage
+                MissionManager.Instance.ShowBigMessage("Garage pieno", m_posti.Length == 1 ? "Ci sta un'auto sola: questa non resta" : "Ci stanno tre auto: questa non resta");
                 return;
             }
+            scelto += m_primo;
+            bool trasloca = car.postoGarage >= 0;      // era nell'altro garage: lì il posto si libera
+            if (trasloca) save.garage[car.postoGarage] = new AutoInGarage();
             car.postoGarage = scelto;
             car.nonRubata = true;
             save.garage[scelto].piena = true;
             Segna(save, save.garage[scelto], car);
-            MissionManager.Instance.ShowBigMessage("Auto in garage", VehicleCatalog.GetName(car.Model) + ": da adesso è tua");
+            MissionManager.Instance.ShowBigMessage("Auto in garage", VehicleCatalog.GetName(car.Model) + (trasloca ? ": da adesso sta qui" : ": da adesso è tua"));
         }
 
         static void Segna(SalentoSave save, AutoInGarage posto, Car car)
@@ -152,7 +172,7 @@ namespace Salento.Missions
 
         void Rimetti(SalentoSave save, int i)
         {
-            Vector3 dove = transform.TransformPoint(m_posti[i] + Vector3.up * 0.5f);
+            Vector3 dove = transform.TransformPoint(m_posti[i - m_primo] + Vector3.up * 0.5f);
             int n = Physics.OverlapBoxNonAlloc(dove + Vector3.up * 0.3f, new Vector3(1.1f, 0.5f, 2.2f), m_dentro, transform.rotation, ~0, QueryTriggerInteraction.Ignore);
             for (int k = 0; k < n; k++)
                 if (m_dentro[k].GetComponentInParent<Car>() != null) return;   // il posto è occupato: più tardi
