@@ -371,7 +371,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Attività
 
 - Si aprono nei marcatori viola (**E**).
-- **Si entra a piedi dalla porta**, senza schermo nero e senza caricamenti: sale slot, tabacchi, casa di Via Quarto, officine, Bar Sport, Pasticceria De Paolis, casa di nonna Tetta e Masseria Li Ragni. Le porte si aprono da sole quando ti avvicini, e da fuori si vede già la stanza.
+- **Si entra a piedi dalla porta**, senza schermo nero e senza caricamenti: sale slot, tabacchi, casa di Via Quarto, officine, Bar Sport, Pasticceria De Paolis, casa di nonna Tetta e Masseria Li Ragni. Uccio spinge la porta con le mani mentre cammina, entrando e uscendo, e dietro di lui si richiude; da fuori si vede già la stanza.
 - **Sala slot e "virtualini"**: nella sala si entra a piedi, come un centro scommesse: [parete di schermi, banconi e totem](modelli/sala_slot_interno_1.png), la cassa, il salottino e [l'angolo delle slot](modelli/sala_slot_interno_6.png) con la luce rossa.
   - Le slot [La Taranta d'Oro](hud/slot.jpg) si giocano senza pannello: ci si siede sullo sgabello, si sceglie la puntata e si tira la leva. I rulli girano davvero (limone, campana, pasticciotto, tamburello, taranta e sette) e si fermano uno alla volta; soldi, puntata e vincita sono sui display della macchina, i premi scritti sul vetro. Alle altre macchine giocano i clienti.
   - Sul televisore accanto c'è la [corsa dei cavalli](hud/cavalli.jpg): sei cavalli coi loro fantini, che escono dalle gabbie, si superano e arrivano sotto la tribuna, con gli ultimi metri al rallentatore. Va avanti da sola; davanti allo schermo si sceglie il cavallo e la puntata, e quote, classifica e vincita sono nella diretta.

@@ -25,8 +25,10 @@ namespace Salento.World
             public float porta0, porta1, portaAlta;
             public int ante;
             public string ingresso, anta;
-            /// <summary>Di quanto girano le ante.</summary>
-            public float gradi = 95f;
+            /// <summary>Di quanto girano le ante: verso dentro, e verso la strada (chi esce spinge anche lui).</summary>
+            public float gradi = 95f, fuori = 84f;
+            /// <summary>Dove si appoggia la mano: al massimo a tanti metri dal cardine (più in là c'è la maniglia), e mezzo spessore dell'anta lì.</summary>
+            public float mano, spessa = 0.004f;
             /// <summary>La casa è più piccola della stanza: dove sporge, da fuori si vede un muro.</summary>
             public bool guscio;
 
@@ -37,11 +39,11 @@ namespace Salento.World
         static readonly Forma[] s_forme =
         {
             new Forma { nome = "sala_slot", mezzaX = 4.5f, mezzaZ = 6f, alta = 3.4f, varchi = new[] { new Vector4(-1f, 1f, 0f, 2.45f) },
-                        porta0 = -0.98f, porta1 = 0.98f, portaAlta = 2.42f, ante = 2, ingresso = "ingresso_sala", anta = "anta_sala", guscio = true },
+                        porta0 = -0.98f, porta1 = 0.98f, portaAlta = 2.42f, ante = 2, ingresso = "ingresso_sala", anta = "anta_sala", guscio = true, mano = 0.70f, spessa = 0.011f },
             new Forma { nome = "tabacchi", mezzaX = 2.8f, mezzaZ = 3.3f, alta = 3.95f, varchi = new[] { new Vector4(-0.5f, 0.5f, 0f, 2.3f), new Vector4(-2.4f, -0.56f, 0.6f, 2.3f), new Vector4(0.56f, 2.4f, 0.6f, 2.3f) },
-                        porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_tabacchi", anta = "anta_tabacchi" },
+                        porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_tabacchi", anta = "anta_tabacchi", mano = 0.74f },
             new Forma { nome = "casa", mezzaX = 2.7f, mezzaZ = 5f, alta = 3.95f, stringi = 0.92f, x = -1.936f, filo = 0.35f, soglia = 0.12f, varchi = new[] { new Vector4(-3.35f, -2.05f, 0f, 2.23f) },
-                        porta0 = -2.99f, porta1 = -1.985f, portaAlta = 2.2f, ante = 2, ingresso = "ingresso_casa", anta = "anta_casa" },
+                        porta0 = -2.99f, porta1 = -1.985f, portaAlta = 2.2f, ante = 2, ingresso = "ingresso_casa", anta = "anta_casa", mano = 0.36f, spessa = 0.028f, fuori = 70f },
             new Forma { nome = "officina", mezzaX = 5.5f, mezzaZ = 6.5f, alta = 4.4f, varchi = new[] { new Vector4(-1.8f, 1.8f, 0f, 2.45f) } },
         };
 
@@ -49,9 +51,9 @@ namespace Salento.World
         /// (bar e pasticceria: PT, PAV, FI; casa di nonna Tetta: DX, DW, PAV), con z = -d - 0,5; soglia = pavimento del modello.</summary>
         static readonly Forma[] s_modelli =
         {
-            new Forma { nome = "galatina_bar", soglia = 0.12f, filo = -0.14f, porta0 = -0.895f, porta1 = 0.895f, portaAlta = 2.115f, ante = 2, anta = "anta_vetrina", gradi = 84f },
-            new Forma { nome = "galatina_pasticceria", soglia = 0.12f, filo = -0.14f, porta0 = -0.895f, porta1 = 0.895f, portaAlta = 2.115f, ante = 2, anta = "anta_vetrina", gradi = 84f },
-            new Forma { nome = "galatina_casa_nonna", soglia = 0.18f, filo = -0.16f, porta0 = -3.51f, porta1 = -2.09f, portaAlta = 2.015f, ante = 2, anta = "anta_portone", gradi = 86f },
+            new Forma { nome = "galatina_bar", soglia = 0.12f, filo = -0.14f, porta0 = -0.895f, porta1 = 0.895f, portaAlta = 2.115f, ante = 2, anta = "anta_vetrina", gradi = 84f, mano = 0.72f },
+            new Forma { nome = "galatina_pasticceria", soglia = 0.12f, filo = -0.14f, porta0 = -0.895f, porta1 = 0.895f, portaAlta = 2.115f, ante = 2, anta = "anta_vetrina", gradi = 84f, mano = 0.72f },
+            new Forma { nome = "galatina_casa_nonna", soglia = 0.18f, filo = -0.16f, porta0 = -3.51f, porta1 = -2.09f, portaAlta = 2.015f, ante = 2, anta = "anta_portone", gradi = 86f, mano = 0.54f, spessa = 0.056f },
         };
 
         /// <summary>La porta di un luogo che ha la stanza nel modello; null se non ne ha una che si apre.</summary>
@@ -105,13 +107,13 @@ namespace Salento.World
     }
 
     /// <summary>
-    /// Una porta vera su una facciata: il vano, le ante che si aprono da sole quando chi gioca si avvicina a piedi, e il richiamo a chi tiene la
+    /// Una porta vera su una facciata: il vano, le ante che chi gioca spinge con le mani passando (Core/SpingePorta.cs) e che si richiudono da sole, e il richiamo a chi tiene la
     /// stanza dietro (SalaSlotInterno, Tabacchi, Casa). Sta nel luogo, a quota pavimento: x di lato, z verso dentro.
     /// </summary>
     public class PortaVera : MonoBehaviour
     {
         const float Stanza = 110f;              // metri: da qui la stanza è al suo posto; prima, dietro la porta c'è buio
-        const float DuraApre = 0.45f;
+        const float DuraApre = 0.45f, DuraChiude = 0.8f;
 
         public StanzeVere.Forma Forma { get; private set; }
         public string Poi { get; private set; }
@@ -239,35 +241,112 @@ namespace Salento.World
                 m_prossimo = Time.time + 0.3f;
                 Lontano = new Vector2(q.x, q.z).magnitude;
                 if (m_buio != null) m_buio.SetActive(Lontano > Stanza || !Qui());
-                m_altri = Lontano < 30f && Altri(io);
+                m_altri = Lontano < 30f ? Altri(io) : 0f;
             }
             if (Lontano > 30f && Aperta <= 0f) return;
 
-            bool dentro = q.z > Forma.filo - 0.1f;
-            bool apri = m_altri || Vicino(q) && !io.IsInCraft && !io.IsDead && (dentro || !Chiuso) && (m_buio == null || !m_buio.activeSelf);
-            float prima = Aperta;
-            Aperta = Mathf.MoveTowards(Aperta, apri ? 1f : 0f, Time.deltaTime / DuraApre);
-            if (Aperta == prima) return;
-            if (prima == 0f || Aperta == 0f) SalentoAudio.PlayAnta(transform.TransformPoint(new Vector3((Forma.porta0 + Forma.porta1) / 2f, 1.1f, Forma.filo)), prima == 0f);
-            Gira();
+            float prima = Aperta, filo = Forma.filo - 0.04f, dt = Time.deltaTime;
+            bool nelVano = q.x > Forma.porta0 - 0.15f && q.x < Forma.porta1 + 0.15f && Mathf.Abs(q.y) < 1.5f;
+            bool libero = nelVano && !io.IsInCraft && !io.IsDead && !io.ATerra && (q.z > filo || !Chiuso) && (m_buio == null || !m_buio.activeSelf);
+
+            // chi spinge: le viene incontro guardandola. Da che parte gira l'anta lo decide lui, e non cambia finché non si è richiusa
+            float senso = m_spinge ? m_senso : q.z < filo ? 1f : -1f;
+            float avanti = (q.z - filo) * senso;                                   // metri oltre il filo della porta; prima, sotto zero
+            float guarda = transform.InverseTransformDirection(io.transform.forward).z * senso;
+            bool viene = (avanti - m_avanti) > 0.25f * dt;
+            m_avanti = avanti;
+            bool spingeva = m_spinge;
+            m_spinge = libero && guarda > 0.35f && avanti > -Vede && avanti < 0.35f && (Aperta <= 0f || m_senso == senso) && (viene || spingeva || Aperta > 0f);
+            if (m_spinge)
+            {
+                if (!spingeva) Mani(io, q);
+                m_senso = senso;
+                // l'anta è dove la porta la mano: a un braccio da chi cammina
+                float gira = 0f;
+                for (int i = 0; i < Forma.ante; i++)
+                {
+                    gira = Mathf.Max(gira, Mathf.Asin(Mathf.Clamp01((avanti + Braccio) / m_r[i])) * Mathf.Rad2Deg);
+                    // e non resta addosso alla spalla dalla parte del cardine
+                    float spalla = Mathf.Max((i == 0 ? q.x - Forma.porta0 : Forma.porta1 - q.x) - Spalla, 0.1f);
+                    if (avanti > -Petto) gira = Mathf.Max(gira, Mathf.Min(Mathf.Atan2(avanti + Petto, spalla) * Mathf.Rad2Deg, Giro));
+                }
+                if (gira > Lancia || Aperta * Giro > Lancia) gira = Mathf.Max(gira, Aperta * Giro + 230f * dt);       // poi va per conto suo
+                if (gira > Aperta * Giro) Aperta = Mathf.MoveTowards(Aperta, Mathf.Clamp01(gira / Giro), 800f / Giro * dt);
+                if (avanti > -0.7f && Aperta * Giro < Lancia) io.Frena(2.8f);
+            }
+            else if (m_altri != 0f)
+            {
+                if (Aperta <= 0f) m_senso = m_altri;
+                Aperta = Mathf.MoveTowards(Aperta, 1f, dt / DuraApre);
+            }
+            else if (Aperta > 0f)
+            {
+                // finché lui è lì resta aperta (e se sta dalla parte dove gira l'anta finisce di aprirsi); poi si richiude piano
+                bool qui = nelVano && Mathf.Abs(avanti) < 1.5f;
+                if (!qui) Aperta = Mathf.MoveTowards(Aperta, 0f, dt / DuraChiude);
+                else if ((q.z - filo) * m_senso > -0.1f) Aperta = Mathf.MoveTowards(Aperta, 1f, dt / DuraApre);
+            }
+            if (Aperta != prima && (prima == 0f || Aperta == 0f))
+                SalentoAudio.PlayAnta(transform.TransformPoint(new Vector3((Forma.porta0 + Forma.porta1) / 2f, 1.1f, Forma.filo)), prima == 0f);
+            if (Aperta != prima || m_spinge != spingeva) Gira();
+            if (m_spinge) Tocca(io, avanti);
         }
 
-        bool Vicino(Vector3 q) => q.z > Forma.filo - 2.6f && q.z < Forma.filo + 2f && q.x > Forma.porta0 - 1.1f && q.x < Forma.porta1 + 1.1f && Mathf.Abs(q.y) < 2f;
+        /// <summary>Metri dal corpo al palmo col braccio che spinge; da dove si alza la mano; gradi a cui lascia l'anta, che finisce il giro da sola.</summary>
+        const float Braccio = 0.41f, Vede = 1.1f, Lancia = 55f, AltaMano = 1.39f, Spalla = 0.24f, Petto = 0.30f;
+        readonly float[] m_r = new float[2];            // per ogni anta, a quanti metri dal cardine spinge
+        readonly int[] m_mano = new int[2];             // e con quale mano: 0 destra, 1 sinistra, -1 nessuna
+        float m_senso = 1f, m_avanti;                   // da che parte gira: 1 verso dentro, -1 verso la strada
+        bool m_spinge;
+        float Giro => m_senso > 0f ? Forma.gradi : Forma.fuori;
 
-        /// <summary>Nelle stanze fatte col modello ci vive gente, e ci passano quelli delle missioni: la porta si apre anche a loro, se no li ferma.</summary>
-        bool Altri(Ped io)
+        /// <summary>Quale mano su quale anta: con due ante una per mano, con una sola quella più lontana dal cardine, se non tiene niente.</summary>
+        void Mani(Ped io, Vector3 q)
         {
-            if (m_buio != null) return false;
+            float verso = q.z < Forma.filo - 0.04f ? 1f : -1f;                      // chi esce ha la destra dall'altra parte
+            for (int i = 0; i < Forma.ante; i++)
+            {
+                int mano = (i == 0 ? 1 : -1) * verso > 0f == (Forma.ante == 2) ? 1 : 0;
+                bool c_e = mano == 0 ? io.DestraLibera : io.SinistraLibera;
+                if (!c_e && Forma.ante == 1) { mano = 1 - mano; c_e = mano == 0 ? io.DestraLibera : io.SinistraLibera; }
+                m_mano[i] = c_e && !LanciaGiocatore.InMano ? mano : -1;
+                float x = q.x + (mano == 0 ? 0.17f : -0.17f) * verso;
+                m_r[i] = Mathf.Clamp(i == 0 ? x - Forma.porta0 : Forma.porta1 - x, Forma.mano * 0.6f, Forma.mano);
+            }
+        }
+
+        void Tocca(Ped io, float avanti)
+        {
+            float g = Aperta * Giro, peso = Mathf.InverseLerp(-Vede, -Braccio - 0.12f, avanti) * (1f - Mathf.InverseLerp(Lancia - 12f, Lancia + 6f, g));
+            if (peso <= 0f) return;
+            var mani = SpingePorta.Di(io);
+            float sen = Mathf.Sin(g * Mathf.Deg2Rad), cos = Mathf.Cos(g * Mathf.Deg2Rad);
+            for (int i = 0; i < Forma.ante; i++)
+            {
+                if (m_mano[i] < 0) continue;
+                float lato = i == 0 ? 1f : -1f;
+                Vector3 lungo = new Vector3(lato * cos, 0f, m_senso * sen), spinta = new Vector3(-lato * sen, 0f, m_senso * cos);
+                Vector3 p = new Vector3(i == 0 ? Forma.porta0 : Forma.porta1, AltaMano, Forma.filo - 0.04f) + lungo * m_r[i] - spinta * Forma.spessa;
+                p.z -= m_senso * Mathf.Max(0f, -avanti - Braccio);                 // non ci arriva ancora: la mano è già avanti, pronta
+                mani.Tocca(m_mano[i], transform.TransformPoint(p), transform.TransformDirection(spinta), peso);
+            }
+        }
+
+        /// <summary>Nelle stanze fatte col modello ci vive gente, e ci passano quelli delle missioni: la porta si apre anche a loro, se no li ferma.
+        /// Da che parte la spingono (1 verso dentro, -1 verso la strada); 0 se non c'è nessuno.</summary>
+        float Altri(Ped io)
+        {
+            if (m_buio != null) return 0f;
             foreach (var p in Ped.All)
             {
                 if (p == null || p == io || p.IsDead || p.IsInCraft) continue;
                 // da vicino: chi passa sul marciapiede non deve farla sbattere
                 Vector3 q = transform.InverseTransformPoint(p.transform.position);
-                if (Mathf.Abs(q.z - Forma.filo) < 1f && q.x > Forma.porta0 - 0.2f && q.x < Forma.porta1 + 0.2f && Mathf.Abs(q.y) < 2f) return true;
+                if (Mathf.Abs(q.z - Forma.filo) < 1f && q.x > Forma.porta0 - 0.2f && q.x < Forma.porta1 + 0.2f && Mathf.Abs(q.y) < 2f) return q.z < Forma.filo ? 1f : -1f;
             }
-            return false;
+            return 0f;
         }
-        bool m_altri;
+        float m_altri;
 
         bool Qui() => Forma.nome switch
         {
@@ -279,13 +358,13 @@ namespace Salento.World
 
         void Gira()
         {
-            float g = Forma.gradi * Mathf.SmoothStep(0f, 1f, Aperta);
+            float g = Aperta * Giro * m_senso;
             for (int i = 0; i < m_ante.Length; i++)
             {
                 if (m_ante[i] == null) continue;
                 m_ante[i].localRotation = Quaternion.Euler(0f, i == 0 ? -g : 180f + g, 0f);
                 // appena si muove non ferma più nessuno: se no spingerebbe chi ci passa
-                m_ferme[i].enabled = Aperta < 0.15f;
+                m_ferme[i].enabled = Aperta < 0.15f && !m_spinge;
             }
         }
     }
