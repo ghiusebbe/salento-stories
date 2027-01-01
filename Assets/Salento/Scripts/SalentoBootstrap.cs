@@ -213,6 +213,7 @@ namespace Salento
                     if (Time.time - s_arrestoDa < 3f) return;
                     s_arrestoDa = -1f;
                     m_hospitalTown = NearestTown(world, player.transform.position);
+                    m_caserma = CasermaVicina(world, player.transform.position);
                     m_rilasciato = true;
                     WantedSystem.ClearWanted();
                     Destroy(player.gameObject);
@@ -244,6 +245,20 @@ namespace Salento
         public const int Multa = 40;
         static float s_arrestoDa = -1f;
         bool m_rilasciato;   // l'ultima rinascita viene da un arresto e non dall'ospedale
+        Salento.Geo.PoiData m_caserma;   // da quale caserma dei Carabinieri si esce
+
+        static Salento.Geo.PoiData CasermaVicina(SalentoWorld world, Vector3 p)
+        {
+            Salento.Geo.PoiData best = null;
+            float bestD = float.MaxValue;
+            foreach (var poi in world.Data.pois)
+            {
+                if (poi.landmark != "caserma" || !poi.id.StartsWith("caserma_cc_") || !world.TryGetPoi(poi.id, out var q, out _)) continue;
+                float d = (q - p).sqrMagnitude;
+                if (d < bestD) { bestD = d; best = poi; }
+            }
+            return best;
+        }
         public static bool InArresto => s_arrestoDa >= 0f;
 
         public static void Arresta()
@@ -310,7 +325,7 @@ namespace Salento
             var world = SalentoWorld.Instance;
             string town = world != null ? TownName(world) : null;
             string sub = InArresto ? "Ti portano in caserma..."
-                : arresto ? (town != null ? "Rilasciato a " + town : "Rilasciato") + (m_paid > 0 ? " · multa: " + Hud.Euro(-m_paid) : "")
+                : arresto ? (m_caserma != null ? "Rilasciato · " + m_caserma.name : town != null ? "Rilasciato a " + town : "Rilasciato") + (m_paid > 0 ? " · multa: " + Hud.Euro(-m_paid) : "")
                 : dead && Gym.Attiva ? "Si ricomincia dalla porta della stanza"
                 : dead ? "Ti portano all'ospedale" + (town != null ? " di " + town : "") + "..."
                 : (town != null ? "Dimesso a " + town : "Dimesso") + (m_paid > 0 ? " · cure: " + Hud.Euro(-m_paid) : "");
@@ -344,10 +359,19 @@ namespace Salento
                 m_deadSince = -1f;
                 m_bannerUntil = 0f;
             }
+            bool dallaPorta = false;            // esce da una caserma: il punto è già quello giusto, anche nel cortile
             bool rinascita = m_respawnInTown;   // dall'ospedale o dalla caserma si esce a mani nude
             if (m_respawnInTown && m_hospitalTown != null)
             {
                 pos = world.GetTownArrival(m_hospitalTown);
+                if (m_rilasciato && m_caserma != null && world.TryGetPoi(m_caserma.id, out var porta, out var facciata))
+                {
+                    // ai piedi dei gradini, con la caserma alle spalle
+                    Vector3 fuori = facciata * Vector3.back;
+                    pos = Rilievo.A(porta + fuori * m_caserma.uscita);
+                    rot = Quaternion.LookRotation(fuori);
+                    dallaPorta = true;
+                }
                 m_paid = save != null ? Mathf.Min(m_rilasciato ? Multa : HospitalCost, save.money) : 0;
                 if (m_paid > 0) save.AddMoney(-m_paid);
                 m_bannerUntil = Time.time + 4f;
@@ -355,7 +379,7 @@ namespace Salento
             }
             m_respawnInTown = false;
             world.LoadTownsAround(pos, 50f);   // case e muri ci devono essere prima di cercare il posto libero
-            if (!riparti.HasValue || !CiSta(pos)) pos = world.FindFreeSpot(pos, 0.8f);
+            if (!(riparti.HasValue || dallaPorta) || !CiSta(pos)) pos = world.FindFreeSpot(pos, 0.8f);
             if (save != null && !string.IsNullOrEmpty(save.uccioOutfit))
                 Looks.CurrentUccioOutfit = save.uccioOutfit;
             var ped = Ped.Spawn(playerModel, pos + Vector3.up * 0.2f, rot);
@@ -375,6 +399,7 @@ namespace Salento
             // dopo il finale si gira per il Salento con Gino
             Looks.PlayerModel = 0;
             if (save != null && save.playerModel != 0) Looks.SetPlayerCharacter(save.playerModel);
+            if (rinascita && TryGetComponent(out ParkedVehicles ferme)) ferme.Arrivato();
         }
     }
 
@@ -390,7 +415,7 @@ namespace Salento
         public float via = 230f;             // e spariscono oltre questa, se nessuno le ha spostate
         public int perGiro = 6;              // auto create al massimo per controllo, per non dare scatti
 
-        class Posto { public Vector3 p; public Quaternion r; public bool centro, vuoto, messa; public Car car; }
+        class Posto { public Vector3 p; public Quaternion r; public bool centro, vuoto, messa; public Car car; public int modello; }
         readonly Dictionary<string, List<Posto>> m_posti = new Dictionary<string, List<Posto>>();
         // auto spostate dal giocatore, rubate al traffico o rimaste senza agente: restano finché è vicino
         static readonly List<Car> m_lasciate = new List<Car>();
@@ -402,11 +427,19 @@ namespace Salento
             if (car != null && !m_lasciate.Contains(car)) m_lasciate.Add(car);
         }
         int m_visite;
+        // Gazzelle, Pantere e autopompe davanti alle loro caserme (campo "mezzi" dei luoghi): sempre quelle, sempre lì
+        List<Posto> m_servizio;
 
         void Start() => InvokeRepeating(nameof(Tick), 2f, 1f);
 
-        void Tick()
+        void Tick() => Riempi(false);
+
+        /// <summary>Il giocatore è appena ricomparso qui (ospedale o caserma): quello che ha attorno c'è già dal primo sguardo.</summary>
+        public void Arrivato() => Riempi(true);
+
+        void Riempi(bool subito)
         {
+            int massimo = subito ? 24 : perGiro;
             var world = SalentoWorld.Instance;
             var ped = Ped.Instance;
             if (world == null || !world.IsBuilt || ped == null) return;
@@ -426,6 +459,7 @@ namespace Salento
             }
 
             int create = 0;
+            DiServizio(world, io, subito, massimo, ref create);          // prima degli altri: il loro posto è sempre quello
             foreach (var town in world.Data.towns)
             {
                 if (town.id == Gym.Id) continue;        // è tutta la mappa della Gym: le vie sono quelle del paesino
@@ -445,16 +479,18 @@ namespace Salento
                 {
                     if (fuori > raggio) continue;
                     m_posti[town.id] = posti = Prepara(world, town, c, ++m_visite);
+                    // davanti alle caserme il posto è dei mezzi di servizio: un'auto qualunque lì li terrebbe fuori
+                    posti.RemoveAll(po => m_servizio.Exists(s => (s.p - po.p).sqrMagnitude < 49f));
                 }
                 foreach (var po in posti)
                 {
                     if (po.vuoto) continue;
                     if (po.messa && po.car == null) { po.vuoto = true; continue; }   // distrutta: resta il posto libero
                     float d = (po.p - io).sqrMagnitude;
-                    if (po.car == null && d < raggio * raggio && create < perGiro)
+                    if (po.car == null && d < raggio * raggio && create < massimo)
                     {
                         // mai davanti agli occhi: entro 90 m solo fuori dall'inquadratura o dietro a una casa
-                        if (d < 90f * 90f && TrafficManager.IsVisible(po.p)
+                        if (!subito && d < 90f * 90f && TrafficManager.IsVisible(po.p)
                             && !Physics.Linecast(Camera.main.transform.position, po.p + Vector3.up * 1.5f, ~0, QueryTriggerInteraction.Ignore)) continue;
                         // senza suolo sotto (paese ancora in costruzione) si riprova al prossimo giro, non si perde il posto
                         if (!IsFreeSpot(po.p, po.r, out bool suolo)) { if (suolo) po.vuoto = true; continue; }
@@ -469,6 +505,47 @@ namespace Salento
                     else if (po.car != null && d > via * via)
                         Togli(po);
                 }
+            }
+        }
+
+        void DiServizio(SalentoWorld world, Vector3 io, bool subito, int massimo, ref int create)
+        {
+            if (m_servizio == null)
+            {
+                m_servizio = new List<Posto>();
+                var inv = System.Globalization.CultureInfo.InvariantCulture;
+                foreach (var poi in world.Data.pois)
+                {
+                    if (string.IsNullOrEmpty(poi.mezzi) || !world.TryGetPoi(poi.id, out var c, out _)) continue;
+                    foreach (string voce in poi.mezzi.Split(';'))
+                    {
+                        string[] n = voce.Split(',');        // numero del veicolo, metri a est e a nord dal luogo, dove guarda il muso
+                        if (n.Length < 4) continue;
+                        var q = new Vector3(c.x + float.Parse(n[1], inv), 0f, c.z + float.Parse(n[2], inv));
+                        m_servizio.Add(new Posto { modello = int.Parse(n[0], inv), p = Rilievo.A(q), r = Quaternion.Euler(0f, float.Parse(n[3], inv), 0f) });
+                    }
+                }
+            }
+            foreach (var po in m_servizio)
+            {
+                float d = (po.p - io).sqrMagnitude;
+                if (d > via * via)
+                {
+                    Togli(po);
+                    po.messa = false;           // rubata o distrutta: alla prossima visita ce n'è un'altra
+                    continue;
+                }
+                if (po.messa || d > raggio * raggio || create >= massimo) continue;
+                if (!subito && d < 90f * 90f && TrafficManager.IsVisible(po.p)
+                    && !Physics.Linecast(Camera.main.transform.position, po.p + Vector3.up * 1.5f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                // il cortile fa parte del modello: il primo appoggio dall'alto dev'essere a terra, che sia prato, asfalto o piazzale
+                if (!Physics.Raycast(po.p + Vector3.up * 60f, Vector3.down, out var hit, 80f, ~0, QueryTriggerInteraction.Ignore) || Mathf.Abs(hit.point.y - po.p.y) > 0.4f) continue;
+                bool grande = po.modello == Pompieri.Autopompa;
+                Vector3 su = Rilievo.Normale(po.p.x, po.p.z);
+                if (Physics.CheckBox(po.p + su * 1.35f, new Vector3(grande ? 1.35f : 1.05f, 1f, grande ? 4f : 2.4f), Quaternion.FromToRotation(Vector3.up, su) * po.r, ~0, QueryTriggerInteraction.Ignore)) continue;
+                po.car = Car.Create(po.modello, po.p + Vector3.up * 0.08f, po.r);
+                po.messa = true;
+                create++;
             }
         }
 

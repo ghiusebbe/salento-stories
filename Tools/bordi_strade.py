@@ -5,6 +5,7 @@ Che cosa c'è ai lati delle strade fra i paesi: muretto a secco, guard rail o ni
     python3 Tools/bordi_strade.py                        # scrive "bordi" in Resources/Salento/strade.json
     python3 Tools/bordi_strade.py --mappa <uscita.png>   # disegna anche la mappa di controllo (pillow)
     python3 Tools/bordi_strade.py --solo-attacchi        # apre soltanto i bordi dove si attacca una via di paese ('allunga' in vie.json), il resto non si muove
+    python3 Tools/bordi_strade.py --solo-varchi          # apre soltanto i bordi nei "varchi" di world.json (i cancelli delle caserme), il resto non si muove
 
 Da rilanciare dopo genera_minimappa.py (che riscrive strade.json) e genera_rilievo.py. Rilanciarlo dà lo stesso risultato.
 
@@ -350,15 +351,17 @@ def bordi(m, i):
     return fuori
 
 
-def apri_attacchi(m):
-    """Toglie dai bordi già scritti solo i pezzi davanti alle vie di paese che arrivano fin lì."""
-    for r in m.strade["roads"]:
+def apri_attacchi(m, soli_varchi=False):
+    """Toglie dai bordi già scritti solo i pezzi davanti alle vie di paese che arrivano fin lì, o solo quelli dei varchi voluti."""
+    for i, r in enumerate(m.strade["roads"]):
         b = r.get("bordi")
         if not b:
             continue
         camp, mezza, nuovi = campiona(coppie(r["points"]), 2.0)[0], m.larga(r) / 2, []
+        aperti = varchi(m, i, camp) if soli_varchi else []
         for lato, tipo, da, a in zip(*[iter(b)] * 4):
-            buchi = [[c[4] - 1.5, c[4] + 1.5] for c in camp if da - 2 < c[4] < a + 2 and m.attacco(c[0] + c[3] * (mezza + 1) * lato, c[1] - c[2] * (mezza + 1) * lato)]
+            buchi = [[x, y] for l, x, y in aperti if l == lato and min(y, a) - max(x, da) > 3] if soli_varchi else \
+                [[c[4] - 1.5, c[4] + 1.5] for c in camp if da - 2 < c[4] < a + 2 and m.attacco(c[0] + c[3] * (mezza + 1) * lato, c[1] - c[2] * (mezza + 1) * lato)]
             if not buchi:
                 nuovi += [lato, tipo, da, a]
                 continue
@@ -415,8 +418,8 @@ def _verifica():
 def main():
     _verifica()
     m = Mondo()
-    if "--solo-attacchi" in sys.argv:
-        apri_attacchi(m)
+    if "--solo-attacchi" in sys.argv or "--solo-varchi" in sys.argv:
+        apri_attacchi(m, "--solo-varchi" in sys.argv)
         json.dump(m.strade, open(os.path.join(RES, "strade.json"), "w", encoding="utf-8"), separators=(",", ":"))
         return
     tot = {}

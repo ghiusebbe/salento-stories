@@ -187,7 +187,13 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da guardare: sala prove, Paesino, bottone "auto in fiamme"; un'auto fatta esplodere in un vicolo di Lecce; la fine di "L'ulivo che brucia" (vengono a spegnere le braci); la fluidità col getto acceso; la sirena, se è troppo forte.
   - La lancia in mano al giocatore: scritta l'1/1/2027 in una sessione cloud, **non provata in gioco** (il C# compila). `World/LanciaGiocatore.cs`, `Core/Lancia.cs` (`Libera`).
     - Da guardare: le mani sulla lancia camminando e puntando in alto; se la visuale lascia vedere dove cade l'acqua; un'auto danneggiata spenta prima del botto; la fine della manichetta; la sirena che si spegne col clacson.
-  - Idee: una caserma dove trovare sempre l'autopompa; un lavoro da pompiere con le chiamate e la paga; incendi di sterpaglie d'estate.
+  - Idee: un lavoro da pompiere con le chiamate e la paga; incendi di sterpaglie d'estate.
+- [ ] **Caserme, commissariati e Vigili del Fuoco** nei posti veri (30)
+  - Scritto l'1/1/2027 in una sessione cloud, **non provato in gioco** (il C# compila, i modelli sono stati guardati in Blender, 22 piante su 30 controllate sull'ortofoto). `Tools/modelli/caserme.py`, dati e fonti in `Tools/sorgenti/caserme.json`; mezzi parcheggiati in `ParkedVehicles.DiServizio`, rilascio in `SalentoGame.CasermaVicina`.
+  - Diciannove sono nel punto esatto. Undici nella realtà stanno fuori dall'abitato, e l'utente non le vuole lontane dai paesi: sono attaccate alle ultime case, su una strada che va davvero verso il posto vero (Galatina Carabinieri 85 m dal punto vero e Polizia 412, Salice 148, Soleto 283, Ugento Vigili 270, Maglie Vigili 214, Lecce Vigili 466, Tricase Vigili 1040, Gallipoli Carabinieri 1203, Polizia 1110 e Vigili 2168).
+  - Le facciate sono "di tipo": foto da terra non se ne sono trovate. Da confermare il civico di Corsano e la casa di Corigliano d'Otranto.
+  - Da guardare: che si entri in auto dai cancelli; che i mezzi compaiano nei cortili e lungo la via, anche appena rilasciati; il rilascio dopo un arresto (a Galatone e a Corigliano la porta dà dritta sulla strada, si ricompare sul bordo); le case accanto a Galatone, Nardò (Polizia) e Otranto, che sono state divise.
+  - Fuori dai paesi del gioco, quindi assenti: commissariato di Taurisano, Vigili del Fuoco di Veglie. Mancano le Polizie Locali.
 
 ## 4. Chiarezza
 

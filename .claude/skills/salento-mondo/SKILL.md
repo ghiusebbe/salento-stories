@@ -289,6 +289,17 @@ Alla fine `luoghi_mossi.py` confronta la parte vecchia anche se la griglia è cr
    del luogo (come `scavo`), `quota` è relativa al terreno in quel punto. Fondo e rive li porta il modello (esempio: `otranto_bauxite`).
 10. Lancia il validatore (sotto).
 
+## Caserme, commissariati, Vigili del Fuoco
+
+Sono 30 luoghi `caserma_<cc|ps|vf>_<paese>` scritti da `python3 Tools/modelli/caserme.py [id...]` (modelli in `Props/` e righe in `world.json`): si cambia `Tools/sorgenti/caserme.json`,
+mai `world.json` a mano. Regola dell'utente: **la porta o il cancello stanno sempre su una strada del gioco**; se la via vera si ferma prima si allunga (`vie.json`), se il posto
+vero è in aperta campagna va **attaccata alle ultime case del paese** (`strada`, `accanto`, `lato`): l'utente non le vuole lontane dai paesi, nemmeno se nella realtà lo sono (oltre una settantina di metri
+dalle case si sposta). Lo script stampa quanto dista la porta dall'asfalto. Dopo: `stacca_case.py <id>` se l'isolato è più grande
+della caserma, `"varchi"` in `world.json` se dà su una strada fra i paesi, poi `bordi_strade.py --solo-varchi` e `segnali_strade.py --solo-attacchi` (aprono solo lì: rifare tutti i bordi sposta
+muretti in mezza mappa), e un occhio ai negozi rimasti dentro la `clearArea` (lì il gioco non li mette). `mezzi` = veicoli di servizio parcheggiati, `"modello,x,z,gradi;..."`:
+mai davanti alla porta, perché da lì esce chi è stato arrestato (`uscita` = metri davanti al punto del luogo). Controlla che fra porta, mezzi e strada non ci sia un muro o una recinzione di OSM: a Maglie
+uno chiudeva la porta (si apre con `CANCELLI` in `natura_paesi.py`).
+
 ## Controllo con la foto aerea (obbligatorio per i luoghi con modello)
 
 I punti di OpenStreetMap a volte sono sbagliati: la Torre dell'Orologio di Galatina era dall'altra parte dell'incrocio, e
@@ -320,7 +331,7 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non
 "$B" -b --python Tools/ferrovia.py                                  # poi: via case e doppioni da binari e stazioni
 "$B" -b --python Tools/riempi_isolati.py -- <id paese>             # poi: le case vere che mancano ancora
 "$B" -b --python Tools/altezze_ctr.py -- <id paese>                # poi: altezza vera casa per casa (dopo, a Gallipoli e Otranto: terrapieni.py)
-python3 Tools/stacca_case.py --strisce nardo_santa_chiara; python3 Tools/stacca_case.py nardo_piazza nardo_santantonio nardo_carmine nardo_san_francesco_paola   # solo Nardò (a Lecce: lecce_duomo; a Otranto: otranto_cattedrale), poi: case divise dietro la piazza
+python3 Tools/stacca_case.py --strisce nardo_santa_chiara; python3 Tools/stacca_case.py nardo_piazza nardo_santantonio nardo_carmine nardo_san_francesco_paola caserma_ps_nardo   # solo Nardò (a Lecce: lecce_duomo; a Otranto: otranto_cattedrale caserma_cc_otranto caserma_ps_otranto; a Galatone: caserma_cc_galatone), poi: case divise dietro la piazza
 python3 Tools/altezze_foto.py <id paese>                          # poi, se il paese è in Tools/sorgenti/altezze_foto.json (Lecce): altezze misurate su foto, dove la carta dà a un isolato intero quella del palazzo più alto
 python3 Tools/fondi_aerea.py <id paese>                             # poi: asfalto o pietra dal colore della foto aerea
 python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
