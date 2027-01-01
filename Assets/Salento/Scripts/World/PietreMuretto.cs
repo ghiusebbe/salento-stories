@@ -286,5 +286,56 @@ namespace Salento.World
             float grande = Mathf.Max(0.05f, (s.mezzi.x + s.mezzi.y + s.mezzi.z) / 3f);
             s.w = asse * Mathf.Min(vel / grande * R(0.1f, 0.35f), 12f) + storto * Mathf.Min(1f + vel * 0.25f, 4f);
         }
+
+        // ---- la caduta senza fisica
+
+        /// <summary>Una pietra che finisce di cadere per conto suo: i corpi veri servono a un crollo più nuovo.</summary>
+        public struct Caduta
+        {
+            public Vector3 p, v, w, mezzi;
+            public Quaternion q;
+            public bool toccata, ferma;
+        }
+
+        /// <summary>Un passo di caduta: in volo va per la sua strada, a terra striscia e si corica sulla faccia più vicina.
+        /// Tocca solo il terreno: se finisce dentro un muro ancora in piedi non si vede, e quando crolla anche quello non resta per aria.</summary>
+        /// <param name="terra">quota del terreno sotto la pietra</param>
+        public static void Cadi(ref Caduta c, float terra, float dt)
+        {
+            if (c.ferma) return;
+            c.v.y -= 9.81f * dt;
+            c.p += c.v * dt;
+            float mezza = MezzaAltezza(c.q, c.mezzi, out Vector3 su);
+            if (c.p.y > terra + mezza) { c.q = Gira(c.q, c.w, c.w.magnitude * dt); return; }
+
+            float vel = Mathf.Sqrt(c.v.x * c.v.x + c.v.z * c.v.z), resta = Mathf.Max(0f, (c.toccata ? vel : vel * 0.6f) - 9f * dt);
+            c.v = vel > 1e-4f ? new Vector3(c.v.x, 0f, c.v.z) * (resta / vel) : Vector3.zero;
+            c.toccata = true;
+            // la faccia che guarda già quasi in su finisce in su
+            float ax = Mathf.Abs(su.x), ay = Mathf.Abs(su.y), az = Mathf.Abs(su.z);
+            Vector3 faccia = ax > ay && ax > az ? new Vector3(Mathf.Sign(su.x), 0f, 0f) : ay >= az ? new Vector3(0f, Mathf.Sign(su.y), 0f) : new Vector3(0f, 0f, Mathf.Sign(su.z));
+            faccia = c.q * faccia;
+            float manca = Mathf.Acos(Mathf.Clamp(faccia.y, -1f, 1f)), giro = Mathf.Min(manca, 7f * dt);
+            if (manca > 0.001f) c.q = Gira(c.q, Vector3.Cross(faccia, Vector3.up), giro);
+            c.p.y = terra + MezzaAltezza(c.q, c.mezzi, out _);
+            c.ferma = resta < 0.05f && manca - giro < 0.01f;
+        }
+
+        /// <summary>Quanto sta alto il centro di una pietra girata così, appoggiata a terra. su = la verticale vista dalla pietra.</summary>
+        static float MezzaAltezza(Quaternion q, Vector3 mezzi, out Vector3 su)
+        {
+            su = new Quaternion(-q.x, -q.y, -q.z, q.w) * Vector3.up;
+            return Mathf.Abs(su.x) * mezzi.x + Mathf.Abs(su.y) * mezzi.y + Mathf.Abs(su.z) * mezzi.z;
+        }
+
+        static Quaternion Gira(Quaternion q, Vector3 asse, float angolo)
+        {
+            float lungo = asse.magnitude;
+            if (lungo < 1e-5f || angolo < 1e-6f) return q;
+            asse *= Mathf.Sin(angolo * 0.5f) / lungo;
+            q = new Quaternion(asse.x, asse.y, asse.z, Mathf.Cos(angolo * 0.5f)) * q;
+            float n = 1f / Mathf.Sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+            return new Quaternion(q.x * n, q.y * n, q.z * n, q.w * n);
+        }
     }
 }

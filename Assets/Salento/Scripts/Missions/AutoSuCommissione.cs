@@ -48,7 +48,7 @@ namespace Salento.Missions
         string m_avviso; float m_avvisoFino;
         string m_testo, m_testoChi; int m_testoPaga = -1; bool m_testoStelle;
 
-        void Awake() { Instance = this; }
+        void Awake() { Instance = this; useGUILayout = false; }
         void OnDestroy() { if (Instance == this) Instance = null; }
 
         static SalentoSave Save => MissionManager.Instance != null ? MissionManager.Instance.Save : null;

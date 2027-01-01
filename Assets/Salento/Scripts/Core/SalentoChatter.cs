@@ -47,7 +47,7 @@ namespace Salento.Core
         float m_nextAmbientAt;
         static float s_lastGunshotNotifyAt = -10f;
 
-        void Awake() => EnsureInitialized();
+        void Awake() { EnsureInitialized(); useGUILayout = false; }
 
         void OnDestroy()
         {
