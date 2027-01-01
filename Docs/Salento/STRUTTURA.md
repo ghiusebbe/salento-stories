@@ -186,7 +186,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
   stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
   insegne_vere.py       le insegne dei negozi come le farebbe un artigiano, una funzione l'una (Blender)
-  insegne_vere_giro9.py, _giro10, _giro11, _giro12, _giro13, _giro14, _giro15, _giro16, _giro17, _giro18, _giro19, _giro20, _giro21, _giro22, _giro23, _giro24, _giro25, _giro26   le ultime quattrocentottanta, da tutti i paesi: le nuove si aggiungono nell'ultimo
+  insegne_vere_giro9.py, _giro10, _giro11, _giro12, _giro13, _giro14, _giro15, _giro16, _giro17, _giro18, _giro19, _giro20, _giro21, _giro22, _giro23, _giro24, _giro25, _giro26, _giro27, _giro28, _giro29, _giro30, _giro31, _giro32, _giro33, _giro34   le ultime seicentocinquanta, da tutti i paesi: le nuove si aggiungono nell'ultimo
   insegne_vere_galatina.py, _lecce, _costa, _paesi   le altre, divise per zona
   insegne_sagome.py     sagome, colori e montaggi già pronti per scriverne una in poche righe
   insegne_officina.py   i pezzi con cui sono fatte: legni e metalli fotografati, lettere tagliate, cassonetti, led, tende, minuteria

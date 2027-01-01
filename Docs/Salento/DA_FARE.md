@@ -35,6 +35,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Fatto dal cloud, **da provare in Unity**: `World/CrolloMuretti.cs` (l'urto, il crollo, le pietre che cadono), `World/PietreMuretto.cs` (i conti: quanto regge il muro, quali pietre cadono, come partono), `World/NucleiMuretti.cs` (i nuclei dei muretti a riquadri, per rifarne solo il pezzo rotto). Vale per i muretti lungo le strade, nei campi, nei paesi e attorno ai luoghi che usano `Muretto.cs`; non per i muri murati e per quelli dentro i modelli.
   - Provato fuori da Unity: compila; 900 urti a velocità, angoli e pesi diversi col codice vero e un finto Unity (l'auto non si incastra nella breccia, il muro torna intero, non resta niente in giro; 0,6 ms a crollo senza contare mesh e collider, che lì sono finti); la caduta delle pietre con PhysX (ferme in 2-4 secondi, nessuna sotto terra).
   - Da guardare: un muretto a 10 km/h (ferma l'auto), a 20-25 (cadono le pietre in cima) e a 50 (breccia); di sbieco e di testa, dove il muro finisce; in salita; con la moto e col camion; passare sui sassi caduti (l'auto non deve sobbalzare né rallentare: se le ruote ci salgono sopra, `WheelCollider.excludeLayers` non basta); camminarci in mezzo; se c'è uno scatto nel momento del crollo (Profiler: collider del riquadro da 200 m); allontanarsi 400 m e tornare; fotogrammi in campagna, perché i nuclei ora sono in riquadri da 200 m e non da 600; il rumore e la polvere.
+  - 1/1/2027, dal telefono: correndo lungo il muretto le pietre restavano appese per aria. Le pietre con la fisica vera sono 110 sul telefono (due metri e mezzo di muro), 340 sul PC, e per far posto alle nuove le vecchie si bloccavano mentre cadevano. Ora finiscono di cadere da sole (`PietreMuretto.Cadi`) e si fermano solo a terra. Provato col codice vero, un finto Unity e PhysX: a 50 km/h per il lungo ne restavano appese 89 su 554, ora nessuna (nessuna anche a 60, 80, 90 e 110, dritti e di sbieco). Da riguardare in Unity o sul telefono: un muretto preso per il lungo a 50 km/h e i fotogrammi mentre crolla.
   - Il traffico tranquillo non li rompe, chi insegue o scappa sì. Le cave: chi sfonda il muretto sul ciglio può cadere giù.
 - [ ] **Telecamera**: segue bene in curva, non entra nei muri dei vicoli stretti, si allarga in velocità
   - Fatto il 13/12/2026, a piedi: con le spalle al muro la telecamera finiva dentro il muro (15 prove su 112 nei vicoli di Galatina), ora 0 su 120. Se è a meno di 45 cm il personaggio sparisce.
@@ -386,6 +387,24 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - le scritte poggiate sul muro, su intonaci di colore diverso: Gi Erre Esse, Leuca Dolce, Poca Baguette (Leuca), La Pipa (Corsano), M.A.G.I.C. e Sciapò (Porto Cesareo);
     - le più alte, che non tocchino porte e balconi: Del Cortiletto e Da Leone (Leuca), Arte Regalata (Corsano), Parenti in Posa e Idee Sfiorite (Porto Cesareo);
     - di notte: le finestre accese di Villa Malincanto (Porto Cesareo) e la brace de La Pipa (Corsano).
+  - Ventisettesimo e ventottesimo giro, gennaio 2027: altre 39 (`Tools/insegne_vere_giro27.py`, `_giro28.py`): **finito Castro**. **Non provate in gioco.** Da guardare:
+    - il muro è basso (3,9-4,3 m) per 366, Lo Scoglio del Sole, Lido La Sorgente, Da Pibbo e Ale, Mc Puccia, Scrive, Caffetterie Mardinucci e La Roccia: che non arrivino al tetto;
+    - scritte direttamente sul muro: Tee, Sottovento e Irios Cafè: che si leggano;
+    - di notte: le due lanterne, rossa e verde, di Portu Vecchiu e le lampade sotto i portici di Plaza Café.
+  - Ventinovesimo e trentesimo giro, gennaio 2027: altre 39 (`Tools/insegne_vere_giro29.py`, `_giro30.py`): **finito San Foca**. **Non provate in gioco.** Da guardare:
+    - le più alte (1,6-1,8 m), che non coprano finestre e balconi: Li Brigantini, Il Capriccio, Capitan Vongola, La Rosta, Da Romolo, Nord Pizza, Été Piccinna;
+    - scritte direttamente sul muro: Boreas, Mi Sciolgo, Good Ice e Été Piccinna: che si leggano;
+    - di notte: i lampioni di Del Viale, lo zero acceso di Bar Zero, la brace de La Grave Brace e la lunetta de La Rosta: che non abbaglino.
+  - Trentunesimo e trentaduesimo giro, gennaio 2027: altre 41 (`Tools/insegne_vere_giro31.py`, `_giro32.py`): **finito Santa Maria al Bagno**. **Non provate in gioco.** Da guardare:
+    - sui muri più bassi (meno di 4,5 m): A Bagnomarino, Le Quattro Palline, Lu Rizzu, Il Corallino, Gusto d'Aceto;
+    - le più alte (1,7-1,8 m), che non coprano finestre e balconi: Il Pergolato, Il Trulletto, Piccadilly, Scala Pinta, Enotrio, Di Mareggiata, Mercato Scoperto;
+    - scritte direttamente sul muro: Desideria, Un Attimo e Calura: che si leggano;
+    - di notte: le candele di Santa Feliciona e la porta accesa de Il Trulletto.
+  - Trentatreesimo e trentaquattresimo giro, gennaio 2027: altre 45 (`Tools/insegne_vere_giro33.py`, `_giro34.py`): **finito Torre San Giovanni**. **Non provate in gioco.** Da guardare:
+    - sui muri più bassi (meno di 4,5 m): Lu Pescatore, Friggitoria del Molo, I Salentelli, Il Rione, Azzurra, Focaccia & Olio, Blum Food & Bir, Luna Storta, Le Voglie del Gusto;
+    - le più alte (1,7-1,8 m), che non coprano finestre e balconi: L'Approdo, Antichi Vapori, Gigi Poi, Terzano Club, Salentinissima, Cul Garden, Nicolino;
+    - scritte direttamente sul muro: Baxder, Minimus, Landò e Scoglio di Pirro: che si leggano;
+    - di notte: il fiammifero di Santa Scura, i tubi del Terzano Club, la lancetta di Speedy Pinsa e le finestre de Il Rione.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano

@@ -50,8 +50,8 @@ def f():
     sagomato([ovale(.050, .036, 24)], .0006, pittura("bianco", 0), zc + .0018, .0001, -.080, .090)
     piatta("Irios", YESEVA, -.800, .020, z, .56, .200, pittura("petrolio", .04))
     piatta("Cafè", YESEVA, .790, .020, z, .54, .200, pittura("petrolio", .04))
-    sul_muro("caffè · cornetti", YESEVA, -1.000, -.560, .84, .105, pittura("bordeaux", .03))
-    sul_muro("pasticciotti", YESEVA, 1.060, -.560, .68, .105, pittura("bordeaux", .03))
+    sul_muro("caffè · cornetti", YESEVA, -1.080, -.590, .70, .100, pittura("bordeaux", .03))
+    sul_muro("pasticciotti", YESEVA, 1.130, -.590, .58, .100, pittura("bordeaux", .03))
 
 
 @insegna("castro_lido_la_solgente")
@@ -69,7 +69,7 @@ def f():
             sagomato([[(0, 0), (.115 * math.cos(math.radians(45 * s)), .115 * math.sin(math.radians(45 * s))), (.115 * math.cos(math.radians(45 * s + 45)), .115 * math.sin(math.radians(45 * s + 45)))]], .012, pittura("panna" if s % 2 else cc[k % 4], .05, lucido=.1), z + .020, .001, x, -.330, 8 * k)
         sagomato([poligono(10, .012)], .010, pittura("panna", 0), z + .030, .002, x, -.330)
     piatta("Lido La Sorgente", LOBSTER, 0, .250, z + .0035, 2.14, .260, pittura("panna", .05))
-    piatta("caffè · cornetti · pasticciotti", LOBSTER, 0, .025, z + .0035, 1.44, .100, pittura("notte", .02))
+    piatta("caffè · cornetti · pasticciotti", LOBSTER, 0, .025, z + .0035, 1.60, .110, pittura("limone", .02))
 
 
 @insegna("castro_la_grotta_del_marchese")
@@ -174,7 +174,7 @@ def f():
     go = plastica((.055, .17, .085), .2, .8)
     z = pannello(gi(a), go, .090, .010, smusso=.044)
     pannello(rett(.130, .600, .03), plastica("nero", .3, .6), .100, .010, x=-1.350, y=.250, smusso=.022)
-    pannello(raccorda([(1.28, -.1), (1.28, -.560), (1.40, -.520), (1.41, .420), (1.28, .480), (1.28, -.1)], .03), plastica((.50, .36, .16), .3, .5), .096, .010, smusso=.018)
+    pannello(gi([(1.17, -.540), (1.38, -.520), (1.40, .420), (1.17, .440)]), plastica((.50, .36, .16), .3, .5), .096, .010, smusso=.018)
     for k in range(7):
         scatola(.040, .070, .100, plastica((.50, .36, .16), .3, .5), 1.412, -.460 + .140 * k, .010, .008)
     piatta("La Pescheria", LILITA, -.130, .280, z + .001, 1.90, .270, pittura("panna", .05))
@@ -302,10 +302,10 @@ def f():
     strada((3.2, 1.2))
     a = [(-1.42, -.480), (-.70, -.540), (.20, -.500), (1.10, -.540), (1.43, -.380), (1.38, .080), (1.18, .300), (.80, .340), (.52, .500), (.06, .430), (-.34, .530), (-.80, .440), (-1.10, .250), (-1.36, .120)]
     z = pannello(a, vero("sandstone_cracks", 1.5, tinge=(.40, .38, .36), forza=.9, luce=1.15), .100, .010, smusso=.034)
-    piatta("La Roccia", KNEWAVE, 0, .060, z + .001, 1.90, .340, pittura("panna", .06))
-    piatta("cucina salentina", KNEWAVE, 0, -.260, z + .001, 1.20, .130, pittura("giallo", .03))
+    piatta("La Roccia", KNEWAVE, 0, .060, z + .001, 1.90, .340, pittura("notte", .06))
+    piatta("cucina salentina", KNEWAVE, 0, -.260, z + .001, 1.30, .140, pittura("carminio", .03))
     co = plastica("arancio", .6, .2)
-    tubo([(-1.46, -.300, .080), (-1.20, .020, .118), (-1.02, .210, .122), (-.40, .360, .122), (.20, .330, .122), (.66, .290, .122), (1.10, .120, .118), (1.24, -.20, .114), (1.18, -.60, .050)], .015, co)
+    tubo([(-1.46, -.300, .080), (-1.20, .020, .118), (-1.02, .210, .122), (-.40, .360, .122), (.20, .330, .122), (.66, .290, .122), (1.10, .120, .118), (1.24, -.20, .122), (1.20, -.44, .122), (1.18, -.580, .116)], .015, co)
     for x, y in ((-1.02, .225), (.20, .345), (1.10, .135)):
         sagomato(sposta(anello(.050, .066, .012, 30), x, y), .016, metallo("cromo", .15, .1, .1), .112, .005)
         pannello(rett(.040, .090, .01), metallo("acciaio"), .020, .106, x=x, y=y + .060, smusso=.005)
@@ -423,7 +423,7 @@ def f():
     for k in range(18):
         scatola(.060, .006, .0010, bi, 0, -.460 + .054 * k, z, 0)
     for s, t, n in ((-1, "Da Pibbo", "1"), (1, "e Ale", "1")):
-        piatta(t, LILITA, s * .660, .130, z + .001, 1.00 if s < 0 else .70, .230, bi)
+        piatta(t, LILITA, s * .600, .130, z + .001, .86 if s < 0 else .64, .230, bi)
         piatta("pizze · rustici" if s < 0 else "panzerotti", LILITA, s * .700, -.300, z + .001, None, .125, pittura("giallo", .02))
         c = pittura("carminio" if s < 0 else "nero", .06, lucido=.2)
         pannello(rett(.070, .200, .02), vero("oak_veneer_01", .3, tinge=(.80, .58, .32), luce=1.3), .016, z + .001, x=s * 1.300, y=-.080, gradi=s * 24, smusso=.004)

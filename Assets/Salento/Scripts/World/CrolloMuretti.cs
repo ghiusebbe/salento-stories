@@ -23,7 +23,8 @@ namespace Salento.World
         const float Attorno = 9f;          // quanto muro si toglie dal riquadro grande quando se ne rompe un pezzo
         const float Anticipo = 1.3f;       // come per i pali: si guarda un po' oltre il passo di fisica
 
-        static int Massimo => Cellulare.Attivo ? 110 : 340;       // pietre che si muovono in tutto
+        static int Massimo => Cellulare.Attivo ? 110 : 340;       // pietre con la fisica vera in tutto: sono pochi metri di muro
+        static int MassimoLeggere => Cellulare.Attivo ? 330 : 900;    // e quelle che finiscono di cadere senza (Alleggerisci)
         static int PerColpo => Cellulare.Attivo ? 45 : 130;       // e in un colpo solo: le più piccole si perdono nella polvere
 
         /// <summary>Un modulo vicino a un crollo.</summary>
@@ -47,7 +48,7 @@ namespace Salento.World
             public MeshCollider urto;
         }
 
-        class Corpo { public Transform t; public Rigidbody rb; public BoxCollider urto; public Car sotto; }
+        class Corpo { public Transform t; public Rigidbody rb; public BoxCollider urto; public Car sotto; public PietreMuretto.Caduta caduta; }
 
         /// <summary>Le pietre cadute in un colpo.</summary>
         class Mucchio
@@ -59,8 +60,10 @@ namespace Salento.World
             public readonly List<Corpo> corpi = new List<Corpo>();
             public Vector3 centro;
             public float da;
-            public int fase;            // 0 cadono, 1 frenate, 2 ferme
+            public int fase;            // 0 cadono, 1 frenate, 2 ferme, Leggero = finiscono di cadere senza fisica
         }
+
+        const int Leggero = 3;
 
         struct Frana { public float quando; public PietreMuretto.Breccia b; public Vector3 verso; }
 
@@ -71,7 +74,7 @@ namespace Salento.World
         static readonly List<Mucchio> s_mucchi = new List<Mucchio>();
         static readonly List<Frana> s_frane = new List<Frana>();
         static readonly Stack<Corpo> s_liberi = new Stack<Corpo>();
-        static int s_corpi;
+        static int s_corpi, s_leggere;      // pietre create in tutto, e quante stanno cadendo senza fisica
         static readonly List<Tocco> s_tocchi = new List<Tocco>();
         static readonly List<NucleiMuretti.Blocco> s_trovati = new List<NucleiMuretti.Blocco>();
         static readonly List<PietreMuretto.Sasso> s_sassi = new List<PietreMuretto.Sasso>();
@@ -117,7 +120,7 @@ namespace Salento.World
             s_inst = null;
             Spinte.TogliSassi();
             s_griglia.Clear(); s_vivi.Clear(); s_mucchi.Clear(); s_frane.Clear(); s_liberi.Clear(); s_pietre.Clear();
-            s_sciolte = null; s_corpi = 0; s_vede = false;
+            s_sciolte = null; s_corpi = s_leggere = 0; s_vede = false;
         }
 
         /// <summary>I riquadri che toccano un cerchio, ognuno una volta.</summary>
@@ -336,7 +339,13 @@ namespace Salento.World
                 Rifai(v);
                 primo ??= v;
             }
-            if (primo == null || s_sassi.Count == 0 || pietra == null) return;
+            if (primo == null) return;
+            // chi dormiva appoggiato al pezzo di muro che non c'è più deve accorgersene
+            foreach (var mu in s_mucchi)
+                if (mu.pelle != null && mu.fase != Leggero)
+                    foreach (var c in mu.corpi)
+                        if ((new Vector2(c.t.position.x, c.t.position.z) - mezzo).sqrMagnitude < raggio * raggio) c.rb.WakeUp();
+            if (s_sassi.Count == 0 || pietra == null) return;
 
             // le più grosse per prime: se sono troppe, le più piccole si perdono nella polvere
             s_sassi.Sort((x, y) => y.massa.CompareTo(x.massa));
@@ -580,7 +589,8 @@ namespace Salento.World
         /// <summary>Le pietre di s_sassi diventano corpi veri, disegnati da una mesh sola: ogni pietra è un osso.</summary>
         static void Ammucchia(Vivo vivo, Material mat, Car car)
         {
-            while (s_corpi - s_liberi.Count + s_sassi.Count > Massimo && Congela(null)) { }
+            while (s_corpi - s_liberi.Count - s_leggere + s_sassi.Count > Massimo && Alleggerisci(s_mucchi.Find(x => x.pelle != null && x.fase != Leggero))) { }
+            while (s_leggere > MassimoLeggere) Congela(s_mucchi.Find(x => x.fase == Leggero && x.pelle != null));
             var mu = new Mucchio { vivo = vivo, da = Time.time, centro = s_sassi[0].p, go = new GameObject("Pietre cadute") };
             mu.go.transform.SetParent(s_inst.transform, false);
             mu.go.transform.position = mu.centro;
@@ -598,6 +608,8 @@ namespace Salento.World
                 c.t.gameObject.SetActive(true);
                 c.sotto = s.sotto ? car : null;
                 if (c.sotto != null) car.PassaSopra(c.urto, true);       // si perde da solo quando il corpo si spegne
+                c.urto.enabled = true;
+                c.rb.isKinematic = false;
                 c.rb.mass = s.massa;
                 c.rb.ResetInertiaTensor();
                 c.rb.linearDamping = 0.02f; c.rb.angularDamping = 0.5f;
@@ -647,11 +659,60 @@ namespace Salento.World
             return c;
         }
 
-        /// <summary>Un mucchio diventa un disegno fermo e i suoi corpi tornano liberi. null = il più vecchio.</summary>
-        static bool Congela(Mucchio mu)
+        /// <summary>Un mucchio lascia la fisica a quelli più nuovi. Correndo lungo un muretto succede dopo due metri, con le pietre
+        /// ancora in volo: finiscono di cadere da sole (Scendono) e solo a terra diventano un disegno fermo.</summary>
+        static bool Alleggerisci(Mucchio mu)
         {
-            if (mu == null) mu = s_mucchi.Find(x => x.pelle != null);
             if (mu == null) return false;
+            bool vecchio = Time.time - mu.da > 1f;
+            foreach (var c in mu.corpi)
+            {
+                Vector3 p = c.t.position, v = c.rb.linearVelocity;
+                c.caduta = new PietreMuretto.Caduta
+                {
+                    p = p, q = c.t.rotation, v = v, w = c.rb.angularVelocity, mezzi = c.urto.size * 0.5f,
+                    // chi è già posato sul mucchio resta lì; chi sta più in alto è su un muro o su un'auto, che poi se ne vanno
+                    ferma = vecchio && v.sqrMagnitude < 0.04f && p.y < Rilievo.Quota(p.x, p.z) + 0.4f,
+                };
+                c.sotto = null;
+                c.rb.interpolation = RigidbodyInterpolation.None;
+                c.rb.isKinematic = true;
+                c.urto.enabled = false;
+            }
+            mu.fase = Leggero;
+            s_leggere += mu.corpi.Count;
+            return true;
+        }
+
+        /// <summary>Le pietre senza fisica, a ogni fotogramma.</summary>
+        static void Scendono(float dt)
+        {
+            if (s_leggere == 0 || dt <= 0f) return;
+            foreach (var mu in s_mucchi)
+            {
+                if (mu.fase != Leggero || mu.pelle == null) continue;
+                bool ferme = true;
+                foreach (var c in mu.corpi)
+                {
+                    if (c.caduta.ferma) continue;
+                    PietreMuretto.Cadi(ref c.caduta, Rilievo.Quota(c.caduta.p.x, c.caduta.p.z), dt);
+                    c.t.SetPositionAndRotation(c.caduta.p, c.caduta.q);
+                    ferme &= c.caduta.ferma;
+                }
+                if (ferme) Congela(mu);
+            }
+        }
+
+        /// <summary>Un mucchio leggero diventa un disegno fermo e i suoi corpi tornano liberi. Chi sta ancora cadendo arriva a terra subito.</summary>
+        static void Congela(Mucchio mu)
+        {
+            foreach (var c in mu.corpi)
+            {
+                if (c.caduta.ferma) continue;
+                c.caduta.v = new Vector3(0f, c.caduta.v.y, 0f);       // giù dritta, senza saltare avanti
+                for (int i = 0; i < 100 && !c.caduta.ferma; i++) PietreMuretto.Cadi(ref c.caduta, Rilievo.Quota(c.caduta.p.x, c.caduta.p.z), 0.04f);
+                c.t.SetPositionAndRotation(c.caduta.p, c.caduta.q);
+            }
             var ferma = new Mesh { name = "pietre ferme" };
             mu.pelle.BakeMesh(ferma, true);
             ferma.RecalculateBounds();
@@ -663,11 +724,11 @@ namespace Salento.World
             mu.go.AddComponent<MeshFilter>().sharedMesh = ferma;
             mu.go.AddComponent<MeshRenderer>().sharedMaterial = mat;
             Rilascia(mu);
-            return true;
         }
 
         static void Rilascia(Mucchio mu)
         {
+            if (mu.fase == Leggero) s_leggere -= mu.corpi.Count;
             foreach (var c in mu.corpi)
             {
                 if (c.t == null) continue;
@@ -690,6 +751,7 @@ namespace Salento.World
             if (!s_vede) return;
             s_occhio = cam.transform.position;
             Prepara();
+            Scendono(Mathf.Min(Time.deltaTime, 0.05f));
             if (Time.time < m_prossimo) return;
             m_prossimo = Time.time + 0.2f;
 
@@ -705,7 +767,7 @@ namespace Salento.World
 
             foreach (var mu in s_mucchi)
             {
-                if (mu.pelle == null) continue;
+                if (mu.pelle == null || mu.fase == Leggero) continue;
                 float eta = Time.time - mu.da;
                 if (mu.fase == 0 && eta > 3f)
                 {
@@ -715,7 +777,11 @@ namespace Salento.World
                 else if (mu.fase == 1 && eta > 8f)
                 {
                     mu.fase = 2;
-                    foreach (var c in mu.corpi) { c.rb.interpolation = RigidbodyInterpolation.None; c.rb.Sleep(); }
+                    foreach (var c in mu.corpi)
+                    {
+                        c.rb.interpolation = RigidbodyInterpolation.None;
+                        if (c.rb.linearVelocity.sqrMagnitude < 0.1f) c.rb.Sleep();      // chi sta ancora cadendo no: resterebbe per aria
+                    }
                 }
                 foreach (var c in mu.corpi)
                 {
@@ -736,7 +802,7 @@ namespace Salento.World
                     if (car != null && (car.transform.position - mu.centro).sqrMagnitude < 16f * 16f) car.Paraurti();
             }
             foreach (var mu in s_mucchi)
-                if (mu.pelle != null && Time.time - mu.da > 5f && (mu.centro - s_occhio).sqrMagnitude > 80f * 80f) { Congela(mu); break; }
+                if (mu.pelle != null && mu.fase != Leggero && Time.time - mu.da > 5f && (mu.centro - s_occhio).sqrMagnitude > 80f * 80f) { Alleggerisci(mu); break; }
 
             for (int i = s_vivi.Count - 1; i >= 0; i--)
             {
