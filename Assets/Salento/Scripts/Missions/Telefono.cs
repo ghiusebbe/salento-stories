@@ -43,6 +43,8 @@ namespace Salento.Missions
             public string da, sparisce, torna, gratisDa;
             /// <summary>Non è sul telefono di Gino.</summary>
             public bool soloUccio;
+            /// <summary>C'è a qualunque punto della storia: da, sparisce e torna restano scritti ma non contano. Per provare il gioco.</summary>
+            public bool sempre;
             /// <summary>La missione dopo cui ha anche la lista delle auto da portargli (AutoSuCommissione), e che cosa c'è scritto allora in rubrica.</summary>
             public string lista, cheLista;
             public List<Risposta> risposte = new List<Risposta>();
@@ -108,6 +110,7 @@ namespace Salento.Missions
         public static bool InRubrica(Contatto c, SalentoSave save, bool gino)
         {
             if (gino) return !c.soloUccio;
+            if (c.sempre) return true;
             if (!string.IsNullOrEmpty(c.da) && !Fatta(save, c.da)) return false;
             return !Fatta(save, c.sparisce) || Fatta(save, c.torna);
         }
