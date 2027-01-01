@@ -45,7 +45,7 @@ def segno(punti, largo, mat, z, d=.004):
 @insegna("cutrofiano_fogrie")
 def f():
     """Fiori: la e commerciale che ha messo le foglie, che da quella parte prendeva il sole."""
-    strada((3.2, 1.6))
+    strada((3.2, 1.8))
     z = pannello(rett(2.20, .860, .05), pittura("bordeaux", .13, lucido=.35), .034, .010, x=.330, filo=pittura("ocra", .05), dentro=.030, spesso=.012, smusso=.008)
     piatta("Foglie", PLAYBALL, .480, .120, z, 1.40, .330, pittura("crema", .05))
     piatta("fiori · piante", YESEVA, .480, -.240, z, 1.10, .125, pittura("ocra", .03))
@@ -60,9 +60,9 @@ def f():
     """Gioielleria: la lettera R d'oro massiccio, e per puntino un brillante."""
     strada((3.2, 1.6))
     pannello(rett(1.100, 1.420, .10), stoffa("notte"), .060, .010, x=-.920, smusso=.040)
-    piatta("R", CINZEL, -.980, .020, .0702, None, 1.000, metallo("oro", .2, .1, .1), grasso=.016)
+    piatta("R", CINZEL, -.920, .060, .0702, .860, .880, metallo("oro", .2, .1, .1), grasso=.016)
     b = pittura("celeste", .0, lucido=1.)
-    pannello(gi([(-.700, -.370), (-.640, -.300), (-.520, -.300), (-.460, -.370), (-.580, -.520)]), b, .050, .074, smusso=.018)
+    pannello(gi([(-.720, -.440), (-.660, -.370), (-.540, -.370), (-.480, -.440), (-.600, -.590)]), b, .050, .074, smusso=.018)
     targa(.620, -.020, 1.66, .860, "petrolio", "ocra", (("Erre", CINZEL, .200, None, .230, "crema"), ("Gioielli", CINZEL, -.060, 1.30, .220, "crema"), ("gioielli · orologi", CINZEL, -.310, 1.20, .095, "ocra")))
 
 
@@ -79,7 +79,7 @@ def f():
         p = [(x0 * .93, .800), (x0, .500)] + [(m + (x1 - x0) / 2 * math.cos(math.radians(g)), .500 + .085 * math.sin(math.radians(g))) for g in range(200, 341, 20)] + [(x1, .500), (x1 * .93, .800)]
         pannello(gi(p), stoffa("carminio" if k % 2 else "crema"), .070, .030, smusso=.014)
     for k, (f_, x, c) in enumerate((("ballerina-shoes", -.860, "carminio"), ("walking-boot", -.280, "marrone"), ("ballerina-shoes", .300, "petrolio"), ("walking-boot", .880, "notte"))):
-        figura_(f_, x, .090, .030, .440, pittura(c, .04, lucido=.5), d=.036)
+        figura_(f_, x, .175, .030, .300 if k % 2 == 0 else .440, pittura(c, .04, lucido=.5), d=.036)
     targa(0, -.480, 2.86, .700, "petrolio", "crema", (("Mercato della Scarpa", OLEO, .090, 2.44, .240, "crema"), ("scarpe · borse", OLEO, -.210, 1.10, .130, "giallo")), legno=True)
 
 
@@ -140,9 +140,9 @@ def f():
 def f():
     """Calzature: la scarpa di Sergione, numero cinquantadue. Ci si entra in due."""
     strada((3.2, 1.6))
-    a = gi(curva([(-1.360, .620), (-1.040, .680), (-.760, .600), (-.400, .330), (.100, .190), (.700, .150), (1.220, .020), (1.420, -.250), (1.400, -.440), (0, -.470), (-1.380, -.470), (-1.420, -.100)], True, 8))
+    a = gi(curva([(-1.360, .620), (-1.040, .680), (-.760, .600), (-.400, .330), (.100, .190), (.700, .150), (1.180, .020), (1.350, -.250), (1.330, -.440), (0, -.470), (-1.380, -.470), (-1.420, -.100)], True, 8))
     z = pannello(a, pittura("blu", .08, lucido=.5), .100, .012, smusso=.044)
-    pannello(gi(curva([(-1.400, -.440), (0, -.440), (1.430, -.420), (1.420, -.640), (0, -.660), (-1.380, -.660)], True, 6)), plastica("bianco", .2, .6), .130, .010, smusso=.030)
+    pannello(gi(curva([(-1.370, -.440), (0, -.440), (1.370, -.420), (1.350, -.640), (0, -.660), (-1.350, -.660)], True, 6)), plastica("bianco", .2, .6), .130, .010, smusso=.030)
     for k in range(5):
         x, y = -.640 + .190 * k, .470 - .085 * k
         tubo([(x - .060, y - .100, z - .002), (x + .020, y + .010, z + .014), (x + .060, y + .060, z - .030)], .022, pittura("bianco", .02))
@@ -228,9 +228,9 @@ def f():
     """Estetica: la ninfea rosa aperta sulle sue foglie, in mezzo allo stagno."""
     strada((3.2, 1.1))
     z = pannello(ovale(1.430, .440, 80, .9), pittura("petrolio", .10, lucido=.8), .030, .010, y=-.080, smusso=.010)
-    for q in (.93, .86):
+    for q in (.94,):
         sagomato([spostata(ovale(1.430 * q, .440 * q, 80, .9), 0, -.080), spostata(ovale(1.430 * q - .008, .440 * q - .008, 80, .9), 0, -.080)[::-1]], .0016, pittura("menta", 0), z, .0004)
-    for x, y, a, b in ((-1.000, -.240, .300, .120), (-.480, -.300, .260, .090)):
+    for x, y, a, b in ((-1.020, -.240, .260, .110), (-.560, -.310, .220, .080)):
         pannello(ovale(a, b, 40), pittura("verde", .06, lucido=.5), .016, z, x=x, y=y, smusso=.006)
     x = -.860
     ro = [pittura(c, .03, lucido=.5) for c in ("rosa", "cipria")]
@@ -239,8 +239,8 @@ def f():
     for g in (35, 62, 90, 118, 145):
         pannello(gi(spostata(curva([(0, .03), (.13, .060), (.27, 0), (.13, -.060), (0, -.03)]), x, -.170, g)), ro[1], .024, .078 + .0004 * abs(90 - g), smusso=.009)
     pannello(ovale(.090, .060, 24), pittura("giallo", .03), .040, .100, x=x, y=-.130, smusso=.018)
-    piatta("Ninfea", PARISIENNE, .420, .010, z + .0003, 1.20, .330, pittura("panna", .04), grasso=.008)
-    piatta("bellezza · benessere", YESEVA, .420, -.290, z + .0003, 1.20, .100, pittura("rosa", .02))
+    piatta("Ninfea", PARISIENNE, .440, .050, z + .0003, 1.20, .330, pittura("panna", .04), grasso=.008)
+    piatta("bellezza · benessere", YESEVA, .440, -.250, z + .0003, 1.06, .096, pittura("rosa", .02))
 
 
 @insegna("cutrofiano_bassotto")
@@ -266,7 +266,7 @@ def f():
 @insegna("cutrofiano_delle_spine")
 def f():
     """Bar: le pale di fico d'India coi frutti rossi, e la tazzina appoggiata con molta attenzione."""
-    strada((3.2, 1.75))
+    strada((3.2, 1.95))
     ve = pittura("verde", .08, lucido=.4)
     sp = pittura("crema", 0)
     P = ((-1.000, -.460, .250, .330, 0, .012), (-1.240, .060, .190, .270, 22, .022), (-.760, .060, .200, .280, -20, .026), (-1.020, .420, .170, .240, -4, .032))
@@ -280,7 +280,8 @@ def f():
         pannello(spostata(ovale(.060, .090, 24), x, y, g), pittura("carminio", .04, lucido=.5), .060, .050, smusso=.024)
     bi = pittura("bianco", .02, lucido=.9)
     pannello(ovale(.190, .040, 30), bi, .060, .070, x=-.930, y=.660, smusso=.018)
-    pannello(gi([(-1.030, .680), (-.830, .680), (-.800, .820), (-1.060, .820)]), bi, .080, .072, smusso=.022)
+    pannello(gi([(-1.030, .680), (-.830, .680), (-.780, .880), (-1.080, .880)]), bi, .080, .072, smusso=.022)
+    sagomato([spostata(ovale(.075, .070, 24), -.770, .790), spostata(ovale(.042, .038, 24), -.770, .790)[::-1]], .026, bi, .080, .010)
     targa(.580, -.060, 1.72, .920, "bosco", "crema", (("Delle Spine", SANSITA, .140, 1.44, .290, "crema"), ("caffè in ghiaccio", SANSITA, -.160, None, .120, "giallo"), ("panini", SANSITA, -.320, None, .120, "giallo")), legno=True)
 
 
@@ -319,7 +320,7 @@ def f():
     """Telefonia: la lampadina dell'idea, di seconda mano: un cerotto, il cartellino, e va ancora."""
     strada((3.2, 1.75))
     x = -.960
-    LUCI.append(pannello(gi(curva([(x, .780), (x + .380, .560), (x + .400, .180), (x + .200, -.180), (x + .150, -.330), (x - .150, -.330), (x - .200, -.180), (x - .400, .180), (x - .380, .560)])), acceso((1., .80, .28), .8), .110, .014, smusso=.050))
+    pannello(gi(curva([(x, .780), (x + .380, .560), (x + .400, .180), (x + .200, -.180), (x + .150, -.330), (x - .150, -.330), (x - .200, -.180), (x - .400, .180), (x - .380, .560)])), pittura("giallo", .02, lucido=1.), .110, .014, smusso=.050)
     for k in range(4):
         pannello(rett(.330 - .03 * (k == 3), .090, .035), metallo("acciaio", .3, .2, .2), .090, .014, x=x, y=-.400 - .088 * k, smusso=.030)
     ce = pittura("salmone", .04, lucido=.2)
@@ -358,17 +359,17 @@ def f():
     cr = granuloso((.86, .58, .26), (.60, .32, .10), 7, .008, .8)
     po = granuloso((.72, .13, .05), (.58, .09, .03), 14, .003, .4)
     arco = lambda x, q, u=0: gi([(x + u + q * math.cos(math.radians(g)), q * math.sin(math.radians(g))) for g in range(-90, 91, 5)])
-    for k, x in enumerate((-1.380, .080)):
+    for k, x in enumerate((-1.440, -.420)):
         pannello(arco(x, .700), cr, .080, .012, smusso=.034)
         zs = pannello(arco(x, .560, .060), po, .008, .088, smusso=.002)
         for u, v, g in ((.16, .42, 20), (.46, .30, 60), (.50, -.26, 110), (.18, -.44, 150)):
             pannello(spostata(ovale(.075, .060, 9), x + u, v, g), liscio((.94, .91, .84), .3, .6, 0), .012, zs - .001, smusso=.005)
             pannello(spostata(ovale(.060, .026, 20), x + u + .05, v - .07 * (1 if v > 0 else -1), g + 40), pittura("bosco", .04), .010, zs + .003, smusso=.003)
         piatta("D", ALFA, x + .250, .0, zs + .001, None, .420, pittura("panna", .04), grasso=.004)
-    piatta("i", ALFA, -1.380 + .860, -.020, .012, None, .500, pittura("carminio", .05), grasso=.004)
-    piatta("ì", ALFA, .080 + .860, -.020, .012, None, .500, pittura("carminio", .05), grasso=.004)
-    sul_muro("forno", ALFA, 1.200, .100, .44, .130, pittura("bosco", .04))
-    sul_muro("a legna", ALFA, 1.200, -.090, .48, .130, pittura("bosco", .04))
+    piatta("i", ALFA, -1.440 + .840, -.020, .012, None, .500, pittura("carminio", .05), grasso=.004)
+    piatta("ì", ALFA, -.420 + .840, -.020, .012, None, .500, pittura("carminio", .05), grasso=.004)
+    sul_muro("forno", ALFA, 1.060, .110, .66, .190, pittura("bosco", .04))
+    sul_muro("a legna", ALFA, 1.060, -.140, .76, .190, pittura("bosco", .04))
 
 
 @insegna("cutrofiano_pizzeria_rosticceria_di_ripa")
@@ -428,7 +429,7 @@ def f():
 @insegna("cutrofiano_il_passato")
 def f():
     """Elettronica: il televisore col tubo e le antenne. Trasmette solo repliche."""
-    strada((3.2, 1.8))
+    strada((3.2, 1.95))
     for s in (-1, 1):
         tubo([(0, .480, .050), (s * .560, .860, .050)], .012, metallo("acciaio", .1), morbido=False)
         pannello(poligono(20, .030), metallo("acciaio", .1), .040, .030, x=s * .560, y=.855, smusso=.016)
@@ -439,9 +440,9 @@ def f():
     zs = pannello(rett(2.06, 1.040, .20), pittura("nero", .03, lucido=.6), .012, z - .002, x=-.240, y=-.120, smusso=.006)
     b = spostata(rett(1.92, .900, .24), -.240, -.120)
     zv = pannello(b, liscio((.30, .42, .43), .08, .9, .02), .010, zs, smusso=.005)
-    ritaglia([spostata(rett(3, .010), 0, -.56 + .052 * k) for k in range(18)], largo_(b, -.02), pittura("petrolio", 0), zv, .0006, 0)
-    piatta("Il Passato", OLEO, -.240, -.020, zv + .0008, 1.56, .300, pittura("crema", .04))
-    piatta("elettronica · casa", OLEO, -.240, -.350, zv + .0008, 1.16, .125, pittura("giallo", .02))
+    ritaglia([spostata(rett(3, .010), 0, -.56 + .052 * k) for k in range(18)], largo_(b, -.02), pittura("acqua", 0), zv, .0006, 0)
+    piatta("Il Passato", OLEO, -.240, -.020, zv + .005, 1.56, .300, pittura("crema", .04))
+    piatta("elettronica · casa", OLEO, -.240, -.350, zv + .005, 1.16, .125, pittura("nero", .02))
     for y in (.260, -.020):
         pannello(poligono(40, .125), metallo("ottone", .2, .15, .1), .040, z - .002, x=1.080, y=y, smusso=.016)
         scatola(.024, .170, .012, pittura("nero", 0), 1.080, y, z + .038, .004)
@@ -465,8 +466,8 @@ def f():
     for u, v, q in ((-.74, .20, .075), (-.66, -.20, .085), (-.40, .03, .070), (-.84, -.02, .050)):
         pannello(poligono(28, q), pittura("bordeaux", .05, lucido=.5), .014, zs - .001, x=-.380 + u, y=v, smusso=.005)
     for y0, y1, y2 in ((.020, -.120, .060), (-.02, -.24, -.06), (.05, -.02, .17), (-.08, -.36, -.18)):
-        tubo([(-.620, y0 * 2, .090), (-.300, y0 - .02, .080), (-.060, (y1 + y2) / 2 - .03, .060), (.160, y2, .060)], .026, mo)
-    targa(.720, .0, 1.38, .900, "marrone", "ocra", (("Maulo", LOBSTER, .120, 1.06, .320, "crema"), ("cucina salentina", LOBSTER, -.240, 1.10, .130, "giallo")), z=.030)
+        tubo([(-.620, y0 * 2, .090), (-.300, y0 - .02, .080), (-.060, (y1 + y2) / 2 - .03, .060), (.070, y2, .060)], .026, mo)
+    targa(.780, .0, 1.26, .900, "marrone", "ocra", (("Maulo", LOBSTER, .120, 1.00, .300, "crema"), ("cucina salentina", LOBSTER, -.240, 1.02, .125, "giallo")), z=.030)
 
 
 @insegna("cutrofiano_rosy_e_daria")
@@ -529,7 +530,7 @@ def f():
     sagomato([gi([(x - .050, -.140), (x + .050, -.140), (x, .0)])], .004, pittura("nero", 0), zm, .001)
     for k in range(5):
         scatola(.012, .170, .004, pittura("nero", 0), x - .160 + .080 * k, -.560, .094, 0)
-    targa(.620, -.040, 1.66, .860, "notte", "ocra", (("O Non Essere", BERK, .110, 1.44, .230, "crema"), ("bellezza · benessere", BERK, -.220, 1.30, .120, "ocra")))
+    targa(.640, .100, 1.60, .820, "notte", "ocra", (("O Non Essere", BERK, .110, 1.44, .230, "crema"), ("bellezza · benessere", BERK, -.220, 1.30, .120, "ocra")))
 
 
 @insegna("cutrofiano_kalorie")
