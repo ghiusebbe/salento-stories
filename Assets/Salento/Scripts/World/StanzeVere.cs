@@ -29,6 +29,8 @@ namespace Salento.World
             public float gradi = 95f, fuori = 84f;
             /// <summary>Dove si appoggia la mano: al massimo a tanti metri dal cardine (più in là c'è la maniglia), e mezzo spessore dell'anta lì.</summary>
             public float mano, spessa = 0.004f;
+            /// <summary>Un luogo con più porte: dove sta questa nel modello (x e z), e verso dove ci si entra (gradi, 90 = verso x).</summary>
+            public float postoX, postoZ, giro;
             /// <summary>La casa è più piccola della stanza: dove sporge, da fuori si vede un muro.</summary>
             public bool guscio;
 
@@ -54,10 +56,16 @@ namespace Salento.World
             new Forma { nome = "galatina_bar", soglia = 0.12f, filo = -0.14f, porta0 = -0.895f, porta1 = 0.895f, portaAlta = 2.115f, ante = 2, anta = "anta_vetrina", gradi = 84f, mano = 0.72f },
             new Forma { nome = "galatina_pasticceria", soglia = 0.12f, filo = -0.14f, porta0 = -0.895f, porta1 = 0.895f, portaAlta = 2.115f, ante = 2, anta = "anta_vetrina", gradi = 84f, mano = 0.72f },
             new Forma { nome = "galatina_casa_nonna", soglia = 0.18f, filo = -0.16f, porta0 = -3.51f, porta1 = -2.09f, portaAlta = 2.015f, ante = 2, anta = "anta_portone", gradi = 86f, mano = 0.54f, spessa = 0.056f },
+            // la masseria (z = -d): i tre archi del salone, la porta grande della cantina nell'ala destra, quella dello studio in cima alla scala
+            new Forma { nome = "masseria_li_ragni", postoX = -5.2f, postoZ = 11.5f, soglia = 0.06f, filo = 0.26f, porta0 = -1.22f, porta1 = 1.22f, portaAlta = 2.26f, ante = 2, anta = "anta_masseria", gradi = 86f, fuori = 86f, mano = 1.05f, spessa = 0.03f },
+            new Forma { nome = "masseria_li_ragni", postoX = 0f, postoZ = 11.5f, soglia = 0.06f, filo = 0.26f, porta0 = -1.22f, porta1 = 1.22f, portaAlta = 2.26f, ante = 2, anta = "anta_masseria", gradi = 86f, fuori = 86f, mano = 1.05f, spessa = 0.03f },
+            new Forma { nome = "masseria_li_ragni", postoX = 5.2f, postoZ = 11.5f, soglia = 0.06f, filo = 0.26f, porta0 = -1.22f, porta1 = 1.22f, portaAlta = 2.26f, ante = 2, anta = "anta_masseria", gradi = 86f, fuori = 86f, mano = 1.05f, spessa = 0.03f },
+            new Forma { nome = "masseria_li_ragni", postoX = 7.2f, postoZ = 5.4f, giro = 90f, soglia = 0.06f, filo = 0.24f, porta0 = -1.5f, porta1 = 1.5f, portaAlta = 2.27f, ante = 2, anta = "anta_cantina", gradi = 86f, fuori = 86f, mano = 1.33f, spessa = 0.03f },
+            new Forma { nome = "masseria_li_ragni", postoX = -8.8f, postoZ = 11.5f, soglia = 4.3f, filo = 0.29f, porta0 = -0.62f, porta1 = 0.62f, portaAlta = 2.24f, ante = 2, anta = "anta_studio", gradi = 84f, fuori = 84f, mano = 0.45f },
         };
 
-        /// <summary>La porta di un luogo che ha la stanza nel modello; null se non ne ha una che si apre.</summary>
-        public static Forma NelModello(string poi) => System.Array.Find(s_modelli, f => f.nome == poi);
+        /// <summary>Le porte di un luogo che ha la stanza nel modello; nessuna se non ne ha che si aprono.</summary>
+        public static Forma[] NelModello(string poi) => System.Array.FindAll(s_modelli, f => f.nome == poi);
 
         static string Nome(PoiData poi) =>
             !string.IsNullOrEmpty(poi.stanza) ? poi.stanza : poi.garage ? "officina"
@@ -137,15 +145,18 @@ namespace Salento.World
             go.AddComponent<PortaVera>().Costruisci(poi, f, mats);
         }
 
-        /// <summary>La porta di un luogo col modello suo, accanto al modello e girata come lui.</summary>
+        /// <summary>Le porte di un luogo col modello suo, accanto al modello e girata come lui.</summary>
         public static void Crea(Transform modello, PoiData poi, SalentoMaterials mats)
         {
-            var f = StanzeVere.NelModello(poi.id);
-            if (!Application.isPlaying || f == null || !OsmTownBuilder.Lib(mats).Has(f.anta)) return;
-            var go = new GameObject("Ingresso " + poi.name);
-            go.transform.SetParent(modello.parent, false);
-            go.transform.SetPositionAndRotation(modello.position + Vector3.up * f.soglia, modello.rotation);
-            go.AddComponent<PortaVera>().Costruisci(poi, f, mats);
+            if (!Application.isPlaying) return;
+            foreach (var f in StanzeVere.NelModello(poi.id))
+            {
+                if (!OsmTownBuilder.Lib(mats).Has(f.anta)) continue;
+                var go = new GameObject("Ingresso " + poi.name);
+                go.transform.SetParent(modello.parent, false);
+                go.transform.SetPositionAndRotation(modello.position + modello.rotation * new Vector3(f.postoX, f.soglia, f.postoZ), modello.rotation * Quaternion.Euler(0f, f.giro, 0f));
+                go.AddComponent<PortaVera>().Costruisci(poi, f, mats);
+            }
         }
 
         void Costruisci(PoiData poi, StanzeVere.Forma f, SalentoMaterials mats)
@@ -253,10 +264,9 @@ namespace Salento.World
             float senso = m_spinge ? m_senso : q.z < filo ? 1f : -1f;
             float avanti = (q.z - filo) * senso;                                   // metri oltre il filo della porta; prima, sotto zero
             float guarda = transform.InverseTransformDirection(io.transform.forward).z * senso;
-            bool viene = (avanti - m_avanti) > 0.25f * dt;
-            m_avanti = avanti;
+            bool viene = transform.InverseTransformDirection(io.Movement).z * senso > 0.2f;      // vuole passare, anche se l'anta lo sta fermando
             bool spingeva = m_spinge;
-            m_spinge = libero && guarda > 0.35f && avanti > -Vede && avanti < 0.35f && (Aperta <= 0f || m_senso == senso) && (viene || spingeva || Aperta > 0f);
+            m_spinge = libero && guarda > 0.35f && avanti > -Vede && avanti < Mathf.Max(0.35f, Forma.mano * 0.82f - Braccio) && (Aperta <= 0f || m_senso == senso) && (viene || spingeva || Aperta > 0f);
             if (m_spinge)
             {
                 if (!spingeva) Mani(io, q);
@@ -296,7 +306,7 @@ namespace Salento.World
         const float Braccio = 0.41f, Vede = 1.1f, Lancia = 55f, AltaMano = 1.39f, Spalla = 0.24f, Petto = 0.30f;
         readonly float[] m_r = new float[2];            // per ogni anta, a quanti metri dal cardine spinge
         readonly int[] m_mano = new int[2];             // e con quale mano: 0 destra, 1 sinistra, -1 nessuna
-        float m_senso = 1f, m_avanti;                   // da che parte gira: 1 verso dentro, -1 verso la strada
+        float m_senso = 1f;                             // da che parte gira: 1 verso dentro, -1 verso la strada
         bool m_spinge;
         float Giro => m_senso > 0f ? Forma.gradi : Forma.fuori;
 
@@ -309,9 +319,10 @@ namespace Salento.World
                 int mano = (i == 0 ? 1 : -1) * verso > 0f == (Forma.ante == 2) ? 1 : 0;
                 bool c_e = mano == 0 ? io.DestraLibera : io.SinistraLibera;
                 if (!c_e && Forma.ante == 1) { mano = 1 - mano; c_e = mano == 0 ? io.DestraLibera : io.SinistraLibera; }
-                m_mano[i] = c_e && !LanciaGiocatore.InMano ? mano : -1;
-                float x = q.x + (mano == 0 ? 0.17f : -0.17f) * verso;
-                m_r[i] = Mathf.Clamp(i == 0 ? x - Forma.porta0 : Forma.porta1 - x, Forma.mano * 0.6f, Forma.mano);
+                float x = q.x + (mano == 0 ? 0.17f : -0.17f) * verso, r = i == 0 ? x - Forma.porta0 : Forma.porta1 - x;
+                // chi passa tutto da una parte di un portone largo ne spinge una sola: l'altra è troppo lontana
+                m_mano[i] = c_e && !LanciaGiocatore.InMano && (r < Forma.mano + 0.3f || Forma.ante == 1) ? mano : -1;
+                m_r[i] = Mathf.Clamp(r, Mathf.Min(Forma.mano * 0.6f, 0.45f), Forma.mano);
             }
         }
 

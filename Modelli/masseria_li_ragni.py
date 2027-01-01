@@ -138,7 +138,7 @@ def corpo():
     box(ST, -12.1, TX0, P1 - 0.02, TET + 0.02, BI, FI)
     box(ST, TX1, TX1 + 0.3, P1 - 0.02, TET + 0.02, BI - 0.1, FI)
     box(CO, TX0, TX1, P1 - 0.02, P1, BI, FI)
-    box(CO, DX - DW, DX + DW, P1 - 0.02, P1, FI, FA)
+    box(CO, DX - DW, DX + DW, P1 - 0.02, P1 + 0.004, FI, FA)               # appena sopra il taglio del muro, se no sfarfalla
     box(CA, TX0, TX1, TET, TET + 0.05, BI, FI)
     p, q = -W - 0.06, W + 0.06                                         # zoccolo, marcapiano, cornicione
     for a, b in ((p, -6.76), (-3.64, -1.56), (1.56, 3.64), (6.76, 7.2)):
@@ -215,15 +215,11 @@ def scala():
 
 
 def facciata():
-    """mostre, portoni aperti a libro, inferriate degli archi, finestre, porta dello studio."""
+    """mostre, inferriate degli archi, finestre. Le ante di archi, cantina e studio le mette il gioco, che le apre
+    (World/StanzeVere.cs, PortaVera; Tools/modelli/ingressi.py: anta_masseria, anta_cantina, anta_studio)."""
     for ax in ARCHI:
         for s in (-1, 1):
             box("pietra", *sorted((ax + s * AW, ax + s * 1.56)), 0.0, AZ, FA, FA + 0.24)
-            for k, (a, b) in enumerate(((0.02, 0.07), (0.09, 0.14))):   # le ante, ripiegate contro la spalla
-                x0, x1 = sorted((ax + s * (AW + a), ax + s * (AW + b)))
-                box("legno", x0, x1, PAV + 0.02, AZ - 0.05, FI - 0.62, FI - 0.01)
-                for z in (0.45, 1.35, 2.05):
-                    box(T("ferro"), x0 - 0.004, x1 + 0.004, z, z + 0.05, FI - 0.60, FI - 0.03)
         arch_band("pietra", ax, AZ, 1.56, 1.56, 0.34, FA, FA + 0.26, n=12)
         f, d = T("ferro"), FA - 0.22                                   # la rosta di ferro
         box(f, ax - AW, ax + AW, AZ - 0.03, AZ + 0.03, d - 0.03, d + 0.03)
@@ -246,12 +242,6 @@ def facciata():
             box("persiana", *sorted((wx + s * 0.82, wx + s * (0.82 + h))), z0, z1, FA + 0.03, FA + 0.09)
     box("pietra", DX - DW, DX + DW, DZ, 6.75, FA, FA + 0.16)
     interni.finestra_vetri(FX, FW, FZ0, FZ1, FA - 0.25, scuro)
-    interni.anta_vetri(DX - DW + 0.02, FI - 0.01, DW - 0.04, P1 + 0.02, DZ - 0.02, 96, 1, scuro)
-    interni.anta_vetri(DX + DW - 0.02, FI - 0.01, DW - 0.04, P1 + 0.02, DZ - 0.02, -96, -1, scuro)
-    for a, b in ((PD0 - 1.5, PD0 - 0.02), (PD1 + 0.02, PD1 + 1.5)):    # le ante della cantina, aperte contro il muro
-        box("legno", 6.95, 7.02, PAV + 0.02, PH - 0.03, a, b)
-        for z in (0.40, 1.20, 2.0):
-            box("legno", 6.91, 6.95, z, z + 0.12, a + 0.04, b - 0.04)
     for i in range(3):                                                 # la legna sotto il ballatoio
         for j in range(5 - i):
             x, z = -9.15 - 0.30 * (4 - i) / 2 + 0.30 * j, PAV + 0.15 + 0.26 * i
@@ -1047,9 +1037,6 @@ def urti():
     for x in CAMPATE[1:-1]:
         b(x - 0.24, x + 0.24, 0.0, ZI, BI, BI + 0.26)
         b(x - 0.24, x + 0.24, 0.0, ZI, FI - 0.26, FI)
-    for ax in ARCHI:
-        for s in (-1, 1):
-            b(*sorted((ax + s * AW, ax + s * (AW + 0.16))), 0.0, AZ, FI - 0.62, FI)
     for x, d in ((-2.75, -14.35), (2.75, -14.35), (-5.75, -16.75), (5.45, -16.20)):
         lathe(CA, x, d, 0.0, [(0.0, 1.16), (0.86, 1.16)], seg=10)      # tavolo con le sedie infilate sotto
     b(-3.35, -1.85, 0.0, 0.9, -11.20, -10.70)                          # corte: panca, casse, botti, cavalletto
@@ -1088,8 +1075,6 @@ def urti():
     b(TX1 - 0.90, TX1, P1, P1 + 0.9, -17.50, -15.20)
     b(-4.95, -4.28, P1, P1 + 0.42, -16.92, -15.78)
     b(FX - 0.46, FX + 0.46, P1, P1 + 1.15, -12.68, FI)
-    for s in (-1, 1):
-        b(*sorted((DX + s * DW, DX + s * (DW - 0.06))), P1, DZ, FI - 0.52, FI)
 
 
 def texture():
