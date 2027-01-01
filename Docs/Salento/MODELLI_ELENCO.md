@@ -160,6 +160,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Chiesa madre dei Santi Pancrazio e Francesco, San Pancrazio Salentino (ripresa da `claude/determined-pascal-1h7y9r`, fermo dal 26/12: deciso dall'utente) | `sanpancrazio_chiesa_madre` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
 
 ## Fatti
 
