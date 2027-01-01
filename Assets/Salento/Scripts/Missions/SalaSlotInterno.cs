@@ -105,8 +105,14 @@ namespace Salento.Missions
             Muro(new Vector3(-4.25f, 0.88f, -3.9f), new Vector3(0.5f, 1.75f, 2.2f));   // totem
             Muro(new Vector3(-3.75f, 1.0f, -2.35f), new Vector3(1.5f, 2.0f, 0.08f));   // divisorio dell'angolo slot
             Muro(new Vector3(-4.13f, 0.93f, 0.45f), new Vector3(0.72f, 1.85f, 4.75f));  // slot
-            Muro(new Vector3(2.96f, 0.55f, -3.5f), new Vector3(0.62f, 1.1f, 2.88f));   // bancone della cassa
-            Muro(new Vector3(3.75f, 0.55f, -2.3f), new Vector3(1.5f, 1.1f, 0.48f));
+            Muro(new Vector3(2.95f, 0.62f, -3.5f), new Vector3(0.66f, 1.24f, 2.84f));  // bancone della cassa
+            Muro(new Vector3(3.89f, 0.53f, -2.3f), new Vector3(1.22f, 1.06f, 0.5f));
+            Muro(new Vector3(4.3f, 0.45f, -3.5f), new Vector3(0.4f, 0.9f, 2.56f));     // mobile dietro la cassa
+            Muro(new Vector3(4.1f, 0.95f, 3.56f), new Vector3(0.8f, 1.9f, 1.7f));      // distributore e macchina del caffè
+            Muro(new Vector3(-4.23f, 0.85f, 3.75f), new Vector3(0.54f, 1.7f, 0.72f));  // cambiamonete
+            Muro(new Vector3(-3.95f, 0.6f, 5.5f), new Vector3(0.6f, 1.2f, 0.6f));      // pianta in fondo
+            Muro(new Vector3(-1.9f, 0.31f, -2.6f), new Vector3(0.36f, 0.62f, 0.36f));  // cestini
+            Muro(new Vector3(4.2f, 0.31f, 4.75f), new Vector3(0.36f, 0.62f, 0.36f));
             foreach (float z in BanconiZ) Muro(new Vector3(0f, 0.55f, z), new Vector3(2.8f, 1.1f, 0.9f));   // banconi curvi
             Muro(new Vector3(2.75f, 0.45f, 0.6f), new Vector3(0.8f, 0.9f, 3.0f));      // poltroncine
             Muro(new Vector3(3.5f, 0.21f, 0.6f), new Vector3(0.5f, 0.42f, 1.7f));      // tavolini bassi
@@ -284,7 +290,7 @@ namespace Salento.Missions
         {
             Svuota();
             var rng = new System.Random(Time.frameCount);
-            Persona(new Vector3(3.85f, 0.05f, -3.5f), Vector3.left, rng);   // cassiera
+            Persona(new Vector3(3.74f, 0.05f, -3.5f), Vector3.left, rng);   // cassiera
             // uno o due alle slot, seduti a giocare
             int a = rng.Next(SlotZ.Length), b = (a + 2 + rng.Next(3)) % SlotZ.Length;
             AllaSlot(a, rng);
@@ -391,7 +397,7 @@ namespace Salento.Missions
                         m_regia = regia;
                         m_video = Quadro(stanza, "Filmato", centro + new Vector3(0f, 0f, -0.003f), new Vector2(TvL, TvH), new Material(r.sharedMaterial) { name = "tv_filmato" });
                         var scuro = Shader.Find("Unlit/Color");
-                        var fascia = new Material(scuro != null ? scuro : Shader.Find("Standard")) { color = new Color32(14, 34, 92, 255), name = "tv_fascia" };
+                        var fascia = new Material(scuro != null ? scuro : Shader.Find("Standard")) { color = new Color32(26, 27, 32, 255), name = "tv_fascia" };
                         float hf = TvH * 12f / 72f;
                         m_fasce = new[]
                         {
