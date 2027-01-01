@@ -778,6 +778,7 @@ namespace Salento.Missions
             var mm = MissionManager.Instance;
             if (mm == null || SalentoWorld.Instance == null || !SalentoWorld.Instance.IsBuilt) return;
             GUI.depth = IsOpen ? -10 : 0;      // un pannello aperto sta sopra al resto della HUD
+            if (!IsOpen && !Hud.Adesso) return;
 
             if (NearbySpot != null && !PlayerController.UiOpen && !PlayerController.CutsceneActive && mm.NearbyAvailableMission == null)
             {

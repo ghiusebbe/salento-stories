@@ -25,6 +25,9 @@ namespace Salento.Core
         public const int Bordi = 2;
         /// <summary>Fotogrammi al secondo sul telefono: fermi a 30 scalda meno e la batteria dura.</summary>
         public const int Fotogrammi = 30;
+        /// <summary>Dopo uno scatto la fisica recupera al massimo questi secondi (5 passi): coi 0,33 di sempre ne rifaceva 16 tutti insieme,
+        /// e uno scatto ne chiamava un altro. Sotto i 10 fotogrammi al secondo il gioco rallenta invece di saltare.</summary>
+        public const float Recupero = 0.1f;
 
         /// <summary>Quanto si accorcia la nebbia, e con lei la distanza a cui si disegna (di giorno da 900 a 600 m).</summary>
         public static float Vista => Attivo ? 0.67f : 1f;
@@ -48,6 +51,7 @@ namespace Salento.Core
             Attivo = telefono || PlayerPrefs.GetInt(Chiave, 0) == 1
                 || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cellulare") >= 0;
             if (!Attivo) return;
+            Time.maximumDeltaTime = Recupero;
 
             int livello = System.Array.IndexOf(QualitySettings.names, Livello);
             if (livello < 0) Debug.LogWarning("[Salento] Manca il livello di qualità \"" + Livello + "\": resta quello di adesso");

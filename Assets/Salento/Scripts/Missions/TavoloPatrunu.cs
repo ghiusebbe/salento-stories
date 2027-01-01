@@ -67,6 +67,8 @@ namespace Salento.Missions
 
         void OnDestroy() { Vicino = false; PlayerController.Seduto = false; }
 
+        void Awake() => useGUILayout = false;
+
         // ------------------------------------------------------------------ i tavoli e chi ci sta
 
         void Update()

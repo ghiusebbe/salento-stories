@@ -72,6 +72,8 @@ namespace Salento.Missions
             foreach (var m in m_macchine) { if (m.corso != null) StopCoroutine(m.corso); m.Ferma(); m.chi = null; m.ped = null; m.corso = null; }
         }
 
+        void Awake() => useGUILayout = false;
+
         void Update()
         {
             Luci();
