@@ -10,8 +10,9 @@ namespace Salento.EditorTools
 {
     /// <summary>
     /// Il pacchetto di prova per telefono Android (menu Salento) e la prova del livello Cellulare sul PC.
-    /// Il pacchetto è "di sviluppo": in alto a sinistra mostra fotogrammi al secondo e memoria (Core/Misure.cs), che sono i
-    /// numeri che servono per decidere i tagli dopo. Quanto pesa e che cosa pesa finisce in Logs/pacchetto_android.txt.
+    /// In alto a sinistra mostra fotogrammi al secondo e memoria (Core/Misure.cs), che sono i numeri che servono per decidere i tagli
+    /// dopo. Non è più "di sviluppo" (BuildOptions.Development): i controlli interni di Unity lo rallentano e falsano i numeri. Per
+    /// collegarci il Profiler va rimesso, solo per quella volta. Quanto pesa e che cosa pesa finisce in Logs/pacchetto_android.txt.
     /// Serve il modulo Android di Unity (Unity Hub > Installs > Add modules > Android Build Support).
     /// </summary>
     public static class PacchettoAndroid
@@ -51,7 +52,7 @@ namespace Salento.EditorTools
                 locationPathName = Uscita,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
-                options = BuildOptions.Development | BuildOptions.CompressWithLz4,
+                options = BuildOptions.CompressWithLz4,
             });
             string esito = Scrivi(report);
 
