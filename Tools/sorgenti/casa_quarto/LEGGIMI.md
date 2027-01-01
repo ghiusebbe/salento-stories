@@ -7,6 +7,8 @@ sono quelli della casa vera della mappa (edificio di OpenStreetMap e DBT), confe
   `Assets/Salento/Resources/Salento/Props/`. Garage cavo di 3,3 x 6,7 m con l'apertura di 2,9 x 2,55: la serranda la mette il gioco.
 - Dentro: `Tools/modelli/casa_interno.py`, stanza di 5,4 x 10 m in due campate con la volta a crociera, divise da un arco. I muri che fermano
   chi cammina e i posti di letto, armadio, moka e tavolo sono ripetuti in `Missions/Casa.cs`: si cambiano insieme.
+- Luci e ombre sono **cotte nei vertici** da `Tools/modelli/luce_cotta.py` (elenco `LUCI` in `casa_interno.py`) e in gioco le mostra lo shader
+  `Salento/Interno`: le anteprime usano la stessa formula, quindi la stanza in gioco è come nelle immagini. Le luci vere di `Casa.cs` servono solo a chi ci entra.
 - Texture: `Tools/modelli/casa_texture.py` (cementine, maioliche, tappeto, portoncino, persiane) e `casa_fogli.py` (quadri, calendario,
   etichette, cartello), disegnate da noi; intonaco, conci, noce e marmo da `tabacchi_texture.py`. `casa_riflesso.png` è la camera vista
   dallo specchio dell'armadio (`casa_interno.py -- --specchio`).
@@ -27,4 +29,5 @@ Cuscini e coperta del letto sono ricolorati.
 ## Arredi CC0 (Poly Haven, https://polyhaven.com, pubblico dominio)
 
 `painted_wooden_cabinet`, `painted_wooden_nightstand`, `painted_wooden_chair_02`, `Sofa_01`, `Television_01`, `ornate_mirror_01`,
-`vintage_suitcase`, `potted_plant_04`, in `Tools/ref_models/polyhaven/<id>/`.
+`vintage_suitcase`, `potted_plant_01`, `potted_plant_04`, `Rockingchair_01`, `vintage_grandfather_clock_01`, `painted_wooden_cabinet_02`,
+`CoffeeTable_01`, `throw_pillows_01`, `jug_01`, `brass_pan_01`, `brass_pot_02`, in `Tools/ref_models/polyhaven/<id>/`.

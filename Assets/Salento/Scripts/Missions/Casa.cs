@@ -134,7 +134,12 @@ namespace Salento.Missions
             Muro(-0.27f, 1.37f, 2.85f, 5f, 0.6f);                // letto
             Muro(-0.27f, 1.37f, 2.82f, 2.92f, 0.95f);
             Muro(-2.7f, -2.08f, 0.9f, 2.9f, 2.15f);              // armadio
-            Muro(-2.5f, -2.1f, 3.3f, 3.7f, 0.94f);               // sedia
+            Muro(-2.62f, -1.68f, 3.18f, 4.06f, 1f);              // sedia a dondolo
+            Muro(2.15f, 2.7f, -2.94f, -2.18f, 1.95f);            // piattaia
+            Muro(1.08f, 1.72f, -1.9f, -0.9f, 0.36f);             // tavolino
+            Muro(1.37f, 1.95f, 0.2f, 0.63f, 2.05f);              // pendola
+            Muro(-0.04f, 1.14f, 2.29f, 2.72f, 0.46f);            // cassapanca
+            Muro(2.1f, 2.56f, 4.35f, 4.81f, 0.95f);              // pianta
             Muro(2.1f, 2.7f, 0.7f, 1.8f, 1.1f);                  // cassettone
             Muro(-0.84f, -0.32f, 4.5f, 5f, 0.56f);               // comodini
             Muro(1.42f, 1.94f, 4.5f, 5f, 0.56f);

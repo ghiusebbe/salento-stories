@@ -284,7 +284,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Comprare: **E** al tavolo, e ancora **E** per confermare. Il prezzo (25.000 €) è giusto per quanto si guadagna?
     - [ ] Dormire: l'orologio corre sullo schermo nero, al risveglio la vita è piena; chiudendo e riaprendo il gioco si riparte davanti a casa.
     - [ ] Il garage: ci passano le auto larghe, l'auto resta, e si ritrova coi suoi colori. Portandoci una di quelle della stazione, trasloca. Il garage della stazione funziona come prima.
-    - [ ] La telecamera non entra nei mobili e sotto l'arco non salta; le luci sono calde come nelle anteprime.
+    - [ ] La telecamera non entra nei mobili e sotto l'arco non salta; fra i mobili si gira senza incastrarsi.
+    - [ ] Luci e ombre della casa e del tabacchi ora sono dipinte nella stanza (shader `Salento/Interno`): devono essere come nelle anteprime, e Uccio non deve sembrare di un'altra luce. Se piace, si può fare anche a sala slot e officina.
     - [ ] Idee per dopo: altre case (una masseria, una sul mare), arredi da comprare, qualcuno che viene a trovarti.
   - **Telefono**, prima parte: 24/12/2026, chiesto "mettilo nel gioco". Fatto dal cloud, **da provare in Unity**: `MissionHUD.Telefono.cs` (lo schermo), `SalentoActivities.Telefono.cs` (Pandora, taxi, riparazione), `Telefono.cs` e `telefono.json` (contatti e risposte), `Core/Telefonino.cs` (la mano). Fuori da Unity il codice vero è stato provato regola per regola e su circa 480 schermate a caso, senza sovrapposizioni; la mano è provata in Blender. Come funziona e che cosa viene dopo: [TELEFONO.md](TELEFONO.md).
     - [ ] La commissaria (31/12/2026, dal cloud, compila, **da provare in Unity**): per ora è sempre in rubrica; con 1-3 stelle le toglie a 200 € l'una e le Gazzelle se ne vanno; con 4-5 dice di no; senza stelle copre per 5 minuti (colpire un passante non dà stelle), poi torna tutto normale. Guardare se 200 € e 5 minuti sono giusti.

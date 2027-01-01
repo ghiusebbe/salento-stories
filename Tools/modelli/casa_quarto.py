@@ -429,6 +429,7 @@ def luce_esterna(M):
     box("via", (0, -8, -0.3), (60, 12.9, 0.18), materiale("v_asfalto", srgb(96, 94, 92)))
     box("marciapiede", (-6.0, -0.8, -0.2), (14.4, 1.5, 0.3), materiale("v_marciapiede", srgb(178, 170, 156)))
     box("marciapiede", (10, -0.8, -0.2), (11.8, 1.5, 0.3), materiale("v_marciapiede", srgb(178, 170, 156)))
+    box("scivolo", (2.65, -0.8, -0.3), (2.9, 1.5, 0.37), materiale("v_marciapiede", srgb(178, 170, 156)))
     box("vicino", (9.5, 5, 0), (10, 10, 5.1), materiale("v_vicino", srgb(226, 208, 178)))
 
 
@@ -445,6 +446,7 @@ if __name__ == "__main__":
     M = tavolozza()
     casa(M)
     vesti(M)
+    print("PIANI STACCATI", _comune.stacca_piani())
     print("TRIANGOLI", N.dividi())
     esporta_prop("casa_quarto", luci=[round(PORTA[0] - PORTA[1] / 2 - 0.66, 2), 2.55, -0.3])
     if "--senza-anteprima" not in args:

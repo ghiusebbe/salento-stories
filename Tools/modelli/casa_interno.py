@@ -26,6 +26,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _comune  # noqa: E402
+import luce_cotta as LC  # noqa: E402
 import negozio as N  # noqa: E402
 import tabacchi as TB  # noqa: E402
 from _comune import RADICE, _collega, box, cilindro, esporta_prop, materiale, nuova_scena, srgb  # noqa: E402
@@ -42,7 +43,7 @@ ARCO_L, ARCO_Z = 2.5, 1.72          # larghezza dell'arco e altezza a cui cominc
 LETTO = (0.55, 3.86)
 ARMADIO = (-2.38, 1.9)
 CUCINA_Y = -2.55                    # il centro dei fornelli
-VESTITI = {"noce": 1.1, "noce_scuro": 1.1, "intonaco": 2.6, "intonaco_rosa": 2.6, "marmo": 1.3, "conci": 1.0, "crema": 1.1, "quadretti": 0.24}
+VESTITI = {"noce": 1.1, "noce_scuro": 1.1, "intonaco": 2.6, "intonaco_rosa": 2.6, "marmo": 1.3, "conci": 1.0, "crema": 1.1, "calce_cucina": 2.3, "calce_letto": 2.3, "zoccolo_cucina": 1.9, "zoccolo_letto": 1.9, "quadretti": 0.24}
 
 
 def tavolozza():
@@ -52,11 +53,15 @@ def tavolozza():
     M = {k: materiale("casa_" + k, srgb(*v)) for k, v in c.items()}
     for k in ("noce", "intonaco", "conci", "marmo"):
         M[k] = N.tex("casa_t_" + k, "tab_" + k)
-    for k, t, col in (("noce_scuro", "noce", (150, 138, 132)), ("intonaco_rosa", "intonaco", (255, 226, 214)), ("crema", "noce", (255, 255, 255))):
+    for k, t, col in (("noce_scuro", "noce", (150, 138, 132)), ("intonaco_rosa", "intonaco", (255, 226, 214)), ("crema", "noce", (255, 255, 255))):  # noqa
         M[k] = N.tex("casa_t_" + k, "tab_" + t)
         M[k]["tinta"] = True                                          # la stessa texture, di un altro colore
         M[k].diffuse_color = (*srgb(*col)[:3], 1)
-    for k in ("cementine_cucina", "cementine_letto", "bordo", "maioliche", "quadretti", "tappeto", "foglio", "portoncino", "persiana", "riflesso"):
+    for k, col in (("calce_cucina", (255, 241, 212)), ("calce_letto", (206, 224, 228)), ("zoccolo_cucina", (142, 164, 138)), ("zoccolo_letto", (98, 136, 156))):
+        M[k] = N.tex("casa_t_" + k, "casa_calce")
+        M[k]["tinta"] = True
+        M[k].diffuse_color = (*srgb(*col)[:3], 1)
+    for k in ("fregio", "cementine_cucina", "cementine_letto", "bordo", "maioliche", "quadretti", "tappeto", "foglio", "portoncino", "persiana", "riflesso"):
         M[k] = N.tex("casa_t_" + k, "casa_" + k)
     M["scatole"], M["tondi"] = N.tex("casa_t_scatole", "negozio_scatole"), N.tex("casa_t_tondi", "negozio_tondi")
     M["cartelli"] = N.tex("casa_t_cartelli", "negozio_cartelli")
@@ -142,12 +147,45 @@ def piatto(M, nome, centro, r, verso):
     me.transform(T(*centro, 0, 0, rz) @ Matrix.Rotation(math.pi / 2, 4, "X"))
 
 
+ZOCCOLO, FASCIA = 1.0, 0.12                                          # le pareti a due colori: lo zoccolo dipinto e la fascia a stampino
+
+
+def zoccolatura(M):
+    """Taglia i muri a due altezze: sotto lo zoccolo dipinto, poi la fascia a stampino, sopra la calce chiara."""
+    for ob in list(bpy.context.scene.objects):
+        stanza = {M["intonaco"]: "cucina", M["intonaco_rosa"]: "letto"}.get(ob.data.materials[0] if ob.type == "MESH" else None)
+        if not stanza or not ob.name.startswith(("parete", "spalla", "arco")):
+            continue
+        for basso, alto, mat in ((None, ZOCCOLO, "zoccolo_" + stanza), (ZOCCOLO, ZOCCOLO + FASCIA, "fregio"), (ZOCCOLO + FASCIA, None, "calce_" + stanza)):
+            bm = bmesh.new()
+            bm.from_mesh(ob.data)
+            for q, sopra in ((basso, False), (alto, True)):
+                if q is not None:
+                    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, q), plane_no=(0, 0, 1), clear_outer=sopra, clear_inner=not sopra)
+            if not bm.faces:
+                bm.free()
+                continue
+            me = bpy.data.meshes.new(ob.name)
+            if mat == "fregio":
+                lay = bm.loops.layers.uv.verify()
+                bm.normal_update()
+                for f in bm.faces:
+                    for lo in f.loops:
+                        c = lo.vert.co
+                        lo[lay].uv = ((c.y if abs(f.normal.x) > 0.5 else c.x) / 0.24, (0.5 if stanza == "cucina" else 0.0) + 0.008 + 0.484 * (c.z - ZOCCOLO) / FASCIA)
+            bm.to_mesh(me)
+            bm.free()
+            me.materials.append(M[mat])
+            _collega(bpy.data.objects.new(ob.name.split(".")[0], me))
+        bpy.data.objects.remove(ob)
+
+
 # ------------------------------------------------------------------ gli arredi scaricati
 
 _modelli = {}
 
 
-def arredo(pid, tris, lato, pos, alto=None, largo=None, rot=0.0, solo=None, tinte=None, gira=None):
+def arredo(pid, tris, lato, pos, alto=None, largo=None, rot=0.0, solo=None, tinte=None, gira=None, vernice=None, appeso=False):
     """
     Un modello scaricato (Poly Haven o Sketchfab), alleggerito a 'tris' triangoli, con le texture ridotte a 'lato' px, appoggiato in pos.
     solo: tiene gli oggetti col nome che contiene uno di questi pezzi; tinte: {materiale: colore} per quelli senza texture o da ricolorare.
@@ -165,6 +203,13 @@ def arredo(pid, tris, lato, pos, alto=None, largo=None, rot=0.0, solo=None, tint
                 me = o.data.copy()
                 me.transform(o.matrix_world)
                 bm = gruppi.setdefault(o.data.materials[0], bmesh.new())
+                vetri = [i for i, m in enumerate(o.data.materials) if m.name.split(".")[0].lower().endswith("glass")]
+                if vetri:                                             # i vetri no: in gioco sarebbero lastre opache
+                    b = bmesh.new()
+                    b.from_mesh(me)
+                    bmesh.ops.delete(b, geom=[f for f in b.faces if f.material_index in vetri], context="FACES")
+                    b.to_mesh(me)
+                    b.free()
                 bm.from_mesh(me)
         for o in nuovi:
             bpy.data.objects.remove(o, do_unlink=True)
@@ -182,6 +227,8 @@ def arredo(pid, tris, lato, pos, alto=None, largo=None, rot=0.0, solo=None, tint
                 im.scale(lato, lato)
                 px = np.array(im.pixels[:]).reshape(-1, 4)
                 px[:, 3] = 1
+                if vernice:
+                    px[:, :3] = np.clip(px[:, :3] * vernice, 0, 1)
                 im.pixels = px.ravel()
                 im.filepath_raw = os.path.join(CARTELLA_TEX, f"casa_{pid.lower()}_{k}.png")
                 im.file_format = "PNG"
@@ -209,6 +256,8 @@ def arredo(pid, tris, lato, pos, alto=None, largo=None, rot=0.0, solo=None, tint
     mn, mx = p.min(0), p.max(0)
     k = alto / (mx[2] - mn[2]) if alto else largo / (mx[0] - mn[0]) if largo else 1.0
     posa = T(*pos, 0, 0, rot) @ Matrix.Scale(k, 4) @ Matrix.Translation((-(mn[0] + mx[0]) / 2, -(mn[1] + mx[1]) / 2, -mn[2]))
+    if appeso:                                                        # pentole e padelle al chiodo, il fondo contro il muro e il manico in su; pos = il chiodo
+        posa = T(*pos) @ Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))) @ Matrix.Scale(k, 4) @ Matrix.Translation((-(mn[0] + mx[0]) / 2, -mx[1], -mn[2]))
     fatti = []
     for me in _modelli[chiave]:
         me = me.copy()
@@ -275,14 +324,14 @@ def arco(M):
         bm = bmesh.new()
         for a, b in zip(giro, giro[1:]):
             vs = [bm.verts.new(p) for p in ((a[0], s * h, a[1]), (a[0], s * h, alto), (b[0], s * h, alto), (b[0], s * h, b[1]))]
-            bm.faces.new(vs if s > 0 else vs[::-1])
+            bm.faces.new(vs if s < 0 else vs[::-1])
         me = bpy.data.meshes.new("arco")
         bm.to_mesh(me)
         bm.free()
         me.materials.append(M["intonaco" if s < 0 else "intonaco_rosa"])
         _collega(bpy.data.objects.new("arco", me))
-        box("spalla", (s * (X + r) / 2, 0, 0), (X - r, MURO, alto), M["intonaco"])
-        box("spalla_dietro", (s * (X + r) / 2, h + 0.004, 0), (X - r, 0.01, alto), M["intonaco_rosa"])
+        box("spalla", (s * (X + r) / 2, -0.01, 0), (X - r, MURO - 0.02, alto), M["intonaco"])
+        box("spalla_dietro", (s * (X + r) / 2, h - 0.01, 0), (X - r, 0.02, alto), M["intonaco_rosa"])
     bordo = [(r, 0.0)] + giro + [(-r, 0.0)]                           # l'intradosso e la ghiera
     for larga, fuori, dentro in ((MURO + 0.06, 0.0, 0.03), (MURO + 0.05, 0.2, 0.0)):
         bm = bmesh.new()
@@ -291,15 +340,15 @@ def arco(M):
 
         def q(p, d):
             if p[1] <= ARCO_Z:
-                return (p[0] + math.copysign(d, p[0]), p[1])
+                return (p[0] + (d if p[0] > 0 else -d), p[1])
             a = math.atan2(p[1] - ARCO_Z, p[0])
             return ((r + d) * math.cos(a), ARCO_Z + (r + d) * math.sin(a))
         for a, b in zip(bordo, bordo[1:]):
             l = math.dist(a, b)
             if fuori == 0.0:
                 a1, b1 = q(a, -dentro), q(b, -dentro)
-                facce = [((a1, -1), (a1, 1), (b1, 1), (b1, -1))]
-                uv = ((-larga / 2, corsa), (larga / 2, corsa), (larga / 2, corsa + l), (-larga / 2, corsa + l))
+                facce = [((a1, 1), (a1, -1), (b1, -1), (b1, 1))]
+                uv = ((larga / 2, corsa), (-larga / 2, corsa), (-larga / 2, corsa + l), (larga / 2, corsa + l))
             else:
                 a0, b0, a1, b1 = q(a, -0.03), q(b, -0.03), q(a, fuori), q(b, fuori)
                 facce = [((a0, s), (a1, s), (b1, s), (b0, s))[::-s] for s in (1, -1)]
@@ -587,17 +636,31 @@ def tavola(M, r):
 def lampada(M, x, y, z, cima):
     """Lampada a saliscendi di ceramica bianca, col bordo blu."""
     box("filo", (x, y, z + 0.16), (0.012, 0.012, cima - z - 0.16), M["nero"])
-    tornito("lampada", [(0.025, 0.2), (0.05, 0.16), (0.07, 0.11), (0.2, 0.015), (0.205, 0.0)], M["verde"], T(x, y, z), 20)
-    tornito("lampada_dentro", [(0.0, 0.1), (0.196, 0.004)][::-1], M["bianco"], T(x, y, z - 0.004), 20)
+    tornito("lampada", [(0.205, 0.0), (0.2, 0.015), (0.07, 0.11), (0.05, 0.16), (0.025, 0.2)], M["verde"], T(x, y, z), 20)
+    tornito("lampada_dentro", [(0.002, 0.1), (0.196, 0.004)], M["bianco"], T(x, y, z - 0.004), 20)
     palla("lampadina", (x, y, z + 0.015), 0.05, M["neon"], 1.0, 10, 6)
 
 
 def salotto(M, r):
     # il divano sotto il quadro del mare
-    arredo("Sofa_01", 2600, 256, (X - 0.36, -1.4, 0), rot=-math.pi / 2)
+    arredo("Sofa_01", 2600, 256, (X - 0.36, -1.4, 0), rot=-math.pi / 2, vernice=(0.62, 0.86, 0.72))
+    arredo("throw_pillows_01", 700, 256, (X - 0.34, -0.98, 0.44), largo=0.62, rot=-math.pi / 2 - 0.2)
+    arredo("CoffeeTable_01", 1500, 256, (1.4, -1.4, 0), largo=1.0, rot=-math.pi / 2)
+    tornito("centrino", [(0.16, 0), (0.16, 0.003)], M["lino"], T(1.4, -1.55, 0.346), 18)
+    arredo("jug_01", 1500, 128, (1.4, -1.55, 0.349), alto=0.2, rot=0.6)
+    # la piattaia azzurra contro il muro, coi piatti dentro; i rami di cucina appesi sopra il televisore
+    arredo("painted_wooden_cabinet_02", 1300, 256, (X - 0.2, -2.56, 0), alto=1.95, rot=-math.pi / 2)
+    for z, righe in ((1.0, (("fiorato", 0.1), ("galletto", 0.1))), (1.28, (("galletto", 0.1), ("fiorato", 0.1))), (1.55, (("fiorato", 0.09), ("galletto", 0.09)))):
+        for k, (n, ra) in enumerate(righe):
+            piatto(M, n, (X - 0.1, -2.44 - 0.23 * k, z + ra + 0.01), ra, "-x")
+    box("rastrelliera", (-X + 0.02, -0.72, 1.86), (0.04, 0.86, 0.07), M["noce"])
+    for k, (pid, l) in enumerate((("brass_pan_01", 0.2), ("brass_pot_02", 0.27), ("brass_pan_01", 0.16))):
+        y = -1.0 + 0.29 * k
+        _comune.tubo("gancio", [(-X + 0.04, y, 1.9), (-X + 0.07, y, 1.88), (-X + 0.07, y, 1.82)], [0.006, 0.006, 0.006], M["nero"], 5)
+        arredo(pid, 500, 128, (-X + 0.02, y, 1.83), largo=l, appeso=True)
     incornicia(M, "mare", (X, -1.4, 1.72), 1.0, "-x", "ottone", 0.05)
-    incornicia(M, "sposi", (X, -2.3, 1.75), 0.24, "-x")
-    incornicia(M, "classe", (X, -2.35, 1.38), 0.32, "-x")
+    incornicia(M, "sposi", (X, -3.2, 1.78), 0.24, "-x")
+    incornicia(M, "classe", (X, -3.7, 1.74), 0.34, "-x")
     incornicia(M, "barca", (X, -0.52, 1.7), 0.28, "-x", "verde")
     # il televisore sul comodino, nell'angolo, col centrino
     arredo("painted_wooden_nightstand", 470, 256, (-2.32, -0.62, 0), alto=0.62, rot=math.pi / 2 - 0.25)
@@ -661,6 +724,34 @@ def armadio(M):
     arredo("vintage_suitcase", 800, 256, (x + 0.02, yc + 0.5, h + 0.125), largo=0.6, rot=math.pi / 2 + 0.12, solo=("case_02",), gira=Matrix.Rotation(-math.pi / 2, 4, "X"))
 
 
+def stuoia(M, centro, largo, lungo, gira):
+    """Il tappeto a righe tessuto a mano."""
+    b = bmesh.new()
+    lay = b.loops.layers.uv.new()
+    f = b.faces.new([b.verts.new((x * largo / 2, y * lungo / 2, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    for lo, c in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        lo[lay].uv = c
+    me = bpy.data.meshes.new("campo_tappeto")
+    b.to_mesh(me)
+    b.free()
+    me.materials.append(M["tappeto"])
+    me.transform(T(*centro, 0, 0, gira))
+    _collega(bpy.data.objects.new("campo_tappeto", me))
+
+
+def tamburello(M, centro, r):
+    """Il tamburello della pizzica appeso al muro di sinistra: cerchio di legno, pelle, sonagli d'ottone e il nastro rosso."""
+    g = T(*centro, 0, math.pi / 2, 0)
+    tornito("tamburello", [(r, -0.03), (r, 0.035), (r - 0.008, 0.035), (r - 0.008, 0.028)], M["noce"], g, 24)
+    tornito("pelle", [(r - 0.006, 0.029), (r - 0.006, 0.032)], M["lino"], g, 24)
+    for k in range(7):
+        a = k * math.tau / 7 + 0.3
+        tornito("sonaglio", [(0.001, 0.016), (0.02, 0.014), (0.024, 0.006), (0.02, 0.002)], M["ottone"], g @ T(r * math.cos(a), r * math.sin(a), 0, 0, 0, a) @ T(0.0, 0, 0, 0, math.pi / 2, 0), 8)
+    x, y, z = centro
+    for k, (dy, l) in enumerate(((-0.03, 0.34), (0.02, 0.27))):
+        _comune.tubo("nastro", [(x, y + dy, z - r), (x + 0.01, y + dy * 1.8, z - r - l * 0.5), (x, y + dy * 1.4, z - r - l)], [0.011, 0.012, 0.009], M["rosso"], 4)
+
+
 def camera(M, r):
     lx, ly = LETTO
     arredo("letto_ferro", 7600, 256, (lx, ly, 0), largo=1.62, rot=0.0, tinte={"Pillows": (238, 226, 206), "Capsule_Pillow": (150, 58, 52), "Cloth": (196, 94, 72)})
@@ -694,7 +785,7 @@ def camera(M, r):
     gia = set(bpy.context.scene.objects)
     tende(M, 0, 0, l + 0.4, 2.5, 2.2, "lino")
     for o in set(bpy.context.scene.objects) - gia:
-        o.data.transform(T(X - 0.12, yc, 0, 0, 0, -math.pi / 2))
+        o.data.transform(T(X - 0.18, yc, 0, 0, 0, -math.pi / 2))
     # la porta del bagno, chiusa; la sedia con la camicia; il tappeto
     px = -1.55
     box("bagno_mostra", (px, Y - 0.02, 0), (0.98, 0.05, 2.14), M["noce_scuro"])
@@ -703,18 +794,29 @@ def camera(M, r):
         box("bagno_specchio", (px, Y - 0.074, z), (0.56, 0.02, a), M["noce_scuro"])
         box("bagno_specchio", (px, Y - 0.082, z + 0.05), (0.46, 0.02, a - 0.1), M["noce"])
     palla("bagno_pomello", (px + 0.34, Y - 0.1, 1.0), 0.03, M["ottone"], 1, 10, 5)
-    arredo("painted_wooden_chair_02", 700, 256, (-2.3, 3.5, 0), alto=0.94, rot=math.pi / 2 - 0.3)
-    b = bmesh.new()
-    lay = b.loops.layers.uv.new()
-    f = b.faces.new([b.verts.new(v) for v in ((-0.45, -0.8, 0), (0.45, -0.8, 0), (0.45, 0.8, 0), (-0.45, 0.8, 0))])
-    for lo, c in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
-        lo[lay].uv = c
-    me = bpy.data.meshes.new("tappeto")
-    b.to_mesh(me)
-    b.free()
-    me.materials.append(M["tappeto"])
-    me.transform(T(-0.75, 3.4, 0.012, 0, 0, 0.06))
-    _collega(bpy.data.objects.new("tappeto", me))
+    arredo("Rockingchair_01", 1700, 256, (-2.12, 3.62, 0), alto=1.05, rot=math.pi / 2 - 0.35)
+    arredo("vintage_grandfather_clock_01", 2000, 256, (1.66, MURO / 2 + 0.22, 0), alto=2.05, rot=math.pi)
+    arredo("potted_plant_01", 1500, 256, (2.33, 4.58, 0), alto=0.95)
+    tamburello(M, (-X + 0.03, 3.62, 1.78), 0.19)
+    incornicia(M, "barca", (-X, 4.35, 1.72), 0.3, "+x", "ottone", 0.03)
+    # in fondo al letto la cassapanca di noce, con la coperta piegata sopra
+    for z, l, p, a, m in ((0.0, 1.16, 0.4, 0.08, "noce_scuro"), (0.08, 1.1, 0.36, 0.34, "noce"), (0.42, 1.18, 0.42, 0.035, "noce_scuro")):
+        box("cassapanca", (lx, 2.5, z), (l, p, a), M[m])
+    for s in (-1, 0, 1):
+        for dy in (-1, 1):
+            box("cassapanca_riquadro", (lx + s * 0.35, 2.5 + dy * 0.184, 0.14), (0.28, 0.012, 0.22), M["noce_scuro"])
+    for k, c in enumerate(("lino", "azzurro")):
+        for q in range(2):                                            # piegata: il bordo tondo sta davanti
+            o = box("coperta", (lx - 0.22, 2.5, 0.456 + 0.045 * (2 * k + q)), (0.5 - 0.03 * k, 0.34 - 0.01 * q, 0.044), M[c])
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.019, segments=2, affect="EDGES")
+            for f in bm.faces:
+                f.smooth = True
+            bm.to_mesh(o.data)
+            bm.free()
+    stuoia(M, (-0.72, 3.55, 0.012), 0.9, 1.6, 0.06)
+    stuoia(M, (1.1, -1.4, 0.012), 1.15, 2.0, 0.0)
     # il lampadario di ferro con tre fiamme
     cx, cy, z = 0, (Y + MURO / 2) / 2, 2.45
     box("catena", (cx, cy, z + 0.1), (0.014, 0.014, ALTA + ALZA - 0.1 - z), M["nero"])
@@ -733,40 +835,48 @@ def interno(M):
     tavola(M, r)
     salotto(M, r)
     camera(M, r)
+    zoccolatura(M)
     vesti(M)
 
 
-CALDO = (1.0, 0.88, 0.7)
-LUCI = [((1.35, -3.45, 1.6), 30, CALDO), ((0, -2.4, 2.7), 42, CALDO), ((0, 2.6, 2.3), 48, CALDO), ((-0.6, 4.6, 0.95), 7, CALDO), ((1.6, 4.6, 0.95), 7, CALDO), ((1.45, -4.6, 1.7), 20, (0.86, 0.93, 1.0))]
-VEDUTE = (((-0.5, -4.75, 1.7), (0.15, 1.5, 1.15), 18), ((2.2, -0.45, 1.75), (-1.9, -3.6, 1.1), 18), ((-0.4, 0.5, 1.7), (0.5, 4.9, 1.0), 17), ((1.9, 4.6, 1.8), (-1.6, 0.4, 1.1), 17), ((-1.9, 3.1, 1.7), (2.6, 1.6, 1.15), 18))
+CALDO, GIORNO = (1.0, 0.82, 0.58), (0.8, 0.9, 1.0)
+LUCI = [((1.35, -3.45, 1.66), 34, CALDO), ((-1.9, CUCINA_Y, 1.58), 9, CALDO), ((-0.4, -1.9, 2.9), 26, (1.0, 0.88, 0.72)),          # tavola, cappa, soffitto
+        ((-0.57, 4.72, 0.92), 9, CALDO), ((1.56, 4.72, 0.92), 9, CALDO),                                                            # le abat-jour
+        ((1.45, -4.55, 1.7), 16, GIORNO), ((PORTA_X, -4.7, 2.42), 4, GIORNO)] \
+    + [((0.32 * math.cos(k * math.pi / 2 + 0.6), (Y + MURO / 2) / 2 + 0.32 * math.sin(k * math.pi / 2 + 0.6), 2.72), 12, CALDO) for k in range(4)]
+VEDUTE = (((-0.5, -4.75, 1.7), (0.15, 1.5, 1.15), 18), ((1.25, -0.6, 1.75), (-1.75, -3.9, 1.15), 17), ((-0.4, 0.5, 1.7), (0.5, 4.9, 1.0), 17), ((1.9, 4.3, 1.8), (-1.6, 0.4, 1.1), 17),
+          ((-1.9, 3.1, 1.7), (2.6, 1.6, 1.15), 18), ((-1.5, -3.6, 1.7), (2.7, -1.5, 1.0), 18))
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     nuova_scena()
     _comune._materiali.clear()
     interno(tavolozza())
+    print("PIANI STACCATI", _comune.stacca_piani())
+    TB.collega_texture()
+    if "--specchio" in args:                                          # quello che si vede nello specchio dell'armadio, girato
+        N.CARTELLA_ANTEPRIME = CARTELLA_TEX
+        N.scatta("casa_riflesso", (ARMADIO[0] + 0.5, ARMADIO[1], 1.25), (X, ARMADIO[1] + 0.35, 1.0), 16, [(p, f * 1.8, c) for p, f, c in LUCI], 32, 128, 384)
+        im = bpy.data.images.load(os.path.join(CARTELLA_TEX, "casa_riflesso.png"))
+        px = np.array(im.pixels[:]).reshape(384, 128, 4)[:, ::-1]
+        px[..., :3] = px[..., :3] * 0.86 + 0.03
+        im.pixels = px.ravel()
+        im.scale(128, 256)
+        im.save()
+        sys.exit()
+    LC.affina()
+    LC.cuoci(LUCI, 32 if "--piccole" in args else 160, forza_luci=1.8)
     print("TRIANGOLI", N.dividi())
     if "--pesi" in args:
         peso = {}
         for o in bpy.context.scene.objects:
             n = o.name.split(".")[0]
             peso[n] = peso.get(n, 0) + len(o.data.loop_triangles)
-        print("PESI", sorted(peso.items(), key=lambda q: -q[1])[:16])
+        print("PESI", sorted(peso.items(), key=lambda q: -q[1])[:24])
     esporta_prop("casa_quarto_interno")
     if "--senza-anteprima" not in args:
-        TB.collega_texture()
-        if "--specchio" in args:                                      # quello che si vede nello specchio dell'armadio, girato
-            N.CARTELLA_ANTEPRIME = CARTELLA_TEX
-            N.scatta("casa_riflesso", (ARMADIO[0] + 0.5, ARMADIO[1], 1.25), (X, ARMADIO[1] + 0.35, 1.0), 16, LUCI, 32, 128, 384)
-            im = bpy.data.images.load(os.path.join(CARTELLA_TEX, "casa_riflesso.png"))
-            px = np.array(im.pixels[:]).reshape(384, 128, 4)[:, ::-1]
-            px[..., :3] = px[..., :3] * 0.86 + 0.03
-            im.pixels = px.ravel()
-            im.scale(128, 256)
-            im.save()
-            sys.exit()
+        LC.anteprima()
         viste = [int(a[2:]) for a in args if a.startswith("-v")]
-        piccola = "--piccole" in args
         for k, (da, verso, lente) in enumerate(VEDUTE):
             if not viste or k + 1 in viste:
-                N.scatta(f"casa_quarto_interno_{k + 1}", da, verso, lente, LUCI, 12 if piccola else 20, *((960, 540) if piccola else (1280, 720)))
+                N.scatta(f"casa_quarto_interno_{k + 1}", da, verso, lente, [], 16, 1280, 720)

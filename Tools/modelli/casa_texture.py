@@ -447,7 +447,56 @@ def persiana():
     salva(consuma(im, 7, 20), "casa_persiana", (64, 256))
 
 
+def calce():
+    """Calce tinteggiata a mano, quasi bianca: il colore lo dà la tinta del materiale. Nuvole larghe, pennellate, qualche scrostatura."""
+    n = 256 * K
+    im = consuma(consuma(consuma(Image.new("RGB", (n, n), (238, 236, 232)), 5, 4), 4, 17), 4, 60)
+    d = ImageDraw.Draw(im)
+    for _ in range(500):                                              # le pennellate incrociate
+        x, y, a = caso.random() * n, caso.random() * n, caso.choice((0.6, -0.7)) + caso.normal() * 0.25
+        l, c = 40 + caso.random() * 90, int(caso.choice((234, 239)) + caso.normal() * 1.5)
+        for ox in (-n, 0, n):
+            for oy in (-n, 0, n):
+                d.line((x + ox, y + oy, x + ox + l * math.cos(a), y + oy + l * math.sin(a)), fill=(c, c, c - 3), width=3)
+    salva(im.filter(ImageFilter.GaussianBlur(7)), "casa_calce", 256)
+
+
+def fregio():
+    """Le fasce dipinte a stampino fra lo zoccolo e la parete (una ripetizione = 24 cm): in alto quella della cucina, in basso quella della camera."""
+    w, h = 128 * K, 64 * K
+    im = Image.new("RGB", (w, 2 * h))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w, h), fill=(238, 224, 190))                   # cucina: limoni e foglie su crema, fra due filetti
+    for y in (0.0, 0.9):
+        d.rectangle((0, h * y, w, h * (y + .1)), fill=(64, 92, 84))
+    for k in range(3):
+        x = w * (k + .5) / 3
+        for s in (-1, 1):
+            petalo(d, x, h * .5, math.pi / 2 * s + .9, w * .17, w * .035, (92, 124, 84), w * .03)
+            petalo(d, x, h * .5, math.pi / 2 * s - .9, w * .17, w * .035, (122, 148, 96), w * .03)
+        petalo(d, x - w * .085, h * .5, 0, w * .17, w * .058, (226, 172, 52))
+        cerchio(d, x - w / 6, h * .5, w * .018, fill=(178, 78, 52))
+    d.rectangle((0, h, w, 2 * h), fill=(232, 226, 210))               # camera: onda e rosette blu
+    for y in (1.0, 1.9):
+        d.rectangle((0, h * y, w, h * (y + .1)), fill=(64, 94, 122))
+    p = [(x, h * 1.5 + h * .2 * math.sin(x / w * 2 * math.tau)) for x in range(-20, w + 20, 6)]
+    d.line(p, fill=(84, 120, 146), width=int(h * .05), joint="curve")
+    for k in range(4):
+        x, y = w * (k + .5) / 4, h * 1.5 - h * .14 * (1 if k % 2 == 0 else -1)
+        for a in range(5):
+            petalo(d, x, y, a * math.tau / 5 - .3, h * .15, h * .05, (176, 84, 70))
+        cerchio(d, x, y, h * .035, fill=(236, 190, 90))
+    salva(consuma(im, 7, 24), "casa_fregio", (128, 128))
+
+
 if __name__ == "__main__":
+    import sys
+    if "--muri" in sys.argv:
+        calce()
+        fregio()
+        sys.exit()
+    calce()
+    fregio()
     cementine("casa_cementine_cucina", (230, 216, 184), (46, 66, 98), (196, 132, 56), (152, 88, 44), "stella")
     cementine("casa_cementine_letto", (228, 212, 184), (96, 118, 98), (150, 62, 52), (206, 156, 86), "rosone")
     bordo()

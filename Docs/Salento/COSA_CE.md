@@ -384,7 +384,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - A piedi l'officina ripara e noleggia; le modifiche si fanno entrando con l'auto (dentro c'è un'officina vera: ponte a due colonne, banchi, gomme, fusti d'olio, il calendario del ricambista e in fondo l'insegna dell'officina).
 - **Il tuo garage** (a destra della stazione di Galatina): tre posti con le serrande che si alzano quando arrivi. L'auto che ci lasci diventa tua e il gioco ricorda i suoi colori, i suoi disegni e i suoi pezzi. Pezzi e verniciature restano solo sull'auto su cui li monti.
 - [**Una casa da comprare**](modelli/casa_quarto_1.png) in Via Quarto, a Galatina, per 25.000 €: un palazzetto di pietra col balcone e il cartello VENDESI. Prima si può entrare a guardarla, e si compra dal tavolo in cucina.
-  - Dentro ci sono [cucina](modelli/casa_quarto_interno_2.png) e [camera](modelli/casa_quarto_interno_3.png), con le volte a crociera e le cementine.
+  - Dentro ci sono [cucina](modelli/casa_quarto_interno_2.png) e [camera](modelli/casa_quarto_interno_3.png), con le volte a crociera, le cementine, le pareti dipinte a due colori, il salottino e la pendola.
   - Nel **letto** si dorme fino al mattino, o si fa la controra: passano le ore, torna tutta la vita e si salva. Riaprendo il gioco si riparte da casa, a quell'ora.
   - All'**armadio** Uccio si cambia, sul fuoco c'è la **moka**, e nel **garage** accanto alla porta resta un'auto, come in quello della stazione.
 - Corse a tempo tra paesi (**L** su auto e moto).
