@@ -263,22 +263,22 @@ def f():
 def f():
     """Profumeria: la boccetta pianeta, con l'anello attorno e le lune. La nuova era è cominciata."""
     strada((3.2, 1.75))
-    x = -.920
-    pannello(rett(.200, .140, .03), metallo("oro", .15, .1, .1), .090, .014, x=x, y=.600, smusso=.030)
-    pannello(poligono(30, .100), pittura("viola", .02, lucido=.9), .090, .016, x=x, y=.740, smusso=.040)
-    z = pannello(poligono(60, .530), liscio((.72, .62, .86), .06, 1., .02), .120, .014, x=x, y=.020, smusso=.056)
-    sagomato([spostata(ovale(.090, .190, 24), x - .290, .190, -35)], .002, pittura("bianco", 0), z - .004, .0005)
-    p = [(x + .700 * math.cos(math.radians(g)), .020 + .700 * .28 * math.sin(math.radians(g)) + .24 * .700 * math.cos(math.radians(g)), .070 - .100 * math.sin(math.radians(g))) for g in range(0, 360, 8)]
+    x = -.880
+    pannello(rett(.200, .140, .03), metallo("oro", .15, .1, .1), .090, .014, x=x, y=.540, smusso=.030)
+    pannello(poligono(30, .100), pittura("viola", .02, lucido=.9), .090, .016, x=x, y=.680, smusso=.040)
+    z = pannello(poligono(60, .470), liscio((.72, .62, .86), .06, 1., .02), .120, .014, x=x, y=.020, smusso=.056)
+    sagomato([spostata(ovale(.090, .190, 24), x - .290, .170, -35)], .002, pittura("bianco", 0), z - .004, .0005)
+    p = [(x + .610 * math.cos(math.radians(g)), .020 + .610 * .28 * math.sin(math.radians(g)) + .24 * .610 * math.cos(math.radians(g)), .070 - .100 * math.sin(math.radians(g))) for g in range(0, 360, 8)]
     tubo([(u, v, max(w, .024)) for u, v, w in p], .030, metallo("oro", .15, .1, .1), chiuso=True)
     for u, v, q in ((-1.440, .560, .050), (-.380, -.560, .070), (-1.400, -.520, .036)):
         pannello(poligono(24, q), pittura("rosa", .02, lucido=.9), .050, .014, x=u, y=v, smusso=.022)
-    targa(.640, -.020, 1.64, 1.180, "blu", "ocra", (("centro estetico", JOSEFINO, .400, 1.10, .110, "ocra"), ("profumeria", JOSEFINO, .235, None, .110, "ocra"), ("Nuova Era", LIMELIGHT, -.030, 1.40, .290, "crema"), ("cosmesi · profumi", JOSEFINO, -.400, 1.24, .115, "crema")))
+    targa(.640, -.020, 1.64, 1.180, "blu", "ocra", (("centro estetico", JOSEFINO, .400, 1.10, .110, "ocra"), ("profumeria", JOSEFINO, .235, None, .125, "ocra"), ("Nuova Era", LIMELIGHT, -.030, 1.40, .290, "crema"), ("cosmesi · profumi", JOSEFINO, -.400, 1.24, .115, "crema")))
 
 
 @insegna("cutrofiano_flauer")
 def f():
     """Fiori: una corolla di petali larga quanto la porta, col nome nel bottone."""
-    strada((3.2, 1.1))
+    strada((3.2, 1.35))
     cc = [pittura(c, .05, lucido=.5) for c in ("fucsia", "rosa")]
     for j, n in enumerate((26, 26)):
         for k in range(n):
@@ -301,7 +301,8 @@ def f():
     sa = granuloso((.56, .18, .13), (.80, .56, .50), 34, .005, .5)
     ca = granuloso((.94, .80, .46), (.86, .68, .34), 12, .003, .5)
     for x, t in ((-1.200, 0), (-.700, 1), (-.160, 2), (.340, 1), (.860, 0), (1.260, 0)):
-        tubo([(x, .840, .096), (x, .640, .070)], .009, corda_(), morbido=False)
+        u = x + (.185 if t == 2 else 0)
+        tubo([(u, .840, .096), (u, .640 - .120 * (t == 2), .070)], .009, corda_(), morbido=False)
         if t == 0:
             pannello(rett(.170, .640, .080), sa, .100, .020, x=x, y=.330, smusso=.040)
             for y in (.16, .33, .50):
@@ -386,7 +387,6 @@ def f():
     for s in (-1, 1):
         for k, (y0, x1, y1, x2, y2) in enumerate(((.18, .36, .56, .58, .34), (.07, .44, .32, .64, .08), (-.06, .44, .02, .62, -.28), (-.18, .36, -.22, .52, -.58))):
             tubo([(x + s * .14, y0, .050), (x + s * x1, y1, .070), (x + s * x2, y2, .046)], .046, sa)
-            tubo([(x + s * (x1 - .02), y1 - .050, .080), (x + s * (x1 + .02), y1 + .050, .080)], .012, corda_(), morbido=False)
     so = granuloso((.60, .17, .13), (.84, .62, .55), 26, .005, .5)
     pannello(ovale(.270, .340, 50), so, .110, .040, x=x, y=-.160, smusso=.050)
     for y in (-.32, -.16, .0):
@@ -477,7 +477,7 @@ def f():
         for k in range(22):
             a, b = 2.4 * k, .100 * math.sqrt(k / 22)
             pannello(poligono(14, .042), pittura("panna", .02, lucido=.1), .050, .100 + .0012 * (22 - k), x=x + b * math.cos(a), y=.330 + b * math.sin(a), smusso=.020)
-    targa(.580, .0, 1.76, .860, "bordeaux", "rosa", (("Lia Bella", DAFOE, .110, 1.40, .310, "crema"), ("intimo · pigiami · casa", YESEVA, -.240, 1.44, .115, "rosa")))
+    targa(.600, .060, 1.72, .820, "bordeaux", "rosa", (("Lia Bella", DAFOE, .110, 1.40, .310, "crema"), ("intimo · pigiami · casa", YESEVA, -.240, 1.44, .115, "rosa")))
 
 
 @insegna("cutrofiano_il_miraggio")
@@ -492,7 +492,7 @@ def f():
     pannello(ovale(.420, .060, 40), pittura("celeste", .02, lucido=.9), .012, .074, x=.560, y=-.140, smusso=.004)
     for w, y in ((.24, -.120), (.34, -.155)):
         scatola(w, .008, .002, pittura("bianco", 0), .560, y, .086, 0)
-    targa(0, -.510, 2.86, .620, "mattone", "crema", (("Il Miraggio", LECKERLI, .070, 1.70, .260, "crema"), ("crocchette · toelettatura", LECKERLI, -.190, 1.70, .120, "giallo")), z=.040)
+    targa(0, -.510, 2.86, .620, "mattone", "crema", (("Il Miraggio", LECKERLI, .085, 1.60, .240, "crema"), ("crocchette · toelettatura", LECKERLI, -.165, 1.56, .110, "giallo")), z=.056)
 
 
 @insegna("cutrofiano_arnords")
@@ -585,7 +585,7 @@ def f():
 @insegna("cutrofiano_la_pipa")
 def f():
     """Tabacchi: la pipa della pace, lunga, con le penne e le perline. Si litiga fuori."""
-    strada((3.2, 1.6))
+    strada((3.2, 1.8))
     le = vero("lacquered_cherry_wood", .5, tinge=(.52, .27, .12), lucido=.3)
     y = .450
     tornio_x([(0, -1.42), (.040, -1.42), (.044, -1.20), (.056, -1.10), (.056, 1.00), (0, 1.00)], le, 0, y, .060, .9)
@@ -670,7 +670,8 @@ def f():
     tubo([(x + u, v, .092) for u, v in h[:1]] + [(x + u, v, .092) for u, v in h[:6:-1]] + [(x, .220, .098)], .070, sa)
     for u, v, g in ((-.370, -.140, 40), (-.515, .180, 0), (-.290, .485, 90), (.370, -.140, -40), (.515, .180, 0), (.290, .485, 90)):
         c, d = .075 * math.cos(math.radians(g)), .075 * math.sin(math.radians(g))
-        tubo([(x + u - c, v - d, .090), (x + u, v, .164), (x + u + c, v + d, .090)], .013, corda_())
+        giro = [(math.cos(math.pi * k / 8), math.sin(math.pi * k / 8)) for k in range(9)]
+        tubo([(x + u + c * p, v + d * p, .090 + .075 * q) for p, q in giro], .014, corda_())
     targa(.640, -.010, 1.50, .880, "marrone", "ocra", (("Filo di Cuore", LOBSTER, .110, 1.28, .300, "crema"), ("carne alla brace", LOBSTER, -.230, 1.12, .135, "giallo")), legno=True)
 
 
