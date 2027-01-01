@@ -345,7 +345,7 @@ namespace Salento.Missions
         void PaginaArmi(SalentoSave save, Rect r)
         {
             var ped = Ped.Instance;
-            Menu.Elenco(r, s_armi.Length + 1, Mathf.Max(66f, Mathf.Min(86f, r.height / Hud.U / (s_armi.Length + 1))));
+            Menu.Elenco(r, s_armi.Length + 2, Mathf.Max(66f, Mathf.Min(86f, r.height / Hud.U / (s_armi.Length + 2))));
             for (int i = 0; i < s_armi.Length; i++)
             {
                 var (id, nome, sotto, prezzo) = s_armi[i];
@@ -373,6 +373,17 @@ namespace Salento.Missions
                     save.Store();
                     if (ped != null) { ped.MaxHealth = 150f; ped.Health = 150f; }
                     SetStatus("Giubbotto addosso: vita 150");
+                }
+            }
+            int lana = Rapine.R.maschera.prezzo;
+            if (Menu.Voce(s_armi.Length + 1, "Passamontagna", "Nei negozi non ti riconoscono. Per strada la gente scappa", save.passamontagna ? "È tuo" : Hud.Euro(lana), save.passamontagna ? Hud.Azzurro : Hud.Tufo, !save.passamontagna, 72f))
+            {
+                if (!save.TrySpend(lana)) SetStatus("Non hai abbastanza soldi!");
+                else
+                {
+                    save.passamontagna = true;
+                    save.Store();
+                    SetStatus("Si mette e si toglie con " + Comandi.Nome(Passamontagna.Tasto));
                 }
             }
             Menu.ComandoScegli();

@@ -75,6 +75,7 @@ Le battute hanno `text` (dialetto) e `it` (traduzione), come nelle missioni.
 |---|---|
 | `tassista.json` | Tassista abusivo: clienti (a che ora, da dove, che cosa li spaventa, mancia, battute), posti di Lecce, tariffe, il tassista vero |
 | `parcheggi.json` | Guerra dei parcheggi: dove sono, chi li tiene e chi ci metti tu, prezzi, incassi, ogni quanto arrivano i guai |
+| `rapine.json` | Rapine ai negozi: dove sono, orari, chi sta alla cassa e che cosa dice, quanti soldi, quanto presto arriva l'allarme, il passamontagna, le telefonate della nonna |
 | `auto_commissione.json` | Le liste di Don Mimmo: prezzi, in quanti paesi, premi (quanto vale ogni mezzo è `valore` in `veicoli.json`) |
 | `cavallo_di_ritorno.json` | I padroni delle auto rubate: che cosa dicono, chi paga e chi no, localizzatore, ore di quarantena |
 | `briscola.json`, `patrunu.json` | I tavoli: dove stanno, chi ci gioca e quanto è bravo, che cosa dice e con che faccia |

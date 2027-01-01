@@ -20,6 +20,7 @@ PATRUNU = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "patru
 CAVALLO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "cavallo_di_ritorno.json")
 TASSISTA = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "tassista.json")
 PARCHEGGI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "parcheggi.json")
+RAPINE = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "rapine.json")
 TELEFONO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "telefono.json")
 MESSAGGI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "messaggi.json")
 
@@ -187,6 +188,15 @@ def main():
                     elif "text" in righe[0]:
                         battute(nome, righe, zn)
         battute("parcheggi:vigile", d["vigile"]["prende"], "galatina")
+
+    if os.path.exists(RAPINE):
+        d = json.load(open(RAPINE, encoding="utf-8"))
+        for i, c in enumerate(d["nonna"]["chiamate"], 1):
+            battute(f"rapine:nonna:{i}", c["righe"], "galatina")
+        for n in d["negozi"]:       # il primo è a Galatina; un negozio altrove vorrà la sua zona
+            for quando, righe in n["cassiera"].items():
+                if isinstance(righe, list):
+                    battute(f"rapine:{n['id']}:{quando}", [l for r in righe for l in r.get("righe", [r])], "galatina")
 
     if os.path.exists(FRASI):
         d = json.load(open(FRASI, encoding="utf-8"))

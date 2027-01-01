@@ -400,6 +400,11 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - Poi il posto è tuo e ci metti Gigi, Vitu o Pippi, che incassano da soli: di più quando la spiaggia e i locali sono pieni, poco col temporale, niente di notte. I soldi si vanno a ritirare, e nel marsupio ce ne stanno 260.
   - Ogni tanto ti **chiamano**: o è tornato il vecchio padrone con gli amici, e se non arrivi in tempo si riprende tutto; o sta passando **il vigile**, e i soldi vanno presi prima che li sequestri lui. Chi è stato pagato torna più tardi di chi è stato cacciato.
   - Sulla mappa grande e sul radar c'è una P: grigia è loro, verde è tua, rossa lampeggiante c'è da correre. Presi tutti e tre c'è un premio.
+- [**Rapine ai negozi**](hud/rapina_tabacchi.jpg), per ora il tabacchi di Galatina (aperto 7:30-20:30), un bar tabacchi di paese sotto una volta di pietra leccese: si entra a piedi dalla porta. Al banco un caffè costa 1 €, o si punta un'arma da fuoco contro za' Pippina: alza le mani e la cassa si apre.
+  - I soldi escono una mazzetta per volta e si raccolgono dal bancone, da 260 a 480 € in tutto. Più resti e più porti via, ma più è facile che qualcuno chiami i **carabinieri** (due stelle). Se smetti di puntare l'arma, smette anche lei.
+  - **A viso scoperto** ti riconosce: per due giorni lì non entri più, e poi **telefona nonna Tetta**, che la conosce. Prima si scandalizza, poi vuole sapere quanto c'era nella cassa.
+  - Col **passamontagna** (40 € in ferramenta, **H** per metterlo e toglierlo) nessuno ti riconosce, se te lo metti prima di entrare. Per strada però chi te lo vede in faccia scappa, e dopo tre spaventi arriva una stella.
+  - Svuotata, la cassa si riempie in un giorno. Se fai male a za' Pippina il negozio resta chiuso tre giorni.
 - Lavoro ripetibile: consegne di pasticciotti con l'Apetta (**L**), sempre più lontane a ogni livello.
 - Da collezionare: i 10 Tamburelli della Taranta.
 
