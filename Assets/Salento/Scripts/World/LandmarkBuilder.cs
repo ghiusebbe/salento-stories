@@ -186,6 +186,7 @@ namespace Salento.World
                 if (Application.isPlaying && !string.IsNullOrEmpty(poi.serrande))
                     Salento.Missions.GarageSerrande.Crea(world, poi, p, r, m);
                 Fontana.Crea(go.transform, poi.fontana, m);
+                Interno.Crea(go.transform, poi.interno);
                 Laghi.Crea(poi.id, poi.lago, Rilievo.A(p), r, world.BuildParent, m);
                 return;
             }
