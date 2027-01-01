@@ -159,6 +159,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Autopompa: una serranda che si apre, col rullo del tubo dentro | `573` | claude/charming-allen-c5i36n | 1/1/2027 |
 
 ## Fatti
 
