@@ -24,7 +24,7 @@ namespace Salento.Missions
         public KeyCode interactKey = KeyCode.E;
         public float interactRadius = 3.2f;
 
-        public enum ActivityType { Betting, Food, Weapons, Garage, Bounty, Train, Tabacchi }
+        public enum ActivityType { Betting, Food, Weapons, Garage, Bounty, Train, Tabacchi, Casa }
 
         public class ActivitySpot
         {
@@ -215,6 +215,13 @@ namespace Salento.Missions
 
             // i negozi che si possono rapinare (rapine.json)
             foreach (var n in Rapine.R.negozi) AddSpot("act_tab_" + n.id, n.poi, n.nome, n.paese, new Vector2(n.offset[0], n.offset[1]), ActivityType.Tabacchi);
+            // le case da comprare (case.json): il cerchio sta davanti al portoncino
+            foreach (var c in Case.Tutte)
+                if (world.TryGetPoi(c.poi, out _, out var rc))
+                {
+                    Vector3 d = rc * c.Porta;
+                    AddSpot("act_casa_" + c.id, c.poi, c.nome, c.paese, new Vector2(d.x, d.z), ActivityType.Casa);
+                }
 
             AddSpot("act_gar_galatina", "galatina_officina", "Officina Don Mimmo", "Galatina", new Vector2(-2.2f, 3.8f), ActivityType.Garage);
             AddSpot("act_gar_gallipoli", "gallipoli_officina", "Officina del Porto", "Gallipoli", new Vector2(-4.2f, -0.2f), ActivityType.Garage);
@@ -264,6 +271,7 @@ namespace Salento.Missions
             AddSpot("act_gar_gym", "gym_garage", "Officina della Gym", Qui, Vector2.zero, ActivityType.Garage);
             AddSpot("act_bounty_gym", "gym_bounty", "Bacheca Taglie", Qui, Vector2.zero, ActivityType.Bounty);
             AddSpot("act_tab_gym", "gym_tabacchi", "Tabacchi della Gym", Qui, Vector2.zero, ActivityType.Tabacchi);
+            AddSpot("act_casa_gym", "gym_casa", "Casa della Gym", Qui, Vector2.zero, ActivityType.Casa);
             AddSpot("act_treno_gym", "gym_train", "Stazione dei menu", Qui, Vector2.zero, ActivityType.Train);
             AddSpot("act_treno_atrio", Gym.Id, "Stazione dell'atrio", "Atrio", new Vector2(14f, 0f), ActivityType.Train);
         }
@@ -401,6 +409,10 @@ namespace Salento.Missions
                 else if (NearbySpot != null && NearbySpot.type == ActivityType.Tabacchi)
                 {
                     if (Salento.Core.Comandi.Giu(interactKey)) Tabacchi.Usa(NearbySpot, ped);
+                }
+                else if (NearbySpot != null && NearbySpot.type == ActivityType.Casa)
+                {
+                    if (Salento.Core.Comandi.Giu(interactKey)) Casa.Usa(NearbySpot, ped);
                 }
                 else if (NearbySpot != null && Salento.Core.Comandi.Giu(interactKey))
                 {
@@ -790,6 +802,7 @@ namespace Salento.Missions
 
             bool invita = NearbySpot != null && !PlayerController.UiOpen && !PlayerController.CutsceneActive && mm.NearbyAvailableMission == null;
             if (invita && NearbySpot.type == ActivityType.Tabacchi) Tabacchi.InvitoPorta(NearbySpot, interactKey);
+            else if (invita && NearbySpot.type == ActivityType.Casa) Casa.InvitoPorta(NearbySpot, interactKey);
             else if (invita)
             {
                 string sub = NearbySpot.type switch

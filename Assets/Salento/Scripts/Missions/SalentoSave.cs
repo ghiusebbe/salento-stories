@@ -54,6 +54,9 @@ namespace Salento.Missions
         public bool passamontagna;
         public List<Rapine.Stato> negoziRapinati = new List<Rapine.Stato>();
         public int rapine, rapineSoldi, rapineRiconosciute, nonnaSa, nonnaChiamate;
+        // case comprate (case.json), e quella dove si è dormito l'ultima volta: da lì si riparte, all'ora di savedHour
+        public List<string> caseMie = new List<string>();
+        public string dormeA = "";
         public string uccioOutfit = "uccio";
         /// <summary>Con chi si gioca fuori dalle missioni: 0 = Uccio, 7 = Gino (dopo il finale).</summary>
         public int playerModel;
@@ -68,7 +71,7 @@ namespace Salento.Missions
         public int suoneria, sfondo, sfondoGino = 1;
         public List<string> chiamate = new List<string>();
 
-        // le auto di casa, una per posto del garage (vedi GarageMemoria)
+        // le auto di casa, una per posto: 0-2 il garage della stazione, poi quelli delle case comprate (vedi GarageMemoria)
         public List<AutoInGarage> garage = new List<AutoInGarage>();
 
         public bool IsCompleted(string id) => completed.Contains(id);
@@ -208,6 +211,7 @@ namespace Salento.Missions
                 if (s.ownedWeapons == null) s.ownedWeapons = new List<int>();
                 if (s.collectibles == null) s.collectibles = new List<string>();
                 if (s.garage == null) s.garage = new List<AutoInGarage>();
+                if (s.caseMie == null) s.caseMie = new List<string>();
                 if (s.visitedPlaces == null) s.visitedPlaces = new List<string>();
                 if (s.listaAuto == null) s.listaAuto = new List<AutoCercata>();
                 if (s.negoziRapinati == null) s.negoziRapinati = new List<Rapine.Stato>();

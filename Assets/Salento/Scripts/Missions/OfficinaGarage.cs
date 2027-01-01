@@ -67,7 +67,8 @@ namespace Salento.Missions
             g.m_interno = new GameObject("Interno").transform;
             g.m_interno.SetParent(go.transform, false);
             g.m_interno.localPosition = new Vector3(0f, -Sotto, 0f);
-            lib.CreaOggetto("officina_interno", g.m_interno);
+            var stanza = lib.CreaOggetto("officina_interno", g.m_interno);
+            if (stanza != null) SalaSlotInterno.Accendi(stanza.Value.oggetto);      // neon e lampade; il resto ha già la luce dipinta
             Muro(g.m_interno, new Vector3(0f, -0.15f, 0f), new Vector3(11.6f, 0.3f, 13.6f));
             Muro(g.m_interno, new Vector3(0f, 4.55f, 0f), new Vector3(11.6f, 0.3f, 13.6f));
             Muro(g.m_interno, new Vector3(-5.65f, 2.2f, 0f), new Vector3(0.3f, 4.4f, 13.6f));

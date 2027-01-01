@@ -25,6 +25,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit                                                                         # noqa: E402
 import corriera as co                                                              # noqa: E402
+import autopompa_vano as vano                                                       # noqa: E402
 import autopompa_misure as m                                                       # noqa: E402
 from corriera import ARANCIO, CHIARO, NERO, ROSSO, centro, tab                      # noqa: E402
 
@@ -113,6 +114,12 @@ def serrande(bm, ap):
     for s in (1, -1):
         for (a, z0, b), (ma, mb, mz0, mz1) in zip(m.SERRANDE, m.MANIGLIE_SERR):
             z1 = m.FASCIA_ALTA
+            if s > 0 and a == m.NASPO_VANO[0]:                                                              # questa si apre: vedi naspo()
+                for f in kit.incavo_vista(bm, kit.riquadro(a, z0, b, z1), "fianco", s, fondo=x - m.NASPO_VANO[2], materiale=PIANO, convesso=True):
+                    f.normal_update()
+                for q in ((a, a + 0.030), (b - 0.030, b)):
+                    kit.scatola(ap.allu, x - 0.050, x + 0.003, *q, z0, z1)
+                continue
             scava(kit.riquadro(a, z0, b, z1), "fianco", s, Vector((s, 0, 0)))
             for q in ((a, a + 0.030, z0, z1), (b - 0.030, b, z0, z1)):
                 kit.scatola(ap.allu, *sorted((s * (x - 0.024), s * (x + 0.003))), *q)
@@ -131,6 +138,43 @@ def serrande(bm, ap):
         kit.scatola(ap.giallo, *sorted((s * 0.557, s * (x - 0.018))), y - 0.01, y + 0.004, 1.199, 1.255)
         kit.scatola(ap.giallo, *sorted((s * 0.557, s * 0.613)), y - 0.01, y + 0.004, 0.923 if s < 0 else 0.923, 1.199)
     kit.scatola(ap.giallo, -0.557, 0.557, y - 0.01, y + 0.004, 0.951, z0 - 0.002)
+
+
+def naspo(off, ap):
+    """La serranda che si apre (dietro a sinistra) e quello che c'è dentro. Pezzi a parte, per il gioco: il telo, che sale e si accorcia; la stecca di
+    fondo con la maniglia; il rullo col tubo, che gira attorno al suo asse. La lancia la mette il gioco sui due ganci (Core/Lancia.cs)."""
+    a, b, x0 = m.NASPO_VANO
+    _, z0, _ = next(q for q in m.SERRANDE if q[0] == a)
+    ma, mb, mz0, mz1 = m.MANIGLIE_SERR[m.SERRANDE.index((a, z0, b))]
+    z1, x = m.FASCIA_ALTA, m.CASSA_X
+    telo = bmesh.new()
+    f = telo.faces.new([telo.verts.new((x - 0.022, y, z)) for y, z in ((a + 0.028, z0), (b - 0.028, z0), (b - 0.028, z1), (a + 0.028, z1))])
+    f.normal_update()
+    if f.normal.x < 0:
+        f.normal_flip()
+    kit.uv_scatola(telo, telo.faces, 5.0)
+    off.oggetto("Shutter_Telo", telo, off.colori["serranda"])
+
+    class Fondo:
+        nero = bmesh.new()
+    allu = bmesh.new()
+    kit.scatola(allu, x - 0.030, x - 0.006, a + 0.032, b - 0.032, z0, mz1 + 0.022)
+    zm, xm = (mz0 + mz1) / 2, x + 0.035                                          # un corrimano tondo, che le dita girano (Core/PrendeLancia.cs)
+    kit.tubo(Fondo.nero, (xm, ma, zm), (xm, mb, zm), 0.011, seg=10)
+    for y in (ma + 0.014, mb - 0.014):
+        kit.tubo(Fondo.nero, (x - 0.008, y, zm), (xm, y, zm), 0.009, seg=8)
+        kit.scatola(Fondo.nero, x - 0.008, x - 0.002, y - 0.014, y + 0.014, zm - 0.020, zm + 0.020)
+    kit.uv_punto(Fondo.nero, Fondo.nero.faces)
+    for n, bm, mt in (("Shutter_Fondo", allu, off.colori["allu"]), ("Shutter_Fondo_Maniglia", Fondo.nero, off.m("fessura"))):
+        bm.normal_update()
+        off.oggetto(n, bm, mt)
+
+    # il rullo, che gira, e tutto il resto, che sta con la scocca: un materiale solo (autopompa_vano.py)
+    mt = vano.materiale()
+    for n, bm in (("Hose_Reel", vano.rullo()), ("Body_Vano", vano.fissi())):
+        bm.normal_update()
+        print("[autopompa]", n, sum(len(f.verts) - 2 for f in bm.faces), "triangoli")
+        kit.liscia(off.oggetto(n, bm, mt), 38)
 
 
 def maniglia(ap, c, lungo, fuori, l):
@@ -749,7 +793,7 @@ def intero(off):
 
 def pezzi(liscia):
     ap = co.Appoggio(liscia)
-    ap.bianco, ap.giallo, ap.allu, ap.lamiera, ap.blu, ap.scritte, ap.rosso, ap.ottone, ap.legno = (bmesh.new() for _ in range(9))
+    ap.bianco, ap.giallo, ap.allu, ap.lamiera, ap.blu, ap.scritte, ap.rosso, ap.ottone, ap.legno, ap.tela, ap.rossa = (bmesh.new() for _ in range(11))
     return ap
 
 
@@ -792,10 +836,11 @@ def mandorlato():
 def chiudi(off, bm, ap, para):
     mat = {"bianco": co.materiale("Bianco_VF", BIANCO), "giallo": co.materiale("Giallo_VF", GIALLO), "allu": co.materiale("Alluminio", (0.74, 0.74, 0.72)),
            "blu": co.materiale("Blu_Spento", BLU), "luce": co.materiale("Luce_Blu", (0.10, 0.36, 0.96)), "sedile": co.materiale("Sedile_VF", (0.10, 0.10, 0.11)),
-           "rosso": co.materiale("Rosso_Strisce", (0.93, 0.20, 0.10)), "ottone": co.materiale("Ottone", (0.62, 0.49, 0.22)), "legno": co.materiale("Scala_Legno", (0.76, 0.57, 0.24)),
+           "rosso": co.materiale("Rosso_Strisce", (0.93, 0.20, 0.10)), "ottone": co.materiale("Ottone", (0.62, 0.49, 0.22)), "tela": co.materiale("Tela_Tubo", (0.78, 0.74, 0.64)), "rossa": co.materiale("Rosso_Naspo", (0.66, 0.07, 0.06)), "legno": co.materiale("Scala_Legno", (0.76, 0.57, 0.24)),
            "scritte": co.materiale("Scritta_Bianca", (0.93, 0.93, 0.90)),
            "serranda": trama("Serranda", stecche()), "lamiera": trama("Mandorlato", mandorlato())}
     off.colori = mat
+    naspo(off, ap)
     ap.tinta.normal_update()
     kit.unisci(bm, ap.tinta, 0)
     bm.normal_update()
@@ -814,7 +859,7 @@ def chiudi(off, bm, ap, para):
                             ("Body_Bianco", ap.bianco, mat["bianco"], None), ("Body_Giallo", ap.giallo, mat["giallo"], None),
                             ("Body_Alluminio", ap.allu, mat["allu"], None), ("Body_Mandorlato", ap.lamiera, mat["lamiera"], "scatola"),
                             ("Body_Blu", ap.blu, mat["blu"], None), ("Body_Scritte", ap.scritte, mat["scritte"], None),
-                            ("Body_Strisce", ap.rosso, mat["rosso"], None), ("Body_Ottone", ap.ottone, mat["ottone"], None), ("Body_Scale", ap.legno, mat["legno"], None)):
+                            ("Body_Strisce", ap.rosso, mat["rosso"], None), ("Body_Ottone", ap.ottone, mat["ottone"], None), ("Body_Tela", ap.tela, mat["tela"], None), ("Body_Rossa", ap.rossa, mat["rossa"], None), ("Body_Scale", ap.legno, mat["legno"], None)):
         if not len(b.faces):
             continue
         b.normal_update()

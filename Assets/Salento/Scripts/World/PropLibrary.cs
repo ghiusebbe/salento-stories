@@ -15,7 +15,7 @@ namespace Salento.World
         // tex (facoltativo): texture in Resources/Salento/Textures/<tex>; uv (facoltativo): coordinate texture per vertice
         // luci (facoltativo): disegno in bianco dei vetri che di notte si accendono; celle = stanze per texture, accese = quante (0-1)
         [Serializable] class PropMat { public string name; public string tex; public bool cutout; public string luci; public List<float> celle = new List<float>(); public float accese = 0.35f; public List<float> color = new List<float>(); }
-        [Serializable] class PropPart { public int m; public List<float> v = new List<float>(); public List<float> n = new List<float>(); public List<float> uv = new List<float>(); public List<int> t = new List<int>(); public List<int> pietre = new List<int>(); }
+        [Serializable] class PropPart { public int m; public List<float> v = new List<float>(); public List<float> n = new List<float>(); public List<float> uv = new List<float>(); public List<int> t = new List<int>(); public List<int> pietre = new List<int>(); public List<int> c = new List<int>(); }
         [Serializable] class PropJson { public List<PropMat> materials = new List<PropMat>(); public List<PropPart> parts = new List<PropPart>(); public List<float> box = new List<float>(); public List<float> luci = new List<float>(); }
 
         class Part
@@ -25,6 +25,7 @@ namespace Salento.World
             public Vector3[] v, n;
             public Vector2[] uv;     // null: coordinate "a parete" calcolate al momento
             public int[] t;
+            public Color32[] luce;   // solo gli interni: luci e ombre cotte nei vertici (Tools/modelli/luce_cotta.py)
             public int[] pietre;     // solo i muretti: quanti triangoli ha ogni pietra
             public Mesh mesh;        // per l'instancing, creata al primo uso
             public Bounds? ingombro; // calcolato una volta: lo chiede ogni albero, e sono mezzo milione
@@ -49,6 +50,7 @@ namespace Salento.World
         {
             var list = new List<(Mesh, Material)>();
             var byMat = new Dictionary<Material, MeshBuilder>();
+            var cotte = new Dictionary<Material, List<Color32>>();
             foreach (var part in parts)
             {
                 if (!byMat.TryGetValue(part.mat, out var mb)) byMat[part.mat] = mb = new MeshBuilder();
@@ -60,10 +62,14 @@ namespace Salento.World
                     mb.uvs.Add(part.uv != null ? part.uv[i] : new Vector2((part.v[i].x + part.v[i].z) * 0.5f, part.v[i].y));
                 }
                 foreach (int t in part.t) mb.triangles.Add(off + t);
+                if (part.luce == null) continue;
+                if (!cotte.TryGetValue(part.mat, out var cotta)) cotte[part.mat] = cotta = new List<Color32>();
+                cotta.AddRange(part.luce);
             }
             foreach (var kv in byMat)
             {
                 var mesh = kv.Value.ToMesh(name);
+                if (cotte.TryGetValue(kv.Key, out var luce) && luce.Count == mesh.vertexCount) mesh.SetColors(luce);
                 if (scaricaRam) mesh.UploadMeshData(true);
                 list.Add((mesh, kv.Key));
             }
@@ -95,6 +101,8 @@ namespace Salento.World
                             mat = mats.Get("prop_" + nome, color, 0.1f, Resources.Load<Texture2D>("Salento/Textures/" + pm.tex), cutout: pm.cutout);
                         else mat = mats.Get("prop_" + nome, color);
                         if (!string.IsNullOrEmpty(pm.luci) && pm.celle.Count == 2) mats.ConFinestre(mat, pm.luci, pm.celle[0], pm.celle[1], pm.accese);
+                        bool cotta = p.c.Count > 0 && p.c.Count == p.v.Count;
+                        if (cotta) mat = mats.Interno(nome, color, string.IsNullOrEmpty(pm.tex) ? null : Resources.Load<Texture2D>("Salento/Textures/" + pm.tex));
                         var part = new Part
                         {
                             mat = mat,
@@ -105,6 +113,11 @@ namespace Salento.World
                             t = p.t.ToArray(),
                             pietre = p.pietre.Count > 0 ? p.pietre.ToArray() : null,
                         };
+                        if (cotta)
+                        {
+                            part.luce = new Color32[p.c.Count / 3];
+                            for (int i = 0; i < part.luce.Length; i++) part.luce[i] = new Color32((byte)p.c[i * 3], (byte)p.c[i * 3 + 1], (byte)p.c[i * 3 + 2], 255);
+                        }
                         if (part.uv != null)
                             for (int i = 0; i < part.uv.Length; i++) part.uv[i] = new Vector2(p.uv[i * 2], p.uv[i * 2 + 1]);
                         for (int i = 0; i < part.v.Length; i++)

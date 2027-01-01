@@ -27,6 +27,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _comune  # noqa: E402
+import luce_cotta as LC  # noqa: E402
 import negozio as N  # noqa: E402
 from _comune import RADICE, _collega, box, cilindro, esporta_prop, materiale, nuova_scena, srgb  # noqa: E402
 from negozio import (ALTA, BANCO_ALTO, BANCO_FONDO, BANCO_Y, CARTELLA_TEX, CARTELLI, CASSA_X, INSEGNE, LARGA, LUNGA, T, VETRINA, X, Y,  # noqa: E402
@@ -499,7 +500,7 @@ def collega_texture():
             m.node_tree.links.new(mix.outputs[0], b.inputs["Base Color"])
 
 
-CALDO = (1.0, 0.9, 0.74)
+CALDO = (1.0, 0.94, 0.82)
 LUCI = [((x, y, 2.42), 46, CALDO) for x, y in LAMPADE] + [((0, 2.35, 2.5), 26, CALDO), ((0, -2.9, 1.7), 24, (0.86, 0.93, 1.0))]
 VEDUTE = (((0.5, -2.95, 1.62), (-0.25, 2.0, 1.42), 17), ((1.75, 2.55, 1.75), (-0.75, -2.6, 1.15), 17), ((0.3, -0.35, 1.6), (-2.2, 2.9, 1.3), 21), ((-1.7, 0.3, 1.65), (2.8, -1.05, 1.15), 19))
 FATTI = {"interno": interno, "cassetto": N.cassetto, "mazzetta": N.mazzetta}
@@ -511,17 +512,18 @@ if __name__ == "__main__":
         _comune._materiali.clear()
         _modelli.clear()
         FATTI[chi](tavolozza())
+        if chi == "interno":                                          # luci e ombre cotte nei vertici: in gioco si vede così
+            print("PIANI STACCATI", _comune.stacca_piani())
+            collega_texture()
+            LC.affina()
+            bpy.data.objects["uscita"].visible_diffuse = False        # il cartello verde non deve macchiare il muro
+            LC.cuoci(LUCI, 32 if "--piccole" in args else 160, forza_luci=1.0)
         print("TRIANGOLI", chi, N.dividi())
         esporta_prop("tabacchi_" + chi)
         if "--senza-anteprima" in args or chi != "interno":
             continue
-        gia = set(bpy.context.scene.objects)                          # solo per le anteprime: nel gioco il cassetto è a parte
-        N.cassetto(tavolozza())
-        for o in set(bpy.context.scene.objects) - gia:
-            o.data.transform(T(CASSA_X, BANCO_Y + 0.21, BANCO_ALTO))
-        collega_texture()
+        LC.anteprima()
         viste = [int(a[2:]) for a in args if a.startswith("-v")]
-        piccola = "--piccole" in args
         for k, (da, verso, lente) in enumerate(VEDUTE):
             if not viste or k + 1 in viste:
-                N.scatta(f"tabacchi_interno_{k + 1}", da, verso, lente, LUCI, 12 if piccola else 20, *((960, 540) if piccola else (1280, 720)))
+                N.scatta(f"tabacchi_interno_{k + 1}", da, verso, lente, [], 16, 1280, 720)

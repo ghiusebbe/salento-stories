@@ -1,12 +1,12 @@
 # Officina, interno (`officina_interno`)
 
-Officina di paese inventata, vissuta: cemento con aloni e macchie d'olio, zoccolo a smalto verde e intonaco
-ingiallito, neon al soffitto. Nessun marchio vero.
+Officina di paese inventata, vissuta: cemento con gommate e macchie d'olio, zoccolo a smalto verde, intonaco ingiallito coi tufi che
+spuntano, tetto di lamiera su travi di ferro, neon appesi. Nessun marchio vero (Olio Nunzio, Gomme Tarallo e batterie Tronu sono inventati).
 
-- Script: `Tools/modelli/officina.py` (Blender 4.4). Esporta `Assets/Salento/Resources/Salento/Props/officina_interno.json`
-  e le texture `Assets/Salento/Resources/Salento/Textures/props/off_*.png`; anteprime in `Docs/Salento/modelli/officina_interno_*.png`.
-- Texture di pavimento, pareti e macchie d'olio: generate dallo script. Il calendario (ricambista inventato,
-  "Ricambi Lu Pistone") lo disegna `Tools/genera_calendario_officina.py`.
+- Script: prima `Tools/modelli/officina_texture.py` (Pillow: pavimento intero, parete, lamiera, cartelli), poi `Tools/modelli/officina.py`
+  (Blender 4.4). Esporta `Assets/Salento/Resources/Salento/Props/officina_interno.json` con la luce già cotta (`luce_cotta.py`) e le
+  texture `Assets/Salento/Resources/Salento/Textures/props/off_*.png`; anteprime in `Docs/Salento/modelli/officina_interno_*.png`.
+- Il calendario (ricambista inventato, "Ricambi Lu Pistone") lo disegna `Tools/genera_calendario_officina.py`.
 - L'insegna in fondo non è nel modello: la monta il gioco (`OfficinaGarage.cs`) con nome, colori e icona dell'officina
   (`signNome`, `signTitolo`, `signMotto` in `world.json`), perché l'interno è lo stesso per tutte le officine.
 - Misure: stanza 11 x 13 m alta 4,4; ponte a due colonne alto circa 3,2 m con le colonne a 3,44 m l'una dall'altra;
@@ -26,12 +26,16 @@ Scaricati in `Tools/ref_models/sketchfab/<nome>/model.glb`; lo script li allegge
 | `carrello_rosso` | Mechanic Tool Cart | dinoxwave | https://sketchfab.com/3d-models/b6845c7028ff4c73a0b62e78ef2b3500 |
 | `sgabello_meccanico` | Mechanic Stool | dinoxwave | https://sketchfab.com/3d-models/8bbe9eb987144c478e466a91f6eaea10 |
 | `carrellino_meccanico` | Mechanic Creeper | dinoxwave | https://sketchfab.com/3d-models/0b6cb4e14cbf4664839328192deb9642 |
-| `cric` | Car Jack | alterbotcreations | https://sketchfab.com/3d-models/846619bef5ad4aa6b5b4951203900efe |
+| `cric` (non più usato: ora è nostro) | Car Jack | alterbotcreations | https://sketchfab.com/3d-models/846619bef5ad4aa6b5b4951203900efe |
 | `pannello_forato` | Tool Storage Board | sousinho | https://sketchfab.com/3d-models/a298746adb5946b997cc19618cb110e5 |
 | `fusto_blu` | Oil Drum (Game Model) | makivic | https://sketchfab.com/3d-models/6a6a7ece4bc04105b8a229594d30b5ef |
 | `fusto_rosso` | Oil Drum | staticcc | https://sketchfab.com/3d-models/19dd57bd8ce143098a2d0c9f0ad19d3e |
 
 ## Arredi CC0 (Poly Haven, https://polyhaven.com, pubblico dominio)
 
-`rollershutter_door`, `old_tyre`, `rusted_wheel_rim_01`, `metal_tool_chest`, `metal_jerrycan`, `old_military_compressor`,
-`steel_frame_shelves_01`, `barrel_03`, `tool_cart`, `korean_fire_extinguisher_01` (glTF 1k in `Tools/ref_models/polyhaven/<id>/`).
+`rollershutter_door`, `old_tyre`, `rusted_wheel_rim_01`, `metal_tool_chest`, `metal_toolbox`, `metal_jerrycan`, `plastic_jerrycan`,
+`old_military_compressor`, `steel_frame_shelves_01`, `barrel_03`, `tool_cart`, `korean_fire_extinguisher_01`, `hanging_industrial_lamp`,
+`portable_welding_cart`, `drill_press_01`, `bench_vice_01`, `wooden_ladder`, `boombox`, `oil_tin`, `small_oil_can_01`, `can_rusted`,
+`spray_paint_bottles`, e gli attrezzi appesi: `bolt_cutters_01`, `pipe_wrench`, `cross_pein_hammer`, `combination_wrench`, `adjustable_wrench`,
+`tongue_groove_pliers`, `pliers`, `screwdrivers_02`, `ratchet_wrench`, `rusted_hacksaw` (glTF 1k in `Tools/ref_models/polyhaven/<id>/`, senza
+normali e rugosità: il gioco non le usa).

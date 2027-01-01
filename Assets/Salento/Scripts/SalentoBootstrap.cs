@@ -59,6 +59,7 @@ namespace Salento
             Aggiungi<TassistaAbusivo>(go);
             Aggiungi<GuerraParcheggi>(go);
             Aggiungi<Tabacchi>(go);
+            Aggiungi<Casa>(go);
             Aggiungi<Passamontagna>(go);
             Aggiungi<SalentoRadio>(go);
             Aggiungi<SalentoAudio>(go);
@@ -76,6 +77,7 @@ namespace Salento
             Aggiungi<ParkedVehicles>(go);
             Aggiungi<TrafficManager>(go);
             Aggiungi<Pompieri>(go);
+            Aggiungi<LanciaGiocatore>(go);
             Aggiungi<PedestrianManager>(go);
             Aggiungi<SalentoMinimap>(go);
             Aggiungi<SalentoGame>(go);
@@ -91,6 +93,7 @@ namespace Salento
             Aggiungi<SalentoActivities>(go);
             Aggiungi<Sbornia>(go);
             Aggiungi<Tabacchi>(go);
+            Aggiungi<Casa>(go);
             Aggiungi<Passamontagna>(go);
             Aggiungi<SalentoRadio>(go);
             Aggiungi<SalentoAudio>(go);
@@ -109,6 +112,7 @@ namespace Salento
             traffico.spawnMin = 25f;
             traffico.spawnMax = 110f;
             Aggiungi<Pompieri>(go);
+            Aggiungi<LanciaGiocatore>(go);
             Aggiungi<PedestrianManager>(go).maxPeds = 0;
             Aggiungi<SalentoMinimap>(go);
             Aggiungi<SalentoGame>(go);
@@ -363,6 +367,7 @@ namespace Salento
                 m_deadSince = -1f;
                 m_bannerUntil = 0f;
             }
+            else if (!m_respawnInTown && Case.Risveglio(save, out var diCasa, out var versoVia)) (pos, rot) = (diCasa, versoVia);
             bool dallaPorta = false;            // esce da una caserma: il punto è già quello giusto, anche nel cortile
             bool rinascita = m_respawnInTown;   // dall'ospedale o dalla caserma si esce a mani nude
             if (m_respawnInTown && m_hospitalTown != null)

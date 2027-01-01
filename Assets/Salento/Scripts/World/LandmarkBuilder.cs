@@ -206,6 +206,7 @@ namespace Salento.World
                 Arredi(poi.arredi, p, r, solid, deco, m, paese: poi.town);
                 CambiLuogo.Crea(poi, p, r, world.BuildParent, m);
                 Muretti(poi, p, r, solid, m);
+                if (Application.isPlaying && !string.IsNullOrEmpty(poi.serrande)) Salento.Missions.GarageSerrande.Crea(world, poi, p, r, m);
                 Cascata.Crea(p, r, world.BuildParent, poi.cascata, m);
                 return;
             }
@@ -599,7 +600,8 @@ namespace Salento.World
             SalentoWorld.SafeDestroy(quad.GetComponent<Collider>());
             quad.transform.SetParent(world.BuildParent, false);
             quad.transform.SetPositionAndRotation(Rilievo.Su(pos), rot);
-            quad.transform.localScale = new Vector3(width, width * tex.height / Mathf.Max(1f, tex.width), 1f);
+            var misura = MisureInsegne.Di(poiId, tex);
+            quad.transform.localScale = new Vector3(width, width * misura.y / misura.x, 1f);
             var mat = new Material(SalentoMaterials.Insegna) { mainTexture = tex, name = "insegna_" + poiId };
             quad.GetComponent<MeshRenderer>().sharedMaterial = mat;
             return true;
@@ -618,7 +620,8 @@ namespace Salento.World
             var tex = Resources.Load<Texture2D>("Salento/Insegne/" + poiId + "_bandiera");
             if (tex == null) return false;
 
-            float w = tex.width / BandieraPxPerMetro, h = tex.height / BandieraPxPerMetro;
+            var misura = MisureInsegne.Di(poiId + "_bandiera", tex);
+            float w = misura.x / BandieraPxPerMetro, h = misura.y / BandieraPxPerMetro;
             const float x = -3.0f, zw = -0.12f, y0 = 2.75f;      // fuori dalla tenda (che va da -2.7 a 2.7), sopra i 2.5 m
             float y1 = y0 + h, zo = zw - w, yBar = y1 + 0.22f;
             // staffa: piastra al muro, braccio orizzontale, due catenelle

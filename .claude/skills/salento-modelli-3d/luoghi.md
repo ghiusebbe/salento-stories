@@ -37,6 +37,12 @@ negli `arredi`, con la quota (quinto numero) negativa. Prova sempre con raggi da
   vera; merce fitta con disegni leggibili; cornici e zoccoli; soffitto che dice dove siamo (volta, travi). Riferimento: `tabacchi_interno`.
 - Gli oggetti complicati (macchine, sgabelli, radio) si prendono CC0 o CC-BY con la funzione `arredo()`; scritte e marche si fanno a parte.
 - Mai scritte col carattere 3D di Blender: un foglio disegnato con Pillow (`Tools/modelli/negozio_texture.py`) e cartelli piatti.
+- Stanza piatta, senza ombre negli angoli → luce **cotta nei vertici** con `Tools/modelli/luce_cotta.py`: `stacca_piani()` → `collega_texture()` → `affina()` →
+  `cuoci(LUCI)` → `dividi()` → `esporta_prop()` → `anteprima()`. In gioco la mostra lo shader `Salento/Interno`, con la stessa formula delle anteprime. Insegne accese piccole:
+  `visible_diffuse = False` prima di cuocere, se no macchiano il muro. Esempi: `casa_interno.py`, `tabacchi.py`.
+- Quadretti neri o sfarfallio agli angoli → facce sullo stesso piano una sull'altra → `_comune.stacca_piani()` prima di `dividi()`.
+- Buchi neri in un mobile o in un arco → facce girate al contrario (la cottura scrive i nomi in "QUASI TUTTI AL BUIO") → si inverte il verso.
+- Pareti nude → due colori con zoccolo e fascia a stampino (`zoccolatura()` in `casa_interno.py`), quadri, mensole, tende.
 - La vetrina non resta grigia: dietro il vetro ci va la via (`Tools/modelli/tabacchi_strada.py`, una di giorno e una di notte).
 
 ## Senza Blender (sessione cloud): modello della libreria

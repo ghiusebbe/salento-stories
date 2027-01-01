@@ -7,7 +7,7 @@ Quando una voce si comincia, lo stato va in [DA_FARE.md](DA_FARE.md); quando è 
 
 ## Scelte dall'utente (26/12/2026)
 
-L'utente ha scelto queste quattro fra dodici proposte: vengono **prima** delle altre idee. **La 16, la 17 e la 18 sono nel gioco, da provare in Unity; la 19 non è cominciata.** L'ordine è proposto, dalla più veloce da
+L'utente ha scelto queste quattro fra dodici proposte: vengono **prima** delle altre idee. **Sono tutte e quattro nel gioco, da provare in Unity.** L'ordine è proposto, dalla più veloce da
 giocare. Quello che c'è già è stato controllato nel codice il 26/12/2026; dove c'è scritto *proposta* l'utente non si è ancora espresso.
 
 - [x] **16. Auto su commissione** (poco lavoro): Don Mimmo dà una lista di mezzi da rubare e da portare interi.
@@ -110,6 +110,7 @@ Lavoro medio:
   - Da controllare: i posti veri di rally e kart, messi a memoria.
 - [ ] **11. Sagre a rotazione**: ogni giorno un paese in festa. A Melpignano la pizzica a ritmo; vicino a Salice il falò della Focara di Novoli.
 - [ ] **12. Case, garage e masserie da comprare**: danno un senso ai soldi. Anche nei paesi vuoti: Aradeo, Tuglie, Corsano.
+  - **Cominciata l'1/1/2027**, scelta dall'utente: una casa col garage a Galatina, da provare in Unity ([DA_FARE.md](DA_FARE.md)). Com'è: [COSA_CE.md](COSA_CE.md). Mancano altre case, le masserie e gli altri paesi.
 - [ ] **13. La caccia a lu Laurieddhu**: il folletto col berretto rosso, cercato di notte in campagna (in GTA 6 c'è lo Skunk Ape). Chi gli ruba il berretto gli toglie i poteri.
 
 Lavoro grosso:

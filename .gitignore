@@ -42,3 +42,7 @@ Tools/sorgenti/video_calcio/*.mp4
 # elenco dei modelli dei monumenti: lo riscrive Unity a ogni costruzione del gioco (Editor/IngombriModelliEditor.cs)
 /Assets/Salento/Resources/Salento/ingombri_modelli.json
 /Assets/Salento/Resources/Salento/ingombri_modelli.json.meta
+
+# misure delle insegne: le riscrive Unity a ogni costruzione del gioco (Editor/MisureInsegneEditor.cs)
+/Assets/Salento/Resources/Salento/misure_insegne.json
+/Assets/Salento/Resources/Salento/misure_insegne.json.meta

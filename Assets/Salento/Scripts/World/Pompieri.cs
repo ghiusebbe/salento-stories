@@ -21,7 +21,6 @@ namespace Salento.World
         const float Gruppo = 55f;           // i fuochi così vicini sono lo stesso intervento
         const float Distanza = 6.5f;        // dal bordo del fuoco a chi tiene la lancia
         const float Raffredda = 2.5f;       // acqua ancora per un po' quando le fiamme sono spente
-        static readonly Vector3 s_bocca = new Vector3(-1.27f, 0.80f, -1.4f);     // da dove esce la manichetta, sul fianco sinistro
         static readonly float[] s_angoli = { 0f, 30f, -30f, 60f, -60f, 95f, -95f, 140f, -140f };
 
         enum Stato { Attesa, Viaggio, Scende, Spegne, Risale }
@@ -41,9 +40,14 @@ namespace Salento.World
         Pompiere m_uno, m_due;
         SaleScende m_mossa;                 // il caposquadra che sta risalendo
         Lancia m_lancia;
+        PrendeLancia m_presa;               // la sta prendendo dalla serranda, o riponendo
         float m_vita;
 
-        void Start() => m_traffico = GetComponent<TrafficManager>();
+        void Start()
+        {
+            m_traffico = GetComponent<TrafficManager>();
+            AlLavoro = false;
+        }
 
         void Update()
         {
@@ -51,7 +55,7 @@ namespace Salento.World
             m_prossimo = Time.time + 0.25f;
             if (m_stato != Stato.Attesa && !Regge())
             {
-                if (m_mezzo != null && m_primo != null && m_primo.StaSalendo) return;      // è già sullo sportello: finisce di salire
+                if (m_mezzo != null && m_primo != null && m_primo.StaSalendo && m_presa == null) return;      // è già sullo sportello: finisce di salire
                 Interrotti();
                 return;
             }
@@ -65,7 +69,10 @@ namespace Salento.World
             }
         }
 
-        void Passa(Stato s) { m_stato = s; m_da = Time.time; }
+        /// <summary>C'è una squadra chiamata, al lavoro o che sta risalendo.</summary>
+        public static bool AlLavoro { get; private set; }
+
+        void Passa(Stato s) { m_stato = s; m_da = Time.time; AlLavoro = s != Stato.Attesa; }
 
         // ------------------------------------------------------------------ la chiamata
 
@@ -76,6 +83,7 @@ namespace Salento.World
             var f = Vicino(ped.transform.position, Vista, null);
             if (f != m_visto) { m_visto = f; m_vistoDa = Time.time; m_tentativi = 0; }
             if (f == null || Time.time - m_vistoDa < Allarme) return;
+            if (LanciaGiocatore.CiPensa(f.Punto)) return;       // l'autopompa ce l'ha chi gioca: tocca a lui
             if (Chiama(f)) return;
             m_prossimo = Time.time + 2f;
             // da qui non passa nessuno: il fuoco finisce da solo, e prima di riprovare con lo stesso si aspetta un pezzo
@@ -167,7 +175,7 @@ namespace Salento.World
                 m_mezzo.Luci.Sempre = true;
                 m_primo.ExitVehicle();
                 m_uno = Pompiere.Su(m_primo);
-                m_uno.Vai(Accanto(-1f, -1.4f));
+                m_uno.Vai(PrendeLancia.Posto(car));
                 if (m_secondo != null)
                 {
                     Passeggero.Scende(m_secondo);
@@ -201,16 +209,16 @@ namespace Salento.World
         {
             Attesi(true);
             if (!m_uno.Arrivato) return;
-            if (m_spentoDa < 0f)                // davanti alla serranda: allunga la mano e tira fuori la lancia
+            if (m_presa == null)                // davanti alla serranda: la alza e tira fuori lancia e tubo
             {
-                m_spentoDa = Time.time;
-                m_uno.Guarda = m_mezzo.transform.TransformPoint(s_bocca);
-                m_primo.TriggerInteract();
+                m_uno.Guarda = m_mezzo.transform.TransformPoint(Naspo.Uscita);
+                m_presa = PrendeLancia.Prende(m_primo, m_mezzo.Car);
                 return;
             }
-            if (Time.time - m_spentoDa < 0.9f) return;
-            m_spentoDa = -1f;
-            m_lancia = Lancia.InMano(m_primo, m_mezzo.transform, s_bocca);
+            if (m_presa.Attivo) return;
+            m_lancia = m_presa.InMano;
+            m_presa = null;
+            if (m_lancia == null) m_lancia = Lancia.InMano(m_primo, m_mezzo.transform);
             if (!Acceso && !Altro()) { VannoVia(); return; }
             Posiziona();
             Passa(Stato.Spegne);
@@ -287,7 +295,9 @@ namespace Salento.World
             Attesi(false);
             if (m_lancia != null) m_lancia.Aperta = false;
             m_uno.Saldo = false;
-            m_uno.Vai(SaleScende.Posto(m_mezzo.Car, true), 1.2f);
+            m_uno.Guarda = m_mezzo.transform.TransformPoint(Naspo.Uscita);
+            if (m_lancia != null) m_uno.Vai(PrendeLancia.Posto(m_mezzo.Car));
+            else m_uno.Vai(SaleScende.Posto(m_mezzo.Car, true), 1.2f);
             if (m_due != null) m_due.Vai(SaleScende.Posto(m_mezzo.Car, false), 0.35f);
             Passa(Stato.Risale);
         }
@@ -295,8 +305,15 @@ namespace Salento.World
         void Risale()
         {
             var car = m_mezzo.Car;
-            // la lancia la rimette a posto passando davanti alla serranda
-            if (m_lancia != null && (m_uno.Arrivato || Vector3.Distance(m_primo.transform.position, car.transform.TransformPoint(s_bocca)) < 2.2f)) { Destroy(m_lancia); m_lancia = null; }
+            // prima rimette a posto la lancia e chiude la serranda, poi va allo sportello
+            if (m_presa != null && !m_presa.Attivo)
+            {
+                m_presa = null;
+                if (m_lancia != null) Destroy(m_lancia);
+                m_lancia = null;
+                m_uno.Vai(SaleScende.Posto(car, true), 1.2f);
+            }
+            else if (m_presa == null && m_lancia != null && m_uno.Arrivato) m_presa = PrendeLancia.Ripone(m_primo, car, m_lancia);
             // ognuno dal suo sportello, con la mossa vera; si parte quando sono dentro tutti e due
             if (m_due != null && m_due.Arrivato)
             {
@@ -314,7 +331,7 @@ namespace Salento.World
             if (m_mossa != null && (m_mossa.Pronto || !m_mossa.Attivo)) { m_mossa = null; Passeggero.Sale(m_secondo, car); }
             if (m_uno != null)
             {
-                if (!m_uno.Arrivato) return;
+                if (!m_uno.Arrivato || m_lancia != null) return;
                 bool vicino = Vicina(m_primo);
                 if (!vicino && !Nascosti()) { m_uno.Vai(SaleScende.Posto(car, true), 1.2f); return; }
                 Destroy(m_uno);
@@ -372,11 +389,12 @@ namespace Salento.World
         void Lascia()
         {
             Attesi(false);
+            if (m_presa != null) m_presa.Annulla();
             if (m_lancia != null) Destroy(m_lancia);
             if (m_uno != null) Destroy(m_uno);
             if (m_due != null) Destroy(m_due);
             if (m_mezzo != null) { m_mezzo.Luci.Muta = true; m_mezzo.Luci.Sempre = false; }
-            m_lancia = null; m_mossa = null; m_uno = m_due = null; m_mezzo = null; m_guida = null; m_primo = m_secondo = null; m_fuoco = m_visto = null;
+            m_lancia = null; m_mossa = null; m_presa = null; m_uno = m_due = null; m_mezzo = null; m_guida = null; m_primo = m_secondo = null; m_fuoco = m_visto = null;
             Passa(Stato.Attesa);
         }
     }

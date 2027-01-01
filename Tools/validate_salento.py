@@ -1239,6 +1239,32 @@ def main():
     except (OSError, KeyError, TypeError, ValueError, IndexError, json.JSONDecodeError) as e:
         errors.append(f"rapine.json non si legge ({e!r})")
 
+    # --- case.json: le case da comprare (Missions/Case.cs, Missions/Casa.cs)
+    try:
+        cas = json.load(open(os.path.join(ROOT, "case.json"), encoding="utf-8"))
+        luoghi = {p["id"]: p for p in world["pois"]}
+        presi = {0, 1, 2}                                     # i posti del garage della stazione
+        for c in cas["case"]:
+            p = luoghi.get(c["poi"])
+            if not p or not p.get("serrande") or len(c["porta"]) != 3 or len(c["cartello"]) != 3 or not c.get("nome") or not c.get("paese") or not c["prezzo"] > 0:
+                errors.append(f"case.json: '{c['id']}': il luogo non esiste o non ha 'serrande', o 'porta', 'cartello', 'nome', 'paese' o 'prezzo' non vanno bene")
+                continue
+            posti = {c["posto"] + i for i in range(len(p["serrande"].split(";")))}
+            if posti & presi:
+                errors.append(f"case.json: '{c['id']}': i posti auto {sorted(posti & presi)} sono già di un altro garage")
+            presi |= posti
+        for m in range(0, 24 * 60, 10):
+            o = m / 60
+            quanti = sum((s["da"] <= o < s["a"]) if s["da"] < s["a"] else (o >= s["da"] or o < s["a"]) for s in cas["sonno"])
+            if quanti != 1:
+                errors.append(f"case.json, 'sonno': alle {m // 60}:{m % 60:02d} ci sono {quanti} voci, ne serve una")
+                break
+        for o in ("casa_quarto", "casa_quarto_interno", "casa_vendesi"):
+            if not os.path.exists(os.path.join(ROOT, "Props", o + ".json")):
+                errors.append(f"case.json: manca il modello Props/{o}.json")
+    except (OSError, KeyError, TypeError, ValueError, IndexError, json.JSONDecodeError) as e:
+        errors.append(f"case.json non si legge ({e!r})")
+
     # --- telefono.json: chi c'è in rubrica, che cosa risponde e la faccia di chi chiama (Missions/Telefono.cs)
     try:
         tel = json.load(open(os.path.join(ROOT, "telefono.json"), encoding="utf-8"))

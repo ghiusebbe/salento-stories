@@ -119,7 +119,7 @@ class Corpo:
     def fai(self, m, t):
         """m: chiavi di bacino (posizione), giro (gradi di busto e bacino), china, fianco, testa, piedi e mani."""
         n, sk = len(t), self.sk
-        k = lambda q: morbida(m[q], t)
+        k = lambda q: m[q](t) if callable(m[q]) else morbida(m[q], t)
         Ry, Rx, Rz = (lambda g, a=a: A.asse(a, np.radians(g[:, 0])) for a in "YXZ")
         W, P = {}, {}
         giro, china, fianco = k("giro"), k("china"), k("fianco")
