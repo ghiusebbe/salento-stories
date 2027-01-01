@@ -67,7 +67,7 @@ Sul PC si vedono con **Salento > Prova il livello Cellulare sul PC**: lì il mou
 | **In alto, accanto al radar** | Pausa (anche nelle scene) · telefono |
 | **Sotto il radar, su un mezzo** | Cambia visuale · radio: un tocco = stazione dopo, tenuto = ruota |
 | **Il radar** | Apre la mappa grande |
-| **Il disegno dell'arma**, in alto a destra | Un tocco = arma dopo. Tenuto = ruota: scorri il dito verso lo spicchio e alzalo, oppure alza il dito e tocca lo spicchio. *Annulla* in fondo, o un tocco fuori dalla ruota, la chiude |
+| **Il disegno dell'arma**, in alto a destra | Un tocco = arma dopo. Tenuto = ruota: porta il dito sullo spicchio e alzalo (o scorri poco nella sua direzione), oppure alza il dito e tocca lo spicchio. *Annulla* in fondo, o un tocco fuori dalla ruota, la chiude |
 | **Le scritte con la manina** ("Entra", "Inizia la missione", "Paga la sosta"...) | Si toccano. Dove il tasto andava tenuto premuto (comprare un parcheggio, il turno da tassista) si tiene il dito. Se una scritta finisce sotto il pollice della leva, lì vale un tocco breve: un dito che si sposta è la leva. Per salire su un mezzo c'è il pulsante *sali*, senza scritta |
 | **Nelle scene** | Il pulsante *avanti*, o un tocco sulla battuta, passa a quella dopo; "Salta la scena" si tocca. Le battute dette mentre giochi passano da sole |
 | **Quattro dita** | Fotogrammi al secondo e memoria, in alto a sinistra |

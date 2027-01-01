@@ -17,6 +17,7 @@ Assets/Salento/
   Resources/Salento/negozi.json       ← i locali (generato da Tools/genera_negozi.py)
   Resources/Salento/veicoli.json      ← nomi dei veicoli e quanto spesso compaiono parcheggiati
   Resources/Salento/personaggi.json   ← protagonista, vestiti, personaggi delle missioni, folla e corporature
+  Resources/Salento/affluenza.json    ← quanta gente e quante auto, per tipo di posto e ora del giorno (si guarda con Tools/prova_affluenza.py)
   Resources/Salento/andature.json     ← i modi di camminare: clip e velocità vere (generato da Tools/andature_100style.py; chi li usa è scritto in personaggi.json)
   Resources/Salento/gesti.json        ← i gesti: chi parla, chi ascolta, cenni, come si sta fermi e in posa (generato da Tools/gesti_rocketbox.py)
   Resources/Salento/facciate.json     ← texture delle facciate delle case comuni
@@ -30,6 +31,7 @@ Assets/Salento/
   Resources/Salento/cavalli.json      ← la corsa dei cavalli: nomi, quote, colori delle casacche, puntate (le figure le fa Tools/corsa_cavalli.py)
   Resources/Salento/radio.json        ← le stazioni radio: nome, genere, logo (Hud/<logo>.png, se manca la ruota scrive il nome), cartella dei brani in Radio/, chi parla. Da 3 a 7: "spenta" la aggiunge il gioco
   Resources/Salento/telefono.json     ← il telefono: chi c'è in rubrica e da quando, prezzi, che cosa risponde, facce di chi chiama
+  Resources/Salento/messaggi.json     ← i messaggi sul telefono: testi provvisori, seguono la storia; nessun codice li legge ancora
   Resources/Salento/auto_commissione.json ← le auto che cerca Don Mimmo: fra che prezzi, in quanti paesi, premi (quanto vale ogni mezzo: "valore" in veicoli.json)
   Resources/Salento/cavallo_di_ritorno.json ← i padroni delle auto rubate: che cosa dicono, chi paga e chi no, chi si portano, quanto pagano, quante auto hanno il localizzatore, ore di quarantena
   Resources/Salento/tassista.json     ← il tassista abusivo: clienti (chi, a che ora, da dove, che cosa li spaventa, mancia, battute), posti di Lecce, tariffe, il tassista vero
@@ -78,6 +80,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_copione.py     rifà il copione di doppiaggio (Docs/Salento/COPIONE_DOPPIAGGIO.md) dalle missioni e dai file delle attività
   compila_csharp.py     compila il C# del gioco senza aprire Unity e dice gli errori, come la Console (sessioni cloud e GitHub); prima librerie_unity.sh
   piazze_anello.py      segna le piazze che OSM disegna come contorno, così il traffico non ci gira attorno: dopo viabilita.py
+  prova_affluenza.py    quanti passanti e quante auto ci sono a ogni ora in un paese, in tabella e in mappa, coi conti veri del gioco, senza Unity (prova_affluenza.cs); prima librerie_unity.sh
   prova_traffico.py     fa girare auto finte sulla rete vera con le regole del gioco e conta urti e blocchi, senza Unity (prova_traffico.cs); prima librerie_unity.sh
   librerie_unity.sh     scarica le librerie di Unity e un compilatore per compila_csharp.py (una volta per sessione cloud; niente licenza)
   scrivi_prefab.py      prefab di un monumento senza aprire Unity (sessioni cloud)
@@ -183,7 +186,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
   stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
   insegne_vere.py       le insegne dei negozi come le farebbe un artigiano, una funzione l'una (Blender)
-  insegne_vere_giro9.py, _giro10, _giro11, _giro12, _giro13, _giro14, _giro15, _giro16, _giro17, _giro18, _giro19, _giro20, _giro21, _giro22, _giro23   le ultime quattrocentoventi, da tutti i paesi: le nuove si aggiungono nell'ultimo
+  insegne_vere_giro9.py, _giro10, _giro11, _giro12, _giro13, _giro14, _giro15, _giro16, _giro17, _giro18, _giro19, _giro20, _giro21, _giro22, _giro23, _giro24, _giro25, _giro26   le ultime quattrocentottanta, da tutti i paesi: le nuove si aggiungono nell'ultimo
   insegne_vere_galatina.py, _lecce, _costa, _paesi   le altre, divise per zona
   insegne_sagome.py     sagome, colori e montaggi già pronti per scriverne una in poche righe
   insegne_officina.py   i pezzi con cui sono fatte: legni e metalli fotografati, lettere tagliate, cassonetti, led, tende, minuteria

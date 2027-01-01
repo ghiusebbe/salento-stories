@@ -1,0 +1,130 @@
+{
+  "note": "PROVVISORI: l'utente cambierà la storia, e questi testi cambiano con lei (1/1/2027). Nessun codice li legge ancora: si fa quando la storia è ferma. I messaggi sul telefono di Uccio, in ordine di storia. da = chi scrive (lo stesso nome delle missioni); dopo = missioni compiute, tutte, perché arrivi; righe = come nelle missioni: speaker, text, it (la traduzione, se è dialetto). Regole in Docs/Salento/TELEFONO.md.",
+  "messaggi": [
+    { "id": "zio_vassoi", "da": "Zio Cosimo", "dopo": ["c1_02_pasticciotti"], "righe": [
+      { "speaker": "Zio Cosimo", "text": "Uccio. Tuttu a postu?", "it": "Uccio. Tutto a posto?" },
+      { "speaker": "Uccio", "text": "Iu sì, ziu.", "it": "Io sì, zio." },
+      { "speaker": "Zio Cosimo", "text": "Bravu. E li vassoi?", "it": "Bravo. E i vassoi?" }
+    ] },
+    { "id": "gino_sistema", "da": "Gino", "dopo": ["c1_02_pasticciotti"], "righe": [
+      { "speaker": "Gino", "text": "Uccioooo! Tegnu nu sistema pe' le slot. Me sèrvenu sulu cinquanta euru. Fidate de mie.", "it": "Uccioooo! Ho un sistema per le slot. Mi servono solo cinquanta euro. Fidati di me." },
+      { "speaker": "Uccio", "text": "No." },
+      { "speaker": "Gino", "text": "Trenta?" }
+    ] },
+    { "id": "nonna_giacca", "da": "Nonna Tetta", "dopo": ["c1_03_gli_ulivi"], "righe": [
+      { "speaker": "Nonna Tetta", "text": "È turnatu quiddhru cu la giacca. Iu stìa tajandu lu pane. Se n'è sciutu. Nonna.", "it": "È tornato quello con la giacca. Io stavo tagliando il pane. Se n'è andato. Nonna." }
+    ] },
+    { "id": "gino_bolletta", "da": "Gino", "dopo": ["c1_04_cavallo_de_ritornu"], "righe": [
+      { "speaker": "Gino", "text": "Uccio, è rriata la bolletta. Li minuti nu èranu gratis.", "it": "Uccio, è arrivata la bolletta. I minuti non erano gratis." }
+    ] },
+    { "id": "conto_2", "da": "Il Ragioniere", "dopo": ["c2_01_lu_cuntributu"], "righe": [
+      { "speaker": "Il Ragioniere", "text": "Antonio. Seconda settimana: 530.450,00. Buona domenica." }
+    ] },
+    { "id": "nonna_ventu", "da": "Nonna Tetta", "dopo": ["c2_01_lu_cuntributu"], "righe": [
+      { "speaker": "Nonna Tetta", "text": "Osci zìuta nu à mangiatu. À dittu: ventu. Nonna.", "it": "Oggi tuo zio non ha mangiato. Ha detto: vento. Nonna." }
+    ] },
+    { "id": "mimmo_rote", "da": "Don Mimmo", "dopo": ["c2_01_lu_cuntributu"], "righe": [
+      { "speaker": "Don Mimmo", "text": "Uccio, tegnu tre rote de machina grossa. Comu noe. Canusci unu ca le ccatta?", "it": "Uccio, ho tre ruote di macchina grossa. Come nuove. Conosci uno che le compra?" },
+      { "speaker": "Uccio", "text": "Don Mimmo, suntu de Scrascia.", "it": "Don Mimmo, sono di Scrascia." },
+      { "speaker": "Don Mimmo", "text": "Èranu.", "it": "Erano." }
+    ] },
+    { "id": "scrascia_torta", "da": "Ottavio Scrascia", "dopo": ["c2_02_le_buste"], "righe": [
+      { "speaker": "Ottavio Scrascia", "text": "Uccio, t'aggiu lassata na fetta te torta. Li cunfetti l'aggiu cuntati: ne màncanu doi.", "it": "Uccio, ti ho lasciato una fetta di torta. I confetti li ho contati: ne mancano due." }
+    ] },
+    { "id": "conto_3", "da": "Il Ragioniere", "dopo": ["c2_03_la_guardiania"], "righe": [
+      { "speaker": "Il Ragioniere", "text": "Antonio. Terza settimana: 546.363,50. È la matematica." }
+    ] },
+    { "id": "nonna_tratture", "da": "Nonna Tetta", "dopo": ["c2_03_la_guardiania"], "righe": [
+      { "speaker": "Nonna Tetta", "text": "A Curiànu ànu rrubbatu nu tratture. Tie addù stìi, stanotte? Nonna.", "it": "A Corigliano hanno rubato un trattore. Tu dov'eri, stanotte? Nonna." },
+      { "speaker": "Uccio", "text": "A casa, nonna." },
+      { "speaker": "Nonna Tetta", "text": "A casa stìa iu. Nonna.", "it": "A casa c'ero io. Nonna." }
+    ] },
+    { "id": "mutu_bum", "da": "Lu Mutu", "dopo": ["c2_05_la_marmotta"], "righe": [
+      { "speaker": "Lu Mutu", "text": "Bum." }
+    ] },
+    { "id": "scarpone_marmotta", "da": "Lu Scarpone", "dopo": ["c2_05_la_marmotta"], "righe": [
+      { "speaker": "Lu Scarpone", "text": "M'aggiu scurdatu la marmotta. Su' centu euru.", "it": "Mi sono scordato la marmotta. Sono cento euro." },
+      { "speaker": "Uccio", "text": "È esplosa." },
+      { "speaker": "Lu Scarpone", "text": "Appuntu.", "it": "Appunto." }
+    ] },
+    { "id": "conto_4", "da": "Il Ragioniere", "dopo": ["c2_05_la_marmotta"], "righe": [
+      { "speaker": "Il Ragioniere", "text": "Antonio. Quarta settimana: 562.754,41. Se paga in contanti, il centesimo lo lasciamo." }
+    ] },
+    { "id": "junior_recensione", "da": "Junior", "dopo": ["c2_06_lu_daziu"], "righe": [
+      { "speaker": "Junior", "text": "Ciao! Ti è piaciuta l'experience? Lasciaci una recensione! Non dirlo a papà." },
+      { "speaker": "Uccio", "text": "Ho picchiato un parcheggiatore." },
+      { "speaker": "Junior", "text": "Quindi cinque stelle?" }
+    ] },
+    { "id": "commissaria_foto", "da": "La commissaria", "dopo": ["c2_08_la_legalita"], "righe": [
+      { "speaker": "La commissaria", "text": "De Paolis, le mando una copia della fotografia. L'originale resta a me. Di profilo viene meglio." }
+    ] },
+    { "id": "scrascia_sala", "da": "Ottavio Scrascia", "dopo": ["c2_08_la_legalita"], "righe": [
+      { "speaker": "Ottavio Scrascia", "text": "Uccio, stanotte m'ànu rrubbatu intra la sala. Quarantaduemila euru. Ci sienti quarche cosa, dimmelu.", "it": "Uccio, stanotte mi hanno derubato nella sala. Quarantaduemila euro. Se senti qualcosa, dimmelo." },
+      { "speaker": "Uccio", "text": "Non ho sentito niente." },
+      { "speaker": "Ottavio Scrascia", "text": "Lu sacciu. Nu te preoccupare.", "it": "Lo so. Non ti preoccupare." }
+    ] },
+    { "id": "conto_5", "da": "Il Ragioniere", "dopo": ["c2_08_la_legalita"], "righe": [
+      { "speaker": "Il Ragioniere", "text": "Antonio. Quinta settimana: 579.637,16. I dodici centesimi sono questo messaggio." }
+    ] },
+    { "id": "gino_cafe", "da": "Gino", "dopo": ["c2_06_lu_daziu", "c2_07_l_asta", "c2_08_la_legalita"], "righe": [
+      { "speaker": "Gino", "text": "Uccio. Ci unu face na fessarìa grossa a n'amicu… Vabbè, nienti. Ieni, ca lu cafè lu pacu iu.", "it": "Uccio. Se uno fa una fesseria grossa a un amico… Vabbè, niente. Vieni, che il caffè lo pago io." },
+      { "speaker": "Uccio", "text": "Gino, ce ài fattu?", "it": "Gino, che hai fatto?" },
+      { "speaker": "Gino", "text": "Nienti! Lu cafè!", "it": "Niente! Il caffè!" }
+    ] },
+    { "id": "gino_rispundi", "da": "Gino", "dopo": ["c3_01_lu_bursone"], "righe": [
+      { "speaker": "Gino", "text": "Uccio." },
+      { "speaker": "Gino", "text": "Uccio, rispundi.", "it": "Uccio, rispondi." },
+      { "speaker": "Gino", "text": "Nu sapìa quantu c'era.", "it": "Non sapevo quanto c'era." }
+    ] },
+    { "id": "toto_numeru", "da": "Don Totò", "dopo": ["c4_01_la_ronda"], "righe": [
+      { "speaker": "Don Totò", "text": "Uccio, suntu Totò. Quistu ete lu numeru meu. Ete de nu muertu: la bolletta nu rria mai.", "it": "Uccio, sono Totò. Questo è il mio numero. È di un morto: la bolletta non arriva mai." },
+      { "speaker": "Uccio", "text": "De quale muertu?", "it": "Di quale morto?" },
+      { "speaker": "Don Totò", "text": "Meu.", "it": "Mio." }
+    ] },
+    { "id": "ninu_casse", "da": "Mesciu Ninu", "dopo": ["c4_02_le_bionde"], "righe": [
+      { "speaker": "Mesciu Ninu", "text": "Trentottu.", "it": "Trentotto." },
+      { "speaker": "Uccio", "text": "Le casse? Èranu trentanove.", "it": "Le casse? Erano trentanove." },
+      { "speaker": "Mesciu Ninu", "text": "Sciroccu.", "it": "Scirocco." }
+    ] },
+    { "id": "nonna_vinti", "da": "Nonna Tetta", "dopo": ["c4_03_lu_portavalori"], "righe": [
+      { "speaker": "Nonna Tetta", "text": "L'aggiu cuntati ntorna. Mancanu sempre vinti euru. Dillu a Totò. Nonna.", "it": "Li ho ricontati. Mancano sempre venti euro. Dillo a Totò. Nonna." }
+    ] },
+    { "id": "toto_vinti", "da": "Don Totò", "dopo": ["c4_03_lu_portavalori"], "righe": [
+      { "speaker": "Don Totò", "text": "Nonna Tetta m'à telefunatu pe' li vinti euru. Tre fiate.", "it": "Nonna Tetta mi ha telefonato per i venti euro. Tre volte." },
+      { "speaker": "Uccio", "text": "E tie ce l'ài dittu?", "it": "E tu che le hai detto?" },
+      { "speaker": "Don Totò", "text": "Ca suntu muertu. À dittu ca pàcanu puru li muerti.", "it": "Che sono morto. Ha detto che pagano anche i morti." }
+    ] },
+    { "id": "commissaria_deceduto", "da": "La commissaria", "dopo": ["c4_03_lu_portavalori"], "righe": [
+      { "speaker": "La commissaria", "text": "De Paolis, mi risulta deceduto. Aggiorno la pratica o la lascio così?" },
+      { "speaker": "Uccio", "text": "La lasci così." },
+      { "speaker": "La commissaria", "text": "Duecento." }
+    ] },
+    { "id": "nonna_chianca", "da": "Nonna Tetta", "dopo": ["c4_04_ura_de_chiusura"], "righe": [
+      { "speaker": "Nonna Tetta", "text": "La chianca nu se chiude cchiùi. La prossima fiata, tutti de centu. Nonna.", "it": "La chianca non si chiude più. La prossima volta, tutti da cento. Nonna." }
+    ] },
+    { "id": "mimmo_graffiu", "da": "Don Mimmo", "dopo": ["c4_04_ura_de_chiusura"], "righe": [
+      { "speaker": "Don Mimmo", "text": "Uccio. La 157. Aggiu truvatu nu graffiu.", "it": "Uccio. La 157. Ho trovato un graffio." },
+      { "speaker": "Uccio", "text": "Lu pacu iu, Don Mimmo.", "it": "Lo pago io, Don Mimmo." },
+      { "speaker": "Don Mimmo", "text": "Nu oju sordi. Oju cu sacciu ci è statu.", "it": "Non voglio soldi. Voglio sapere chi è stato." }
+    ] },
+    { "id": "ninu_lidu", "da": "Mesciu Ninu", "dopo": ["c4_06_lu_fiju"], "righe": [
+      { "speaker": "Mesciu Ninu", "text": "Lidu chinu. Lu carusu porta li cafè.", "it": "Lido pieno. Il ragazzo porta i caffè." },
+      { "speaker": "Uccio", "text": "Quale carusu?", "it": "Quale ragazzo?" },
+      { "speaker": "Mesciu Ninu", "text": "Lu CEO.", "it": "Il CEO." }
+    ] },
+    { "id": "gino_sempre", "da": "Gino", "dopo": ["c5_01_lu_cuntu"], "righe": [
+      { "speaker": "Gino", "text": "Uccio, lu cafè.", "it": "Uccio, il caffè." },
+      { "speaker": "Uccio", "text": "Gino, osci suntu già cinque.", "it": "Gino, oggi sono già cinque." },
+      { "speaker": "Gino", "text": "Ài dittu pe' sempre.", "it": "Hai detto per sempre." }
+    ] },
+    { "id": "ninetta_ascolti", "da": "Ninetta", "dopo": ["c5_02_in_onda"], "righe": [
+      { "speaker": "Ninetta", "text": "Ascolti triplicati: da quaranta a centoventi. Due querele e un fornaio che mi porta il pane. Grazie." }
+    ] },
+    { "id": "conto_9", "da": "Il Ragioniere", "dopo": ["c5_02_in_onda"], "righe": [
+      { "speaker": "Il Ragioniere", "text": "Antonio. Mi dicevano che era morto. Il conto no. Nona settimana: 652.386,73." }
+    ] },
+    { "id": "conto_finale", "da": "Il Ragioniere", "dopo": ["c5_04_lu_re"], "righe": [
+      { "speaker": "Il Ragioniere", "text": "Antonio. Prima settimana, stavolta a carico nostro. Ho ricontrollato il suo conto sulla terra: è giusto." }
+    ] }
+  ]
+}

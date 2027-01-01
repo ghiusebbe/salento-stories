@@ -7,8 +7,9 @@ namespace Salento.Missions
     /// La ruota delle armi (Q, L1) e della radio (R, croce destra): un tocco passa all'arma o alla stazione dopo, tenendo premuto il gioco
     /// rallenta e si sceglie con la levetta destra, col mouse o con la rotellina; lasciando il tasto si prende. Uno spicchio per arma, o per
     /// stazione di radio.json. Il disegno è Hud/ruota_N.png, uno per numero di spicchi (Tools/genera_hud.py ruota).
-    /// Col tocco (l'arma in alto a destra, il pulsante della radio) il dito che l'ha aperta sceglie scorrendo verso uno spicchio e alzandosi;
-    /// se si alza senza scorrere la ruota resta aperta e si tocca lo spicchio, il disco in mezzo o "Annulla"; un tocco fuori dalla ruota la chiude.
+    /// Col tocco (l'arma in alto a destra, il pulsante della radio) il dito che l'ha aperta sceglie e si alza: portato sopra la ruota vale lo
+    /// spicchio che ha sotto, lontano dalla ruota il verso in cui scorre; se si alza senza scorrere, o su un'arma che non si ha, la ruota
+    /// resta aperta e si tocca lo spicchio, il disco in mezzo o "Annulla"; un tocco fuori dalla ruota la chiude.
     /// </summary>
     public partial class MissionHUD
     {
@@ -60,7 +61,8 @@ namespace Salento.Missions
                 if (s != m_spicchio) { m_spicchio = s; LeggiSpicchio(ped); SalentoAudio.PlayUi("hit"); }
                 if (tenuto) return;
                 // col tocco, chi alza il dito senza averlo fatto scorrere verso uno spicchio non ha ancora scelto: resta aperta, e si tocca
-                if (m_dito && m_puntatore.sqrMagnitude < 0.25f) { m_fissa = true; return; }
+                // (lo stesso su un'arma che non si ha: si legge quanto costa, e se ne tocca un'altra)
+                if (m_dito && (m_puntatore.sqrMagnitude < 0.25f || (m_giro == Giro.Armi && !PlayerController.HaArma(ped, Weapons.Order[m_spicchio])))) { m_fissa = true; return; }
                 Prendi(ped);
             }
             else if (!tenuto)
@@ -84,7 +86,8 @@ namespace Salento.Missions
         static float PostoRuota(float W, float H, out Vector2 c)
         {
             c = new Vector2(W * 0.5f, H * 0.46f);
-            return Mathf.Min(350f * Hud.U, W * 0.5f - 404f * Hud.U);
+            float raggio = Mathf.Min(350f * Hud.U, W * 0.5f - 404f * Hud.U);
+            return Tocco.Mostra ? Tocco.Spazio(c, raggio) : raggio;     // al volante restano gas e freno: su uno schermo 16:9 ci arriverebbe sopra
         }
 
         /// <summary>La casella di schermo dove si è posato in questo fotogramma il dito che ha premuto il tasto: Tocco dice solo "lì dentro sì o no",
@@ -117,9 +120,7 @@ namespace Salento.Missions
             if (Time.frameCount - m_annullaVisto <= 1 && Tocco.Toccato(m_annulla)) { ChiudiRuota(); return true; }
             float raggio = PostoRuota(Screen.width, Screen.height, out Vector2 c), disco = raggio * BordoDisco * 0.7f;
             // rimasta aperta senza un dito giù, un tocco fuori dal suo quadrato la chiude come "Annulla", che sotto una battuta non trova posto.
-            // Anche sui pulsanti di pausa e telefono, che con la ruota aperta non fanno niente: il telefono si apre subito, la pausa al tocco dopo
-            if (m_fissa && ((Tocco.Toccato(new Rect(0f, 0f, Screen.width, Screen.height)) && !Tocco.Toccato(new Rect(c.x - raggio, c.y - raggio, 2f * raggio, 2f * raggio)))
-                || Tocco.Giu(KeyCode.Pause) || Tocco.Giu(phoneKey))) { ChiudiRuota(); return true; }
+            if (m_fissa && Tocco.Toccato(new Rect(0f, 0f, Screen.width, Screen.height)) && !Tocco.Toccato(new Rect(c.x - raggio, c.y - raggio, 2f * raggio, 2f * raggio))) { ChiudiRuota(); return true; }
             if (Tocco.Toccato(new Rect(c.x - disco, c.y - disco, 2f * disco, 2f * disco))) { Prendi(ped); return true; }
             // un quadrato per spicchio attorno alla sua figura: largo quanto la fascia di pelle, senza arrivare ai vicini
             float giro = raggio * (BordoPelle + BordoDisco) * 0.5f, passo = 360f / m_spicchi;
@@ -162,6 +163,7 @@ namespace Salento.Missions
         int Puntato()
         {
             float rotella = Input.mouseScrollDelta.y, passo = 360f / m_spicchi;
+            if (m_dito) return PuntatoDito(passo);
             if (Mathf.Abs(rotella) > 0.1f)
             {
                 m_puntatore = Vector2.zero;
@@ -171,13 +173,34 @@ namespace Salento.Missions
             if (v.sqrMagnitude > 0.25f) m_puntatore = Vector2.zero;
             else
             {
-                // col tocco il mouse sarebbe un dito qualunque: conta solo quello che ha aperto la ruota, finché scorre senza alzarsi
                 Vector2 mosso = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y")) * (0.16f * Opzioni.Mouse);
-                if (m_dito) { mosso = Tocco.Trascinato(m_ditoDove) / (CorsaDito * Tocco.Mm); mosso.y = -mosso.y; }
                 m_puntatore = Vector2.ClampMagnitude(m_puntatore + mosso, 1f);
                 v = m_puntatore;
                 if (v.sqrMagnitude < 0.25f) return m_spicchio;
             }
+            return Verso(v, passo);
+        }
+
+        /// <summary>Col tocco conta solo il dito che ha aperto la ruota, finché non si alza; mouse e levetta no: il mouse sarebbe un dito qualunque,
+        /// e certi telefoni hanno un sensore che Unity prende per una levetta sempre spinta.</summary>
+        int PuntatoDito(float passo)
+        {
+            float raggio = PostoRuota(Screen.width, Screen.height, out Vector2 c);
+            if (Tocco.Dito(m_ditoDove, out Vector2 qui) && (qui - c).sqrMagnitude < raggio * raggio)
+            {
+                // è arrivato sulla ruota: vale quello che ha sotto, come si aspetta chi lo porta sul disegno. Sul disco in mezzo resta l'ultimo
+                Vector2 da = new Vector2(qui.x - c.x, c.y - qui.y);
+                m_puntatore = da.normalized;
+                return da.magnitude < raggio * BordoDisco ? m_spicchio : Verso(da, passo);
+            }
+            Vector2 mosso = Tocco.Trascinato(m_ditoDove) / (CorsaDito * Tocco.Mm);
+            m_puntatore = Vector2.ClampMagnitude(m_puntatore + new Vector2(mosso.x, -mosso.y), 1f);
+            return m_puntatore.sqrMagnitude < 0.25f ? m_spicchio : Verso(m_puntatore, passo);
+        }
+
+        /// <summary>Lo spicchio in quella direzione (x a destra, y in su).</summary>
+        int Verso(Vector2 v, float passo)
+        {
             float gradi = Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg;
             // sul filo fra due spicchi non salta avanti e indietro
             if (Mathf.Abs(Mathf.DeltaAngle(gradi, m_spicchio * passo)) < passo * 0.5f + 4f) return m_spicchio;
@@ -222,7 +245,8 @@ namespace Salento.Missions
             // k al posto di u, così su uno schermo stretto rimpicciolisce tutta insieme
             float raggio = PostoRuota(W, H, out Vector2 c), k = raggio / 350f, passo = 360f / m_spicchi;
             var r = new Rect(c.x - raggio, c.y - raggio, raggio * 2f, raggio * 2f);
-            if (!Hud.Occupa(Hud.Posto.Ruota, r)) return;
+            // col tocco si disegna comunque: il suo quadrato può toccare quello di un pulsante che non si sposta (il freno), e non comparirebbe mai
+            if (!Hud.Occupa(Hud.Posto.Ruota, r) && !m_dito) return;
             m_ruotaVista = Time.frameCount;
             if (m_dito) Tocco.Mio(r);       // un dito che si posa qui sceglie: non muove la leva
             float a = Mathf.Clamp01((Time.unscaledTime - m_ruotaDa) / 0.12f);

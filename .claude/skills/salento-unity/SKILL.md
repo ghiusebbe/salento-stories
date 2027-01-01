@@ -40,6 +40,7 @@ non prova niente: quello che hai scritto resta **da provare in Unity**, e va det
 | `World/CrolloMuretti.cs`, `World/PietreMuretto.cs` | Il muretto sfondato da un'auto: `PietreMuretto` sono i conti senza oggetti di Unity (soglie, breccia, velocità delle pietre), `CrolloMuretti` il resto. Le pietre si riconoscono dal campo `pietre` dei pezzi `Props/muretto_*.json` (lo scrive `Tools/modelli/muretto_secco.py`: rifacendo i pezzi non va perso). Le pietre cadute stanno sul livello 20 e per l'auto non pesano (`Spinte.Sasso`) |
 | `World/Viadotti.cs` | Ponti e terrapieni di strade e ferrovia (i punti da `strade.json`: `ponti`, `rialzi`); `Impalcato` = i viadotti alti dentro i paesi (strati `Rilievo.Terrapieno.Viadotto`, li chiama `Mura.cs`). Un materiale per geometria già alla quota vera si chiede con `SalentoMaterials.Posato` |
 | `World/Rotatorie.cs` | Rotatorie sulle strade fra i paesi, da `rotatorie.json` (`Tools/rotatorie.py`): asfalto, isole, e il taglio delle strade che ci entrano (`Spezza`) per traffico e mappa. Chi disegna sulle strade fra i paesi salta quello che è `Dentro` |
+| `World/Affluenza.cs` | Quanta gente e quante auto, dove e a che ora: conti senza Unity, numeri in `affluenza.json`. La usano `Pedestrians.cs` e `Traffic.cs`. Dopo averla toccata lancia `python3 Tools/prova_affluenza.py`. L'utente la vuole naturale, mai esagerata (né folla né deserto), e i passanti non vanno diminuiti per far correre il gioco |
 | `World/Percorso.cs` | Strada dal giocatore all'obiettivo sulla rete del traffico (`RoadNetwork`); la disegna `Missions/LineaPercorso.cs` sulle due mappe |
 | `World/Precedenze.cs`, `World/Itinerario.cs`, `Core/VehicleAI.cs` | Il traffico. Regole pure (chi passa, velocità in curva, distanza, auto per ora), la strada davanti a ogni auto (incroci impegnati, corsia, frecce) e chi guida (sensori, pedali). Prime due senza scena: dopo averle toccate, o dopo `RoadNetwork.cs`, lancia `python3 Tools/prova_traffico.py` e guarda "si toccano" e "ferme" |
 | `World/Carta.cs`, `Missions/CartaDisegno.cs`, `Missions/SalentoMinimap.Grande.cs` | Mappa grande (Tab): geometria e colori (in un altro thread, niente oggetti di Unity), disegno in una RenderTexture (`Carta.shader`), icone, nomi e comandi. Sfondo piatto: il rilievo disegnato l'utente lo trova illeggibile. I colori di `Carta.cs` li legge anche `Tools/genera_minimappa.py`: se cambiano, rilancialo. Icone: `Tools/genera_icone_mappa.py` |
@@ -136,6 +137,8 @@ strumenti che qui non ci sono (Unity CLI, Cinemachine, AudioMixer, Input System,
   `BoxCollider`. Mai collider sulla mesh dettagliata di una chiesa.
 - **Texture**: ≤ 256 px per i materiali generati, mipmap attive. Personaggi: 512 per volti e vestiti di chi parla, 256 per folla,
   rilievi e riflessi (lo impone `PersonaAnimator.LatoTexture` all'importazione, i PNG restano grandi).
+- **OnGUI**: uno script nuovo che disegna scritte mette `useGUILayout = false` in `Awake` ed esce subito se non è `Hud.Adesso`. Non farlo
+  in chi cambia `GUI.depth`: l'ordine si decide nel passaggio Layout. Mai `GUILayout`.
 - **Allocazioni**: niente `new` di liste o stringhe ogni frame in `Update`/`LateUpdate`; niente LINQ nei percorsi caldi.
 - Quando l'utente segnala lag: chiedigli di aprire il **Profiler** (Window → Analysis → Profiler) e dirti cosa pesa
   (CPU: script, fisica, rendering; memoria). Non ottimizzare alla cieca.
