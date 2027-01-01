@@ -84,13 +84,13 @@ def f():
 
 @insegna("gallipoli_sant_angero")
 def f():
-    """Osteria: l'angelo col fiasco: le ali sono foglie di vite, l'aureola è il bordo del bicchiere."""
+    """Osteria: l'angelo col fiasco: con le ali bianche, l'aureola è il bordo del bicchiere."""
     strada((3.2, 1.9))
     x = -.900
     for s in (-1, 1):
         for k in range(4):
             m = [(.040, 0), (.240, .110), (.560, .060), (.600, .0), (.240, -.080)]
-            pannello(gi([(x + s * (u - x), v) for u, v in spostata(curva(m), x, .060 - .060 * k, 38 - 24 * k)]), pittura(("bosco", "oliva", "verde", "bosco")[k], .03, lucido=.5), .040, .020 + .008 * k + (.001 if s > 0 else 0), smusso=.016)
+            pannello(gi([(x + s * (u - x), v) for u, v in spostata(curva(m), x, .060 - .060 * k, 38 - 24 * k)]), pittura(("bianco", "crema", "bianco", "crema")[k], .02, lucido=.3), .040, .020 + .008 * k + (.001 if s > 0 else 0), smusso=.016)
     z = pannello(gi(curva([(x - .070, .440), (x + .070, .440), (x + .080, .180), (x + .300, -.060), (x + .320, -.440), (x + .200, -.700), (x - .200, -.700), (x - .320, -.440), (x - .300, -.060), (x - .080, .180)])), liscio((.10, .26, .12), .06, .9, 0), .140, .050, smusso=.054)
     pannello(gi(curva([(x - .330, -.300), (x + .330, -.300), (x + .310, -.560), (x + .200, -.740), (x - .200, -.740), (x - .310, -.560)])), granuloso((.82, .62, .32), (.62, .42, .18), 20, .010, .9), .170, .044, smusso=.050)
     pannello(rett(.150, .130, .03), pittura("carminio", .02, lucido=.8), .110, .050, x=x, y=.480, smusso=.034)
@@ -375,12 +375,12 @@ def f():
 def f():
     """Ristorante: il polpo cameriere: con otto braccia porta tutta la sala da solo."""
     strada((3.2, 1.9))
-    x = -.780
+    x = -.730
     vi = pittura("carminio", .03, lucido=.8)
     br = (((-.200, -.100), (-.440, -.040), (-.600, .160), (-.560, .400)), ((.200, -.100), (.440, -.040), (.560, .160), (.520, .380)),
           ((-.220, -.180), (-.420, -.240), (-.620, -.180), (-.680, -.060)), ((.220, -.180), (.400, -.260), (.560, -.220), (.620, -.080)),
           ((-.160, -.220), (-.320, -.460), (-.500, -.560), (-.620, -.480)), ((.160, -.220), (.300, -.460), (.480, -.580), (.600, -.500)),
-          ((-.060, -.240), (-.120, -.560), (-.260, -.760), (-.380, -.720)), ((.060, -.240), (.120, -.560), (.240, -.760), (.360, -.720)))
+          ((-.060, -.240), (-.120, -.560), (-.260, -.760), (-.380, -.720)), ((.060, -.240), (.120, -.560), (.260, -.760), (.380, -.720)))
     for k, b in enumerate(br):
         p = curva([(x + u, v) for u, v in b], False, 8)
         pannello(gi(riga(p, .096)), vi, .070, .024 + .0015 * k, smusso=.032)
@@ -392,7 +392,7 @@ def f():
     segno([(x - .100, .060), (x, .020), (x + .100, .060)], .028, pittura("crema", 0), z)
     for s in (-1, 1):
         pannello(gi([(x, -.080), (x + s * .130, -.020), (x + s * .130, -.140)]), pittura("nero", 0, lucido=.5), .024, z - .010 + (.001 if s > 0 else 0), smusso=.008)
-    targa(.820, -.060, 1.220, .880, "notte", "crema", (("Il Polpo", CHANGO, .110, 1.040, .220, "crema"), ("cucina salentina", OSWALD, -.215, 1.000, .130, "giallo")), z=.030)
+    targa(.860, -.060, 1.140, .880, "notte", "crema", (("Il Polpo", CHANGO, .110, 1.000, .210, "crema"), ("cucina salentina", OSWALD, -.215, 1.000, .130, "giallo")), z=.030)
 
 
 @insegna("gallipoli_rupino_enoteca")
@@ -447,7 +447,7 @@ def f():
     sagomato([poligono(20, .036)], .004, pittura("bianco", 0), .139, .001, x + .370, -.315)
     sagomato([poligono(16, .018)], .004, pittura("nero", 0), .143, .001, x + .374, -.312)
     pannello(ovale(.700, .070, 50), ac, .110, .020, x=x, y=-.530, smusso=.032)
-    targa(.740, .0, 1.360, .900, "notte", "grigio", (("Argento", YESEVA, .110, 1.140, .250, "crema"), ("cucina salentina", YESEVA, -.230, 1.080, .120, "grigio")))
+    targa(.740, .0, 1.360, .900, "notte", "grigio", (("Argento", YESEVA, .110, 1.140, .250, "crema"), ("cucina salentina", YESEVA, -.230, 1.080, .120, "crema")))
 
 
 @insegna("gallipoli_23_pizza_st")
@@ -581,7 +581,7 @@ def f():
     fo = gi([(-.760, -.080), (.760, -.080)] + [(.760 * math.cos(math.radians(g)), -.080 + .660 * math.sin(math.radians(g))) for g in range(0, 181, 6)])
     pannello(fo, pittura("nero", 0, lucido=0), .010, .012, smusso=.002)
     for k in range(7):
-        LUCI.append(pannello(goccia(0, 0, .320 + .140 * (1 - abs(k - 3) / 3), .170, 90), acceso((1., .36 + .05 * (k % 3), .06), 1.), .020, .024 + .001 * k, x=-.480 + .160 * k, y=.120, smusso=.008))
+        LUCI.append(pannello(goccia(0, 0, .320 + .140 * (1 - abs(k - 3) / 3), .170, 90), acceso((1., .36 + .05 * (k % 3), .06), 1.), .020, .024 + .001 * k, x=-.480 + .160 * k, y=.070, smusso=.008))
     for k in range(11):
         g = 8.2 + 16.36 * k
         pannello(spostata(rett(.220, .250, .02), .870 * math.cos(math.radians(g)), -.080 + .770 * math.sin(math.radians(g)), g), pittura("mattone" if k % 2 else "terracotta", .06, lucido=.1), .110, .014 + .001 * k, smusso=.022)
@@ -643,7 +643,7 @@ def f():
         a, b = q(.140, .225), q(.460, .225)
         tubo([(*a, .124), (*b, .124)], .011, pittura("nero", 0), morbido=False)
         pannello(gi([q(.200, -.620), q(.400, -.620), q(.400, -.240), q(.300, -.170), q(.200, -.240)]), pittura("notte", 0), .006, .072, smusso=.002)
-    targa(.700, -.060, 1.440, .880, "blu", "bianco", (("Il Cantone Blu", CINZEL, .110, 1.260, .175, "bianco"), ("cucina salentina", CINZEL, -.210, 1.160, .115, "giallo")))
+    targa(.700, -.060, 1.440, .880, "blu", "bianco", (("Il Cantone Blu", YESEVA, .110, 1.260, .190, "bianco"), ("cucina salentina", YESEVA, -.215, 1.140, .120, "giallo")))
 
 
 @insegna("gallipoli_del_mer")
@@ -673,8 +673,8 @@ def f():
     a = [(x - .290, .760), (x + .290, .760)] + [(x + .290 - .580 * k / 14, -.820 + .050 * (k % 2)) for k in range(15)]
     z = pannello(gi(a), pittura("bianco", .02, lucido=.1), .020, .050, smusso=.003)
     piatta("CONTO", OSWALD, x, .600, z, .400, .100, pittura("nero", 0), peso=600)
-    for k, (t, p) in enumerate((("caffè", "1"), ("sole", "0"), ("mare", "0"), ("simpatia", "0"), ("sedia", "0"))):
-        piatta(t, OSWALD, x - .110, .430 - .160 * k, z, None, .078, pittura("ardesia", 0))
+    for k, (t, p) in enumerate((("CAFFÈ", "1"), ("SOLE", "0"), ("MARE", "0"), ("SIMPATIA", "0"), ("SEDIA", "0"))):
+        piatta(t, OSWALD, x - .110, .430 - .160 * k, z, None, .078 if k else .094, pittura("ardesia", 0))
         piatta(p, OSWALD, x + .220, .430 - .160 * k, z, None, .078, pittura("ardesia", 0))
     scatola(.480, .010, .003, pittura("nero", 0), x, -.320, z, 0)
     piatta("TOT. 1", OSWALD, x, -.450, z, .400, .110, pittura("carminio", 0), peso=600)
@@ -709,7 +709,7 @@ def f():
 def f():
     """Ristorante: la chioccia seduta sulla pentola: cova il sugo della domenica."""
     strada((3.2, 1.9))
-    x = -.880
+    x = -.800
     ro = pittura("terracotta", .03, lucido=.4)
     pannello(gi(curva([(x + .300, .100), (x + .560, .420), (x + .580, .640), (x + .420, .600), (x + .360, .440), (x + .180, .300)])), pittura("mattone", .03, lucido=.5), .080, .020, smusso=.034)
     z = pannello(gi(curva([(x - .380, .720), (x - .200, .740), (x - .120, .520), (x + .100, .340), (x + .440, .260), (x + .460, -.040), (x + .240, -.200), (x - .240, -.200), (x - .440, .020), (x - .480, .380), (x - .500, .600)])), ro, .130, .030, smusso=.056)
@@ -725,7 +725,7 @@ def f():
         sagomato([spostata(rett(.240, .160, .06), x + s * .600, -.340), spostata(rett(.150, .076, .03), x + s * .600, -.340)[::-1]], .050, ac, .060, .020)
     pannello(gi(raccorda([(x - .560, -.180), (x + .560, -.180), (x + .520, -.820), (x - .520, -.820)], .10)), ac, .150, .050, smusso=.056)
     pannello(rett(1.180, .070, .03), ac, .170, .050, x=x, y=-.170, smusso=.030)
-    targa(.740, -.040, 1.360, .900, "bordeaux", "crema", (("Matre", SHRIK, .110, 1.120, .290, "crema"), ("cucina salentina", OSWALD, -.235, 1.080, .135, "giallo")), legno=True)
+    targa(.780, -.040, 1.280, .900, "bordeaux", "crema", (("Matre", SHRIK, .110, 1.120, .290, "crema"), ("cucina salentina", OSWALD, -.235, 1.080, .135, "giallo")), legno=True)
 
 
 @insegna("gallipoli_il_ghioddone")
@@ -749,7 +749,7 @@ def f():
     pannello(gi(curva([(x - .050, .080), (x + .050, .080), (x + .050, .000), (x, -.030), (x - .050, .000)])), pittura("carminio", 0, lucido=.8), .020, z - .010, smusso=.007)
     pannello(gi([(x - .320, -.090), (x + .320, -.090), (x, -.560)]), stoffa("crema"), .040, .100, smusso=.016)
     pannello(ovale(.620, .130, 54), pittura("bianco", .02, lucido=1.), .150, .030, x=x, y=-.700, smusso=.044)
-    figura_("fishbone", x, -.700, .180, .560, pittura("ardesia", 0), d=.014)
+    figura_("fishbone", x, -.700, .180, .400, pittura("ardesia", 0), d=.014)
     targa(.700, -.040, 1.440, .900, "arancio", "crema", (("Il Ghiottone", PAYTONE, .110, 1.260, .190, "crema"), ("cucina salentina", PAYTONE, -.220, 1.160, .125, "bordeaux")))
 
 
@@ -757,7 +757,7 @@ def f():
 def f():
     """Ristorante: le pettole che saltano dal pentolone dell'olio: l'ultima ha preso il sole per sé."""
     strada((3.2, 1.9))
-    x = -.880
+    x = -.800
     pe = granuloso((.92, .68, .32), (.76, .46, .14), 8, .012, .7)
     for k, (u, v, q) in enumerate(((-.440, .060, .130), (-.200, .100, .150), (.060, .080, .140), (.320, .090, .150), (.500, .040, .110), (-.360, .380, .120), (.020, .420, .130), (.380, .400, .120), (-.160, .680, .110), (.240, .720, .120))):
         a = [(x + u + q * (1 + .10 * math.sin(3 * t + k) + .05 * math.sin(7 * t + 2 * k)) * math.cos(t), v + q * (1 + .10 * math.sin(3 * t + k) + .05 * math.sin(7 * t + 2 * k)) * math.sin(t)) for t in [2 * math.pi * i / 36 for i in range(36)]]
@@ -772,7 +772,7 @@ def f():
         sagomato([spostata(poligono(30, .110), x + s * .620, -.120), spostata(poligono(30, .066), x + s * .620, -.120)[::-1]], .040, fe, .050, .016)
     pannello(gi(curva([(x - .600, -.060), (x, -.050), (x + .600, -.060), (x + .560, -.400), (x + .320, -.680), (x, -.740), (x - .320, -.680), (x - .560, -.400)])), fe, .150, .060, smusso=.056)
     pannello(rett(1.260, .080, .03), fe, .170, .060, x=x, y=-.060, smusso=.032)
-    targa(.740, -.040, 1.360, .900, "mattone", "crema", (("La Pettola", LECKERLI, .110, 1.160, .250, "crema"), ("cucina salentina", OSWALD, -.225, 1.080, .135, "giallo")), legno=True)
+    targa(.780, -.040, 1.280, .900, "mattone", "crema", (("La Pettola", LECKERLI, .110, 1.160, .250, "crema"), ("cucina salentina", OSWALD, -.225, 1.080, .135, "giallo")), legno=True)
 
 
 @insegna("gallipoli_il_oceano_di_gallipoli")
@@ -887,7 +887,7 @@ def f():
         m = lambda p: gi(spostata(p, x, -.280, g))
         pannello(m(spostata(rett(1.300, .026, .012), 0, 0)), metallo("acciaio", .1, .1, .1), .030, .020 + .002 * s, smusso=.011)
         for k, c in enumerate(("carminio", "giallo", "verde", "mattone")):
-            pannello(m(spostata(rett(.100, .140, .03), .610 - .115 * k, 0)), pittura(c, .03, lucido=.7), .070, .016 + .001 * k, smusso=.026)
+            pannello(m(spostata(rett(.100, .140, .03), -.600 + .115 * k, 0)), pittura(c, .03, lucido=.7), .070, .016 + .001 * k, smusso=.026)
     z = pannello(gi(curva([(x - .320, .220), (x, .260), (x + .320, .220), (x + .380, -.160), (x + .260, -.560), (x + .100, -.700), (x, -.640), (x - .100, -.700), (x - .260, -.560), (x - .380, -.160)])), pittura("carminio", .02, lucido=1.), .140, .050, smusso=.058)
     occhi(x, .060, .140, .060, z, (.010, 0))
     for s in (-1, 1):
@@ -957,9 +957,9 @@ def f():
     y = .180
     sagomato([spostata(poligono(50, .320), -.980, y), spostata(poligono(50, .180), -.980, y)[::-1]], .100, nt, .020, .036)
     ac = metallo("acciaio", .08, .1, .08)
-    tubo([(-.620, .760, .070), (-.620, .300, .070), (-.620, -.060, .070), (-.520, -.170, .070), (-.380, -.120, .070), (-.340, .010, .070)], .056, ac)
-    sagomato([spostata(poligono(30, .096), -.620, .740), spostata(poligono(30, .050), -.620, .740)[::-1]], .050, ac, .045, .018)
-    pannello(gi([(-.420, -.020), (-.330, .150), (-.260, -.060), (-.330, -.010)]), ac, .060, .050, smusso=.020)
+    tubo([(-.640, .480, .090), (-.640, .300, .090), (-.640, -.040, .090), (-.560, -.170, .090), (-.420, -.140, .090), (-.370, -.010, .090)], .062, ac)
+    sagomato([spostata(poligono(30, .096), -.640, .540), spostata(poligono(30, .050), -.640, .540)[::-1]], .050, ac, .065, .018)
+    pannello(gi([(-.450, -.030), (-.360, .130), (-.290, -.070), (-.360, -.020)]), ac, .060, .070, smusso=.020)
     m = [(-.100, -.140), (-.100, .480), (.040, .480), (.040, .400), (.160, .490), (.290, .470), (.360, .380), (.480, .490), (.640, .480), (.730, .360), (.730, -.140), (.590, -.140), (.590, .310), (.540, .360), (.460, .340), (.390, .250), (.390, -.140), (.250, -.140), (.250, .310), (.200, .360), (.120, .340), (.040, .250), (.040, -.140)]
     pannello(gi(raccorda(m, .022)), nt, .100, .020, smusso=.034)
     X = 1.120
