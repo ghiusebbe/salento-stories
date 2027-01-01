@@ -428,6 +428,8 @@ namespace Salento.Missions
                     cand = null;
                 if (TavoloBriscola.Vicino || TavoloPatrunu.Vicino || GuerraParcheggi.Vicino) cand = null;       // accanto a un tavolo da gioco il tasto serve a sedersi, col parcheggiatore a pagare
 
+                if (ped.ColCibo && cand != null && cand.type == ActivityType.Food) cand = null;      // prima finisce quello che ha in mano
+
                 NearbySpot = cand;
                 if (NearbySpot != null && Salento.Core.Comandi.Giu(interactKey) && NearbySpot.type == ActivityType.Garage
                     && ped.CurrentVehicle != null && !ped.CurrentVehicle.IsWrecked)

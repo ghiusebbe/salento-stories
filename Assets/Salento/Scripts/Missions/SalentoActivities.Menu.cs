@@ -315,19 +315,39 @@ namespace Salento.Missions
 
         void Mangia(SalentoSave save, Ped ped, in Piatto p)
         {
+            bool inMano = ped != null && (p.caffe || p.pasticciotto);
+            if (inMano && ped.ColCibo) { SetStatus("Finisci prima quello che hai in mano!"); return; }
             if (!save.TrySpend(p.prezzo)) { SetStatus("Non hai abbastanza soldi!"); return; }
+            if (inMano) { Ordina(save, ped, p.caffe, p.vita); return; }
             if (ped != null)
             {
                 ped.Health = Mathf.Min(ped.MaxHealth, ped.Health + p.vita);
-                var pc = p.caffe ? ped.GetComponent<PlayerController>() : null;
-                if (pc != null) pc.speedBoostUntil = Time.time + 30f;
             }
-            if (p.pasticciotto) { save.pasticciottiEaten++; save.Store(); }
-            bool girava = Sbornia.Livello > 0.35f;
             // al bancone non si crolla: quello succede al tavolo del patrunu
-            Sbornia.Livello = p.caffe ? Mathf.Max(0f, Sbornia.Livello - 0.5f) : p.alcol > 0f ? Mathf.Max(Sbornia.Livello, Mathf.Min(0.9f, Sbornia.Livello + p.alcol)) : Sbornia.Livello;
-            SetStatus(p.caffe ? girava ? "Ti si schiariscono le idee, e corri più forte!" : "Che bello fresco: per 30 secondi corri più forte!"
-                : p.alcol > 0f && Sbornia.Livello > 0.35f ? "Buona! Ma il bancone si sta muovendo..." : "Buono!");
+            if (p.alcol > 0f) Sbornia.Livello = Mathf.Max(Sbornia.Livello, Mathf.Min(0.9f, Sbornia.Livello + p.alcol));
+            SetStatus(p.alcol > 0f && Sbornia.Livello > 0.35f ? "Buona! Ma il bancone si sta muovendo..." : "Buono!");
+        }
+
+        /// <summary>Pasticciotto e caffè si prendono in mano: il menu si chiude, li dà chi sta dietro al banco (AlBanco) e fanno effetto mandandoli giù.</summary>
+        void Ordina(SalentoSave save, Ped ped, bool caffe, float vita)
+        {
+            var poi = SalentoWorld.Instance.Data.pois.Find(x => x.id == m_openSpot.poi);
+            ClosePanel();
+            SalentoAudio.PlayUi("monete");
+            void Giu()
+            {
+                if (ped == null || ped.IsDead) return;
+                if (caffe) AutoSuCommissione.Instance?.Avvisa(Tabacchi.Caffeina(ped.GetComponent<PlayerController>()), 4f);
+                else
+                {
+                    save.pasticciottiEaten++;
+                    save.Store();
+                    AutoSuCommissione.Instance?.Avvisa("Pasticciotti mangiati: " + Hud.Numero(save.pasticciottiEaten), 4f);
+                }
+            }
+            var cibo = caffe ? Cibo.Caffe : Cibo.Pasticciotto;
+            if (!Interno.Servizio(poi, out var banco, out var chi) || AlBanco.Occupato(chi)) AlBanco.InMano(ped, cibo, vita, Giu);
+            else StartCoroutine(caffe ? AlBanco.Posa(this, ped, chi, banco, cibo, vita, null, Giu) : AlBanco.Porge(this, ped, chi, banco, cibo, vita, null, Giu));
         }
 
         // ------------------------------------------------------------------ ferramenta

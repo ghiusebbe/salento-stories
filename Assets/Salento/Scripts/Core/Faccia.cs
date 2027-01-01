@@ -98,7 +98,7 @@ namespace Salento.Core
         /// <summary>Quanto tiene chiusi gli occhi quando non li sbatte: 1 = dorme, a metà chi ha bevuto.</summary>
         [System.NonSerialized] public float Chiusi;
 
-        /// <summary>Quanto apre la bocca per mangiare (Panino): 0 = la muovono solo le parole.</summary>
+        /// <summary>Quanto apre la bocca per mangiare (Spuntino): 0 = la muovono solo le parole.</summary>
         [System.NonSerialized] public float Bocca;
 
         /// <summary>Espressione: felice, triste, arrabbiato, sorpreso, paura, disgusto; vuoto o "neutro" = normale.</summary>

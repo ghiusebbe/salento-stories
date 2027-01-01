@@ -1,5 +1,5 @@
 """
-Il panino con la mortadella che Uccio si mangia (Core/Panino.cs): sei forme, accese una alla volta nel gioco.
+Il panino con la mortadella che Uccio si mangia (Core/Spuntino.cs): sei forme, accese una alla volta nel gioco.
 
     panino_0  incartato, come lo porge il salumiere        panino_2..4  dopo ogni boccone, col morso
     panino_1  scartato, intero                             panino_5     la carta appallottolata
@@ -9,7 +9,7 @@ Un filone di grano duro tagliato in due, le fette che sporgono e la carta paglia
     python3 Tools/modelli/panino.py            # scrive Textures/props/put_panino.png e Props/panino_0..5.json
 
 Coordinate di Unity: y verso il morso, zero dove stringe la mano; x la larghezza (dalla parte del palmo), z lo spessore. Le lunghezze sono
-quelle di s_lungo in Core/Panino.cs: si cambiano insieme.
+quelle di Lungo in Core/Spuntino.cs: si cambiano insieme.
 """
 import json
 import os
@@ -21,8 +21,16 @@ from PIL import Image, ImageFilter
 QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.join(QUI, "..", "..", "Assets", "Salento")
 RISORSE = os.path.join(RADICE, "Resources", "Salento")
-CS = open(os.path.join(RADICE, "Scripts", "Core", "Panino.cs"), encoding="utf-8").read()
-LUNGO = [float(x) for x in re.findall(r"([\d.]+)f", re.search(r"s_lungo = \{(.*?)\}", CS).group(1))]
+
+
+def lungo(cibo):
+    """Le lunghezze prima di ogni boccone, dalla ricetta in Core/Spuntino.cs."""
+    cs = open(os.path.join(RADICE, "Scripts", "Core", "Spuntino.cs"), encoding="utf-8").read()
+    ricetta = re.search(r"Cibo " + cibo + r" = new Cibo\s*\{(.*?)\};", cs, re.S).group(1)
+    return [float(x) for x in re.findall(r"([\d.]+)f", re.search(r"Lungo = new\[\] \{(.*?)\}", ricetta).group(1))]
+
+
+LUNGO = lungo("Panino")
 FONDO, LARGO, SPESSO = -0.055, 0.037, 0.031        # il capo in fondo, mezza larghezza, mezzo spessore
 ORLO = 0.048                                        # fin dove arriva la carta aperta
 RIQ = {"crosta": (0, 0), "mollica": (1, 0), "mortadella": (0, 1), "carta": (1, 1)}
@@ -72,7 +80,8 @@ def texture():
 
 
 class Forma:
-    def __init__(self):
+    def __init__(self, nome="panino"):
+        self.nome = nome
         self.v, self.uv, self.t, self.liscio = [], [], [], []
 
     def griglia(self, P, che, chiuso=True, rovescia=False, ripeti=(1.0, 1.0)):
@@ -114,7 +123,7 @@ class Forma:
 
     def salva(self, nome):
         v, n, uv, t = self.triangoli()
-        d = {"materials": [{"name": "panino", "tex": "props/put_panino", "cutout": False, "color": [1, 1, 1]}],
+        d = {"materials": [{"name": self.nome, "tex": "props/put_" + self.nome, "cutout": False, "color": [1, 1, 1]}],
              "parts": [{"m": 0, "v": [round(float(x), 5) for x in v.ravel()], "n": [round(float(x), 3) for x in n.ravel()],
                         "uv": [round(float(x), 4) for x in uv.ravel()], "t": [int(x) for x in t.ravel()]}]}
         json.dump(d, open(os.path.join(RISORSE, "Props", nome + ".json"), "w"), separators=(",", ":"))
