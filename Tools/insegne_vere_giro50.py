@@ -139,8 +139,8 @@ def f():
 def f():
     """Profumeria: la stella più lucente, tappo di un flacone che profuma tutta la notte."""
     strada((3.2, 1.6))
-    x = -.90
-    z = disco(x, 0, .74, "notte", .03, .012)
+    x = -.84
+    z = disco(x, 0, .68, "notte", .03, .012)
     for u, v, q in ((-.48, .30, .05), (.50, .22, .04), (-.56, -.10, .035), (.54, -.26, .05), (-.36, .54, .035), (-.44, -.40, .045), (.34, .54, .03)):
         pezzo(stella(0, 0, 4, q, q * .3), "giallo", .006, z, .001, x=x + u, y=v)
     oro = metallo("oro", .06, .1, .08)
@@ -353,7 +353,7 @@ def f():
 def f():
     """Copisteria: la montagna di scartoffie, e sotto si vedono solo gli occhi e la penna dell'impiegato."""
     strada((3.2, 1.9))
-    x = -.90
+    x = -.85
     r = random.Random(4)
     for k in range(17):
         v = -.78 + .088 * k
@@ -364,7 +364,7 @@ def f():
     occhi(x, -.08, .15, .085, zz, (0, .014))
     filo([(x + .18, -.16), (x + .52, .34)], .030, "blu", .19, True)
     pezzo([(0, 0), (.05, .09), (-.03, .11)], metallo("oro"), .03, .19, x=x + .15, y=-.24, gradi=-20)
-    for u, v, g in ((-.58, .52, 24), (.50, .60, -30), (.58, -.02, 14), (-.62, .12, -18)):
+    for u, v, g in ((-.52, .54, 24), (.50, .60, -30), (.58, -.02, 14), (-.56, .16, -18)):
         asse(x + u, v, .18, .24, "bianco", .010, .020, .008, g)
         for j in range(3):
             asse(x + u, v + .05 * (j - 1), .11, .010, "grigio", .002, .032, .003, g)
@@ -398,7 +398,7 @@ def f():
 def f():
     """Bar: la teiera inglese in bombetta che versa il caffè leccese, e fa finta di niente."""
     strada((3.2, 1.9))
-    x = -.96
+    x = -.84
     po = pittura("bianco", 0, lucido=1.)
     anello(x - .44, -.10, .25, .075, po, .08, .05, 1.1)
     striscia([(x + .28, -.28), (x + .50, -.06), (x + .66, .14)], .14, po, .10, .04)
@@ -765,11 +765,11 @@ def f():
 def f():
     """Abbigliamento: il pacco della zia: il maglione fatto a mano con due colli, casomai al nipote servisse."""
     strada((3.2, 1.9))
-    x = -.90
+    x = -.85
     la = granuloso((.20, .44, .26), (.12, .32, .18), 30, .006, .95)
     for s in (-1, 1):
-        striscia([(x + s * .36, .30), (x + s * .60, -.06), (x + s * .62, -.50)], .20, la, .09, .03)
-        asse(x + s * .62, -.56, .22, .12, "carminio", .11, .025, .04)
+        striscia([(x + s * .36, .30), (x + s * .55, -.06), (x + s * .57, -.50)], .20, la, .09, .03)
+        asse(x + s * .57, -.56, .21, .12, "carminio", .11, .025, .04)
     z = duro([(x - .46, .40), (x + .46, .40), (x + .42, -.66), (x - .42, -.66)], la, .11, .035, .06)
     asse(x, -.68, .88, .12, "carminio", .12, .032, .04)
     for s in (-1, 1):
@@ -1010,11 +1010,11 @@ def f():
 def f():
     """Pub: il tacco d'Italia è un boccale: i due mari ai lati, la schiuma sopra e gli ulivi a galla."""
     strada((3.2, 1.9))
-    x = -.90
+    x = -.86
     for s, c in ((-1, "azzurro"), (1, "petrolio")):
         for k in range(3):
             v = -.20 - .20 * k
-            filo([(x + s * (.44 + .02 * k), v), (x + s * (.52 + .02 * k), v + .04), (x + s * (.60 + .02 * k), v), (x + s * (.68 + .02 * k), v + .04)], .016, c, .03)
+            filo([(x + s * (.44 + .02 * k), v), (x + s * (.50 + .02 * k), v + .04), (x + s * (.56 + .02 * k), v), (x + s * (.61 + .02 * k), v + .04)], .016, c, .03)
     be = liscio((.98, .66, .12), .05, 1., .1)
     a = [(x - .40, .36), (x + .28, .36), (x + .34, .10), (x + .42, -.20), (x + .34, -.54), (x + .22, -.84), (x + .08, -.74), (x - .02, -.44), (x - .18, -.20), (x - .36, .00)]
     duro(a, liscio((.84, .92, .94), .03, 1., 0), .10, .03, .05)
