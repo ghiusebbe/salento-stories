@@ -36,7 +36,7 @@ namespace Salento.Missions
         static readonly string[] EsitiLunghi = { "Vince la casa", "Pareggio", "Vince l'ospite", "Under 2,5", "Over 2,5", "Goal", "No goal" };
         // sigle da TV, nello stesso ordine di SalentoActivities.SquadreVirtuali
         static readonly string[] Sigle = { "GAL", "LEC", "GLP", "NAR", "MAG", "OTR", "TRI", "COP", "SOL", "CUT" };
-        // colori sociali inventati (maglia, bordo), stesso ordine: per il tabellone della diretta
+        // colori sociali inventati, stesso ordine: maglia, e bordo che in campo è il colore dei pantaloncini (li legge anche Tools/prova_diretta.py)
         static readonly Color32[] Maglia =
         {
             new Color32(196, 30, 42, 255), new Color32(238, 196, 28, 255), new Color32(214, 52, 40, 255), new Color32(128, 22, 44, 255),
@@ -155,7 +155,7 @@ namespace Salento.Missions
             public int partita;                  // cambia quando cambia la partita in evidenza
             public int chiave;                   // e questa anche quando cambia la fase
             public float[] tempiCasa, tempiOspite;   // quando segnano, da 0 a 1
-            public Color32 magliaCasa, magliaOspite;
+            public Color32 magliaCasa, magliaOspite, bordoCasa, bordoOspite;
         }
 
         public static Momento InRegia()
@@ -175,6 +175,7 @@ namespace Salento.Missions
             m.chiave = m.partita * 3 + (int)m.fase;
             m.tempiCasa = p.tempiC; m.tempiOspite = p.tempiO;
             m.magliaCasa = MagliaDi(p.casa); m.magliaOspite = MagliaDi(p.ospite);
+            m.bordoCasa = BordoDi(p.casa); m.bordoOspite = BordoDi(p.ospite);
             return m;
         }
 

@@ -341,6 +341,7 @@ namespace Salento.Missions
         void AggiornaTv()
         {
             if (m_cavalli != null) m_cavalli.Disegna();
+            m_tvCalcio.Vesti();
             if (Time.time < m_tvProssimo) return;
             m_tvProssimo = Time.time + 0.1f;   // 10 immagini al secondo: da sala giochi, e costa niente
             m_tvCalcio.Disegna();
@@ -383,6 +384,8 @@ namespace Salento.Missions
             }
 
             public void Ferma() { m_regia?.Ferma(); InVideo(false); }
+            /// <summary>Le divise del filmato in onda: a ogni fotogramma del gioco, non dieci volte al secondo come il resto.</summary>
+            public void Vesti() { if (m_inVideo) m_regia.Vesti(); }
 
             public Tv(Transform stanza, Vector3 centro, Tipo tipo)
             {

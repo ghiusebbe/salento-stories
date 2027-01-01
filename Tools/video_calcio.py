@@ -5,6 +5,7 @@ Legge Tools/sorgenti/video_calcio/tagli.json e scrive:
     Assets/Salento/Resources/Salento/video_calcio.json       che cosa si vede in ognuno (lo legge la regia)
 Gli originali si riscaricano dal link (le panoramiche con Tools/cameraman.py --scarica): restano fuori da git. Chi non li ha tiene il filmato
 che c'è già nel gioco e riscrive solo il JSON. Per le sorgenti "panoramica" l'inquadratura la fa Tools/cameraman.py, seguendo la palla.
+In quei filmati le divise sono grigie, e sotto l'immagine ci sono le mappe con cui il gioco le colora (RegiaCalcio, Maglie.shader).
 C'è un fotogramma intero ogni mezzo secondo: senza, il lettore del telefono non sa saltare a metà filmato e il gol arriva quando vuole.
 Gli spezzoni tolti da tagli.json, o con "scartato", vengono cancellati dalla cartella del gioco.
 
@@ -99,7 +100,7 @@ def main():
             errori.append(f"{dove}: dura {t1 - t0:.1f} s (deve stare fra 1,5 e 40, e dentro il taglio)")
             continue
         if t.get("bianchi") not in ("dx", "sx"):
-            errori.append(f"{dove}: 'bianchi' dice verso dove attacca la squadra in bianco: dx o sx")
+            errori.append(f"{dove}: 'bianchi' dice verso dove attacca la squadra che nella ripresa è in bianco: dx o sx")
         if t.get("attacca") not in (None, "bianchi", "altri") or tipo == "gol" and not t.get("attacca"):
             errori.append(f"{dove}: 'attacca' è chi ha la palla: bianchi o altri (per un gol è obbligatorio)")
         m = secondi(t.get("momento", 0)) - t0
@@ -109,7 +110,7 @@ def main():
             errori.append(f"{dove}: prima del gol servono almeno {ANTICIPO} secondi (ce ne sono {m:.1f})")
         originale, mira = os.path.join(SORGENTI, sorgenti[sid]["file"]), None
         if sorgenti[sid].get("panoramica"):
-            mira = {"partita": sorgenti[sid]["file"].split(".")[0], "zoom": t.get("zoom", 1), "scambia": t.get("scambia", False),
+            mira = {"partita": sorgenti[sid]["file"].split(".")[0], "zoom": t.get("zoom", 1),
                     "mira": [[q[0] - t0, *q[1:]] for q in t["mira"]] if "mira" in t else None}
         if buono(originale):
             fatti[nome] = (originale, da + t0, t1 - t0, filtri[sid], mira)
@@ -146,9 +147,9 @@ def main():
         ffmpeg = ["ffmpeg", "-v", "error", "-y", "-threads", "1"]
         if mira:
             import cameraman
-            p = subprocess.Popen(ffmpeg + ["-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(cameraman.FPS), "-i", "-",
+            p = subprocess.Popen(ffmpeg + ["-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H * 3 // 2}", "-r", str(cameraman.FPS), "-i", "-",
                                            "-vf", f"{filtri}null", "-g", "12"] + codifica, stdin=subprocess.PIPE)
-            for f in cameraman.gira(mira["partita"], da, da + dura, W, H, mira["mira"], mira["zoom"], mira["scambia"]):
+            for f in cameraman.gira(mira["partita"], da, da + dura, W, H, mira["mira"], mira["zoom"]):
                 p.stdin.write(f.tobytes())
             p.stdin.close()
             if p.wait():
@@ -156,7 +157,7 @@ def main():
         else:
             mezzo = "" if fotogrammi(src) >= 24 else "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff:scd_threshold=8,"
             vf = (f"{filtri}hqdn3d=1.5:1.5:4:4,{mezzo}scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,"
-                  f"crop={W}:{H},cas=0.45,fps=30")
+                  f"crop={W}:{H},cas=0.45,fps=30,pad={W}:{H * 3 // 2}:0:0:gray")      # mappe vuote: le divise restano com'erano
             subprocess.run(ffmpeg + ["-ss", f"{da:.2f}", "-i", src, "-t", f"{dura:.2f}", "-an", "-vf", vf, "-g", "15"] + codifica, check=True)
         return f"  {nome}  {os.path.getsize(dest) // 1024} KB"
 

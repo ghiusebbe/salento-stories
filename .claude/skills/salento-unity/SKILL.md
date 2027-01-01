@@ -89,7 +89,7 @@ non prova niente: quello che hai scritto resta **da provare in Unity**, e va det
 | `Missions/CorsaCavalli.cs`, `DirettaCavalli.cs`, `CavalliTv.cs` | La corsa dei cavalli: chi vince e come si superano (`cavalli.json`), la diretta disegnata in una mesh sola con un foglio solo (`Tools/corsa_cavalli.py`), il televisore della sala. La stessa diretta va nel pannello di `SalentoActivities` con `InPannello` |
 | `Missions/ListaAuto.cs`, `AutoSuCommissione.cs` | Le auto che Don Mimmo cerca. Un'auto data al giocatore da qualcuno (noleggio, prestito, missione) vuole `Car.nonRubata = true`, se no gliela rivende. Per far passare un modello nel traffico: `TrafficManager.Chiesto`; dove portano le mappe fuori dalle missioni: `SalentoJobs.Meta` |
 | `Missions/SalaBet.cs`, `SalaBet.Terminale.cs`, `SalaBet.Diretta.cs` | SalentoBet: giornate, quote e schedine; la macchina con lo schermo a tocco e il biglietto stampato; la diretta e i riquadri in sala. Ha un aspetto suo, da terminale vero, chiesto dall'utente: non portarlo allo stile degli altri menu |
-| `Missions/CopioneCalcio.cs`, `Missions/RegiaCalcio.cs` | I filmati di calcio della diretta: il copione (senza Unity) sceglie le inquadrature, la regia ha i due lettori. Toccato il copione o i tagli: `python3 Tools/prova_diretta.py`, 0 errori |
+| `Missions/CopioneCalcio.cs`, `Missions/RegiaCalcio.cs` | I filmati di calcio della diretta: il copione (senza Unity) sceglie le inquadrature, la regia ha i due lettori e colora le divise (`Maglie.shader`, stessi conti di `vesti` in `Tools/cameraman.py`). Toccato il copione o i tagli: `python3 Tools/prova_diretta.py`, 0 errori |
 | `Missions/` | Missioni da JSON, HUD, marcatori, salvataggi |
 | `Editor/` | Menu "Salento": scena, prefab dei monumenti dai modelli |
 

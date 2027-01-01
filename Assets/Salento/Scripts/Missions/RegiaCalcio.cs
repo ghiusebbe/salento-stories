@@ -8,19 +8,23 @@ namespace Salento.Missions
     /// La regia dei filmati di calcio sul televisore della sala: manda in onda spezzoni veri
     /// (Resources/Salento/Video/Calcio, fatti da Tools/video_calcio.py) seguendo la partita virtuale in evidenza.
     /// Che cosa si vede lo decide CopioneCalcio; qui ci sono i due lettori che si danno il cambio (quello fermo prepara
-    /// l'inquadratura dopo, già sul fotogramma giusto), i colori delle maglie, il sonoro.
+    /// l'inquadratura dopo, già sul fotogramma giusto), le divise coi colori delle squadre (Maglie.shader), il sonoro.
     /// Senza filmati il televisore resta quello disegnato a pixel.
     /// </summary>
     public class RegiaCalcio
     {
         const string Cartella = "Salento/Video/Calcio/", Elenco = "Salento/video_calcio";
-        const int W = 1024, H = 576;     // la misura dei filmati: la decide Tools/video_calcio.py
+        const int W = 1024, H = 576;     // la misura dell'immagine: la decide Tools/video_calcio.py
+        const int ConMappe = H * 3 / 2;     // nel filmato, sotto l'immagine, ci sono le mappe per colorare le divise
         const float Prima = 2f;     // quanto prima si prepara l'inquadratura dopo: sul telefono aprire un filmato e saltare al punto ci mette
 
         readonly CopioneCalcio m_copione;
         readonly Dictionary<string, VideoClip> m_filmati = new Dictionary<string, VideoClip>();
         readonly VideoPlayer[] m_lettori = new VideoPlayer[2];
         readonly RenderTexture[] m_rt = new RenderTexture[2];
+        readonly RenderTexture m_vestito;      // quello che si vede: l'immagine in onda con le divise colorate
+        readonly Material m_maglie;
+        CopioneCalcio.Divisa m_casa, m_ospite;
 
         int m_attivo = -1, m_prossimo = -1;
         long m_frameCercato;
@@ -35,24 +39,46 @@ namespace Salento.Missions
         float m_oohAlle = -1f;
 
         public bool HaVideo => m_filmati.Count > 0;
-        public Texture Immagine => m_attivo >= 0 ? m_rt[m_attivo] : null;
+        public Texture Immagine => m_attivo >= 0 ? m_vestito : null;
         public bool Specchio => m_attivo >= 0 && m_onda.specchio;
         /// <summary>In onda c'è un gol rivisto al rallentatore.</summary>
         public bool Replay => m_attivo >= 0 && m_onda.replay;
 
-        /// <summary>I colori delle maglie che si vedono nel filmato, per il tabellone.</summary>
+        /// <summary>I colori delle divise in campo, per il tabellone: di solito quelli sociali, ma chi gioca fuori può avere la seconda maglia.</summary>
         public void Maglia(bool casa, out Color32 maglia, out Color32 bordo)
         {
-            m_copione.Maglia(casa, out var m, out var b);
-            maglia = new Color32((byte)m[0], (byte)m[1], (byte)m[2], 255);
-            bordo = new Color32((byte)b[0], (byte)b[1], (byte)b[2], 255);
+            var d = casa ? m_casa : m_ospite;
+            maglia = Colore(d.maglia);
+            bordo = Colore(d.corti);
         }
+
+        static Color32 Colore(int[] c) => c == null ? new Color32(255, 255, 255, 255) : new Color32((byte)c[0], (byte)c[1], (byte)c[2], 255);
+
+        /// <summary>Colora le divise del fotogramma in onda. Da chiamare a ogni fotogramma del gioco, se no il filmato va a scatti.</summary>
+        public void Vesti()
+        {
+            if (m_attivo < 0) return;
+            CopioneCalcio.Divisa bianchi = m_onda.casaBianca ? m_casa : m_ospite, blu = m_onda.casaBianca ? m_ospite : m_casa;
+            m_maglie.SetVector(s_bianchi, Tinta(bianchi.maglia));
+            m_maglie.SetVector(s_bianchiCorti, Tinta(bianchi.corti));
+            m_maglie.SetVector(s_blu, Tinta(blu.maglia));
+            m_maglie.SetVector(s_bluCorti, Tinta(blu.corti));
+            var prima = RenderTexture.active;
+            Graphics.Blit(m_rt[m_attivo], m_vestito, m_maglie);
+            RenderTexture.active = prima;
+        }
+        static readonly int s_bianchi = Shader.PropertyToID("_Bianchi"), s_bianchiCorti = Shader.PropertyToID("_BianchiCorti"),
+            s_blu = Shader.PropertyToID("_Blu"), s_bluCorti = Shader.PropertyToID("_BluCorti");
+
+        static Vector4 Tinta(int[] c) { Color v = Colore(c); return new Vector4(v.r, v.g, v.b, 1f); }
 
         public RegiaCalcio(Transform padre)
         {
             var testo = Resources.Load<TextAsset>(Elenco);
             var dati = testo != null ? JsonUtility.FromJson<CopioneCalcio.Dati>(testo.text) : null;
             if (dati == null || dati.clip == null || dati.partite == null || dati.partite.Length == 0) return;
+            var maglie = Resources.Load<Shader>("Salento/Maglie");
+            if (maglie == null || !maglie.isSupported) return;      // senza, le divise sarebbero tutte grigie: meglio il campo disegnato
             var ci_sono = new List<CopioneCalcio.Clip>();
             foreach (var c in dati.clip)
             {
@@ -64,12 +90,14 @@ namespace Salento.Missions
             if (m_filmati.Count == 0) return;
             dati.clip = ci_sono.ToArray();
             m_copione = new CopioneCalcio(dati);
+            m_maglie = new Material(maglie) { name = "tv_maglie" };
+            m_vestito = new RenderTexture(W, H, 0, RenderTextureFormat.ARGB32) { name = "tv_video", filterMode = FilterMode.Bilinear };
 
             var go = new GameObject("Regia calcio");
             go.transform.SetParent(padre, false);
             for (int i = 0; i < 2; i++)
             {
-                m_rt[i] = new RenderTexture(W, H, 0, RenderTextureFormat.ARGB32) { name = "tv_video_" + i, filterMode = FilterMode.Bilinear };
+                m_rt[i] = new RenderTexture(W, ConMappe, 0, RenderTextureFormat.ARGB32) { name = "tv_video_" + i, filterMode = FilterMode.Bilinear };
                 var v = go.AddComponent<VideoPlayer>();
                 v.playOnAwake = false;
                 v.isLooping = false;   // gli spezzoni non superano mai il filmato: in fondo resta fermo, non riparte dall'inizio
@@ -153,7 +181,10 @@ namespace Salento.Missions
             {
                 m_partita = m.partita;
                 m_tempi = m.tempiCasa;
-                m_copione.Nuova(m.partita, m.durata, m.tempiCasa, m.tempiOspite, Rgb(m.magliaCasa), Rgb(m.magliaOspite));
+                m_copione.Nuova(m.partita, m.durata, m.tempiCasa, m.tempiOspite);
+                m_casa = new CopioneCalcio.Divisa { maglia = Rgb(m.magliaCasa), corti = Rgb(m.bordoCasa) };
+                m_ospite = new CopioneCalcio.Divisa { maglia = Rgb(m.magliaOspite), corti = Rgb(m.bordoOspite) };
+                CopioneCalcio.Divise(ref m_casa, ref m_ospite);
             }
             if (altra || m.chiave != m_chiave)
             {
@@ -209,6 +240,7 @@ namespace Salento.Missions
                     m_attivo = m_prossimo;
                     m_prossimo = -1;
                     m_onda = m_dopo;
+                    Vesti();
                     v.playbackSpeed = m_onda.velocita;
                     v.Play();
                     m_fine = ora + (m_onda.gol >= 0f ? Mathf.Max(0.5f, m_onda.gol + m_onda.coda - m.ora) : m_onda.dura);
