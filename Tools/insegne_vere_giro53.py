@@ -794,46 +794,6 @@ def f():
     scritta("blu", "crema", SANSITA, "Costa", "caffè · cornetti · pasticciotti", cn="crema")
 
 
-@insegna("otranto_antica_otranto")
-def f():
-    """Ristorante: l'albero della vita del mosaico, ma nei tondi, al posto delle bestie, c'è il menù."""
-    strada((3.2, 1.9))
-    x = -.90
-    r = random.Random(5)
-    z0 = asse(x, 0, 1.20, 1.76, "sabbia", .05, .012, .03)
-    for i in range(9):
-        for j in range(13):
-            asse(x - .532 + .133 * i, -.80 + .133 * j, .112, .112, ("crema", "panna", "crema", "sabbia")[r.randrange(4)], .008, z0 - .001, .01, r.uniform(-4, 4))
-    tr = pittura("marrone", .04, lucido=.2)
-    striscia([(x, -.66), (x + .02, -.10), (x, .60)], .11, tr, .05, z0 + .006)
-    for v, l in ((-.28, .38), (.10, .38), (.44, .30)):
-        for s in (-1, 1):
-            striscia([(x, v - .10), (x + s * l * .55, v - .04), (x + s * l, v + .06)], .055, tr, .04, z0 + .008)
-    for k, (u, v, c) in enumerate(((-.38, -.16, "azzurro"), (.38, -.16, "carminio"), (-.38, .24, "verde"), (.38, .24, "giallo"), (-.28, .60, "viola"), (.28, .60, "arancio"), (0, .72, "bosco"))):
-        disco(x + u, v, .165, "bordeaux", .05, z0 + .012)
-        zz = disco(x + u, v, .135, "crema", .008, z0 + .060, .002)
-        if k == 0:
-            uovo(x + u + .015, v, .080, .045, c, .03, zz)
-            pezzo([(x + u - .05, v), (x + u - .115, v + .05), (x + u - .115, v - .05)], c, .03, zz)
-        elif k in (1, 5):
-            disco(x + u, v - .01, .075, c, .04, zz)
-            pezzo(stella(0, 0, 5, .05, .02), "verde", .01, zz + .040, x=x + u, y=v + .05)
-        elif k == 3:
-            pezzo([(x + u - .09, v - .05), (x + u + .09, v - .05), (x + u + .09, v + .02), (x + u - .05, v + .07)], c, .04, zz)
-        elif k == 4:
-            for a, b in ((-.04, .03), (.04, .03), (0, -.03), (0, .05), (-.0, -.07)):
-                disco(x + u + a, v + b, .034, c, .04, zz)
-        else:
-            for g in (60, 90, 120):
-                pezzo(goccia(0, 0, .15, .06, 180), c, .02, zz + .001 * g / 30, x=x + u + .04 * math.cos(math.radians(g)), y=v + .04 * math.sin(math.radians(g)) - .03, gradi=g)
-    for s in (-1, 1):
-        zl = uovo(x + s * .24, -.70, .17, .09, "ardesia", .08, z0 + .012)
-        disco(x + s * .38, -.64, .075, "ardesia", .08, z0 + .016)
-        occhi(x + s * .39, -.63, .0001, .022, z0 + .104)
-        filo([(x + s * .44, -.66), (x + s * .48, -.76), (x + s * .53, -.74)], .018, "ardesia", z0 + .05)
-    scritta("bordeaux", "ocra", CINZEL, ("Antica", "Otranto"), "cucina salentina", fm=CINZEL, cn="crema")
-
-
 @insegna("otranto_gualdieri_gioco_e_sport")
 def f():
     """Abbigliamento: il guantone da portiere che para tutto: il pallone, la trottola e pure il cartellino."""

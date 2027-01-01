@@ -472,6 +472,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - le più alte (1,85-1,9 m) sui muri attorno ai 5 metri: L'Auretta, Manca Gel, Belle Parti, Il Chiostro delle Pizze, Colpo di Sole, Le Palmente, Teiera, Le Fornaie Belle.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
+  - Cinquantacinquesimo giro, gennaio 2027 (`Tools/insegne_vere_giro55.py`): le insegne da Aradeo a Otranto (circa 600, giri 37-54) sono pupazzetto più targa, tutte uguali, bocciate dall'utente. Rifatte come prova 12 di Otranto, **non ancora installate**: si aspetta il sì, poi le altre di Otranto e a ritroso gli altri paesi.
   - Giri dal cinquantaduesimo al cinquantaquattresimo, gennaio 2027: altre 128 (`Tools/insegne_vere_giro52.py`, `_giro53.py`, `_giro54.py`): **finita Otranto**. **Non provate in gioco.** Da guardare:
     - sui muri bassi (3,9-4,8 m), che non tocchino il tetto né la porta: Ai Bastioni, Borghese, EBT, Il Saraceno, Da Nonna Tina, Bianco, Di Bolina, Del Molo;
     - Bianco è quasi tutta bianca apposta: sul muro di calce si deve leggere lo stesso.

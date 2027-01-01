@@ -191,31 +191,6 @@ def f():
     scritta("bordeaux", "crema", OLEO, "Mamala", "moda donna · uomo", cn="crema")
 
 
-@insegna("otranto_borghi_d_otlanto")
-def f():
-    """Bar: la moka che è un borgo intero: finestre accese, panni stesi e la torre che sbuffa caffè."""
-    strada((3.2, 1.9))
-    x = -.90
-    pi = granuloso((.92, .82, .62), (.80, .68, .46), 14, .006, .9)
-    striscia([(x + .32, .42), (x + .58, .40), (x + .58, .0), (x + .44, -.06)], .10, "nero", .09, .03, True)
-    z = duro([(x - .40, -.16), (x + .40, -.16), (x + .50, -.80), (x - .50, -.80)], pi, .12, .04, .02)
-    asse(x, -.10, .74, .12, legno("medio"), .14, .035, .02)
-    z2 = duro([(x - .32, -.04), (x + .32, -.04), (x + .44, .52), (x - .54, .52), (x - .38, .36)], pi, .12, .04, .02)
-    duro([(x - .46, .54), (x + .46, .54), (x + .08, .72), (x - .08, .72)], "mattone", .14, .035, .015)
-    disco(x, .76, .055, "nero", .08, .06)
-    for u, v, w, h in ((-.20, .30, .11, .17), (.06, .32, .11, .17), (.26, .28, .09, .15), (-.10, .08, .11, .15), (.18, .06, .11, .15), (-.30, -.34, .11, .17), (.30, -.36, .11, .17)):
-        zz = z2 if v > -.1 else z
-        LUCI.append(pannello(rett(w, h, .02), acceso((1., .74, .32), .9), .006, zz, x=x + u, y=v, smusso=.002))
-        asse(x + u, v - h / 2 - .02, w + .06, .035, "verde", .03, zz, .008)
-    pezzo([(x - .11, -.80), (x + .11, -.80)] + [(x + .11 * math.cos(math.radians(g)), -.52 + .11 * math.sin(math.radians(g))) for g in range(0, 181, 12)], "petrolio", .012, z, .003)
-    filo([(x - .34, -.20), (x, -.26), (x + .34, -.20)], .007, corda_(), z + .02)
-    for u, c in ((-.18, "carminio"), (-.04, "bianco"), (.10, "azzurro"), (.22, "giallo")):
-        asse(x + u, -.31, .08, .11, c, .012, z + .014, .01)
-    for k, (u, v, q) in enumerate(((-.58, .60, .06), (-.60, .74, .08))):
-        disco(x + u, v, q, "bianco", .04, .02 + .002 * k)
-    scritta("mattone", "crema", YESEVA, ("Borghi", "d'Otranto"), "caffè · aperitivi", x=.76, w=1.34)
-
-
 @insegna("otranto_il_colsaro")
 def f():
     """Ristorante: il pesce spada corsaro, che la sciabola ce l'ha già in faccia: bandana, cicatrice e orecchino."""
@@ -238,31 +213,6 @@ def f():
     anello(.34, Y - .14, .055, .014, metallo("oro", .06, .1, .08), .02, z)
     segno([(.58, Y - .09), (.68, Y - .07), (.76, Y - .02)], .020, pittura("nero", 0), z)
     scritta("nero", "ocra", SANCREEK, "Il Corsaro", "cucina salentina", x=0, w=2.60, y=-.58, h=.66, legno=True)
-
-
-@insegna("otranto_riva_22")
-def f():
-    """Ristorante: l'ombrellone ventidue, prenotato da una frisa con gli occhiali che fa il bagno di sole."""
-    strada((3.2, 1.9))
-    x = -.90
-    sa = granuloso((.94, .80, .54), (.84, .66, .38), 30, .008, .95)
-    molle([(x - .56, -.56), (x, -.48), (x + .60, -.56), (x + .58, -.82), (x - .55, -.82)], sa, .09, .02)
-    asse(x + .24, .04, .045, 1.20, legno("chiaro"), .05, .03, .015, 8)
-    for k in range(6):
-        a0, a1 = 8 + 180 * k / 6, 8 + 180 * (k + 1) / 6
-        pezzo([(x + .10, .34)] + [(x + .10 + .58 * math.cos(math.radians(a0 + (a1 - a0) * j / 6)), .34 + .50 * math.sin(math.radians(a0 + (a1 - a0) * j / 6))) for j in range(7)], "azzurro" if k % 2 else "bianco", .09, .05, .012)
-    zt = disco(x + .10, .58, .15, "giallo", .03, .14)
-    piatta("22", ALFA, x + .10, .58, zt, .20, .13, pittura("blu", 0))
-    duro([(x - .55, -.30), (x - .46, -.30), (x - .36, -.62), (x + .10, -.62), (x + .10, -.70), (x - .42, -.70)], "carminio", .11, .07, .02)
-    z = disco(x - .22, -.30, .24, crosta(), .12, .09)
-    for s in (-1, 1):
-        uovo(x - .22 + s * .09, -.26, .080, .060, "nero", .024, z)
-    filo([(x - .26, -.25), (x - .18, -.25)], .010, "nero", z + .012, True)
-    segno([(x - .30, -.38), (x - .22, -.42), (x - .14, -.38)], .020, pittura("bordeaux", 0), z)
-    for s in (0, 1):
-        striscia([(x - .06, -.46 - .05 * s), (x + .12, -.52), (x + .26, -.50 - .08 * s)], .055, crosta(), .05, .12 + .003 * s)
-    filo([(x + .30 + .07 * k, -.66 + .03 * (-1) ** k) for k in range(5)], .018, "azzurro", .12)
-    scritta("azzurro", "bianco", FREDOKA, "Riva 22", "cucina salentina", cn="bianco")
 
 
 @insegna("otranto_la_madlegada")
@@ -369,28 +319,6 @@ def f():
     scritta("azzurro", "bianco", PAYTONE, ("Sosta", "e Gusta"), "pizze · rustici · panzerotti", cn="bianco", cm="crema")
 
 
-@insegna("otranto_spinmaker")
-def f():
-    """Bar: la barca col vento in poppa: lo spinnaker è una fetta d'arancia e lo scafo un calice di spritz."""
-    strada((3.2, 1.9))
-    x = -.90
-    ve = liscio((.84, .92, .94), .03, 1., 0)
-    for k, c in enumerate(("petrolio", "azzurro")):
-        filo([(x - .62 + .155 * j, -.74 - .08 * k + .035 * (-1) ** (j + k)) for j in range(9)], .028, c, .05 + .03 * k)
-    z = duro([(x - .52, -.28), (x + .54, -.28), (x + .34, -.64), (x - .36, -.64)], ve, .11, .05, .06)
-    duro([(x - .45, -.34), (x + .47, -.34), (x + .31, -.59), (x - .32, -.59)], liscio((.98, .42, .06), .05, 1., .2), .010, z - .002, .05, .003)
-    viso(x, -.43, .10, .046, z + .008, "crema")
-    asse(x - .08, .28, .036, 1.14, legno("chiaro"), .06, .04, .01)
-    pezzo([(x - .12, .80), (x - .12, -.18), (x - .50, -.18)], "bianco", .04, .05)
-    b = [(x - .02, .74), (x + .30, .68), (x + .54, .34), (x + .50, .02), (x + .30, -.16)]
-    molle([(x - .03, .78), (x + .32, .70), (x + .58, .34), (x + .54, .0), (x + .30, -.18), (x + .12, .20)], "arancio", .08, .06, .024)
-    zz = molle([(x + .03, .70), (x + .30, .62), (x + .51, .32), (x + .48, .03), (x + .31, -.11), (x + .17, .22)], "crema", .006, .137, .002)
-    for a, c, d in (((.06, .66), (.20, .36), (.31, .58)), ((.34, .56), (.21, .33), (.47, .33)), ((.48, .27), (.22, .27), (.46, .05)), ((.43, .02), (.21, .20), (.31, -.07))):
-        duro([(x + a[0], a[1]), (x + c[0], c[1]), (x + d[0], d[1])], "arancio", .008, zz, .02, .002)
-    pezzo([(x - .08, .88), (x + .12, .84), (x - .08, .80)], "carminio", .03, .05)
-    scritta("blu", "arancio", SHRIK, "Spinnaker", "caffè · aperitivi", cn="crema")
-
-
 @insegna("otranto_iabapa")
 def f():
     """Abbigliamento: il papà canguro: il marsupio ce l'ha lui, e dentro il piccolo col cappellino."""
@@ -416,31 +344,6 @@ def f():
     asse(x + .12, -.22, .18, .035, "carminio", .12, z - .008, .014)
     molle([(x - .28, -.36), (x, -.42), (x + .28, -.36), (x + .26, -.62), (x, -.70), (x - .26, -.62)], "sabbia", .13, z - .01, .03)
     scritta("petrolio", "giallo", CHANGO, "Iabapà", "moda donna · uomo")
-
-
-@insegna("otranto_idlusa")
-def f():
-    """Enoteca: la bella Idrusa è una bottiglia: velo, perle e uno sguardo che ferma una flotta."""
-    strada((3.2, 1.9))
-    x = -.90
-    molle([(x, .88), (x + .30, .68), (x + .40, .10), (x + .54, -.66), (x + .34, -.80), (x - .34, -.80), (x - .54, -.66), (x - .40, .10), (x - .30, .68)], "cipria", .05, .015)
-    ve = liscio((.06, .20, .12), .04, 1., .05)
-    z = molle([(x - .13, .64), (x + .13, .64), (x + .14, .30), (x + .32, .08), (x + .32, -.72), (x, -.78), (x - .32, -.72), (x - .32, .08), (x - .14, .30)], ve, .13, .05)
-    asse(x, .70, .30, .15, "bordeaux", .15, .045, .03)
-    oro = metallo("oro", .06, .1, .08)
-    duro([(x - .18, .76), (x + .18, .76), (x + .22, .90), (x + .09, .82), (x, .92), (x - .09, .82), (x - .22, .90)], oro, .10, .07, .010)
-    zt = asse(x, -.22, .52, .56, "crema", .012, z - .002, .06)
-    for s in (-1, 1):
-        segno([(x + s * .11 - .06, -.11), (x + s * .11, -.08), (x + s * .11 + .06, -.11)], .016, pittura("nero", 0), zt)
-        disco(x + s * .11, -.14, .032, "verde", .006, zt, .002)
-        disco(x + s * .11, -.14, .014, "nero", .004, zt + .007, .001)
-        disco(x + s * .17, -.24, .032, "rosa", .003, zt, .001)
-    pezzo(cuore(0, 0, .050), "carminio", .008, zt, .002, x=x, y=-.34)
-    for k in range(9):
-        g = 200 + 140 * k / 8
-        disco(x + .25 * math.cos(math.radians(g)), .30 + .24 * math.sin(math.radians(g)), .030, pittura("bianco", 0, lucido=1.), .04, z - .012)
-    disco(x, .00, .040, "carminio", .05, z - .01)
-    scritta("bordeaux", "ocra", PLAYBALL, "Idrusa", "vini del Salento", cn="crema")
 
 
 @insegna("otranto_l_ortare")
@@ -732,37 +635,6 @@ def f():
     for k in range(5):
         disco(x - .40 + .20 * k, -.56, .075, "giallo" if k % 2 else fr, .10, .07 + .002 * k)
     scritta("petrolio", "giallo", CHANGO, ("Friggitoria", "Guglia Matta"), "cucina salentina", x=.76, w=1.36)
-
-
-@insegna("otranto_classe_81")
-def f():
-    """Ristorante: la musicassetta dell'81 col nastro che esce: è uno spaghetto, e si riavvolge con la forchetta."""
-    strada((3.2, 1.9))
-    x = -.90
-    z = asse(x, .26, 1.16, .76, "nero", .10, .03, .06)
-    zz = asse(x, .32, 1.02, .52, "crema", .010, z - .002, .04)
-    for v, c in ((.52, "carminio"), (.47, "arancio"), (.42, "giallo")):
-        asse(x, v, 1.02, .050, c, .004, zz, .004)
-    asse(x, .24, .70, .24, "nero", .006, zz, .10)
-    for s in (-1, 1):
-        zr = disco(x + s * .22, .24, .090, "bianco", .012, zz + .006)
-        disco(x + s * .22 + .012, .235, .040, "nero", .006, zr, .001)
-        for k in range(6):
-            g = 60 * k
-            disco(x + s * .22 + .068 * math.cos(math.radians(g)), .24 + .068 * math.sin(math.radians(g)), .010, "grigio", .004, zr, .001)
-    segno([(x - .08, .18), (x, .15), (x + .08, .18)], .018, pittura("crema", 0), zz + .008)
-    duro([(x - .36, -.11), (x + .36, -.11), (x + .30, .01), (x - .30, .01)], "ardesia", .014, z, .01)
-    sp = pittura("giallo", 0, lucido=.6)
-    filo([(x - .24, -.12), (x - .30, -.30), (x - .10, -.34), (x - .20, -.50), (x + .02, -.56), (x + .22, -.46), (x + .30, -.34)], .018, sp, .07)
-    filo([(x + .22, -.12), (x + .12, -.26), (x + .26, -.34), (x + .34, -.30)], .018, sp, .075)
-    ac = metallo("acciaio", .05, .1, .08)
-    for u in (-.06, -.02, .02, .06):
-        asse(x + .34 + u, -.34, .020, .22, ac, .04, .08, .008)
-    asse(x + .34, -.47, .16, .08, ac, .04, .08, .03)
-    asse(x + .34, -.68, .045, .36, ac, .04, .08, .02)
-    for k in range(4):
-        uovo(x + .34, -.28 - .04 * k, .11 - .01 * abs(k - 1), .030, sp, .07, .10 + .002 * k, 8 * (-1) ** k)
-    scritta("bordeaux", "giallo", SHRIK, "Classe 81", "cucina salentina", cn="crema")
 
 
 @insegna("otranto_l_ora_di_mezzu")
