@@ -93,6 +93,9 @@ namespace Salento.Core
             if (Cellulare.Attivo) m_testo += "   Cellulare";
             // per il primo minuto, sotto: dove è andato il tempo dell'avvio (da fotografare e mandare)
             if (Caricamento.FinitoA >= 0f && Time.realtimeSinceStartup - Caricamento.FinitoA < 60f) m_testo += "\n" + Caricamento.Riepilogo;
+            // e dopo un viaggio in taxi o in treno quanto ci ha messo il paese
+            float arrivo = Salento.World.SalentoWorld.ArrivoFinitoA;
+            if (arrivo >= 0f && Time.realtimeSinceStartup - arrivo < 20f) m_testo += "\n" + Salento.World.SalentoWorld.RiepilogoArrivo;
         }
 
         void OnGUI()

@@ -129,6 +129,23 @@ namespace Salento.Core
             return d;
         }
 
+        /// <summary>Dove sta adesso il dito partito da dentro r (y in giù). Falso se si è alzato.</summary>
+        public static bool Dito(Rect r, out Vector2 qui)
+        {
+            qui = default;
+            if (!Attivo) return false;
+            for (int i = 0; i < s_prese.Length; i++)
+                if (s_prese[i].ruolo != Ruolo.Libera && s_prese[i].visto == Time.frameCount && r.Contains(s_prese[i].inizio)) { qui = s_prese[i].qui; return true; }
+            return false;
+        }
+
+        /// <summary>Il raggio che può avere un tondo col centro in c senza finire sui pulsanti: al più quello chiesto.</summary>
+        public static float Spazio(Vector2 c, float raggio)
+        {
+            for (int i = 0; i < s_pulsanti.Count; i++) raggio = Mathf.Min(raggio, (s_pulsanti[i].centro - c).magnitude - s_pulsanti[i].raggio - Mm);
+            return raggio;
+        }
+
         /// <summary>Hud.Invito sta invitando a premere questo tasto. Per F (salire) compare il pulsante sotto il pollice destro:
         /// l'invito sta in mezzo allo schermo, dove i pollici non arrivano.</summary>
         public static void Invitato(KeyCode tasto)
@@ -384,7 +401,9 @@ namespace Salento.Core
             int n = s_pulsanti.Count;
             s_destra = Attorno(0, n);
 
-            // --- in alto, accanto al radar: pausa e telefono. La pausa anche nelle scene: ha una pagina fatta apposta
+            // --- in alto, accanto al radar: pausa e telefono. La pausa anche nelle scene: ha una pagina fatta apposta.
+            // Con la ruota aperta no: non farebbero niente, e sui telefoni stanno nel suo quadrato
+            if (PlayerController.RuotaAperta) return;
             Radar(out Vector2 c, out float lato);
             float d = 9f, passo = (d + 1.5f) * Mm, x = c.x + lato * 0.5f + 1f * Mm + d * 0.5f * Mm, y = Cima + (1.5f + d * 0.5f) * Mm;
             Metti(new Vector2(x, y), d, Icona.Pausa, Cosa.Tasto, KeyCode.Pause);
@@ -577,8 +596,8 @@ namespace Salento.Core
 
         void OnGUI()
         {
+            GUI.depth = -50;        // prima di uscire: l'ordine vale per tutti i passaggi
             if (!Hud.Adesso || !Mostra) return;
-            GUI.depth = -50;
             if (s_pulsanti.Count == 0) return;
             var foglio = Hud.Immagine("tocco");
             if (foglio == null) return;

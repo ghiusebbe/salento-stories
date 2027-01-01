@@ -53,7 +53,7 @@ Prezzi da provare giocando (oggi un noleggio in officina parte da 25 €, una ri
 | **Gino** | Subito | Ti porta una Pandora dove sei, o una delle tue auto del garage | Pandora 50 €. Dopo *Il conto di Gino*: gratis, per sempre. La tua auto sempre gratis |
 | **Taxi di Lecce** | Subito | Viene a prenderti e ti porta nel paese che scegli; l'orologio va avanti | 10 € più 1,50 al km |
 | **Don Mimmo** | Dopo *Pasticciotti e bionde* | Ripara l'auto lì dov'è, senza passare in officina. Dopo *Cavallo di ritorno* ha anche la lista delle auto da rubare | 80 €; le auto le paga lui |
-| **La commissaria** | Dopo *La legalità* | «La legalità costa»: ti toglie le stelle, fino a tre. Se la chiami quando non ti cerca ancora nessuno, per 5 minuti non diventi ricercato | 200 € a stella; 200 € la copertura |
+| **La commissaria** | Dopo *La legalità* (per ora subito, vedi sotto) | «La legalità costa»: ti toglie le stelle, fino a tre. Se la chiami quando non ti cerca ancora nessuno, per 5 minuti non diventi ricercato | 200 € a stella; 200 € la copertura |
 | **Don Totò** | Dopo *La ronda* | Manda due contadini con la doppietta a darti una mano | 300 € |
 | **Mesciu Ninu** | Dopo *Le bionde* | Un gozzo al porto più vicino | 60 € |
 | **Ninetta** | Dopo *In onda* | Ti dice in che paese sta uno dei tamburelli che ti mancano | Gratis |
@@ -74,7 +74,7 @@ Oggi i primi cinque rispondono così:
 
 - **Non ti fanno pagare a vuoto**: se non hai i soldi, se l'auto è sana, se sei già al volante, te lo dicono e basta.
 - **Con le stelle addosso** non viene nessuno. **In missione** viene solo Gino con la Pandora.
-- **La commissaria** (31/12/2026, da provare in Unity) è l'unica che risponde con le stelle addosso: paghi 200 € a stella e le pattuglie spengono la sirena e se ne vanno. Con quattro o cinque stelle, o coi militari della base addosso, non può farci niente. Chiamata **senza stelle**, con 200 € ti copre per 5 minuti veri: quello che combini non fa salire le stelle (sul telefono: «Coperto per 5 minuti»). La copertura non vale in missione né per la base militare. In missione non risponde. Sparisce dalla rubrica con *Lasciato per morto* e torna con *Il portavalori*. Prezzo e minuti sono in `telefono.json` (`costo`, `minuti`). Manca il sostituto che risponde dopo *In onda*.
+- **La commissaria** (31/12/2026, da provare in Unity) è l'unica che risponde con le stelle addosso: paghi 200 € a stella e le pattuglie spengono la sirena e se ne vanno. Con quattro o cinque stelle, o coi militari della base addosso, non può farci niente. Chiamata **senza stelle**, con 200 € ti copre per 5 minuti veri: quello che combini non fa salire le stelle (sul telefono: «Coperto per 5 minuti»). La copertura non vale in missione né per la base militare. In missione non risponde. **Per ora è in rubrica dall'inizio alla fine della storia** (chiesto l'1/1/2027, finché la storia non è sistemata): nel suo contatto in `telefono.json` c'è `"sempre": true`. A gioco finito si toglie quella riga e torna la regola: compare dopo *La legalità*, sparisce con *Lasciato per morto*, torna con *Il portavalori* e resta fino alla fine. Prezzo e minuti sono in `telefono.json` (`costo`, `minuti`). Manca il sostituto che risponde dopo *In onda*.
 - **Gino** lascia la Pandora sul bordo della strada più vicina, segnata sulla mappa. **Don Mimmo** ripara l'auto in cui sei o la più vicina, entro 25 metri; passa mezz'ora.
 - **Gino con la tua auto**: se nel garage c'è almeno un'auto, la sua voce apre una pagina con le tue auto e la Pandora. Quella scelta la va a prendere lui, in garage o dove l'hai lasciata, com'era (colori, disegni, pezzi). Arriva guidando, con la freccia sopra, scende e se ne va a piedi. Se da lì non si passa, la lascia sul bordo della via, segnata sulla mappa. Se è a meno di 40 metri te lo dice e basta. In missione porta solo la Pandora.
 - **Il taxi** lascia in mezzo al paese scelto, e l'orologio va avanti di quanto dura il viaggio. Se hai litigato col tassista vero facendo l'abusivo, la prima volta che chiami ti risponde male e non viene.
@@ -106,7 +106,18 @@ L'esempio più bello c'è già nella storia: il Ragioniere dice il conto nella p
 >
 > **Numero privato** — Antonio. Terza settimana: 546.363,50. È la matematica.
 
-Gli altri si scrivono dopo, uno per uno, con le regole del dialetto e la traduzione sotto. La foto di chi scrive è la faccia del suo modello 3D; il Ragioniere non ce l'ha.
+**I testi ci sono, la meccanica no** (1/1/2027, deciso dall'utente): 31 messaggi in `Resources/Salento/messaggi.json`, che nessun codice legge ancora. Sono **provvisori**: l'utente cambierà la storia e i messaggi cambiano con lei, quindi il codice si fa quando la storia è ferma.
+
+Chi cambia la storia:
+
+- lancia `python3 Tools/validate_salento.py`: segna come errore ogni messaggio attaccato a una missione che non c'è più. Un messaggio che non serve si toglie, non si tiene per forza;
+- rilegge anche quelli che restano, perché citano i fatti: i conti del Ragioniere (settimane, somme e centesimi), i venti euro di Don Totò, le tre ruote di Don Mimmo, Gino che tradisce, chi è creduto morto.
+
+Parole da far confermare all'utente prima dei testi definitivi: *rispundi, stìi, tajandu, fessarìa, ccatta, è rriata*; per Lecce *m'aggiu scurdatu*.
+
+Mancano le facce di Lu Mutu, Junior e Mesciu Ninu. Il messaggio dopo il finale è del Ragioniere: la nonna lì non scrive, perché «Allora nu ài spicciatu» è l'ultima battuta del gioco.
+
+La foto di chi scrive è la faccia del suo modello 3D; il Ragioniere non ce l'ha.
 
 ## Che aspetto ha
 
@@ -120,7 +131,7 @@ Gli altri si scrivono dopo, uno per uno, con le regole del dialetto e la traduzi
 ## In che ordine farlo
 
 1. ~~**Il telefono che si apre**: rubrica con nonna, Gino, taxi e don Mimmo; chi chiama con la faccia, anche nelle missioni; suoneria.~~ Fatto.
-2. **I messaggi**, poi le chiamate a sorpresa. Qui il grosso è scrivere.
+2. **I messaggi** (testi provvisori scritti, meccanica ferma finché cambia la storia), poi le chiamate a sorpresa.
 3. **Chi arriva dopo**: ~~commissaria~~ (fatta), Don Totò, Mesciu Ninu, Ninetta, il telefono di Gino.
 4. **Fotocamera** e biglietti di **SalentoBet**.
 

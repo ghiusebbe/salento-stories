@@ -798,13 +798,16 @@ namespace Salento.World
                 {
                     var top = m_job.Peek();
                     long prima = sw.ElapsedMilliseconds;
+                    string fase = string.IsNullOrEmpty(OsmTownBuilder.Fase) ? "preparazione" : OsmTownBuilder.Fase;
+                    double daQui = sw.Elapsed.TotalSeconds;
                     bool more = top.MoveNext();
+                    if (m_alBuio) { m_fasi.TryGetValue(fase, out float gia); m_fasi[fase] = gia + (float)(sw.Elapsed.TotalSeconds - daQui); }
                     // un passo solo che dura tanto è uno scatto in gioco: nel log, per sapere quale spezzare
                     if (budgetMs < float.MaxValue && sw.ElapsedMilliseconds - prima > 100)
                         Debug.Log($"[Salento] Passo lento ({sw.ElapsedMilliseconds - prima} ms) in {top.GetType().Name} di {m_jobTown.name}, fase: {OsmTownBuilder.Fase}, fermo al yield n. {top.GetType().GetField("<>1__state", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(top)}");
                     if (!more) { m_job.Pop(); continue; }
                     if (top.Current is System.Collections.IEnumerator inner) { m_job.Push(inner); continue; }
-                    if (sw.ElapsedMilliseconds >= budgetMs || (top.Current == NextFrame && budgetMs < float.MaxValue)) return;
+                    if (sw.ElapsedMilliseconds >= budgetMs || (top.Current == NextFrame && budgetMs < float.MaxValue && !m_alBuio)) return;
                 }
             }
             finally { m_buildParent = null; PropInstancer.Owner = 0; }
@@ -978,17 +981,19 @@ namespace Salento.World
         System.Collections.IEnumerator SmontaPaese(TownChunk chunk)
         {
             var root = chunk.root;
+            m_smontaggi++;
             for (int i = root.childCount - 1, n = 0; i >= 0; i--)
             {
                 Destroy(root.GetChild(i).gameObject);
-                if (++n % 200 == 0) yield return null;
+                if (++n % 200 == 0 && !FattoUnPezzo()) yield return null;
             }
             yield return null;
             foreach (var m in chunk.solid.Meshes) SafeDestroy(m);
             foreach (var m in chunk.deco.Meshes) SafeDestroy(m);
             SafeDestroy(root.gameObject);
             LandmarkBuilder.DimenticaOpachi();
-            Resources.UnloadUnusedAssets();   // RAM: via i modelli e le texture dei monumenti del paese lasciato
+            yield return Resources.UnloadUnusedAssets();   // RAM: via i modelli e le texture dei monumenti del paese lasciato
+            m_smontaggi--;
         }
 
         void UnloadTown(TownData t)
@@ -1020,23 +1025,24 @@ namespace Salento.World
             Transform focus = Salento.Core.Ped.Instance != null ? Salento.Core.Ped.Instance.transform
                 : (Camera.main != null ? Camera.main.transform : null);
             if (focus == null) return;
-            Vector3 p = focus.position;
-            SeguiLuoghi(p);
+            Vector3 p = m_arrivo ?? focus.position;      // allo schermo nero conta dove si sta per arrivare (SalentoWorld.Arrivo.cs)
+            if (!m_arrivo.HasValue) SeguiLuoghi(p);
             if (m_jobTown != null)
             {
                 // dentro il paese ancora vuoto (es. teletrasporto): fette più grosse, deve comparire presto
-                RunJob(DistanceToTownEdge(m_jobTown, p) < 50f ? 25f : 5f);
+                RunJob(m_alBuio ? FettaAlBuio : DistanceToTownEdge(m_jobTown, p) < 50f ? 25f : 5f);
                 return;
             }
-            if (Time.time < m_nextStreamCheck) return;
+            if (Time.time < m_nextStreamCheck && !m_alBuio) return;
             m_nextStreamCheck = Time.time + 0.5f;
-            foreach (var t in Data.towns)
+            // il giocatore è ancora nel paese di prima: si toglie solo quando è arrivato
+            if (!m_arrivo.HasValue) foreach (var t in Data.towns)
             {
                 float d = DistanceToTownEdge(t, p);
                 if (d > UnloadDistance && m_loadedTowns.ContainsKey(t.id)) UnloadTown(t);
             }
             // un paese alla volta: prima quello più vicino
-            TownData best = null; float bestD = LoadDistance;
+            TownData best = null; float bestD = m_alBuio ? DistanzaArrivo : LoadDistance;
             foreach (var t in Data.towns)
             {
                 if (m_loadedTowns.ContainsKey(t.id)) continue;
