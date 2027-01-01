@@ -164,6 +164,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Chiesa di Mater Domini, Squinzano | `squinzano_mater_domini` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
 
 ## Fatti
 
