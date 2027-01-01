@@ -704,17 +704,25 @@ namespace Salento.World
         }
 
         /// <summary>Un nodo collegato a distanza fra min e max da p (zero allocazioni per chiamata).</summary>
-        public int RandomNodeAround(Vector3 p, float min, float max, System.Random rng)
+        /// <param name="peso">se c'è, i nodi che pesano di più escono più spesso</param>
+        public int RandomNodeAround(Vector3 p, float min, float max, System.Random rng, System.Func<Node, float> peso = null)
         {
             m_randBuf.Clear();
+            float somma = 0f;
+            int scelto = -1;
             float minSq = min * min, maxSq = max * max;
             foreach (int id in Near(p, max))
             {
                 var n = nodes[id];
                 if (n.edges.Count == 0 || n.ponte) continue;   // chi nasce qui si appoggia a terra: sotto il cavalcavia no
                 float dSq = (n.pos - p).sqrMagnitude;
-                if (dSq >= minSq && dSq <= maxSq) m_randBuf.Add(id);
+                if (dSq < minSq || dSq > maxSq) continue;
+                if (peso == null) { m_randBuf.Add(id); continue; }
+                float w = peso(n);
+                somma += w;
+                if (w > 0f && rng.NextDouble() * somma < w) scelto = id;
             }
+            if (peso != null) return scelto;
             return m_randBuf.Count == 0 ? -1 : m_randBuf[rng.Next(m_randBuf.Count)];
         }
     }

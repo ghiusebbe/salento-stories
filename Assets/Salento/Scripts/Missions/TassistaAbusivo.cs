@@ -48,7 +48,7 @@ namespace Salento.Missions
         readonly HashSet<string> m_dette = new HashSet<string>();
         readonly System.Random m_caso = new System.Random();
 
-        void Awake() { Instance = this; }
+        void Awake() { Instance = this; useGUILayout = false; }
         void OnDestroy() { if (Instance == this) Instance = null; }
 
         static SalentoSave Save => MissionManager.Instance.Save;

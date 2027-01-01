@@ -128,6 +128,8 @@ namespace Salento.Missions
             SalentoAudio.PlayUi("hit");
         }
 
+        void Awake() => useGUILayout = false;
+
         void Update()
         {
             if (SalentoWorld.Instance == null || !SalentoWorld.Instance.IsBuilt) return;

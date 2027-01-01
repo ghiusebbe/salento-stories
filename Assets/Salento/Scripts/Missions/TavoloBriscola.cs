@@ -41,7 +41,7 @@ namespace Salento.Missions
         /// <summary>Si può sedere adesso: il bar lì accanto lascia a lui il tasto.</summary>
         public static bool Vicino { get; private set; }
 
-        void Awake() => Instance = this;
+        void Awake() { Instance = this; useGUILayout = false; }
         void OnDestroy() { if (Instance == this) { Instance = null; Vicino = false; PlayerController.Seduto = false; } }
 
         // ------------------------------------------------------------------ i tavoli e chi ci sta

@@ -42,6 +42,7 @@ namespace Salento.Core
         void Awake()
         {
             Instance = this;
+            useGUILayout = false;
             // sul telefono non c'è F3, e finché è una prova i numeri servono: si vedono subito. Quattro dita sullo schermo li tolgono e li rimettono
             m_visibile = Application.isMobilePlatform;
         }
@@ -100,7 +101,7 @@ namespace Salento.Core
 
         void OnGUI()
         {
-            if (!m_visibile && !InGiro) return;
+            if (!Missions.Hud.Adesso || (!m_visibile && !InGiro)) return;
             // sul telefono lo schermo è piccolo e fitto: lettere più grandi
             if (m_stile == null)
                 m_stile = new GUIStyle(GUI.skin.label) { fontSize = Application.isMobilePlatform ? Mathf.RoundToInt(28f * Missions.Hud.U) : 16, fontStyle = FontStyle.Bold };

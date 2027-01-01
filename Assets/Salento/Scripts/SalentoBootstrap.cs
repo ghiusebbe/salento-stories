@@ -123,6 +123,8 @@ namespace Salento
         public float respawnDelay = 4f;
         float m_deadSince = -1f;
 
+        void Awake() => useGUILayout = false;
+
         void Start()
         {
             var cam = Camera.main;
