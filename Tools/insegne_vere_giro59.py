@@ -47,8 +47,8 @@ def f():
     for s in (1, -1):
         g = 0 if s > 0 else 180
         figura_("queen-crown", 0, s * .420, z, .330, pittura("oro", .03), gradi=g)
-        piatta("IV", CINZEL, -s * 1.190, s * .400, z, None, .190, pittura("carminio", .03), peso=900, gradi=g)
-        figura_("hearts", -s * 1.190, s * .215, z, .120, pittura("carminio", .03), gradi=g)
+        piatta("IV", CINZEL, -s * 1.120, s * .385, z, None, .180, pittura("carminio", .03), peso=900, gradi=g)
+        figura_("hearts", -s * 1.120, s * .215, z, .120, pittura("carminio", .03), gradi=g)
     piatta("CORTE IV", CINZEL, 0, .060, z, 1.90, .300, pittura("blu", .03), peso=900)
     piatta("cucina salentina", CINZEL, 0, -.205, z, 1.30, .110, pittura("carminio", .03), peso=800)
 
@@ -127,19 +127,19 @@ def f():
         catena((x, .290, .080), (x * 1.22, .740, .050), fer, .085, .012)
     z = .0515
     piatta("Lu Casteddhru", GOTICO, 0, -.030, z, 1.96, .360, pittura("crema", .08))
-    piatta("cucina salentina", GOTICO, 0, -.420, z, 1.36, .140, pittura("ocra", .06))
+    piatta("cucina salentina", GOTICO, 0, -.420, z, 1.50, .150, pittura("crema", .03))
 
 
 @insegna("casarano_outside")
 def f():
     """Bar: la cornice è vuota e il nome se ne sta andando fuori, lettera dopo lettera."""
     strada((3.2, 1.5))
-    cornice(1.90, 1.10, [(0, 0), (0, .050), (.045, .065), (.085, .040), (.110, .040), (.110, 0)], metallo("oro", .25, .2, .3), -.440, .060, .010)
+    cornice(1.90, .90, [(0, 0), (0, .050), (.045, .065), (.085, .040), (.110, .040), (.110, 0)], metallo("oro", .25, .2, .3), -.440, .190, .010)
     col_ = ("blu", "blu", "blu", "azzurro", "azzurro", "arancio", "arancio")
     for k, (l, x) in enumerate(zip("OUTSIDE", (-1.050, -.620, -.235, .125, .440, .790, 1.240))):
-        scritta(l, ARCHIVO, x, .100 + (0 if k < 5 else .030 * (k - 4)), .010 + (.075 if k >= 4 else 0), None, .400, pittura(col_[k], .1, lucido=.5), d=.040, smusso=.005, gradi=(0, 0, 0, 0, 0, -7, -16)[k])
-    z = pannello(rett(2.10, .180, .02), pittura("blu", .12, lucido=.4), .018, .010, x=.340, y=-.640)
-    piatta("caffè · cornetti · pasticciotti", MONT, .340, -.640, z, 1.86, .110, pittura("bianco", .03), peso=700)
+        scritta(l, ARCHIVO, x, .190 + (0 if k < 5 else .030 * (k - 4)), .010 + (.075 if k >= 4 else 0), None, .400, pittura(col_[k], .1, lucido=.5), d=.040, smusso=.005, gradi=(0, 0, 0, 0, 0, -7, -16)[k])
+    z = pannello(rett(2.10, .180, .02), pittura("blu", .12, lucido=.4), .018, .010, x=.340, y=-.580)
+    piatta("caffè · cornetti · pasticciotti", MONT, .340, -.580, z, 1.86, .110, pittura("bianco", .03), peso=700)
 
 
 @insegna("casarano_la_paolina")
@@ -154,8 +154,8 @@ def f():
     for s in (-1, 1):
         ricciolo(s * 1.24, .440, z, .075, 1.4, oro, .010, s)
         tornito([(.050, 0), (.040, .05), (.022, .12), (.034, .17), (.018, .24)], oro, s * 1.06, -.660, .060)
-    zb = pannello(rett(2.52, .140, .03), oro, .030, .050, y=-.390)
-    piatta("taglio · piega", PARISIENNE, 0, -.385, zb, .90, .125, pittura("bordeaux", .02), grasso=.003)
+    zb = pannello(rett(2.52, .170, .03), pittura("bordeaux", .1, lucido=.5), .030, .050, y=-.390)
+    piatta("taglio · piega", JOSEFINO, 0, -.390, zb, .90, .125, pittura("crema", .02))
     piatta("La Paolina", PARISIENNE, 0, -.100, z, 1.84, .400, pittura("bordeaux", .03), grasso=.007)
 
 
@@ -168,10 +168,10 @@ def f():
     for k in range(40):
         x = r.uniform(-1.20, 1.16)
         y = r.choice((-1, 1)) * r.uniform(.22, .48) * (1 - .35 * abs(x))
-        sagomato([cerchio(.150, 30)], .080, vio[k % 3], .006 + .002 * (k % 9), .070, x, y + .04)
+        sagomato([cerchio(.150, 30)], .080, vio[k % 3], .006 + .002 * (k % 9), .035, x, y + .04)
     for l, x in zip("MORUM", (-1.140, -.570, 0, .570, 1.140)):
-        sagomato([cerchio(.310, 50)], .120, vio[1], .012, .100, x, .050)
-        scritta(l, CINZEL, x, .050, .126, None, .270, pittura("crema", .03), d=.006, smusso=.002, peso=900)
+        sagomato([cerchio(.310, 50)], .120, vio[1], .012, .060, x, .050)
+        scritta(l, CINZEL, x, .050, .1325, None, .270, pittura("crema", .03), d=.006, smusso=.002, peso=900)
     for s, g in ((-1, 150), (1, 30)):
         sagomato([goccia(0, 0, .42, .24, g)], .012, pittura("verde", .1), .120, .003, s * .10, .480)
     z = pannello(rett(1.90, .200, .10), pittura("bosco", .12, lucido=.4), .020, .110, y=-.520)
@@ -271,7 +271,7 @@ def f():
         for y0, y1, dx in tagli:
             p = margine(b, 0, .0004, dentro=[(-2, y0), (2, y0), (2, y1 - .004), (-2, y1 - .004)])
             if p:
-                sagomato(p, .0006, liscio(col(c), .4, .3, 0), z + .0009 * k, .0001, dx + d, 0)
+                sagomato(p, .0006, liscio(col(c), .4, .3, 0), z + .0009 * k, .0001, dx * .42 + d, 0)
     piatta("CAFÈ", PIXEL, -.900, -.345, z, .74, .190, pittura("menta", .02))
     piatta("caffè · cornetti · pasticciotti", MONT, .420, -.355, z, 1.62, .100, pittura("bianco", .02), peso=700)
 
@@ -286,7 +286,7 @@ def f():
         a0, a1 = math.pi * (.03 + .94 * k / 13), math.pi * (.03 + .94 * (k + 1) / 13)
         am = (a0 + a1) / 2
         R = lambda a, q=0: ((1.44 + q) * math.cos(a), y0 + (1.18 + q) * math.sin(a))
-        sagomato([verso_su(curva([(.10 * math.cos(a0), y0 + .06 * math.sin(a0)), R(a0), R(am, .035), R(a1), (.10 * math.cos(a1), y0 + .06 * math.sin(a1))], True, 6))], .060, toni[k % 3], .010, .028)
+        sagomato([verso_su(curva([(.34 * math.cos(a0), y0 + .26 * math.sin(a0)), R(a0), R(am, .035), R(a1), (.34 * math.cos(a1), y0 + .26 * math.sin(a1))], True, 6))], .060, toni[k % 3], .010, .010)
     z = pannello(ovale(1.02, .300, 90, .85), liscio((.93, .88, .82), .12, 1., .02), .026, .060, y=-.060, smusso=.012, filo=pittura("oro", .03), dentro=.030, spesso=.010)
     piatta("La Conchiglia", ITALIANA, 0, .040, z, 1.66, .230, pittura("petrolio", .03), grasso=.006)
     piatta("oro · argento", ITALIANA, 0, -.190, z, .90, .110, pittura("petrolio", .03), grasso=.004)
@@ -304,8 +304,8 @@ def f():
     for x in (-.82, .02, .94):
         for s in (-1, 1):
             sagomato([cerchio(.032, 20)], .0006, liscio(col("panna"), .1, .9, 0), z, .0001, x, s * .350)
-    piatta("Fri Saund", OLEO, 0, .060, z + .0012, 2.10, .370, pittura("crema", .03))
-    piatta("strumenti · corde", OLEO, 0, -.235, z + .0012, 1.24, .130, pittura("ocra", .03))
+    piatta("Fri Saund", OLEO, 0, .060, z + .0115, 2.10, .370, pittura("crema", .03))
+    piatta("strumenti · corde", OLEO, 0, -.222, z + .0115, 1.24, .130, pittura("crema", .03))
     for k, y in enumerate((-.400, -.300, -.1400, .290, .345, .405)):
         tubo([(-1.46, y * .93, z + .016), (1.46, y * 1.06, z + .016)], .0042 - .0004 * k, metallo("ottone" if k < 3 else "alluminio", .2, .1, .1), morbido=False)
 
@@ -361,7 +361,7 @@ def f():
     a = verso_su(curva(m + [(-x, y) for x, y in m[-2:0:-1]]))
     z = pannello(a, granuloso((.80, .72, .60), (.72, .63, .50), 50, .003), .016, .010, smusso=.005)
     mar = granuloso((.20, .095, .045), (.13, .06, .03), 50, .003)
-    for x, y, q, e in ((-1.10, .32, .25, 1), (1.14, -.50, .22, 2), (1.10, .24, .17, 3), (-1.16, -.42, .19, 4), (-.42, .50, .17, 5), (.52, -.55, .17, 6), (.62, .55, .13, 7)):
+    for x, y, q, e in ((-1.10, .32, .25, 1), (1.14, -.50, .22, 2), (1.10, .24, .17, 3), (-1.16, -.42, .19, 4), (-.66, .55, .13, 5), (.52, -.55, .17, 6), (.62, .55, .13, 7)):
         ritaglia([spostata(curva([(q * (1.1 + .25 * math.sin(3 * t + e)) * math.cos(t), q * (.9 + .2 * math.sin(2 * t + e)) * math.sin(t)) for t in (2 * math.pi * k / 14 for k in range(14))]), x, y)], a, mar, z, bordo=-.006)
     br = pittura((.055, .022, .012), .1)
     piatta("NUOVO", SANCREEK, 0, .250, z + .001, 1.00, .210, br)
@@ -422,15 +422,15 @@ def f():
     for p in ([(.05, .36), (.38, .58), (.34, .28)], [(.10, -.36), (.44, -.56), (.38, -.26)]):
         sagomato([verso_su(p)], .020, pittura("giallo", .1, lucido=.5), .012, .005)
     z = pannello(a, liscio(tinta("#aebcc4"), .18, .8, .05), .050, .010, smusso=.022)
-    ritaglia([[(-1.6, .10), (-1.0, .02), (0, -.02), (1.0, -.01), (1.6, 0), (1.6, .8), (-1.6, .8)]], a, liscio(tinta("#1d3f6e"), .18, .8, .05), z + .0004, bordo=-.022)
+    ritaglia([[(-1.6, .10), (-1.0, -.04), (0, -.08), (1.0, -.05), (1.6, -.04), (1.6, .8), (-1.6, .8)]], a, liscio(tinta("#1d3f6e"), .18, .8, .05), z + .0004, bordo=-.022)
     for k in range(6):
         for s in (-1, 1):
             sagomato([verso_su([(.52 + .085 * k, s * (.235 - .030 * k)), (.58 + .085 * k, s * (.235 - .030 * k)), (.60 + .085 * k, s * (.300 - .032 * k))])], .006, pittura("giallo", .05), .046, .001)
     sagomato([cerchio(.052, 30)], .006, liscio(col("bianco"), .1, .9, 0), z, .002, -1.160, .070)
     sagomato([cerchio(.028, 24)], .004, liscio(col("nero"), .1, .9, 0), z + .006, .001, -1.165, .070)
     sagomato([riga(curva([(-.93, .24), (-.87, .0), (-.95, -.24)], False, 8), .012)], .0006, pittura("notte", .05), z + .001, .0001)
-    piatta("Da Tonnino", LOBSTER, -.160, .115, z + .0012, 1.34, .270, pittura("crema", .03))
-    piatta("crudi · fritture di mare", LOBSTER, -.160, -.155, z + .0012, 1.14, .125, pittura("notte", .03))
+    piatta("Da Tonnino", LOBSTER, -.160, .110, z + .0012, 1.34, .250, pittura("crema", .03))
+    piatta("crudi · fritture di mare", LOBSTER, -.160, -.185, z + .0012, 1.14, .125, pittura("notte", .03))
 
 
 @insegna("casarano_vanita_feriale")
@@ -540,7 +540,7 @@ def f():
     r = random.Random(12)
     filo = pittura("crema", .03)
     x = -1.44
-    for k, (w, c, c2, t) in enumerate(((.46, "petrolio", "crema", "righe"), (.38, "ocra", "mattone", "pois"), (.50, "carminio", "rosa", "quadri"), (.42, "bosco", "giallo", "pois"), (.36, "viola", "lilla", "righe"), (.42, "arancio", "crema", "quadri"), (.34, "blu", "celeste", "pois"))):
+    for k, (w, c, c2, t) in enumerate(((.46, "petrolio", "crema", "righe"), (.38, "ocra", "mattone", "pois"), (.48, "carminio", "rosa", "quadri"), (.42, "bosco", "giallo", "pois"), (.36, "viola", "lilla", "righe"), (.42, "arancio", "crema", "quadri"), (.36, "blu", "celeste", "pois"))):
         for s in (-1, 1):
             cc, d2, tt = (c, c2, t) if s > 0 else (("blu", "crema", "quadri"), ("salmone", "carminio", "righe"), ("acqua", "blu", "pois"), ("lilla", "viola", "quadri"), ("giallo", "arancio", "pois"), ("petrolio", "menta", "righe"), ("rosso", "crema", "quadri"))[k]
             h = .58
@@ -681,8 +681,8 @@ def f():
                 ritaglia([spostata(cerchio(.028, 14), x, y)], a, stoffa("crema" if x < lim else "rosso", .3, .1), z + .0009, bordo=-.004)
     z += .0016
     for s, t, c, f_ in ((-1, "DONNA", "crema", "rosso"), (1, "CO.GNATA", "rosso", "crema")):
-        zz = pannello(rett(1.10, .360, .01), stoffa(f_, .3, .1), .004, z, x=s * .800, y=.120, smusso=.001)
-        piatta(t, BOWLBY, s * .800, .120, zz, 1.00, .240 if s < 0 else .200, pittura(c, .03))
+        zz = pannello(rett(1.10, .360, .01), stoffa(f_, .3, .1), .004, z, x=s * .850, y=.120, smusso=.001)
+        piatta(t, BOWLBY, s * .850, .120, zz, .92, .240 if s < 0 else .200, pittura(c, .03))
     sagomato([cerchio(.300, 60)], .026, pittura("nero", .08, lucido=.5), z, .006, 0, .120)
     piatta("&", ABRIL, 0, .125, z + .0262, None, .400, pittura("crema", .03))
     zb = pannello(rett(1.90, .190, .01), pittura("nero", .08, lucido=.5), .010, z, y=-.390)
@@ -703,9 +703,9 @@ def f():
     zt = pannello(smussata(2.34, .880, .10), liscio(col("crema"), .7, .05, .15), .008, z + .0015, smusso=.002)
     piatta("SFIZI", ALFA, -.520, .190, zt, 1.10, .270, pittura("carminio", .03))
     piatta("senza", CAVEAT, .380, .200, zt, .52, .200, pittura("cacao", .03))
-    piatta("VIZI", ALFA, -.120, -.130, zt, .90, .250, pittura("grigio", .03))
-    sagomato([striscia(curva([(-.68, -.16), (-.2, -.11), (.44, -.13)], False, 8), .044)[0]], .0008, pittura("rosso", .03), zt + .0012, .0001)
-    piatta("cucina di casa", CAVEAT, .240, -.335, zt, 1.10, .160, pittura("cacao", .03))
+    piatta("VIZI", ALFA, -.120, -.095, zt, .90, .230, pittura("grigio", .03))
+    sagomato([striscia(curva([(-.68, -.125), (-.2, -.075), (.44, -.095)], False, 8), .044)[0]], .0008, pittura("rosso", .03), zt + .0012, .0001)
+    piatta("cucina di casa", CAVEAT, .0, -.330, zt, 1.10, .150, pittura("cacao", .03))
     figura_("chef-toque", .860, -.060, zt, .340, pittura("carminio", .03))
 
 
@@ -726,10 +726,9 @@ def f():
             for d in (-34, 30):
                 ramo(*e, g + d + r.uniform(-10, 10), l * .74, q * .76, n - 1)
     for s in (-1, 1):
-        ramo(s * 1.30, -.46, 90 + s * 6, .30, .034, 3)
-        ramo(s * 1.10, -.52, 90 + s * 60, .26, .028, 2)
-    piatta("Corallina", LECKERLI, 0, .060, z, 1.60, .350, pittura("crema", .03))
-    piatta("borse · accessori", JOSEFINO, 0, -.270, z, 1.16, .125, pittura("salmone", .03))
+        ramo(s * 1.15, -.46, 90 - s * 2, .28, .034, 3)
+    piatta("Corallina", LECKERLI, 0, .060, z, 1.36, .330, pittura("crema", .03))
+    piatta("borse · accessori", JOSEFINO, 0, -.270, z, 1.20, .135, pittura("crema", .03))
 
 
 @insegna("casarano_preziosina")
@@ -740,7 +739,7 @@ def f():
     oro = metallo("oro", .16, .05, .15)
     scritta("Preziosina", PARISIENNE, 0, -.060, z + .006, 1.96, .460, oro, d=.020, grasso=.012, smusso=.006)
     for s in (-1, 1):
-        p = curva([(s * .965, .020), (s * 1.06, .22), (s * 1.02, .42), (s * .80, .56)], False, 8)
+        p = curva([(s * .785, -.020), (s * .96, .20), (s * .98, .40), (s * .80, .56)], False, 8)
         for a, b in zip(p[::4], p[4::4]):
             catena((*a, z + .010), (*b, z + .010), oro, .050, .0058)
     piatta("gioielli · orologi", CINZEL, 0, -.430, z, 1.24, .110, pittura("oro", .03), peso=800)
@@ -759,8 +758,8 @@ def f():
     a = verso_su(curva([(-.24, .15), (.20, .24), (.80, .26), (1.36, .24), (1.47, .0), (1.36, -.24), (.80, -.26), (.20, -.24), (-.24, -.15)]))
     z = pannello(a, liscio((.030, .024, .022), .25, .7, .05), .100, .010, smusso=.030)
     piatta("Dosetto", RIGHTEOUS, .640, .0, z, 1.30, .270, pittura("crema", .03))
-    sul_muro("caffè · cornetti", RIGHTEOUS, .640, -.380, 1.30, .125, pittura("cacao", .05))
-    sul_muro("pasticciotti", RIGHTEOUS, .640, -.545, .90, .125, pittura("cacao", .05))
+    sul_muro("caffè · cornetti", FREDOKA, .640, -.380, 1.30, .125, pittura("cacao", .05))
+    sul_muro("pasticciotti", FREDOKA, .640, -.545, .90, .125, pittura("cacao", .05))
 
 
 @insegna("casarano_l_auretta")
@@ -794,7 +793,10 @@ def f():
     piatta("ALLAGATA", STAAT, 0, -.050, .0355, 2.10, .330, ct, spazio=.02)
     xs = [-1.44 + 2.88 * k / 70 for k in range(71)]
     w = lambda x: -.050 + .026 * math.sin(x * 8.5)
-    sagomato([[(-1.44, -.545), (1.44, -.545)] + [(x, w(x)) for x in xs[::-1]]], .022, plexi((.10, .46, .68), .62), .038, .003)
+    sagomato([[(-1.44, -.545), (1.44, -.545)] + [(x, w(x)) for x in xs[::-1]]], .022, liscio((.10, .36, .56), .12, .9, .02), .038, .003)
+    ac = liscio(tinta("#8cc8e2"), .2, .8, 0)
+    al = [spostata(q, 0, -.050) for q in lettere(testo="ALLAGATA", font=STAAT, larg=2.10, alt=.330, tondo=.001)]
+    sagomato(margine(al, 0, .0005, dentro=[(-1.44, -.5), (1.44, -.5)] + [(x, w(x) - .016) for x in xs[::-1]]), .0008, ac, .0601, .0001)
     sagomato([[(x, w(x) - .012) for x in xs] + [(x, w(x) + .012) for x in xs[::-1]]], .004, liscio((.80, .92, .96), .2, .8, 0), .060, .001)
     piatta("libri · eventi", STAAT, 0, -.370, .0605, 1.20, .150, pittura("bianco", .03), spazio=.03)
     sagomato([verso_su([(.98, .02), (1.28, .05), (1.24, -.06), (1.02, -.08)])], .010, liscio(col("giallo"), .6, .1, .05), .061, .002)
