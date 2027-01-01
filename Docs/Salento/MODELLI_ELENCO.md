@@ -159,6 +159,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Autopompa: interno del vano del naspo | `573` | claude/charming-allen-c5i36n | 1/1/2027 |
 
 ## Fatti
 
