@@ -180,8 +180,8 @@ def f():
         for k in range(4):
             g = 14 + 20 * k
             uovo(x + s * .23 * math.cos(math.radians(g)), .24 + .21 * math.sin(math.radians(g)), .072, .030, metallo("oro", .08, .1, .08), .04, .17, s * (g + 60) if s > 0 else 180 - g - 60)
-        segno([(x + s * .07 - .035, .12), (x + s * .07 + .035, .12)], .020, pittura("grigio", 0), z)
-    segno([(x - .05, -.07), (x + .05, -.07)], .018, pittura("grigio", 0), z)
+        segno([(x + s * .07 - .035, .12), (x + s * .07 + .035, .12)], .020, pittura("ardesia", 0), z)
+    segno([(x - .05, -.07), (x + .05, -.07)], .018, pittura("ardesia", 0), z)
     asse(x + .42, -.10, .24, .20, "nero", .09, .10, .04)
     zm = asse(x + .47, .22, .075, .54, "giallo", .02, .12, .004)
     for k in range(7):
@@ -504,7 +504,7 @@ def f():
         uovo(a, b, .060, .046, "crema", .004, z, g, .001)
         for e in (-1, 0, 1):
             disco(a + .052 * e - .012 * g / 20, b + .072 - .012 * abs(e), .022, "crema", .004, z, .001)
-    piatta("Lo Zampino", CHANGO, .46, -.26, z, 1.60, .22, pittura("crema", 0))
+    piatta("Lo Zampino", CHANGO, .62, -.26, z, 1.36, .19, pittura("crema", 0))
     piatta("tutto per gli animali", OSWALD, -.56, -.66, z, 1.10, .13, pittura("giallo", 0))
 
 
@@ -561,7 +561,7 @@ def f():
 def f():
     """Paninoteca: l'hamburger lumaca col casco da corsa: velocissimo nelle intenzioni."""
     strada((3.2, 1.9))
-    x = -.90
+    x = -.84
     asse(x + .04, -.60, 1.24, .17, "sabbia", .11, .03, .08)
     striscia([(x + .44, -.58), (x + .56, -.30), (x + .50, .04)], .19, "sabbia", .11, .032)
     b = x - .14
@@ -583,7 +583,7 @@ def f():
         filo([(h + s * .08, .38), (h + s * .13, .56)], .014, "sabbia", .09)
         disco(h + s * .13, .57, .036, "nero", .05, .08)
     for v, l in ((.04, .20), (-.16, .14), (-.40, .18)):
-        asse(x - .66, v, l, .030, "arancio", .02, .012, .01)
+        asse(x - .62, v, l * .7, .030, "arancio", .02, .012, .01)
     scritta("carminio", "giallo", BANGERS, ("Fast Food", "Lento"), "panini · patatine", x=.84, w=1.22, cn="crema")
 
 
@@ -641,12 +641,12 @@ def f():
     strada((3.2, 1.85))
     pi = granuloso((.92, .80, .56), (.78, .64, .40), 14, .006, .9)
     cr = crosta()
-    asse(0, .30, 2.90, 1.10, pi, .05, .012, .02)
+    zm = asse(0, .30, 2.90, 1.10, pi, .05, .012, .02)
     asse(0, .84, 2.98, .09, pi, .15, .012, .02)
     for k in range(5):
         u = -1.12 + .56 * k
         a = [(u - .21, -.24), (u + .21, -.24)] + [(u + .21 * math.cos(math.radians(g)), .46 + .21 * math.sin(math.radians(g))) for g in range(0, 181, 10)]
-        pezzo(a, "notte", .006, .063, .001)
+        pezzo(a, "notte", .006, zm, .001)
         z = disco(u, .24, .185, cr, .09, .07)
         zz = disco(u, .24, .145, ("carminio", "crema", "carminio", "verde", "carminio")[k], .010, z - .002)
         if k == 2:
@@ -882,8 +882,8 @@ def f():
     asse(x + .50, .78, .09, .09, "carminio", .09, .07, .02)
     for s in (-1, 1):
         pezzo([(x + s * .34, .02), (x + s * .60, -.14), (x + s * .40, -.20)], "blu", .06, .12)
-    zf = asse(x - .54, .48, .34, .42, "bianco", .020, .03, .01, 10)
-    piatta("0", CAVEAT, x - .54, .50, zf, None, .26, pittura("rosso", 0), peso=700, gradi=10)
+    zf = asse(x - .47, .50, .28, .36, "bianco", .020, .03, .01, 10)
+    piatta("0", CAVEAT, x - .47, .52, zf, None, .22, pittura("rosso", 0), peso=700, gradi=10)
     for s in (-1, 1):
         duro([(x + s * .12 - .05, -.44), (x + s * .12 + .05, -.44), (x + s * .26 + .12, -.82), (x + s * .26 - .12, -.82)], "giallo", .06, .07 + .004 * s, .03)
     scritta("blu", "giallo", BANGERS, ("Ripetenti", "del Mare"), "articoli sportivi", x=.80, w=1.28)
@@ -935,7 +935,7 @@ def f():
     viso(x, .20, .13, .062, z, "crema")
     for s in (-1, 1):
         segno([(x + s * .05, .27), (x + s * .20, .32)], .028, pittura("nero", 0), z + .010)
-        tazza(x + s * .50, .56, .15, "carminio", .11, manico=s)
+        tazza(x + s * .47, .56, .12, "carminio", .11, manico=s)
     duro([(x - .38, -.20), (x + .38, -.20), (x + .32, -.50), (x + .04, -.50), (x, -.42), (x - .04, -.50), (x - .32, -.50)], "azzurro", .15, .048, .03)
     asse(x, -.16, .78, .11, "nero", .155, .046, .03)
     uovo(x, -.16, .15, .11, metallo("oro", .05, .1, .08), .04, .19)

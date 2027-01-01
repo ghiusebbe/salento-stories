@@ -30,8 +30,8 @@ def stella(x, y, punte, r1, r2, gira=90):
 
 
 def occhi(x, y, passo, q, z, guarda=(0, 0)):
-    """Due occhi tondi: q il raggio, passo la mezza distanza, guarda dove stanno le pupille."""
-    for s in (-1, 1):
+    """Due occhi tondi: q il raggio, passo la mezza distanza (quasi zero = un occhio solo), guarda dove stanno le pupille."""
+    for s in (-1, 1) if passo > .001 else (1,):
         sagomato([poligono(28, q)], .006, pittura("bianco", 0), z, .001, x + s * passo, y)
         sagomato([poligono(20, q * .5)], .004, pittura("nero", 0), z + .006, .001, x + s * passo + guarda[0], y + guarda[1])
 
@@ -46,7 +46,7 @@ _conta = [0]
 
 def _poco():
     _conta[0] = (_conta[0] + 1) % 60
-    return .0005 * _conta[0]
+    return .0001 * _conta[0]
 
 
 def tinta(c):
