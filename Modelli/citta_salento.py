@@ -3952,8 +3952,9 @@ kit.COLORS.update({
     "sta_porta": (0.34, 0.41, 0.50), "sta_infisso": (0.20, 0.24, 0.30), "sta_verde": (0.24, 0.58, 0.22),
     "sta_bianco": (0.84, 0.84, 0.82), "sta_tetto": (0.27, 0.28, 0.29), "sta_giallo": (0.85, 0.69, 0.14),
     "sta_cemento": (0.60, 0.59, 0.56), "sta_aiuola": (0.27, 0.40, 0.18), "sta_terra": (0.50, 0.44, 0.36),
-    "sta_muro": (0.88, 0.84, 0.64),
+    "sta_muro": (0.88, 0.84, 0.64), "sta_scritta": (0.90, 0.89, 0.86),
 })
+kit.FLAT_SHEETS += ("sta_scritta",)          # lettere piatte: il verso lo decide la ricetta, se no meta' guardano il muro e in gioco spariscono
 
 
 def galatina_stazione():
@@ -4130,7 +4131,7 @@ def galatina_stazione():
         box(CE, a, b, ZM1, ZM1 + 0.03, -D + 0.45, -0.5)
     # insegna verde sopra l'arco di mezzo, lampade a braccio
     box(VE, -1.1, 1.1, 4.43, 4.97, SA + 0.4, SA + 0.48)
-    kit.inscription("GALATINA", -0.8, 0.9, 4.7, 0.27, SA + 0.485, mat="statua")
+    kit.inscription("GALATINA", -0.8, 0.9, 4.7, 0.27, SA + 0.50, mat="sta_scritta")
     for s in (-1, 1):
         tube("ferro", (s * 0.8, 4.7, SA), (s * 0.8, 4.7, SA + 0.4), 0.025, seg=4)
         tube("ferro", (s * 6.05, 3.85, 0.0), (s * 6.05, 3.95, 0.5), 0.02, seg=4)
@@ -4176,9 +4177,9 @@ def galatina_stazione():
         box(VE, x - 1.3, x + 1.3, 2.95, 3.55, -11.44, -11.36)
         for s in (-1, 1):
             tube("ferro", (x + s * 1.1, 3.55, -11.4), (x + s * 1.1, 4.7, -11.4), 0.02, seg=4)
-        kit.inscription("GALATINA", x - 0.9, x + 1.1, 3.25, 0.3, -11.355, mat="statua")
+        kit.inscription("GALATINA", x - 0.9, x + 1.1, 3.25, 0.3, -11.34, mat="sta_scritta")
         kit.frame[:] = [BASE[0], BASE[1], -BASE[2], -BASE[3], -BASE[4], -BASE[5]]
-        kit.inscription("GALATINA", -x - 0.9, -x + 1.1, 3.25, 0.3, 11.445, mat="statua")
+        kit.inscription("GALATINA", -x - 0.9, -x + 1.1, 3.25, 0.3, 11.46, mat="sta_scritta")
         base()
 
     # 5. Giardini ai lati (palme, fontanella), muri di cinta col cancello, casotto (plausibile)
@@ -4230,7 +4231,13 @@ def galatina_stazione():
         _arredo("painted_wooden_bench", 320, x, 0.25, 4.5, verso=(-1, 0))
     _arredo("metal_trash_can", 200, 21.6, 0.25, 4.7, 0.75)
 
+    # l'esportatore toglie i pezzi sotto 1 m dalla versione da lontano, che sul telefono e' quasi sempre quella che si vede: le lettere vi
+    # tornano intatte come pezzi "Lontano"
+    for v, f in [kit.parts["sta_scritta"]]:
+        scultura._LONTANO.append(("sta_scritta", list(v), [list(q) for q in f]))
     ob = kit.build("galatina_stazione")
+    ob["lod1_via"] = "sta_scritta"
+    scultura.lontano_fine(ob, "galatina_stazione_lontano")
     _collisioni_fine("galatina_stazione_collisioni")
     _posa_arredi()
     spec = {"sta_intonaco": ("rumore", 256, 0.015, 0.004), "sta_muro": ("rumore", 256, 0.02, 0.005),
