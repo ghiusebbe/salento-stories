@@ -2,7 +2,7 @@
 Uccio che spinge una porta con la mano, senza Unity: gli stessi conti di World/StanzeVere.cs (PortaVera), Core/SpingePorta.cs e Core/Presa.cs
 (Appoggia) sopra le clip vere della camminata. Le misure della porta e le costanti si leggono dal codice.
 
-    python3 Tools/spinge_porta.py <uscita.npz> <galatina_bar|galatina_casa_nonna|sala_slot|tabacchi|casa...> [metri al secondo] [esce]
+    python3 Tools/spinge_porta.py <uscita.npz> <galatina_bar|galatina_casa_nonna|sala_slot|tabacchi|casa|masseria_li_ragni:anta_cantina...> [metri al secondo] [esce]
 
 Stampa quanto il palmo resta staccato dall'anta mentre spinge, quanto le entra dentro e se il corpo la tocca. Nel file: vertici di Uccio
 (x di lato, y su, z verso dentro), gradi delle ante, istanti. uccio.fbx e' in Git LFS.
@@ -29,8 +29,9 @@ BRACCIO, VEDE, LANCIA, ALTA, APRE, SPALLA, PETTO = (num(k) for k in ("Braccio", 
 
 
 def forma(nome):
-    """La riga della porta nelle tabelle di StanzeVere, coi valori di partenza di Forma."""
-    t = re.search(r'nome = "' + nome + r'".*', CS).group(0)
+    """La riga della porta nelle tabelle di StanzeVere, coi valori di partenza di Forma. Un luogo con più porte: nome:anta."""
+    nome, _, anta = nome.partition(":")
+    t = next(m.group(0) for m in re.finditer(r'nome = "' + nome + r'".*', CS) if not anta or f'anta = "{anta}"' in m.group(0))
     dopo = CS[CS.index(t) + len(t):]
     t += dopo[:dopo.index("new Forma")] if "new Forma" in dopo[:600] else dopo[:dopo.index("};")]
     c = CS[CS.index("class Forma"):]
@@ -94,12 +95,12 @@ def main():
         dt = 1 / FPS
         v = min(vel, 2.8) if spinge and avanti > -0.7 and aperta * giro < LANCIA else vel
         avanti += v * dt
-        era, spinge = spinge, -VEDE < avanti < 0.35
+        era, spinge = spinge, -VEDE < avanti < max(0.35, f["mano"] * 0.82 - BRACCIO)
         if spinge and not era:
             for i in range(int(f["ante"])):
                 chi[i] = 1 if ((lato[i] * verso > 0) == due) else 0
                 px = x + (0.17 if chi[i] == 0 else -0.17) * verso
-                r[i] = float(np.clip(px - cardine[0] if i == 0 else cardine[1] - px, f["mano"] * 0.6, f["mano"]))
+                r[i] = float(np.clip(px - cardine[0] if i == 0 else cardine[1] - px, min(f["mano"] * 0.6, 0.45), f["mano"]))
         if spinge:
             g = max(np.degrees(np.arcsin(np.clip((avanti + BRACCIO) / r[i], 0, 1))) for i in chi)
             if avanti > -PETTO:
@@ -108,7 +109,7 @@ def main():
                 g = max(g, aperta * giro + 230 * dt)
             if g > aperta * giro:
                 aperta = min(aperta + 800 / giro * dt, min(1, g / giro))
-        elif avanti >= 0.35:
+        elif avanti > 0:
             aperta = min(1, aperta + dt / APRE)
         g = aperta * giro
         # la camminata: da 1,6 a 3,2 m/s il gioco la mescola con la corsetta

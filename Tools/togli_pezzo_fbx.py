@@ -5,6 +5,7 @@ Toglie da un modello FBX tutto quello che sta dentro una scatola (senza Blender)
     python3 Tools/togli_pezzo_fbx.py <modello.fbx> x0 y0 z0 x1 y1 z1        # metri, nelle coordinate del file (y in alto)
     python3 Tools/togli_pezzo_fbx.py <modello.fbx> x0 y0 z0 x1 y1 z1 x=-10.1   # invece di toglierli, sposta lì i vertici della scatola
     python3 Tools/togli_pezzo_fbx.py <modello.fbx> x0 y0 z0 x1 y1 z1 mat=3,19  # solo le facce di quei materiali (numero nel file)
+    python3 Tools/togli_pezzo_fbx.py <modello.fbx> x0 y0 z0 x1 y1 z1 mat=3,19 solo=LOD0   # e solo in quella mesh: i numeri dei materiali cambiano da una all'altra
     python3 Tools/togli_pezzo_fbx.py <modello.fbx>                          # solo l'elenco delle mesh con le loro misure
 
 Va via ogni faccia che sta tutta dentro, in ogni mesh del file (LOD0, LOD1, collisioni). Lo stesso pezzo va tolto anche dallo script
@@ -51,7 +52,9 @@ def accorcia(d, v, idx, scatola, asse, valore):
 
 def main():
     fbx, scatola = Fbx(sys.argv[1]), np.array([float(x) for x in sys.argv[2:8]])
-    sposta = sys.argv[8].split("=") if len(sys.argv) > 8 else None
+    mesh = next((a[5:] for a in sys.argv[8:] if a.startswith("solo=")), "")
+    altro = [a for a in sys.argv[8:] if not a.startswith("solo=")]
+    sposta = altro[0].split("=") if altro else None
     soli = [int(x) for x in sposta[1].split(",")] if sposta and sposta[0] == "mat" else None
     if soli:
         sposta = None
@@ -66,6 +69,8 @@ def main():
         if len(scatola) < 6:
             print(f"{nome}: {(idx < 0).sum()} facce, da {v.min(0).round(2)} a {v.max(0).round(2)}")
             continue
+        if mesh not in nome:
+            continue
         if sposta:
             print(f"{nome}: spostati {accorcia(d, v, idx, scatola, sposta[0], float(sposta[1]))} vertici")
             cambiato = True
@@ -76,8 +81,7 @@ def main():
         tutta = np.bincount(faccia, dentro) == np.bincount(faccia)
         if soli and "LayerElementMaterial" in d:
             m = next(c for c in d["LayerElementMaterial"].figli if c.nome == "Materials").prop[0][1].v()
-            if len(m) == len(tutta):
-                tutta &= np.isin(m, soli)
+            tutta &= np.isin(m, soli)                          # un numero solo = tutta la mesh dello stesso materiale
         resta, angoli = ~tutta, ~tutta[faccia]
         print(f"{nome}: via {tutta.sum()} facce su {len(tutta)}")
         if not tutta.any():
