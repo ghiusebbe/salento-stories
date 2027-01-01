@@ -99,12 +99,20 @@ namespace Salento.Core
             if (Instance == this) Instance = null;
         }
 
+        float m_copertoFino = -1f;
+        /// <summary>Qualcuno ha pagato perché i Carabinieri guardino dall'altra parte (la commissaria, al telefono).</summary>
+        public static bool Coperto => Instance != null && Time.time < Instance.m_copertoFino;
+        /// <summary>Per questi secondi chi non è ancora ricercato non lo diventa. Non vale in missione né per la base militare (da 3 stelle in su).</summary>
+        public static void Copri(float secondi) { if (Instance != null) Instance.m_copertoFino = Time.time + secondi; }
+
         /// <summary>Segnala un reato del giocatore (civile colpito/ucciso, furto con testimoni, attacco a un agente).</summary>
         public static void ReportCrime(int minStars, bool forceIncrement = false)
         {
             if (Instance == null) return;
             var player = Ped.Instance;
             if (player == null || player.IsDead) return;
+            if (Instance.Stars == 0 && minStars < 3 && Coperto
+                && (MissionManager.Instance == null || MissionManager.Instance.ActiveMission == null)) return;
 
             int next = forceIncrement ? Mathf.Max(Instance.Stars + 1, minStars) : Mathf.Max(Instance.Stars, minStars);
             next = Mathf.Clamp(next, 0, 5);

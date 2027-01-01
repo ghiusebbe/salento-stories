@@ -35,7 +35,9 @@ namespace Salento.Missions
             public string id, nome, breve, che;
             public int costo;
             public float alKm;
-            /// <summary>consiglio, auto, taxi, ripara.</summary>
+            /// <summary>Per "copre": quanti minuti veri dura la copertura comprata senza stelle.</summary>
+            public int minuti;
+            /// <summary>consiglio, auto, taxi, ripara, copre (toglie le stelle: il costo è a stella).</summary>
             public string fa;
             /// <summary>Missioni compiute: da quando c'è, quando sparisce, quando torna, da quando non si paga.</summary>
             public string da, sparisce, torna, gratisDa;
@@ -113,7 +115,8 @@ namespace Salento.Missions
         public static bool Gratis(Contatto c, SalentoSave save) => c.costo == 0 || Fatta(save, c.gratisDa);
 
         /// <summary>Quanto costa scritto in rubrica.</summary>
-        public static string Prezzo(Contatto c, SalentoSave save) => Gratis(c, save) ? "gratis" : c.alKm > 0f ? "da " + Hud.Euro(c.costo) : Hud.Euro(c.costo);
+        public static string Prezzo(Contatto c, SalentoSave save) => Gratis(c, save) ? "gratis" : c.alKm > 0f ? "da " + Hud.Euro(c.costo)
+            : Hud.Euro(c.costo * (c.fa == "copre" && WantedSystem.Instance != null ? Mathf.Max(1, WantedSystem.Instance.Stars) : 1));
 
         /// <summary>Le battute per quello che sta succedendo, coi nomi al posto giusto. Con più versioni le alterna.</summary>
         public static List<DialogueLine> Risponde(Contatto c, string quando, string chi, string dove)

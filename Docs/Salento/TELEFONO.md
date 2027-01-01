@@ -4,7 +4,7 @@ Regole decise con l'utente il 24/12/2026.
 
 ![Il telefono: a piedi, in una telefonata di missione, e le schermate](hud/telefono.jpg)
 
-**Nel gioco c'è la prima parte** (24/12/2026, da provare in Unity): il telefono si apre, ha rubrica, chiamate e suoneria; si possono chiamare nonna Tetta, Gino, il taxi e Don Mimmo; nelle telefonate delle missioni si vede la faccia di chi chiama. **Mancano** messaggi, chiamate a sorpresa, gli altri contatti, fotocamera e SalentoBet: vedi *In che ordine farlo*.
+**Nel gioco c'è la prima parte** (24/12/2026, da provare in Unity): il telefono si apre, ha rubrica, chiamate e suoneria; si possono chiamare nonna Tetta, Gino, il taxi, Don Mimmo e (dal 31/12/2026) la commissaria; nelle telefonate delle missioni si vede la faccia di chi chiama. **Mancano** messaggi, chiamate a sorpresa, gli altri contatti, fotocamera e SalentoBet: vedi *In che ordine farlo*.
 
 ## A che serve
 
@@ -53,7 +53,7 @@ Prezzi da provare giocando (oggi un noleggio in officina parte da 25 €, una ri
 | **Gino** | Subito | Ti porta una Pandora dove sei, o una delle tue auto del garage | Pandora 50 €. Dopo *Il conto di Gino*: gratis, per sempre. La tua auto sempre gratis |
 | **Taxi di Lecce** | Subito | Viene a prenderti e ti porta nel paese che scegli; l'orologio va avanti | 10 € più 1,50 al km |
 | **Don Mimmo** | Dopo *Pasticciotti e bionde* | Ripara l'auto lì dov'è, senza passare in officina. Dopo *Cavallo di ritorno* ha anche la lista delle auto da rubare | 80 €; le auto le paga lui |
-| **La commissaria** | Dopo *La legalità* | «La legalità costa»: ti toglie le stelle, fino a tre | 200 € a stella |
+| **La commissaria** | Dopo *La legalità* | «La legalità costa»: ti toglie le stelle, fino a tre. Se la chiami quando non ti cerca ancora nessuno, per 5 minuti non diventi ricercato | 200 € a stella; 200 € la copertura |
 | **Don Totò** | Dopo *La ronda* | Manda due contadini con la doppietta a darti una mano | 300 € |
 | **Mesciu Ninu** | Dopo *Le bionde* | Un gozzo al porto più vicino | 60 € |
 | **Ninetta** | Dopo *In onda* | Ti dice in che paese sta uno dei tamburelli che ti mancano | Gratis |
@@ -70,10 +70,11 @@ Prezzi da provare giocando (oggi un noleggio in officina parte da 25 €, una ri
 | *Il conto di Gino* | Torna **Gino**, e da lì è gratis per sempre |
 | *In onda* | La **commissaria** è a Roma, promossa. Al suo numero risponde il sostituto: stesso prezzo |
 
-Oggi i primi quattro rispondono così:
+Oggi i primi cinque rispondono così:
 
 - **Non ti fanno pagare a vuoto**: se non hai i soldi, se l'auto è sana, se sei già al volante, te lo dicono e basta.
 - **Con le stelle addosso** non viene nessuno. **In missione** viene solo Gino con la Pandora.
+- **La commissaria** (31/12/2026, da provare in Unity) è l'unica che risponde con le stelle addosso: paghi 200 € a stella e le pattuglie spengono la sirena e se ne vanno. Con quattro o cinque stelle, o coi militari della base addosso, non può farci niente. Chiamata **senza stelle**, con 200 € ti copre per 5 minuti veri: quello che combini non fa salire le stelle (sul telefono: «Coperto per 5 minuti»). La copertura non vale in missione né per la base militare. In missione non risponde. Sparisce dalla rubrica con *Lasciato per morto* e torna con *Il portavalori*. Prezzo e minuti sono in `telefono.json` (`costo`, `minuti`). Manca il sostituto che risponde dopo *In onda*.
 - **Gino** lascia la Pandora sul bordo della strada più vicina, segnata sulla mappa. **Don Mimmo** ripara l'auto in cui sei o la più vicina, entro 25 metri; passa mezz'ora.
 - **Gino con la tua auto**: se nel garage c'è almeno un'auto, la sua voce apre una pagina con le tue auto e la Pandora. Quella scelta la va a prendere lui, in garage o dove l'hai lasciata, com'era (colori, disegni, pezzi). Arriva guidando, con la freccia sopra, scende e se ne va a piedi. Se da lì non si passa, la lascia sul bordo della via, segnata sulla mappa. Se è a meno di 40 metri te lo dice e basta. In missione porta solo la Pandora.
 - **Il taxi** lascia in mezzo al paese scelto, e l'orologio va avanti di quanto dura il viaggio. Se hai litigato col tassista vero facendo l'abusivo, la prima volta che chiami ti risponde male e non viene.
@@ -120,7 +121,7 @@ Gli altri si scrivono dopo, uno per uno, con le regole del dialetto e la traduzi
 
 1. ~~**Il telefono che si apre**: rubrica con nonna, Gino, taxi e don Mimmo; chi chiama con la faccia, anche nelle missioni; suoneria.~~ Fatto.
 2. **I messaggi**, poi le chiamate a sorpresa. Qui il grosso è scrivere.
-3. **Chi arriva dopo**: commissaria, Don Totò, Mesciu Ninu, Ninetta, il telefono di Gino.
+3. **Chi arriva dopo**: ~~commissaria~~ (fatta), Don Totò, Mesciu Ninu, Ninetta, il telefono di Gino.
 4. **Fotocamera** e biglietti di **SalentoBet**.
 
 Contatti, risposte e facce stanno in `Resources/Salento/telefono.json`: cambiare un prezzo, una battuta o quando uno compare non tocca il codice. Serve codice solo per un aiuto di tipo nuovo (`fa`). Il validatore controlla missioni, facce e risposte mancanti.
