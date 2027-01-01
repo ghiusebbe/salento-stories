@@ -116,6 +116,8 @@ namespace Salento.Missions
             return m_conto;
         }
 
+        void Awake() => useGUILayout = false;
+
         // ------------------------------------------------------------------ puntare
 
         void Update()

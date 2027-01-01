@@ -79,7 +79,7 @@ def f():
     """Caffè: il sacco di juta aperto di lato, coi chicchi che rotolano sotto il nome."""
     strada((3.2, 1.1))
     ju = vero("rough_linen", .22, tinge=(.62, .46, .28), forza=.9, luce=1.2)
-    a = curva([(-1.40, -.380), (-1.43, 0), (-1.38, .380), (-.60, .430), (.20, .420), (.66, .350), (.74, .380), (.80, 0), (.74, -.400), (.66, -.370), (.20, -.430), (-.60, -.440)])
+    a = curva([(-1.40, -.380), (-1.43, 0), (-1.38, .380), (-.60, .430), (.20, .420), (.66, .360), (.76, .300), (.80, 0), (.76, -.310), (.66, -.370), (.20, -.430), (-.60, -.440)])
     r = random.Random(31)
     ch = [liscio(c, .22, .8, .05) for c in ((.16, .065, .025), (.21, .09, .035), (.12, .05, .02))]
     for k in range(70):
@@ -103,15 +103,13 @@ def f():
     strada((3.2, 1.45))
     mu = pittura("panna", .18, lucido=.1)
     w = rett(2.80, .640, .01)
-    ar = [spostata(arcata(.400, .500, .200), -1.120 + .560 * k, -.030) for k in range(5)]
+    ar = [spostata(arcata(.400, .340, .170), -1.120 + .560 * k, -.090) for k in range(5)]
     pannello(rett(2.70, .600, .01), pittura("notte", .06), .010, .010, y=-.280, smusso=.002)
     sagomato([spostata(w, 0, -.280)] + [spostata(a, 0, -.280)[::-1] for a in ar], .060, mu, .020, .008)
     for k in range(5):
         x = -1.120 + .560 * k
-        LUCI.append(sagomato([poligono(20, .034)], .006, acceso((1., .66, .24), 1.2), .024, .002, x, -.160))
-        tubo([(x, -.130, .030), (x, -.050, .030)], .004, pittura("nero", 0))
-    for k in range(6):
-        pannello(rett(.120, .030, .004), mu, .074, .012, x=-1.400 + .560 * k, y=-.290, smusso=.006)
+        LUCI.append(sagomato([poligono(20, .034)], .006, acceso((1., .66, .24), 1.2), .024, .002, x, -.260))
+        tubo([(x, -.230, .030), (x, -.100, .030)], .004, pittura("nero", 0))
     z = pannello(rett(2.88, .560, .02), pittura("mattone", .14), .084, .010, y=.330, smusso=.009)
     pannello(rett(2.88, .050, .01), mu, .100, .010, y=.625, smusso=.008)
     pannello(rett(2.88, .050, .01), mu, .100, .010, y=.045, smusso=.008)
@@ -133,9 +131,9 @@ def f():
     scatola(.060, .018, .010, plastica("nero", .06, 1.), .560, .215, .042, .002)
     a = [(-1.43, -.480), (1.43, -.480), (1.40, -.300), (1.22, -.160), (1.02, -.110), (.80, .070), (.30, .060), (.05, .110), (-.16, .260), (-.50, .300), (-.74, .410), (-1.02, .330), (-1.16, .130), (-1.34, -.040)]
     z = pannello(raccorda(a + a[:1], .03), vero("sandstone_cracks", 1.3, tinge=(.50, .40, .30), forza=.8, luce=1.2), .090, .014, smusso=.026)
-    piatta("Lo Scoglio", LILITA, -.560, .100, z + .001, 1.06, .200, pittura("panna", .05))
-    piatta("del Sole", LILITA, -.180, -.130, z + .001, .98, .200, pittura("giallo", .05))
-    piatta("pizze · rustici · panzerotti", LILITA, 0, -.360, z + .001, 1.90, .110, pittura("panna", .03))
+    piatta("Lo Scoglio", LILITA, -.560, .100, z + .001, 1.06, .200, pittura("bordeaux", .05))
+    piatta("del Sole", LILITA, -.180, -.130, z + .001, .98, .200, pittura("carminio", .05))
+    piatta("pizze · rustici · panzerotti", LILITA, 0, -.360, z + .001, 1.90, .120, pittura("notte", .03))
 
 
 @insegna("castro_annetta")
@@ -166,19 +164,19 @@ def f():
     sagomato([a, v[::-1]], .090, ner, .010, .022)
     z = pannello(v, pittura("menta", .10, lucido=.6), .006, .012, smusso=.001)
     li = pittura("nero", 0)
-    for q in (.20, .42):
+    for q in (.20, .33):
         sagomato([ovale(q * 1.0 + .006, q + .006, 70), ovale(q - .006, q - .006, 70)[::-1]], .0010, li, z, .0001)
     for s in (-1, 1):
-        scatola(.52, .012, .0010, li, s * .400, 0, z + .0011, 0)
+        scatola(.50, .012, .0010, li, s * .420, 0, z + .0011, 0)
         scatola(.012, .36, .0010, li, 0, s * .360, z + .0011, 0)
         for k in range(6):
             scatola(.008, .060, .0010, li, s * (.24 + .08 * k), 0, z + .0022, 0)
     zo = pannello(ovale(.130, .115, 40), liscio((.34, .42, .08), .12, 1., .04), .050, z + .004, smusso=.034)
     sagomato([poligono(20, .034)], .004, pittura("carminio", .02), zo - .002, .002, .020, .010)
-    piatta("Mirino", AUDIO, -.620, .250, z + .004, 1.00, .210, pittura("bordeaux", .03))
-    piatta("cocktail", AUDIO, .640, .240, z + .004, None, .120, pittura("bosco", .02))
-    piatta("aperitivi", AUDIO, .640, -.240, z + .004, None, .120, pittura("bosco", .02))
-    piatta("dist. 2 passi", PIXEL, -.620, -.240, z + .004, .74, .070, pittura("carminio", 0))
+    piatta("Mirino", AUDIO, -.710, .240, z + .004, .68, .200, pittura("bordeaux", .03))
+    piatta("cocktail", AUDIO, .760, .240, z + .004, None, .120, pittura("bosco", .02))
+    piatta("aperitivi", AUDIO, .760, -.240, z + .004, None, .120, pittura("bosco", .02))
+    piatta("dist. 2 passi", PIXEL, -.760, -.240, z + .004, .72, .070, pittura("carminio", 0))
 
 
 @insegna("castro_mardinucci_laboratory_castro")
@@ -202,7 +200,7 @@ def f():
 @insegna("castro_mc_puccie")
 def f():
     """Rosticceria: la puccia col berretto scozzese, pompon compreso."""
-    strada((3.2, 1.1))
+    strada((3.2, 1.2))
     c = curva([(-1.02, .110), (-1.08, .260), (-.70, .420), (0, .470), (.70, .420), (1.08, .260), (1.02, .110), (0, .080)])[::-1]
     c = gi(c)
     z = pannello(c, pittura("carminio", .10, lucido=.1), .060, .010, smusso=.022)
@@ -344,7 +342,7 @@ def f():
     piatta("pizze · rustici · panzerotti", OLEO, -.250, -.375, z, 1.66, .105, pittura("cacao", .02))
     for x, y, q, c_ in ((-1.16, .480, .080, "bosco"), (-.90, .470, .070, "carminio"), (-.62, .490, .085, "ocra"), (.10, .480, .076, "bosco"), (.38, .470, .070, "carminio"), (.66, .490, .085, "ocra")):
         pannello(poligono(30, q) if c_ != "ocra" else rett(q * 1.9, q * 1.7, .014), liscio(col(c_), .15, .9, .04), .060, .012, x=x, y=y - .070, smusso=.018)
-        tubo([(x, y - .02, .050), (x + .02, y + .130, .056)], .006, vero("oak_veneer_01", .3, tinge=(.86, .68, .42), luce=1.3), morbido=False)
+        tubo([(x, y - .02, .050), (x + .02, y + .130, .056)], .010, vero("oak_veneer_01", .3, tinge=(.50, .30, .13), luce=1.2), morbido=False)
 
 
 @insegna("castro_vista_naturale")

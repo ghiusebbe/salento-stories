@@ -259,6 +259,7 @@ namespace Salento.Missions
             if (apertura) return;
             if (m_pausa && !m_journal && !MappaAperta) { Pausa(mm); return; }
             if (m_esito != null) { if (m_esito.compiuta) Compiuta(mm); else Riprova(mm); return; }
+            if (!m_journal && !Hud.Adesso) return;      // da qui in poi solo il diario ascolta mouse e dita
 
             var me = Ped.Instance;
 

@@ -92,6 +92,7 @@ namespace Salento.Core
         {
             if (Instance != null && Instance != this) { Destroy(this); return; }
             Instance = this;
+            useGUILayout = false;
         }
 
         void OnDestroy()
