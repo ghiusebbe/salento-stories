@@ -115,7 +115,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 **Paesi nuovi** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`: per ora ci sono Squinzano, Frigole e San Pancrazio)
 - ✅ Squinzano: Chiesa madre di San Nicola, Santuario della Santissima Annunziata
 - ✅ Frigole: Chiesa di Santa Maria Goretti
-- ❌ 19 per primi, 20 in più, 29 scelti nella seconda ricerca, 33 minori e 7 in più per San Pancrazio: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
+- ✅ San Pancrazio Salentino: Chiesa madre
+- ❌ 18 per primi, 20 in più, 29 scelti nella seconda ricerca, 33 minori e 7 in più per San Pancrazio: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
 
 **Uguali in tutti i paesi**
 - ✅ Stazione dei treni, treno e binari · Interno della sala slot e dell'officina · Barche e porti · Spiagge e bagnanti · Campi, ulivi, muretti a secco, pajare · Pezzi di case, chiese e condomini · Semafori, lampioni, panchine
@@ -138,7 +139,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 197 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (11), monumenti ai caduti, pochi altri luoghi e 108 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
+| Luoghi | 198 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (11), monumenti ai caduti, pochi altri luoghi e 107 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 598 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -160,7 +161,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Chiesa madre dei Santi Pancrazio e Francesco, San Pancrazio Salentino (ripresa da `claude/determined-pascal-1h7y9r`, fermo dal 26/12: deciso dall'utente) | `sanpancrazio_chiesa_madre` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
 
 ## Fatti
 
@@ -386,6 +386,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Litoranea di San Foca | Grotta della Poesia a Roca Vecchia, con la Poesia Piccola e la Madonna | `roca_poesia` | in gioco | nuova, 24/12/2026, da Carta Tecnica, ortofoto e foto: promontorio di 160 per 220 m scavato in un volume pieno; vasca col mare vero, volte, massi, scaletta nella roccia, canale a nuoto verso il largo, pozzo della Poesia Piccola col muretto a secco, ombrelloni e cespugli. 52 mila triangoli, 25 mila da lontano, 9.351 di collisioni; prefab scritto senza Unity, non ancora vista in gioco; stimate le volte e il fondo (vedi `Tools/sorgenti/roca_poesia/LEGGIMI.md`) |
 | Litoranea di San Foca | Torre di Roca Vecchia (di Maradico), del 1568, sul suo isolotto | `roca_torre` | in gioco | nuova, 24/12/2026, insieme alla Grotta: torre mezza crollata con la stanza a volta aperta e la finestrella, vasche della cava, casamatta; ci si arriva a nuoto e si sale dalla lingua bassa a nord-est. 22 mila triangoli, 11 mila da lontano, 3.253 di collisioni; non ancora vista in gioco; stimati altezza e crolli |
 | Torre dell'Orso, litoranea | Faraglioni delle Due Sorelle | `due_sorelle` | in gioco | nuovi, 24/12/2026, scolpiti sulle sagome di tre foto con la fotocamera ricostruita e sui contorni della Carta Tecnica: i due scogli alti circa 11 m con la torretta, gli sbalzi e i cespugli in cima, il masso incastrato in mezzo e il terzo scoglio com'è rimasto dopo il crollo; al loro posto vero, in mare davanti alla scogliera. 22 mila triangoli, 11 mila da lontano, 2.416 di collisioni; prefab scritto senza Unity, non ancora visti in gioco; stimati il lato verso il largo e il terzo scoglio (vedi `Tools/sorgenti/due_sorelle/LEGGIMI.md`) |
+| San Pancrazio Salentino | Chiesa madre dei Santi Pancrazio e Francesco d'Assisi | `sanpancrazio_chiesa_madre` | scritto, da provare in gioco | nuova, 1/1/2027, cinque foto risolte insieme (`misure.json`) e ortofoto 2006-2023: facciata neoclassica con sei lesene ioniche, timpano coi dentelli, attico a gradoni e portale verde; gradinata con rampe e vasche; navata, transetto con gli arconi ciechi, tamburo ottagono e cupola bianca e nera a losanghe; dietro le sagrestie di carparo e il campanile a quattro piani con campane, cupolino di maiolica e statua del santo; 33.495 triangoli (17.489 da lontano, collisioni 500); rilievi non trovati; stimati il fianco a levante, le finestre della navata e i lati corti delle sagrestie |
 | Vicino a San Pancrazio | La vecchia pista dei bombardieri, 1943-45 | `sanpancrazio_pista` | in gioco | nuova, 26/12/2026, non è un modello: la disegna `World/PistaGuerra.cs` da `pista_guerra.json`, scritto da `Tools/pista_guerra.py` leggendo le ortofoto 2023 della Regione lastra per lastra. 1.300 metri per 50, tutta intera e in piano: 5.288 lastre di cemento da 3,66 m (12 piedi), buone, con le erbacce, spaccate o rattoppate d'asfalto come dall'alto, il raccordo a sud-est, ciuffi d'erba e lentischi nei giunti; larghezza delle lastre e disegno delle crepe stimati; non ancora vista in gioco |
 | Vicino a San Pancrazio | I due bunker della pista | `sanpancrazio_bunker` | in gioco | nuovi, 26/12/2026: casematte di cemento da pochi soldati, a 20 m l'una dall'altra come sono davvero, una stretta con l'ingresso a gomito e una con gli angoli smussati; feritoie a gradini, segni delle assi, soletta rotta coi ferri fuori; si entra in tutte e due. Pianta e verso dalle ortofoto, altezza (2,3 m), feritoie e porte stimate: foto da terra non se ne trovano. Spostati di 220 m sulla mappa accorciata, accanto alla stradina della pista. 2.798 triangoli, 1.206 di collisioni; prefab scritto senza Unity, non ancora visti in gioco |
 | Fra Taviano e Racale | Castelforte, il castello sulla collina | `taviano_castelforte` | in gioco | nuovo, 26/12/2026, misurato su quattro foto risolte insieme, ortofoto, Carta Tecnica e DBT: torre merlata di 15 m dal giardino e 18 dalla valle, con la torretta traforata in cima, loggia ad arcate verso la valle, balconi su mensole, garitte tonde, ala bassa con la terrazza e nove monofore, scala esterna, giardino coi muri e il padiglioncino; il pendio attorno è quello vero, ci si arriva da una stradina di 450 m. 20.094 triangoli, 11.886 da lontano. Non si entra. Stimati i lati che nelle foto sono coperti dagli alberi e le stanze (vedi `Tools/sorgenti/taviano_castelforte/LEGGIMI.md`). Non ancora visto in gioco |
@@ -570,11 +571,10 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi". **Squi
   26/12/2026; 1 = almeno una, spesso è l'unica). "Da cercare" = nessuna categoria sua. Con una foto sola si cerca altro prima di cominciare, o si chiede all'utente.
 - Stazioni di Squinzano, San Pancrazio, Carmiano, Poggiardo, Taviano e Presicce: niente da modellare, usano quella uguale per tutti.
 
-**Per primi: 19**
+**Per primi: 18**
 
 | Paese | Luogo | Punto (lat, lon) | Foto | Note |
 |---|---|---|---|---|
-| San Pancrazio Salentino (**in gioco**) | Chiesa dei Santi Pancrazio e Francesco d'Assisi | 40.418832, 17.839296 | 1 | la chiesa madre (1869-72), in pietra del posto: sei lesene, timpano, cupola a tamburo dietro. Facciata intera e interno nelle [foto di Terra dei Messapi](https://www.terradeimessapi.it/en/?p=175) |
 | Calimera | Chiesa madre di San Brizio | 40.250962, 18.280508 | 1 | 17 foto nella categoria del paese |
 | Cellino San Marco | Palazzo Baronale | 40.471291, 17.966242 | 1 | a 90 m dalla chiesa; 15 foto nella categoria del paese |
 | Cellino San Marco | Chiesa dei Santi Marco e Caterina | 40.472027, 17.965932 | 1 |  |
