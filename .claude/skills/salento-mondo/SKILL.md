@@ -292,10 +292,13 @@ Alla fine `luoghi_mossi.py` confronta la parte vecchia anche se la griglia è cr
 ## Caserme, commissariati, Vigili del Fuoco
 
 Sono 30 luoghi `caserma_<cc|ps|vf>_<paese>` scritti da `python3 Tools/modelli/caserme.py [id...]` (modelli in `Props/` e righe in `world.json`): si cambia `Tools/sorgenti/caserme.json`,
-mai `world.json` a mano. Regola dell'utente: **la porta o il cancello stanno sempre su una strada del gioco**; se la via vera si ferma prima si allunga (`vie.json`), se manca l'edificio
-va accanto alla strada vera più vicina (`strada`, `accanto`, `lato`). Lo script stampa quanto dista la porta dall'asfalto. Dopo: `stacca_case.py <id>` se l'isolato è più grande
+mai `world.json` a mano. Regola dell'utente: **la porta o il cancello stanno sempre su una strada del gioco**; se la via vera si ferma prima si allunga (`vie.json`), se il posto
+vero è in aperta campagna va **attaccata alle ultime case del paese** (`strada`, `accanto`, `lato`): l'utente non le vuole lontane dai paesi, nemmeno se nella realtà lo sono (oltre una settantina di metri
+dalle case si sposta). Lo script stampa quanto dista la porta dall'asfalto. Dopo: `stacca_case.py <id>` se l'isolato è più grande
 della caserma, `"varchi"` in `world.json` se dà su una strada fra i paesi, poi `bordi_strade.py --solo-varchi` e `segnali_strade.py --solo-attacchi` (aprono solo lì: rifare tutti i bordi sposta
-muretti in mezza mappa), e un occhio ai negozi rimasti dentro la `clearArea` (lì il gioco non li mette). `mezzi` = veicoli di servizio parcheggiati, `"modello,x,z,gradi;..."`.
+muretti in mezza mappa), e un occhio ai negozi rimasti dentro la `clearArea` (lì il gioco non li mette). `mezzi` = veicoli di servizio parcheggiati, `"modello,x,z,gradi;..."`:
+mai davanti alla porta, perché da lì esce chi è stato arrestato (`uscita` = metri davanti al punto del luogo). Controlla che fra porta, mezzi e strada non ci sia un muro o una recinzione di OSM: a Maglie
+uno chiudeva la porta (si apre con `CANCELLI` in `natura_paesi.py`).
 
 ## Controllo con la foto aerea (obbligatorio per i luoghi con modello)
 

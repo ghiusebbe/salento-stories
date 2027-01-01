@@ -142,11 +142,13 @@
     {"allunga": [-460.0, 1.8], "fino": [[-487.28, -0.91]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
   ],
   "galatina": [
-    {"allunga": [-689.6, -24.9], "fino": [[-757, -22], [-826, -18]], "perche": "la via vera continua fino alla caserma (Compagnia dei Carabinieri): era tagliata al bordo del paese"},
-    {"nuova": [[-825, 20], [-826, -18], [-827, -35], [-829, -52], [-835, -100]], "kind": "residential", "largo": 6.5, "senso": 0, "nome": "Via della Costituzione", "perche": "la via vera davanti alla Compagnia dei Carabinieri, fuori dal ritaglio del paese"},
-    {"allunga": [-646.4, -241.3], "fino": [[-690, -259], [-740, -275], [-790, -288.5], [-828, -301], [-870, -318], [-890, -328], [-940, -342], [-960, -350], [-985, -357], [-1005, -368], [-1050, -382], [-1100, -397]], "perche": "la via vera continua fino alla caserma (Commissariato di Polizia): era tagliata al bordo del paese"}
+    {"allunga": [-689.6, -24.9], "fino": [[-752, -22.2]], "perche": "la via vera continua verso ovest: qui fino alla caserma (Compagnia dei Carabinieri), era tagliata al bordo del paese"},
+    {"allunga": [-646.4, -241.3], "fino": [[-690, -259], [-722, -269.2]], "perche": "la via vera continua verso ovest: qui fino alla caserma (Commissariato di Polizia), era tagliata al bordo del paese"}
   ],
   "aradeo": [
     {"allunga": [165.1, -472.0], "fino": [[169, -486], [174, -501], [183, -516], [194, -528], [208, -537], [226, -544], [241, -549]], "perche": "la via vera continua fino alla caserma (Stazione dei Carabinieri): era tagliata al bordo del paese"}
+  ],
+  "maglie": [
+    {"allunga": [-313.3, 822.3], "fino": [[-343, 874], [-379, 937], [-384, 946]], "perche": "la via vera per Melpignano continua dritta verso nord: qui fino alla caserma (Vigili del Fuoco), era tagliata al bordo del paese"}
   ]
 }

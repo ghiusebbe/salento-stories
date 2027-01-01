@@ -84,7 +84,8 @@ class Dintorni:
         for r in STRADE:
             p = [(r["points"][i] - self.ox, r["points"][i + 1] - self.oz) for i in range(0, len(r["points"]), 2)]
             if len(p) > 1 and LineString(p).intersects(qui):
-                self.assi.append((LineString(p), LARGHE.get(r["id"], 7) / 2))
+                if r["id"] != "ferrovia":              # i binari sono un ostacolo, non una via su cui affacciarsi
+                    self.assi.append((LineString(p), LARGHE.get(r["id"], 7) / 2))
                 vie.append(LineString(p).buffer(LARGHE.get(r["id"], 7) / 2 + .8, cap_style="flat"))
         self.vie = unary_union(vie)
         self.asfalto = unary_union([a.buffer(m, cap_style="flat") for a, m in self.assi])
@@ -391,8 +392,9 @@ def ingresso(l, m, porta, corpi):
     P = lambda u, y, d: (o[0] + t[0] * u + n[0] * d, y, o[1] + t[1] * u + n[1] * d)
     stretta = min(porta["u"], 1 - porta["u"]) * L
     e = min(1.0, max(.62, (stretta - .15) / 1.75))      # su una facciata stretta tutto il portale si stringe
-    m.cassa(o, t, -1.75 * e, 1.75 * e, 0, 1.45, -.6, SOGLIA / 2, "marmo", "caserme_pezzi", sotto=False)
-    m.cassa(o, t, -1.5 * e, 1.5 * e, 0, 1.05, SOGLIA / 2 - .02, SOGLIA, "marmo", "caserme_pezzi", sotto=False)
+    g = l["_gradini"]                                   # dove la via passa a filo del muro i gradini non escono sulla carreggiata
+    m.cassa(o, t, -1.75 * e, 1.75 * e, 0, g, -.6, SOGLIA / 2, "marmo", "caserme_pezzi", sotto=False)
+    m.cassa(o, t, -1.5 * e, 1.5 * e, 0, g * .72, SOGLIA / 2 - .02, SOGLIA, "marmo", "caserme_pezzi", sotto=False)
     luce = min(2.45, h - .80)                           # sotto un tetto basso il portale si abbassa
     m.faccia("caserme_pezzi", [P(-1.02 * e, SOGLIA, .04), P(-1.02 * e, SOGLIA + luce, .04), P(1.02 * e, SOGLIA + luce, .04), P(1.02 * e, SOGLIA, .04)], zona("porta"), (n[0], 0, n[1]))
     pietra = "marmo" if l["corpo"] != "vf" else "cemento"
@@ -659,17 +661,17 @@ def parcheggi(l, m, Y, U, g, porta_o, n, t, O, e, largo):
     return fuori, libero
 
 
-def in_strada(l, dint, porta_o, n):
+def in_strada(l, dint, porta_o, n, muri):
     """Dentro i paesi i mezzi stanno al marciapiede davanti all'ingresso, nel verso di marcia."""
     q = Point(porta_o)
     assi = sorted(dint.assi, key=lambda a: a[0].distance(q))
-    fuori = []
+    fuori, messe = [], []
     for asse, mezza in assi[:3]:
         s0 = asse.project(q)
         if asse.distance(q) > 45:
             break
         altri = unary_union([a.buffer(m + 2.5) for a, m in dint.assi if a is not asse])
-        for passo in (0, 6.5, -6.5, 13, -13, 19.5, -19.5, 26, -26):
+        for passo in (5, -5, 10.5, -10.5, 16, -16, 21.5, -21.5, 27, -27):      # mai davanti alla porta: da lì esce chi è stato arrestato
             s = s0 + passo
             if len(fuori) >= len(l["mezzi"]) or not 5 < s < asse.length - 5:
                 continue
@@ -679,9 +681,16 @@ def in_strada(l, dint, porta_o, n):
             c = asse.interpolate(s)
             lato = 1 if d[0] * (q.y - c.y) - d[1] * (q.x - c.x) > 0 else -1       # 1 = la caserma sta a sinistra
             f = np.array((-d[1], d[0])) * lato
-            p = np.array((c.x, c.y)) + f * (mezza - 1.15)
-            if altri.contains(Point(tuple(p))) or mezza < 2.4:
+            if mezza < 2.4:
                 continue
+            for dentro in (.55, 1.15):                  # accostata come le altre auto parcheggiate; tutta sull'asfalto dove il marciapiede non c'è
+                p = np.array((c.x, c.y)) + f * (mezza - dentro)
+                sagoma = LineString([tuple(p - d * 2.4), tuple(p + d * 2.4)]).buffer(1.1, cap_style="flat")
+                if not altri.contains(Point(tuple(p))) and not any(sagoma.intersects(g) for g in muri + messe):
+                    break
+            else:
+                continue
+            messe.append(sagoma.buffer(.25))
             fuori.append((l["mezzi"][len(fuori)], *p, azimut(*(-d if lato == 1 else d))))
     return fuori
 
@@ -747,6 +756,7 @@ def luogo(l):
     porta0 = dict(porta, a=corpi0[porta["corpo"]][0][corpi[porta["corpo"]][0].index(porta["a"])], b=sposta([porta["b"]])[0])
     if l.get("torretta"):
         l["_dx"], l["_dy"] = vero - np.array(O)
+    l["_gradini"] = min(1.45, max(.5, Point(q(porta["u"])).distance(dint.asfalto) - .05))
     edificio(l, m, corpi0, [affinity.translate(g, -O[0], -O[1]) for g in vicini], porta0, base)
     porta_o = q(porta0["u"])
     poi = {"id": l["id"], "name": l["nome"]}
@@ -783,25 +793,18 @@ def luogo(l):
         libera = Y.union(U).buffer(.12)
     else:
         Y, arredi = None, []
-        mezzi = [(k, x - O[0], y - O[1], a) for k, x, y, a in in_strada(l, dint, porta_o, n)]
+        mezzi = [(k, x - O[0], y - O[1], a) for k, x, y, a in in_strada(l, dint, porta_o, n, [U] + vicini + dint.case)]
         if l.get("area"):
             libera = unary_union([Polygon([tuple(np.array(p) + vero) for p in l["area"]]), U]) if l.get("case") else Polygon([tuple(np.array(p) + vero) for p in l["area"]])
         else:
             libera = U.buffer(.15)
     giro = lambda g: ";".join(f"{round(x - O[0], 1):g},{round(y - O[1], 1):g}" for x, y in list(g.simplify(.15).exterior.coords)[:-1])
     anello = lambda g: giro(max(pezzi_di(g), key=lambda q: q.area))
-    t_ = PAESI[l["paese"]]
-    if l.get("lontana"):                                 # troppo lontana dal paese: si costruisce da sola, all'avvio
-        poi |= {"lat": 0, "lon": 0, "offset": None}
-        la, lo = PRO.vero(dint.ox + O[0], dint.oz + O[1])
-        la, lo = round(float(la), 5), round(float(lo), 5)
-        gx, gz = map(float, PRO.gioco(la, lo))
-        poi |= {"lat": la, "lon": lo, "offset": {"x": round(dint.ox + O[0] - gx, 1), "y": round(dint.oz + O[1] - gz, 1)}}
-        m.luci = []
-    else:
-        poi |= {"town": l["paese"], "lat": 0, "lon": 0, "offset": {"x": O[0], "y": O[1]}}
+    poi |= {"town": l["paese"], "lat": 0, "lon": 0, "offset": {"x": O[0], "y": O[1]}}
     poi |= {"landmark": "caserma", "modello": l["id"], "rigido": True, "clearRadius": 0, "clearArea": anello(libera), "heading": round((az + 180) % 360, 1), "modelYaw": -round((az + 180) % 360, 1)}
     poi["ingombro"] = anello(Y.union(U)) if Y is not None else "|".join(giro(g) for g in pezzi_di(U))      # i passanti ci girano attorno
+    if l["corpo"] == "cc":                               # dove ricompare chi è stato arrestato: oltre i gradini, sul marciapiede se ci sta
+        poi["uscita"] = round(max(l["_gradini"] + .4, min(3.0, Point(porta_o).distance(dint.asfalto) - .45)) - 1.2, 2)
     if Y is not None and l.get("strada"):
         poi["lastricato"] = anello(Y)
     if arredi:

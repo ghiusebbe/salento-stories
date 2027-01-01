@@ -252,7 +252,15 @@ def sgombra(segnali, P):
             camp = campiona(list(zip(r["points"][::2], r["points"][1::2])), 2.0)[0]
             cancelli += [(c[0] + c[3] * lato * (m.larga(r) / 2 + 1), c[1] - c[2] * lato * (m.larga(r) / 2 + 1)) for lato, da, a in varchi(m, i, camp) for c in camp if da < c[4] < a]
     nel_cancello = lambda s, q: (s == "delineatore" or s.startswith(("curva_modulo", "animali"))) and any(math.dist(q, c) < 1.6 for c in cancelli)
-    in_mezzo = lambda q: any(abs(q[0] - x) < r and abs(q[1] - z) < r and math.dist(q, (x, z)) < r - 0.9 for x, z, r in vie)
+    recinti = []                                               # i cortili delle caserme: un cartello lì dentro finirebbe nel muro
+    for p in P.w["pois"]:
+        if p.get("landmark") == "caserma" and p.get("town"):
+            t = next(t for t in P.w["towns"] if t["id"] == p["town"])
+            x0, z0 = (float(v) + p["offset"][k] for v, k in zip(P.pro.gioco(t["lat"], t["lon"]), "xy"))
+            recinti += [[(x0 + x, z0 + z) for x, z in (map(float, v.split(",")) for v in g.split(";"))] for g in p["ingombro"].split("|")]
+    dentro = lambda q, g: sum((a[1] > q[1]) != (b[1] > q[1]) and q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(g, g[1:] + g[:1])) % 2
+    nel_recinto = lambda q: any(math.dist(q, g[0]) < 200 and (dentro(q, g) or any(distanza(q, a, b) < .5 for a, b in zip(g, g[1:] + g[:1]))) for g in recinti)
+    in_mezzo = lambda q: nel_recinto(q) or any(abs(q[0] - x) < r and abs(q[1] - z) < r and math.dist(q, (x, z)) < r - 0.9 for x, z, r in vie)
     libero = lambda q: not in_mezzo(q) and all(distanza(q, a, b) > (6 if r.get("tipo") == "rampa" else 9 if r.get("tipo") == "raccordo" else P.larga[r["id"]]) / 2 + 0.5
                                                for r, p in P.pezzi for a, b in zip(p, p[1:]) if min(abs(a[0] - q[0]), abs(b[0] - q[0])) < 200 and min(abs(a[1] - q[1]), abs(b[1] - q[1])) < 200)
     tolti = spostati = 0

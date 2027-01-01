@@ -366,7 +366,7 @@ namespace Salento
                 {
                     // ai piedi dei gradini, con la caserma alle spalle
                     Vector3 fuori = facciata * Vector3.back;
-                    pos = Rilievo.A(porta + fuori * 1.8f);
+                    pos = Rilievo.A(porta + fuori * m_caserma.uscita);
                     rot = Quaternion.LookRotation(fuori);
                     dallaPorta = true;
                 }
@@ -397,6 +397,7 @@ namespace Salento
             // dopo il finale si gira per il Salento con Gino
             Looks.PlayerModel = 0;
             if (save != null && save.playerModel != 0) Looks.SetPlayerCharacter(save.playerModel);
+            if (rinascita && TryGetComponent(out ParkedVehicles ferme)) ferme.Arrivato();
         }
     }
 
@@ -429,8 +430,14 @@ namespace Salento
 
         void Start() => InvokeRepeating(nameof(Tick), 2f, 1f);
 
-        void Tick()
+        void Tick() => Riempi(false);
+
+        /// <summary>Il giocatore è appena ricomparso qui (ospedale o caserma): quello che ha attorno c'è già dal primo sguardo.</summary>
+        public void Arrivato() => Riempi(true);
+
+        void Riempi(bool subito)
         {
+            int massimo = subito ? 24 : perGiro;
             var world = SalentoWorld.Instance;
             var ped = Ped.Instance;
             if (world == null || !world.IsBuilt || ped == null) return;
@@ -450,6 +457,7 @@ namespace Salento
             }
 
             int create = 0;
+            DiServizio(world, io, subito, massimo, ref create);          // prima degli altri: il loro posto è sempre quello
             foreach (var town in world.Data.towns)
             {
                 if (town.id == Gym.Id) continue;        // è tutta la mappa della Gym: le vie sono quelle del paesino
@@ -469,16 +477,18 @@ namespace Salento
                 {
                     if (fuori > raggio) continue;
                     m_posti[town.id] = posti = Prepara(world, town, c, ++m_visite);
+                    // davanti alle caserme il posto è dei mezzi di servizio: un'auto qualunque lì li terrebbe fuori
+                    posti.RemoveAll(po => m_servizio.Exists(s => (s.p - po.p).sqrMagnitude < 49f));
                 }
                 foreach (var po in posti)
                 {
                     if (po.vuoto) continue;
                     if (po.messa && po.car == null) { po.vuoto = true; continue; }   // distrutta: resta il posto libero
                     float d = (po.p - io).sqrMagnitude;
-                    if (po.car == null && d < raggio * raggio && create < perGiro)
+                    if (po.car == null && d < raggio * raggio && create < massimo)
                     {
                         // mai davanti agli occhi: entro 90 m solo fuori dall'inquadratura o dietro a una casa
-                        if (d < 90f * 90f && TrafficManager.IsVisible(po.p)
+                        if (!subito && d < 90f * 90f && TrafficManager.IsVisible(po.p)
                             && !Physics.Linecast(Camera.main.transform.position, po.p + Vector3.up * 1.5f, ~0, QueryTriggerInteraction.Ignore)) continue;
                         // senza suolo sotto (paese ancora in costruzione) si riprova al prossimo giro, non si perde il posto
                         if (!IsFreeSpot(po.p, po.r, out bool suolo)) { if (suolo) po.vuoto = true; continue; }
@@ -494,10 +504,9 @@ namespace Salento
                         Togli(po);
                 }
             }
-            DiServizio(world, io, ref create);
         }
 
-        void DiServizio(SalentoWorld world, Vector3 io, ref int create)
+        void DiServizio(SalentoWorld world, Vector3 io, bool subito, int massimo, ref int create)
         {
             if (m_servizio == null)
             {
@@ -524,8 +533,8 @@ namespace Salento
                     po.messa = false;           // rubata o distrutta: alla prossima visita ce n'è un'altra
                     continue;
                 }
-                if (po.messa || d > raggio * raggio || create >= perGiro) continue;
-                if (d < 90f * 90f && TrafficManager.IsVisible(po.p)
+                if (po.messa || d > raggio * raggio || create >= massimo) continue;
+                if (!subito && d < 90f * 90f && TrafficManager.IsVisible(po.p)
                     && !Physics.Linecast(Camera.main.transform.position, po.p + Vector3.up * 1.5f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 // il cortile fa parte del modello: il primo appoggio dall'alto dev'essere a terra, che sia prato, asfalto o piazzale
                 if (!Physics.Raycast(po.p + Vector3.up * 60f, Vector3.down, out var hit, 80f, ~0, QueryTriggerInteraction.Ignore) || Mathf.Abs(hit.point.y - po.p.y) > 0.4f) continue;
