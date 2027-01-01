@@ -46,7 +46,7 @@ namespace Salento.Missions
         int m_oraScritta = -1;
         readonly System.Random m_caso = new System.Random();
 
-        void Awake() { Instance = this; }
+        void Awake() { Instance = this; useGUILayout = false; }
         void OnDestroy() { if (Instance == this) Instance = null; }
 
         static SalentoSave Save => MissionManager.Instance.Save;
