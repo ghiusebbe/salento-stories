@@ -440,6 +440,9 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - sui muri più bassi (meno di 4,5 m): Ninfea, Flauer, Franchina Blanca, Lampadari Melissa, Tarantolini, Lia Bella, Da Giusina, Valentina Concetta, John e i Nemici;
     - le più alte (1,8-1,95 m), che non coprano finestre e balconi: Delle Spine, Il Passato, Foglie, Putea Salenta, L'Antica Credenza, Lo Slargo dei Sapori, Rossini, Milo, La Pipa, L'Ortolano Furbo;
     - scritte direttamente sul muro: Grandi Firme e il motto di Didì: che si leggano.
+  - Quarantunesimo e quarantaduesimo giro, gennaio 2027: altre 66 (`Tools/insegne_vere_giro41.py`, `_giro42.py`): **finito Galatone**. **Non provate in gioco.** Da guardare:
+    - sul muro più basso (4,6 m): Lu Furnaru;
+    - le più alte (1,85-1,9 m), che non coprano finestre e balconi: Giannette, Visconte Store, Scapriccio, Vico 107, Smoc Art, Del Viale, Unicorno, Ristorati, Eurocima, Angorà, Denise Cuaffè, Convinto, Buoni e Villani, La Scossa.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
