@@ -40,7 +40,7 @@ Assets/Salento/
   Resources/Salento/video_calcio.json ← che cosa si vede in ogni filmato di calcio della sala (lo scrive Tools/video_calcio.py)
   Resources/Salento/rapine.json       ← le rapine: i negozi, chi sta alla cassa e che cosa dice, quanti soldi e ogni quanto escono, l'allarme, il passamontagna, le telefonate della nonna
   Resources/Salento/segnali.json, stemmi_veicoli.json, pose_mare.json ← cartelli e scritte a terra (Tools/genera_segnali.py), dove va lo stemma su ogni veicolo (Tools/posa_stemmi.py), pose dei bagnanti (Tools/bagnanti.py): generati, non si toccano a mano
-  Resources/Salento/Interno.shader    ← interni (casa, tabacchi, ferramenta, sala slot, officina): luci e ombre già dipinte nella stanza (le calcola Tools/modelli/luce_cotta.py)
+  Resources/Salento/Interno.shader    ← interni (casa, tabacchi, ferramenta, alimentari, sala slot, officina): luci e ombre già dipinte nella stanza (le calcola Tools/modelli/luce_cotta.py)
   Resources/Salento/Maglie.shader     ← i colori delle squadre sulle divise dei filmati di calcio della sala (stessi conti di "vesti" in Tools/cameraman.py)
   Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
   Resources/Salento/Hud/              ← icone delle armi e dei tasti, figure della missione fallita e compiuta, caratteri, radar e quadranti della HUD, cornice dei menu, ruote delle armi e della radio, telefono con facce e sfondi, logo e dipinti d'avvio (crediti in LEGGIMI.md)
@@ -157,6 +157,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   togli_pezzo_fbx.py    toglie o accorcia un pezzo dentro un FBX, senza Blender
   guarda_interno.py     (con Blender) una stanza di Props vista come nel gioco, da un punto a scelta
   modelli/ferramenta.py (con Blender) l'interno della ferramenta di Galatina (la monta World/StanzaFerma.cs); etichette e cartelli: ferramenta_texture.py
+  modelli/putea.py (con Blender) l'interno dell'alimentari di Nardò (lo monta Missions/Tabacchi.cs); etichette, cibi, legno e iuta: putea_texture.py
   modelli/ingressi.py   (con Blender) porte, ante e cornici dei posti in cui si entra dalla strada (le monta World/StanzeVere.cs)
   modelli/apri_stanze.py  toglie la parete della porta agli interni (Props/*_interno.json), senza Blender; lo richiamano gli script degli interni
   modelli/palazzi.py    facciate, insegne e pezzi dei condomini (balconi, tende, panni, condizionatori...), senza Blender: li monta World/OsmTownBuilder.Palazzi.cs

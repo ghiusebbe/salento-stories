@@ -148,13 +148,13 @@ namespace Salento.Missions
                     SalentoActivities.ActivityType.Food => s.pesce ? "Cucina di mare, sull'acqua" : "Si mangia, si beve e si gioca a briscola",
                     SalentoActivities.ActivityType.Weapons => "Armi e giubbotto rinforzato",
                     SalentoActivities.ActivityType.Bounty => "Le taglie del Maresciallo Greco",
-                    SalentoActivities.ActivityType.Tabacchi => "Un caffè al banco, o la cassa con le cattive",
+                    SalentoActivities.ActivityType.Tabacchi => Rapine.Di(s.poi).banco.diario,
                     SalentoActivities.ActivityType.Casa => Case.Mia(MissionManager.Instance.Save, Case.Di(s.poi)) ? "Casa tua: si dorme, si salva, ci si cambia" : "In vendita a " + Hud.Euro(Case.Di(s.poi).prezzo) + ", col garage",
                     SalentoActivities.ActivityType.Train => "In treno da un paese all'altro, pagando il biglietto",
                     _ => "Riparazioni, noleggio e modifiche"
                 };
                 Menu.Voce(i, s.title, cosa, s.town, Hud.Tufo, true, 40f);
-                if (mappa != null) mappa.Icona(Menu.Quadro, s.type);
+                if (mappa != null) mappa.Icona(Menu.Quadro, s);
             }
             Menu.ComandoScegli("Scorri");
             if (!Hud.Adesso) return;

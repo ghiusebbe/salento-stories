@@ -24,6 +24,9 @@ namespace Salento.Missions
             public List<Scena> riconosce = new List<Scena>(), riconosceSenza = new List<Scena>();
         }
 
+        /// <summary>Che cosa si compra al banco: l'invito, il prezzo, quanta vita ridà (0 = è un caffè) e che cosa si legge dopo; sotto è la riga alla porta, diario quella nell'elenco.</summary>
+        [Serializable] public class Banco { public string invito = "Prendi un caffè", sotto = "Un caffè al banco. E una cassa", diario = "Un caffè al banco, o la cassa con le cattive", dopo; public int prezzo = 1; public float vita; }
+
         [Serializable]
         public class Negozio
         {
@@ -31,8 +34,12 @@ namespace Salento.Missions
             /// <summary>La porta, in metri dal luogo: est e nord.</summary>
             public float[] offset;
             public float apre = 7.5f, chiude = 20.5f;
-            public int caffe = 1;
+            /// <summary>Che stanza c'è dietro la porta: il modello è stanza + "_interno", la porta una Forma di StanzeVere.</summary>
+            public string stanza = "tabacchi";
+            public Banco banco = new Banco();
             public Cassiera cassiera = new Cassiera();
+            /// <summary>Che cosa dice la nonna al telefono quando lì hanno riconosciuto Uccio: una scena per volta.</summary>
+            public List<Scena> chiamate = new List<Scena>();
 
             public bool Aperto(float ora) => ora >= apre && ora < chiude;
         }
@@ -46,7 +53,7 @@ namespace Salento.Missions
         /// <summary>Ore di gioco: cassa vuota, non ti vogliono vedere, chiuso perché qualcuno si è fatto male.</summary>
         [Serializable] public class Ore { public float vuota = 24f, offesa = 48f, ferita = 72f; }
 
-        [Serializable] public class Nonna { public string nome = "Nonna Tetta"; public float[] dopo = { 25f, 60f }; public List<Scena> chiamate = new List<Scena>(); }
+        [Serializable] public class Nonna { public string nome = "Nonna Tetta"; public float[] dopo = { 25f, 60f }; }
 
         [Serializable]
         public class Regole
@@ -84,6 +91,8 @@ namespace Salento.Missions
             public string id;
             /// <summary>Ore di gioco che mancano: la cassa si riempie, ti fanno entrare di nuovo, riapre.</summary>
             public float vuota, offesa, ferita;
+            /// <summary>Quante volte l'hanno riconosciuto lì, e quante ha già telefonato la nonna per questo.</summary>
+            public int riconosciuto, chiamate;
         }
 
         public static Stato Di(SalentoSave save, Negozio n)
