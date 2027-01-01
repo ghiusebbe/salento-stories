@@ -31,7 +31,8 @@ namespace Salento.World
         Stato m_stato;
         float m_prossimo, m_da, m_fermaDa, m_spentoDa, m_dalFuoco, m_riprova;
         int m_tentativi;
-        IFuoco m_visto, m_fuoco;
+        IFuoco m_visto, m_fuoco;            // il mezzo che brucia può sparire (arresto, giocatore lontano): Punto si chiede solo se è Acceso
+        Vector3 m_dove;                     // l'ultimo posto dove ardeva m_fuoco
         float m_vistoDa;
 
         MezzoSoccorso m_mezzo;
@@ -142,8 +143,8 @@ namespace Salento.World
         void Attesi(bool si)
         {
             if (m_fuoco == null) return;
-            Vector3 p = m_fuoco.Punto;
-            foreach (var f in Fuochi.Accesi) if ((f.Punto - p).sqrMagnitude < Gruppo * Gruppo) f.Atteso = si;
+            if (Acceso) m_dove = m_fuoco.Punto;
+            foreach (var f in Fuochi.Accesi) if ((f.Punto - m_dove).sqrMagnitude < Gruppo * Gruppo) f.Atteso = si;
         }
 
         bool Acceso => m_fuoco != null && Fuochi.Accesi.Contains(m_fuoco) && m_fuoco.Arde;
