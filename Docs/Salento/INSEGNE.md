@@ -2,7 +2,7 @@
 
 Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.
 
-**1124 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
+**1165 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
 va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.
 
 ![Tutte le insegne disegnate](anteprime/insegne.jpg)
@@ -14,6 +14,7 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Squinzano | 89 | 89 |
 | Galatina | 71 | 71 |
 | San Foca | 51 | 51 |
+| Santa Maria al Bagno | 49 | 49 |
 | Castro | 48 | 48 |
 | Tuglie | 45 | 45 |
 | Corigliano d'Otranto | 41 | 41 |
@@ -39,7 +40,6 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Torre San Giovanni | 14 | 59 |
 | Frigole | 10 | 10 |
 | Torre Colimena | 9 | 9 |
-| Santa Maria al Bagno | 8 | 49 |
 | Noha | 3 | 3 |
 
 ## Già fatte
@@ -53,6 +53,8 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 **Galatina** (60): Abbigliamento Cielo, Abbigliamento Stretto, Alimentari Terre - Sapori Alimentari, Animali Bestie House, Bar Bicchiere Salentino (Nano Banana), Bar Chalet dei Gerani, Bar Chiavi (Nano Banana), Bar Della Via, Bar Katy, Bar Pilastri, Bar Stazione (sporge dal muro), Bar · Pasticceria Dolci e Paraggi, Bazar Tuttocento, Caffè Del Campanile (sporge dal muro), Caffè Madò, Caffè Paradiso 3.0 (Nano Banana), Caffè Vanitoso (Nano Banana), Caffè · Tabacchi Ginnastica, Café Cristallo, Cantina Fiorentina (sporge dal muro), Cantine Valle del Re, Cartoleria Virgola, Chiosco Da Giampaolo, Copisteria Non Solo Selfie, Cremeria Muscara, Erboristeria Galenica Leccese, Focacceria Degli Orsetti, Forno Frisella Corner, Foto · Ottica Domo, Frutta e verdura Ponento, Gallerie Teatro Averno, Gioielleria Cose Costose, Immobiliare Salento Sogno Case, Libreria Favola, Libreria Fiordipagina, Libreria Il Cantafavole (sporge dal muro), Libreria Viva Minerva, Pasticceria Cupido (Nano Banana), Pasticceria Riva, Pasticceria Scalone, Pizzeria La Guglia, Pizzeria Partenopea, Pizzeria Pizza Follia, Pizzeria con cucina Bacca, Pub Lo Sperone (sporge dal muro), Regali Dekko (sporge dal muro), Regali L'Albero di Osiride (sporge dal muro), Ristorante Anima & Pancia (sporge dal muro), Ristorante Civico 11 (sporge dal muro), Ristorante Corte della Brace, Ristorante Il Loggiato, Ristorante Il Nido della Taranta, Ristorante Il Pagliaio, Ristorante La Tana della Volpe (sporge dal muro), Ristorante Zona Libera, Rosticceria Arrostipizza, Rosticceria Muscarda, Rosticceria Soraurora, Telefonia Coniglio's, Trattoria Santa Cristina.
 
 **San Foca** (51): Abbigliamento Stop, Alimentari La Boutique dei Gusti, Alimentari Lu Capasieddhu, Bar La Beddha Ca Varda Lu Mare, Bar Zero, Bazar Cose di Dimora, Braceria La Grave Brace, Caffè Del Viale, Caffè Sacamfò, Edicola Da Rida, Enoteca Re Divino, Frutta e verdura Self Fruit, Gelateria Good Ice Gelateria, Gelateria Mi Sciolgo, Gelateria Panna e Braccioli, Macelleria Carni Fresche e Crude, Macelleria Ossu e Purpa, Market Vecchia Salumeria del Corso, Panificio Bontà del Salento, Panificio La Forneria Delle Baguette, Pasticceria Il Capriccio, Pescheria La Triglia Allegra, Pescheria Lu Pesce Spada, Pizzeria Trattoria Li Brigantini, Pub Birrette, Ristorante Boreas, Ristorante Boulangerie, Ristorante Da Romolo, Ristorante Giló Bistrot, Ristorante Gringo, Ristorante Il Rifugio di Capitan Vongola, Ristorante L'Antico Molo, Ristorante L'Approdo, Ristorante La Lanterna, Ristorante Le Bionde, Ristorante Lu Tunnu, Ristorante Nord Pizza, Ristorante Scoglio Fritto, Ristorante Sfizi Dell'Oceano, Ristorante Terrazza Paletta, Ristorante Été Piccinna, Rosticceria Arte e Farina, Rosticceria Crispy, Rosticceria La Rosta, Rosticceria Porcheria, Rosticceria Punto Cieco, Rosticceria Spoiler, Rosticceria Tu Mancia, Supermercato La Putea del Fornaio, Trattoria Cuncetta, Trattoria Sottovento e Sottovuoto.
+
+**Santa Maria al Bagno** (49): Alimentari Mercato Scoperto, Arredamento Oltremonte, Bar A Bagnomarino, Bar Acqua e Vite, Bar Ferie Finite, Bar Gusto D'Aceto, Bar Holiday's, Bar Maialpan, Bar Olè del Mar, Bar Piccadilly, Caffè Bemgio, Caffè Camera con Caffè, Caffè La Caffetteria, Caffè Not Only Vino, Caffè Un Attimo, Edicola Mare e Carta, Enoteca Enotrio, Friggitoria Lu Coppu, Gelateria Desideria, Gelateria Il Porticciuolo, Gelateria Invidia, Gelateria Le Quattro Palline, Market Lo Sfizietto, Market Lu Bagnu, Market Strisce, Osteria Di Mareggiata, Paninoteca Mitt & Burger, Pasticceria Niu Ciocolà, Pub Scala Pinta, Ristorante Art Nuvola, Ristorante Barracudo, Ristorante Calura, Ristorante Cinque Colonne, Ristorante Da Ginotto, Ristorante Dafni Senza Cloe, Ristorante Il Corallino, Ristorante Il Pergolato, Ristorante Il Trulletto, Ristorante Larillò, Ristorante Le Balconate, Ristorante Lu Rizzu, Ristorante Madam, Ristorante Pinsa Cri, Ristorante Santa Feliciona, Ristorante Suscirò, Ristorante Tramontanos, Rosticceria Friggipescheria, Rosticceria Fritto Misto, Trattoria Al Ricciolo.
 
 **Castro** (47): Bar Bontà in Contea, Bar La Chianchetta, Bar Mirino, Caffè Caffetterie Mardinucci, Caffè Fetel Bar, Caffè Fontana dei Messapi, Caffè Irios Cafè, Caffè Levante, Caffè Lido La Sorgente, Caffè Plaza Cafe, Caffè Sottovento, Enoteca Crosta, Estetica Annetta, Gelateria Bucchero, Gelateria Mardinucci Laboratory Castro, Gioielleria Calipso, Macelleria Polleria Salumi, Panificio Varpan, Parrucchiere Maulizio, Parrucchiere Tee, Pescheria Ciurro, Pescheria Oceano Vivo, Pub Scrive, Regali Petit Bazar, Ristorante 38 Nodi al Pettine, Ristorante Hostaria Alla Vecchia Maniera, Ristorante I Gusti della Tradizione, Ristorante L'Aragosta, Ristorante La Grotta del Marchese, Ristorante La Pescheria, Ristorante La Roccia, Ristorante Portu Vecchiu, Ristorante Slarghetto, Ristorante Sottosuolo, Ristorante Tuma, Ristorante Vista Naturale, Rosticceria 366, Rosticceria Da Pibbo e Ale, Rosticceria Fersa, Rosticceria Le Currenti, Rosticceria Le Stuzzicherie del Molo, Rosticceria Lo Scoglio del Sole, Rosticceria Lu Piccinnu, Rosticceria Mc Puccia, Rosticceria Porto Fritto, Supermercato Del Molo, Tabacchi Fumo di Faro.
 
@@ -103,8 +105,6 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 **Frigole** (10): Alimentari Vecchi Sapori della Bonifica, Bar Caffè Tramonto, Caffè Uno Caffè, Edicola Non Solo Giornali, Friggitoria Fratelli Lupelli, Macelleria Braceria de Sandris, Pizzeria Zio Perdi, Pub Brasserie Racor, Ristorante Da Ronzinu, Ristorante Tizzoni e Abbracci.
 
 **Torre Colimena** (9): Bar Acca Muta, Bar Principe Sole, Bar Summer Light, Formaggi Casa della Crosta, Ristorante Da Luciu, Ristorante Fanuri, Ristorante La Scogliera, Ristorante Molo63, Ristorante Sài.
-
-**Santa Maria al Bagno** (8): Bar Olè del Mar, Caffè La Caffetteria, Edicola Mare e Carta, Gelateria Il Porticciuolo, Gelateria Invidia, Market Strisce, Ristorante Dafni Senza Cloe, Rosticceria Fritto Misto.
 
 **Noha** (3): Bar Cornice, Panificio Filone Vittorio, Ristorante Vossignoria.
 
@@ -211,4 +211,3 @@ che non ce l'hanno, dal più vicino a una missione o a un monumento.
 - **Galatone**: Trattoria Da Santinello, Tabacchi Gli Ozi di Capua, Salumeria Vecchia Martinica, Fiori Nevergreen, Bar Sciascià, Bar Movida Lenta
 - **Ugento**: Enoteca Salentinelli, Pub Frank Senatra, Ristorante Barone, Macelleria Alba Rossa, Fiori Il Trifoglio, Pizzeria Due Pomodori
 - **Torre San Giovanni**: Ristorante Lu Pescatore, Ristorante Friggitoria del Molo, Parrucchiere Branchia, Bar Jonio, Ristorante Il Patto, Abbigliamento Gigi Poi
-- **Santa Maria al Bagno**: Ristorante Larillò, Ristorante Santa Feliciona, Ristorante Pinsa Cri, Caffè Not Only Vino, Gelateria Desideria, Bar Holiday's
