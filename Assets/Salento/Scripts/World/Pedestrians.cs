@@ -12,7 +12,16 @@ namespace Salento.World
     public class PedestrianManager : MonoBehaviour
     {
         public int maxPeds = 28;
-        public float spawnMin = 18f, spawnMax = 105f, despawnDistance = 145f;
+        // A piedi la gente sta raccolta attorno a chi gioca: sparsa fino a 105 m, dei 28 ne restavano 3 o 4 entro 40 m e le vie
+        // sembravano vuote (01/01/2027, conti in DA_FARE.md). Coi mezzi si va veloci: il cerchio resta largo.
+        public float spawnMin = 18f;
+        static bool s_coiMezzi;
+        static float SpawnMax => s_coiMezzi ? 105f : 75f;
+        /// <summary>Oltre questa distanza sparisce chi è fuori vista; oltre <see cref="Troppo"/> chiunque (è dietro alle case).</summary>
+        static float Lontano => s_coiMezzi ? 130f : 90f;
+        static float Troppo => s_coiMezzi ? 200f : 140f;
+        /// <summary>Più vicino di così nessuno compare davanti agli occhi: solo dietro a un angolo o alle spalle.</summary>
+        const float Scoperto = 60f;
         public float checkInterval = 0.35f;
         // semi per l'aspetto (o id dei prefab in Resources/Salento/Persone)
         public int[] models = { 7, 9, 10, 11, 12, 13, 14, 15, 31, 32, 33, 34, 35, 38, 39, 40, 41, 43, 44, 55, 56, 57, 58, 59, 60,
@@ -43,19 +52,26 @@ namespace Salento.World
             m_peds.Clear();
         }
 
-        /// <summary>Indici dei marciapiedi entro 160 m dal giocatore: pescare in tutta la provincia lasciava i paesi vuoti.</summary>
+        static float RaggioVie => s_coiMezzi ? 120f : 85f;
+        static float s_raggioFatto;
+        /// <summary>Dove sta chi gioca: i passanti scelgono più volentieri le mete dalla sua parte.</summary>
+        public static Vector3 Attorno { get; private set; }
+
+        /// <summary>Indici dei marciapiedi attorno al giocatore: pescare in tutta la provincia lasciava i paesi vuoti.</summary>
         public static readonly List<int> LocalSidewalks = new List<int>();
         static Vector3 s_localCenter = new Vector3(1e9f, 0f, 0f);
 
         static void RefreshLocal(RoadNetwork net, Vector3 focus)
         {
-            if ((focus - s_localCenter).sqrMagnitude < 30f * 30f) return;
+            float raggio = RaggioVie;
+            if (raggio == s_raggioFatto && (focus - s_localCenter).sqrMagnitude < 20f * 20f) return;
             s_localCenter = focus;
+            s_raggioFatto = raggio;
             LocalSidewalks.Clear();
             for (int i = 0; i < net.sidewalks.Count; i++)
             {
                 Vector3 d = net.sidewalks[i].pos - focus; d.y = 0f;
-                if (d.sqrMagnitude < 160f * 160f) LocalSidewalks.Add(i);
+                if (d.sqrMagnitude < raggio * raggio) LocalSidewalks.Add(i);
             }
         }
 
@@ -66,18 +82,22 @@ namespace Salento.World
             var world = SalentoWorld.Instance;
             if (world == null || !world.IsBuilt) return;
             var net = TrafficManager.Network;
-            if (net == null || Time.time < m_next) return;
+            bool buio = world.AlBuio;       // schermo nero dell'arrivo: si riempie la via prima di riaccendere
+            if (net == null || (!buio && Time.time < m_next)) return;
             m_next = Time.time + checkInterval;
 
             var player = Ped.Instance;
             if (player == null) return;
             Vector3 focus = player.transform.position;
+            Attorno = focus;
+            s_coiMezzi = player.IsInCraft;
 
             for (int i = m_peds.Count - 1; i >= 0; i--)
             {
                 var w = m_peds[i];
                 if (w == null) { m_peds.RemoveAt(i); continue; }
-                if (Vector3.Distance(w.transform.position, focus) > despawnDistance && !IsVisible(w.transform.position))
+                float lontano = Vector3.Distance(w.transform.position, focus);
+                if (lontano > Troppo || (lontano > Lontano && !IsVisible(w.transform.position)))
                 {
                     Destroy(w.gameObject);
                     m_peds.RemoveAt(i);
@@ -90,15 +110,15 @@ namespace Salento.World
             RefreshLocal(net, focus);
             if (m_peds.Count >= maxPeds || LocalSidewalks.Count == 0) return;
 
-            int spawnBudget = m_peds.Count < maxPeds / 2 ? 2 : 1;
+            int spawnBudget = buio ? 4 : m_peds.Count < maxPeds / 2 ? 2 : 1;
             for (int attempt = 0; attempt < 55 && spawnBudget > 0 && m_peds.Count < maxPeds; attempt++)
             {
                 var sw = net.sidewalks[LocalSidewalks[m_rng.Next(LocalSidewalks.Count)]];
                 float d = Vector3.Distance(sw.pos, focus);
-                if (d < spawnMin || d > spawnMax) continue;
+                if (d < spawnMin || d > SpawnMax) continue;
                 Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * (m_rng.NextDouble() < 0.5 ? -1f : 1f);
                 Vector3 pos = Rilievo.A(sw.pos + side * (sw.halfWidth + 1.1f));
-                if (IsVisible(pos) && d < 35f) continue;
+                if (!buio && d < Scoperto && SiVede(pos)) continue;
                 if (!Posto(world, pos)) continue;
                 // uno su cinque sta già parlando con qualcuno, in due o ogni tanto in tre
                 int quanti = m_rng.NextDouble() >= 0.2 ? 1 : m_rng.NextDouble() < 0.25 ? 3 : 2;
@@ -133,6 +153,14 @@ namespace Salento.World
         /// <summary>Ci sta una persona in piedi?</summary>
         static bool Posto(SalentoWorld world, Vector3 p) =>
             world.IsOnLand(p) && !Physics.CheckCapsule(p + Vector3.up * 0.5f, p + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore);
+
+        /// <summary>È nell'inquadratura e non c'è un muro in mezzo? Una persona o un mezzo davanti non contano: si spostano.</summary>
+        static bool SiVede(Vector3 p)
+        {
+            if (!IsVisible(p)) return false;
+            return !Physics.Linecast(Camera.main.transform.position, p + Vector3.up * 1.6f, out var h, Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore)
+                || h.rigidbody != null || h.collider is CharacterController;
+        }
 
         static bool IsVisible(Vector3 p)
         {
@@ -348,17 +376,24 @@ namespace Salento.World
             var local = PedestrianManager.LocalSidewalks;
             if (net != null && local.Count > 0)
             {
-                for (int i = 0; i < 30; i++)
+                // fra tre mete possibili quella più vicina a chi gioca: così la gente passa dove si guarda
+                int viste = 0;
+                float meno = float.MaxValue;
+                for (int i = 0; i < 30 && viste < 3; i++)
                 {
                     var sw = net.sidewalks[local[m_rng.Next(local.Count)]];
                     float d = Flat(sw.pos - here).magnitude;
                     if (d < 12f || d > 70f) continue;
+                    viste++;
+                    float da = Flat(sw.pos - PedestrianManager.Attorno).sqrMagnitude;
+                    if (da >= meno) continue;
+                    meno = da;
                     Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * (m_rng.NextDouble() < 0.5 ? -1f : 1f);
                     m_dest = Rilievo.A(sw.pos + side * (sw.halfWidth + 1.1f));
                     m_lungo = Flat(sw.dir);
                     m_giveUpAt = Time.time + 45f;
-                    return;
                 }
+                if (viste > 0) return;
             }
             // niente marciapiedi vicini: due passi a caso, ma non in mare né dentro un muro
             var world = SalentoWorld.Instance;
