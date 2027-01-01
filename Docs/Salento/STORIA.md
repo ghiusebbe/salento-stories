@@ -98,6 +98,8 @@ Nessuna persona reale: sono solo spunti, con nomi, luoghi e dettagli cambiati. L
 
 ## Capitoli e missioni
 
+**Se cambi una missione o un fatto**, guarda anche i messaggi del telefono (`messaggi.json`): sono provvisori e citano la storia ([TELEFONO.md](TELEFONO.md#i-messaggi)).
+
 Ventiquattro missioni in cinque atti. Gli atti 2 e 4 si aprono a ventaglio: più capi (o più colpi) disponibili insieme,
 nell'ordine che si vuole. Con la riscrittura di dicembre 2026 gli `id` delle missioni sono cambiati: **un salvataggio
 vecchio va ricominciato**.

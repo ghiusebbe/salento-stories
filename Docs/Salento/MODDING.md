@@ -80,6 +80,7 @@ Le battute hanno `text` (dialetto) e `it` (traduzione), come nelle missioni.
 | `briscola.json`, `patrunu.json` | I tavoli: dove stanno, chi ci gioca e quanto è bravo, che cosa dice e con che faccia |
 | `slot.json`, `cavalli.json` | Puntate, simboli e premi della slot; nomi, quote e casacche dei cavalli |
 | `telefono.json` | Chi c'è in rubrica e da quando, prezzi, che cosa risponde |
+| `messaggi.json` | I messaggi sul telefono: testi provvisori, il gioco non li legge ancora |
 | `radio.json` | Le stazioni (da 3 a 7): nome, genere, logo, cartella dei brani |
 
 Dopo aver cambiato le figure della slot o dei cavalli si rilanciano `Tools/genera_slot.py` e `Tools/corsa_cavalli.py`; il resto si legge all'avvio.
