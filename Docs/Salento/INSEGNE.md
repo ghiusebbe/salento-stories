@@ -2,13 +2,14 @@
 
 Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.
 
-**1610 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
+**1700 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
 va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.
 
 ![Tutte le insegne disegnate](anteprime/insegne.jpg)
 
 | Paese | Disegnate (catene comprese) | Negozi |
 |---|---:|---:|
+| Maglie | 125 | 125 |
 | Lecce | 124 | 712 |
 | Copertino | 109 | 109 |
 | Gallipoli | 103 | 103 |
@@ -28,7 +29,6 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Nardò | 40 | 259 |
 | Tricase | 40 | 195 |
 | Salice Salentino | 37 | 37 |
-| Maglie | 35 | 125 |
 | Santa Maria di Leuca | 34 | 34 |
 | Porto Cesareo | 33 | 33 |
 | Casarano | 31 | 158 |
@@ -43,6 +43,8 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Noha | 3 | 3 |
 
 ## Già fatte
+
+**Maglie** (101): Abbigliamento Arghilò, Abbigliamento Beipei, Abbigliamento Candido 1860, Abbigliamento Collucci Sportswear, Abbigliamento De Matdeis, Abbigliamento Gentleman, Abbigliamento Gli Artigli, Abbigliamento Intimo Maglie, Abbigliamento Low Design, Abbigliamento Marden, Abbigliamento Matlicoti, Abbigliamento Mucu, Abbigliamento Oltre, Abbigliamento Outlet Trendy, Abbigliamento Sarapanda, Abbigliamento Sciuscià, Abbigliamento Sotto Sotto Intimo Tona, Abbigliamento Trendy, Abbigliamento Vittoria 1964, Animali Soma Veterinaria, BAR Bar Caffetteria Bis, Bar Classico, Bar Felicità, Bar Kemzia, Bar Officine Cavour Bistrot, Bar Pasticceria Policalita, Bar Tapas, Borse Portaruri Pelletteria, Caffetteria Accodo, Caffè 2002, Caffè Della Libertà, Caffè Eurobar, Caffè Il Cantone dei Golosi, Caffè Il Pasticci9, Caffè Le Cafè Bis, Caffè Leopaldi, Caffè Orazio 75, Calzature Nirs, Calzature Pede 1979, Calzature Portaruri, Calzature Salvadore Caputo Shoes, Calzature Shoes Kids, Cartoleria Eliotecnica de Sanctis, Cartoleria Molea, Cartoleria Power, Copisteria Lealcopy, Copisteria Print&co, Enoteca Divino, Enoteca Mieru e Meraviglia, Estetica Rimmel, Ferramenta Ettore Maluccio, Gelateria Magrio, Gioielleria Loffledo, Lavanderia Rosamma, Macelleria Da Albelto, Macelleria Paiamo, Macelleria Ragno, Market Massimo Risparmio, Market Pronto Bio, Osteria La Trombettiera, Ottica Furbo Ottica, Ottica Giolgio Santese, Ottica Occhiali Ff, Ottica Visione Ottica Cillu, Panetteria Focacceria Capudo, Panificio Fior di Focaccia, Parrucchiere Coiffeur, Parrucchiere L'Uomo Hairdresser, Parrucchiere Monica Hair Design, Pasticceria L'Arte del Sapore, Profumeria Momsal, Pub Luru's, Pub Officina della Birra, Regali Gioie Samarcanda, Ristorante Amerie, Ristorante Bel Ami, Ristorante Due Volte da Umbelto, Ristorante Horus, Ristorante I Feudi di Maglie, Ristorante Joay Bistrot, Ristorante L'Allegra Scottona, Ristorante La Cascina, Ristorante La Tana del Luppolo, Ristorante Locanda dei Semplici, Ristorante Malriè, Ristorante Panino Dream, Ristorante Pebè, Ristorante Pizzeria da Jelly, Ristorante Santi Spiriti, Ristorante Ventitré, Rosticceria Arancineria Siciliana, Rosticceria Grand Gourmet, Rosticceria Sì Sushi Asian Food, Sport Puzzobio Sport, Supermercato Alba Group Supermercati, Supermercato Supermercati Dak, Tabaccheria Della Vecchia Via di Mezzo, Tabaccheria La Dimora della Pipa, Tabaccheria Luigi Xiv, Tabacchi Bis, Tabacchi Topà.
 
 **Lecce** (63): Abbigliamento Campobasso, Abbigliamento Du Paleil Au Même, Abbigliamento Lord (sporge dal muro), Abbigliamento Madis, Abbigliamento Rococò, Abbigliamento Sartoria, Accessori Montbranc, Bar Bell'arte, Bar I Galli (sporge dal muro), Bar Jolly Roger, Bar La Barrique, Bar Mi Svago Lounge Bar, Bar Molo, Bazar Felice Shop, Caffetteria Tentazioni, Caffè Arvino, Caffè Cittadino, Caffè Fornello Tranquillo, Caffè Giuli'ss, Caffè Palmieli, Caffè Vico dei Bolognesi, Caffé Dell'Anfiteatro, Dolciumi Cometa, Dolciumi Dimora della Caramella, Edicola Sergio Andonio, Edicola Vecchia Edicola Cremonesini, Enoteca Albano Carlisi, Frutta e verdura Terra Amica, Giocattoli Città della Luna, Giocattoli Mondo Cartoon, Gioielleria Buco D'Argento, Gioielleria Carmelo Tigre, Gioielleria Loiagono, Gioielleria Mario Mosca Gioielliere, Ottica Saromi, Panificio Il Panettiere, Pub Orient Express, Regali Il Laboratorio Dell'Artigianato Leccese, Regali Principe di Quadri, Regali Putea del Piccolo Artigiano, Regali Salentinamente, Regali Tarallucci e Mosto, Ristorante Al Fanfulla, Ristorante Al Ventuno, Ristorante Atene, Ristorante Cortile dei Pandolfi, Ristorante Da Michere, Ristorante Doppio Zero, Ristorante Déjà Vu, Ristorante La Guglia di Merlino, Ristorante La Stamperia, Ristorante Le Quattro Spezie, Ristorante Maccheroni, Ristorante Semiserio, Ristorante Verde, Rosticceria Asian Kebab, Rosticceria Come Vuoi, Rosticceria Fresco Pesce Bar, Rosticceria Il Pizzicotto, Rosticceria Piadina Salentina Doc, Rosticceria Pulled Pork, Tabacchi Rivendita Tabacchi 22, Tabacchi Tobacco Bottega.
 
@@ -81,8 +83,6 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 **Tricase** (13): Bar Della Stazione, Caffè Cappuccini, Fiori Piante e Petali L'Orchidea, Foto Superstudio, Gelateria Il Gelato da Mimmu, Market Bio & Senza, Panificio La Putea del Fornaio, Parrucchiere Maria Acconciature, Pasticceria Dolcemente Cake Design, Pasticceria Golosa, Pizzeria Pinocchio, Ristorante El Paso, Rosticceria Pizza Roma 72.
 
 **Salice Salentino** (37): Bar Capostazione (sporge dal muro), Bar Gin Gin, Barbiere Pilu e Contrapilu, Barbiere Santo Papà, Boutique Sciarm, Caffetteria Il Sigaretto, Caffè Del Plebiscito, Caffè Silver, Cartoleria Lo Scarabocchio, Elettrodomestici Iperforno, Elettronica Disinfolab, Elettronica Elettrizzando, Enoteca Casa Tua, Enoteca Il Botteghino, Enoteca Lu Negramaru, Ferramenta Chiodo Fisso, Ferramenta Viti e Chiovi, Fiori Blumental, Fiori L'Angolo del Sonno, Forno A Legna Còtta, Giocattoli Underkids, Macelleria Lu Turcinieddhu, Market Savona Market, Musica Fa Diesis, Ottica Liana, Ottica Spedito, Parafarmacia Goccia a Goccia, Parrucchiere Miraggio Donna, Parrucchiere Tagli e Ritagli, Pasticceria Luciola, Pizzeria La Diavoletta, Pub Birrificio e Basta, Ristorante La Roscia Te Lu Fucalire, Ristorante Tuttapasta, Rosticceria La Cucina, Supermercato Mellone, Tabacchi La Pipa Corta.
-
-**Maglie** (12): Abbigliamento Candido 1860, Abbigliamento Sarapanda, Abbigliamento Vittoria 1964, Caffè Della Libertà, Calzature Nirs, Enoteca Mieru e Meraviglia, Gelateria Magrio, Osteria La Trombettiera, Ristorante La Tana del Luppolo, Ristorante Pebè, Ristorante Ventitré, Tabaccheria Della Vecchia Via di Mezzo.
 
 **Santa Maria di Leuca** (33): Abbigliamento Gi Erre Esse, Bar Del Molo, Bar Marù, Bar Santa Chiara Enoteca Vino Bar, Caffè De Finibus Terrae, Enoteca Vineria Lenna, Fiori Da Totino, Gelateria Leuca Dolce, Gelateria Melisso, Lavanderia Cortile di Leuca, Market Foresta Nera, Paninoteca Poca Baguette, Parrucchiere La Gorgone, Pescheria L'Angolo Turchese, Pizzeria Da Leone, Pizzeria Del Cortiletto, Ristorante 3 Mari e Mezzo, Ristorante Bacio di Puglia, Ristorante Bruttosalento, Ristorante Capitan Nemmeno, Ristorante Capolinea, Ristorante Federe, Ristorante Gnam, Ristorante Hosteria al Pardo, Ristorante L'Approdo, Ristorante Pasta Eleuca, Ristorante Santa Marina, Ristorante Vesamò, Ristorante Volpe di Mare, Rosticceria Mercato 25re, Rosticceria Pocca Puccia, Souvenir Alta Marea, Supermercato Muretto.
 
@@ -191,7 +191,7 @@ Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `To
 | Wicom Cosmetics | 2 | Lecce, Nardò | fatta |
 | Yamamai | 2 | Lecce, Otranto | fatta |
 
-**Marchi di franchising con una sede sola nel gioco**: Acdion (Tricase); Adidos Originals (Lecce); Berska (Lecce); Beta (Tricase, fatta); Carrefur Express (Corigliano d'Otranto, fatta); Erena Mirò (Lecce); Euronix (Tricase); Falconeli (Lecce); Foot Docker (Lecce); Geix (Casarano); Giocoleria (Lecce); Giunti al Puntino (Lecce, fatta); Goldenboint (Lecce); Guttelidge (Lecce); Kika Milano (Lecce); La Feltrinello (Lecce); Lacosde (Lecce); Lebi's (Lecce); Lindl (Ugento, fatta); Lio Jo (Lecce); Luisa Spagnori (Lecce); Max Mala (Lecce); McRonald's (Lecce); Modivi (Lecce); Napabijri (Otranto); Penna Market (Nardò); Pimko (Lecce); Putea Verde (Tricase); Sdefanel (Lecce); Sephola (Lecce); Súper Omega (Casarano); Thon (Lecce); Tigotò (Tricase); Timbelland (Lecce); Todos (Nardò); Twimset Milano (Lecce); Under Colors of Benettone (Lecce); Uniaureo (Nardò); Vecchio West (Lecce); Weekend Max Mala (Lecce); Yves Rochar (Lecce); Zaro (Lecce); Zerododici of Benettone (Maglie).
+**Marchi di franchising con una sede sola nel gioco**: Acdion (Tricase); Adidos Originals (Lecce); Berska (Lecce); Beta (Tricase, fatta); Carrefur Express (Corigliano d'Otranto, fatta); Erena Mirò (Lecce); Euronix (Tricase); Falconeli (Lecce); Foot Docker (Lecce); Geix (Casarano); Giocoleria (Lecce); Giunti al Puntino (Lecce, fatta); Goldenboint (Lecce); Guttelidge (Lecce); Kika Milano (Lecce); La Feltrinello (Lecce); Lacosde (Lecce); Lebi's (Lecce); Lindl (Ugento, fatta); Lio Jo (Lecce); Luisa Spagnori (Lecce); Max Mala (Lecce); McRonald's (Lecce); Modivi (Lecce); Napabijri (Otranto); Penna Market (Nardò); Pimko (Lecce); Putea Verde (Tricase); Sdefanel (Lecce); Sephola (Lecce); Súper Omega (Casarano); Thon (Lecce); Tigotò (Tricase); Timbelland (Lecce); Todos (Nardò); Twimset Milano (Lecce); Under Colors of Benettone (Lecce); Uniaureo (Nardò); Vecchio West (Lecce); Weekend Max Mala (Lecce); Yves Rochar (Lecce); Zaro (Lecce); Zerododici of Benettone (Maglie, fatta).
 
 ## Le prossime da fare
 
@@ -201,6 +201,5 @@ che non ce l'hanno, dal più vicino a una missione o a un monumento.
 - **Lecce**: Rosticceria Mezzo Quinto, Caffè Della Lupa, Ristorante Vesuvio, Ristorante Joyca, Caffè Argentato, Ristorante Milò
 - **Nardò**: Gioielleria Sestina, Osteria 4 Scaluni, Bar Oristano, Osteria Delle Erbacce, Ristorante Il Girone dei Golosi, Ristorante Il Loggione
 - **Tricase**: Pub Bavaria Lohengrin, Alimentari Renado, Abbigliamento Millenium Bottega, Profumeria Widd, Frutta e verdura Il Cantone della Frutta, Panetteria Vecchio Forno Stefanizzi
-- **Maglie**: Ristorante Joay Bistrot, Abbigliamento Mucu, Bar Classico, Cartoleria Molea, Abbigliamento Outlet Trendy, Abbigliamento Arghilò
 - **Casarano**: Ristorante La Locanda di Totò, Trattoria Corte Iv, Ristorante Valente Ristorante del Salentu, Ristorante Malaho, Pizzeria Da Nonno Pino, Trattoria Lu Casteddhru
 - **Otranto**: Regali Artigianato Salentino, Abbigliamento Cheaky Pas, Ristorante Il Maniero, Ristorante Blu Bar, Ristorante Marinero, Abbigliamento Rhjs
