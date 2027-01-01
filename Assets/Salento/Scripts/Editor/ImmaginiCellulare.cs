@@ -8,7 +8,9 @@ namespace Salento.EditorTools
     /// Su uno schermo da sei pollici, col mondo disegnato a 480 righe (Core/Cellulare.cs), la differenza non si vede; in
     /// memoria e nel pacchetto un'immagine dimezzata pesa un quarto.
     /// Gira dopo LandmarkImport e PersonaAnimator e parte dal limite che hanno deciso loro: può solo abbassarlo.
-    /// Le cartelle che qui non compaiono (personaggi, insegne, HUD, modelli) restano come sul PC: sono già piccole o si leggono.
+    /// Le insegne restano grandi uguali ma si comprimono: con misure qualsiasi (512 x 317) e le mipmap Unity non lo fa, e le teneva a
+    /// 32 bit per pixel, 676 MB nel pacchetto dell'1/1/2027. A potenza di due sì; le proporzioni vere le dà World/MisureInsegne.cs.
+    /// Le cartelle che qui non compaiono (personaggi, HUD, modelli) restano come sul PC: sono già piccole o si leggono.
     /// </summary>
     public class ImmaginiCellulare : AssetPostprocessor
     {
@@ -17,11 +19,19 @@ namespace Salento.EditorTools
 
         public override int GetPostprocessOrder() => 100;
 
+        /// <summary>Da alzare quando cambiano le regole qui sotto: senza, Unity tiene le immagini già importate con quelle vecchie.</summary>
+        public override uint GetVersion() => 1;
+
         void OnPreprocessTexture()
         {
-            int lato = Lato(assetPath);
+            bool insegna = assetPath.StartsWith(R + "Insegne/");
+            int lato = insegna ? Salento.World.MisureInsegne.Lato : Lato(assetPath);
             if (lato <= 0) return;
             var tx = (TextureImporter)assetImporter;
+            // questa regola Unity non la tiene separata per piattaforma: si cambia solo quando si sta preparando il telefono.
+            // In su e non alla più vicina: 512 x 180 a 128 righe perderebbe le scritte piccole
+            var per = context.selectedBuildTarget;
+            if (insegna && (per == BuildTarget.Android || per == BuildTarget.iOS)) tx.npotScale = TextureImporterNPOTScale.ToLarger;
             lato = Mathf.Min(lato, tx.maxTextureSize);
             foreach (var nome in Telefoni)
             {
@@ -29,7 +39,7 @@ namespace Salento.EditorTools
                 ps.name = nome;
                 ps.overridden = true;
                 ps.maxTextureSize = lato;
-                ps.format = TextureImporterFormat.Automatic;
+                ps.format = insegna ? TextureImporterFormat.ASTC_6x6 : TextureImporterFormat.Automatic;
                 ps.textureCompression = tx.textureCompression;
                 tx.SetPlatformTextureSettings(ps);
             }
