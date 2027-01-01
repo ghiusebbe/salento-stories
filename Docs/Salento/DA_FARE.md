@@ -428,6 +428,14 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - sui muri più bassi (meno di 4,6 m): Eventualmente, La Brigantessa, Le Malizie dell'Orto, Piazza Italica, Torniamo, Corto Circuito, La Putea Italiana, Biuti Dress;
     - le più alte (1,7-1,8 m), che non coprano finestre e balconi: A Catinelle, Meri, Dante e Beatrice, C'era Due Volte, La Puccia Pazza, In Punta di Tacchi, Fermati, Barba e Baffi, L'Alfiere;
     - scritte direttamente sul muro: In Punta di Tacchi e Pet Plutone: che si leggano.
+  - Trentasettesimo e trentottesimo giro, gennaio 2027: altre 60 (`Tools/insegne_vere_giro37.py`, `_giro38.py`): **finito Aradeo**. **Non provate in gioco.** Da guardare:
+    - sui muri più bassi (meno di 4,9 m): Del Teatrino, Il Ragno, Li Frizzuli, La Mela Acerba, Mille e Due Torte, Pelo e Contropelo, Al Percorso, Pizza & Ripizza;
+    - le più alte (1,75-1,85 m), che non coprano finestre e balconi: Mille e Due Torte, Pozzi Dolci, Palazzo Magro, Regno, Del Teatrino, I Pizzaioli, Gorgonia, Il Super Io;
+    - scritte direttamente sul muro: Taratèu e Crudo & Mangiato: che si leggano.
+  - Trentanovesimo e quarantesimo giro, gennaio 2027: altre 63 (`Tools/insegne_vere_giro39.py`, `_giro40.py`): **finito Cutrofiano**. **Non provate in gioco.** Da guardare:
+    - sui muri più bassi (meno di 4,5 m): Ninfea, Flauer, Franchina Blanca, Lampadari Melissa, Tarantolini, Lia Bella, Da Giusina, Valentina Concetta, John e i Nemici;
+    - le più alte (1,8-1,95 m), che non coprano finestre e balconi: Delle Spine, Il Passato, Foglie, Putea Salenta, L'Antica Credenza, Lo Slargo dei Sapori, Rossini, Milo, La Pipa, L'Ortolano Furbo;
+    - scritte direttamente sul muro: Grandi Firme e il motto di Didì: che si leggano.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
