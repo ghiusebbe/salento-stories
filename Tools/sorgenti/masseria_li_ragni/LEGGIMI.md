@@ -8,6 +8,7 @@ Luogo inventato: nessuna masseria vera è stata copiata, e nessuna persona o fam
 | Cantina | volta a botte di tufo, macina, botti, scaffale di vino e rosato, tavolo d'assaggio; in fondo il deposito della ditta: slot TARANTA D'ORO «guaste», pannelli di luminarie, casse di fuochi, mortai |
 | Studio di Scrascia (di sopra) | scrivania col ragno, mappa delle feste coi fili che partono tutti da qui, registro, cassaforte, quattro telecamere, librerie di faldoni, foto con Lido Junior, tarantola nella teca. La porta interna è finta |
 
+- **Porte**: archi, cantina e studio nel modello sono vani vuoti; le ante le mette il gioco, che le apre (`World/StanzeVere.cs`, `Tools/modelli/ingressi.py`).
 - **Modello**: `Modelli/masseria_li_ragni.py` (prima stava in `Modelli/monumenti.py`); mobili e attrezzi vengono anche da `Modelli/interni.py`, tavole e fiori da `Modelli/nozze.py`.
 - **Dettagli legati alla storia**: la ditta delle feste fa da copertura al clan, quindi niente è nascosto: slot, fuochi, mappa e registro sono in vista. Gli sposi del cartello, Giulia e Marco, sono inventati, e i tavoli hanno nomi in dialetto.
 - **Foto alle pareti** (`foto/`): scattate da `Tools/foto_interni.py` ai personaggi del gioco. I quattro riquadri delle telecamere (`cam_*.png`) sono riprese del modello stesso.

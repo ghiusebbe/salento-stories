@@ -4,7 +4,7 @@ Le porte vere dei posti in cui si entra a piedi dalla strada (Scripts/World/Stan
     ingresso_<tipo>   quello che sta fermo: facciata, vetri, spallette del muro, soglia
     anta_<tipo>       una sola anta, coi cardini nell'origine e larga verso +X: il gioco la gira (e la ripete specchiata se sono due)
 
-    tipi: sala (sale SalentoBet), tabacchi, casa (Via Quarto); vetrina (Bar Sport e Pasticceria De Paolis) e portone (nonna Tetta), solo le ante:
+    tipi: sala (sale SalentoBet), tabacchi, casa (Via Quarto); vetrina (Bar Sport e Pasticceria De Paolis) e portone (nonna Tetta), masseria, cantina e studio (Masseria Li Ragni), solo le ante:
            il resto è nel modello del luogo; dell'officina solo le spallette, la serranda è serranda_1
 
 Convenzioni: facciata a y = 0, strada a -Y, stanza a +Y, x a destra guardando la facciata, pavimento della stanza a z = 0. Le misure sono quelle
@@ -28,7 +28,7 @@ SOTTO = -0.45                 # le soglie scendono sotto il marciapiede, dove la
 
 def tavolozza():
     c = {"antracite": (52, 53, 60), "nero": (26, 26, 30), "rosso": (196, 30, 40), "acciaio": (146, 148, 154), "cromo": (164, 168, 176), "fumo": (44, 50, 58), "verde": (38, 74, 58), "verde_scuro": (28, 56, 44),
-         "ottone": (196, 152, 72), "bianco": (238, 236, 228)}
+         "ottone": (196, 152, 72), "bianco": (238, 236, 228), "ferro": (58, 54, 50)}
     M = {k: materiale("ing_" + k, srgb(*v)) for k, v in c.items()}
     for k, t in (("cartelli", "sala_cartelli"), ("noce", "tab_noce"), ("conci", "tab_conci"), ("marmo", "tab_marmo"), ("intonaco", "tab_intonaco"), ("legno", "ing_legno")):
         M[k] = N.tex("ing_t_" + k, t)
@@ -179,7 +179,49 @@ def anta_portone(M):
         N.palla("pomello", (l - 0.05, s * 0.07, 1.09), 0.032, M["ottone"], 1, 10, 6)
 
 
-FATTI = [ingresso_sala, anta_sala, ingresso_tabacchi, anta_tabacchi, ingresso_casa, anta_casa, ingresso_officina, anta_vetrina, anta_portone]
+def tavole(M, l, h):
+    """Un'anta della masseria: tavole in piedi, tre bandelle di ferro coi chiodi, traverse dalla parte di dentro, l'anello per tirarla."""
+    n = round(l / 0.2)
+    for i in range(n):
+        y = 0.025 if i % 2 else 0.021
+        pezzo(l * i / n, l * (i + 1) / n, -y, y, 0.012, h, M["legno"])
+    for z in (0.34, 1.10, 1.94):
+        for s in (-1, 1):
+            pezzo(0.0, l - 0.10, *sorted((s * 0.02, s * 0.030)), z, z + 0.055, M["ferro"])
+            for i in range(n - 1):
+                pezzo(l * (i + 0.5) / n - 0.011, l * (i + 0.5) / n + 0.011, *sorted((s * 0.030, s * 0.036)), z + 0.016, z + 0.038, M["ferro"])
+    for s in (-1, 1):
+        pezzo(l - 0.125, l - 0.055, *sorted((s * 0.02, s * 0.032)), 0.90, 1.07, M["ferro"])
+        for x0, x1, z0, z1 in ((l - 0.13, l - 0.05, 0.86, 0.876), (l - 0.13, l - 0.05, 0.96, 0.976), (l - 0.13, l - 0.114, 0.86, 0.976), (l - 0.066, l - 0.05, 0.86, 0.976)):
+            pezzo(x0, x1, *sorted((s * 0.034, s * 0.048)), z0, z1, M["ferro"])
+
+
+def anta_masseria(M):
+    """I portoni sotto gli archi del salone della Masseria Li Ragni."""
+    tavole(M, 1.21, 2.255)
+
+
+def anta_cantina(M):
+    """La porta grande della cantina, nell'ala della masseria."""
+    tavole(M, 1.49, 2.265)
+
+
+def anta_studio(M):
+    """La porta a vetri dello studio di Scrascia, in cima alla scala: le misure di interni.anta_vetri."""
+    l, h, m = 0.61, 2.235, M["legno"]
+    for x0, x1, z0, z1, y in ((0, 0.085, 0.012, h, 0.022), (l - 0.085, l, 0.012, h, 0.022), (0.085, l - 0.085, 0.012, 0.13, 0.02), (0.085, l - 0.085, 0.63, 0.72, 0.02),
+                              (0.085, l - 0.085, 1.52, 1.56, 0.02), (0.085, l - 0.085, h - 0.1, h, 0.02), (0.085, l - 0.085, 0.13, 0.63, 0.01)):
+        pezzo(x0, x1, -y, y, z0, z1, m)
+    N.quadro("vetro", (l / 2, -0.002, 1.43), l - 0.16, 1.42, M["vetro"], "-y")
+    N.quadro("vetro", (l / 2, 0.002, 1.43), l - 0.16, 1.42, M["vetro"], "+y")
+    for s in (-1, 1):
+        pezzo(0.15, l - 0.15, *sorted((s * 0.01, s * 0.02)), 0.18, 0.57, m)
+        cilindro("maniglione", (l - 0.045, s * 0.06, 0.79), 0.012, 0.3, M["ottone"], lati=8)
+        for z in (0.81, 1.06):
+            pezzo(l - 0.053, l - 0.037, *sorted((0.0, s * 0.06)), z, z + 0.016, M["ottone"])
+
+
+FATTI = [ingresso_sala, anta_sala, ingresso_tabacchi, anta_tabacchi, ingresso_casa, anta_casa, ingresso_officina, anta_vetrina, anta_portone, anta_masseria, anta_cantina, anta_studio]
 
 if __name__ == "__main__":
     voglio = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []                  # "-- anta_vetrina ...": solo quelli
