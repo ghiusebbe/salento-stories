@@ -113,13 +113,13 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace · Torre del Serpe · Torre dell'Orso · Torre dell'Orte · Torre del Pizzo · Torre Sant'Emiliano · Torre del Sasso · Torre Palane · Torre Nasparo (ruderi) · Torre Specchia Grande · Torre del Ricco (ruderi) · Torre di Porto Novaglie (ruderi) · Torre dell'Omomorto · Torre Marchiello (ruderi) · Torre Pali · Torre Sinfono (ruderi) · Torre Suda · Torre San Giovanni la Pedata · Torre Sabea · Torre Vado · Torre Mozza · Torre delle Saline (ruderi) · Torre dell'Alto Lido · Torre Specchiolla · Torre Rinalda (ruderi) · Torre Chianca di Lecce (ruderi) · Torre Veneri (ruderi) · Torre Specchia Ruggeri · Torre Fiumicelli (ruderi) · Torre Santo Stefano (ruderi) · Torre Minervino · Torre Specchia di Guardia · Torre Santa Cesarea, Torre Miggiano · Torre Diso · Torre Capo Lupo · Torre di Andrano
 
 **Paesi nuovi** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`: per ora ci sono Squinzano, Frigole e San Pancrazio)
-- ✅ Squinzano: Chiesa madre di San Nicola, Santuario della Santissima Annunziata
+- ✅ Squinzano: Chiesa madre di San Nicola, Santuario della Santissima Annunziata, Chiesa di Mater Domini
 - ✅ Frigole: Chiesa di Santa Maria Goretti
 - ✅ San Pancrazio Salentino: Chiesa madre
 - ✅ Fra Squinzano e Casalabate: Abbazia di Santa Maria di Cerrate
 - ✅ Fra San Pancrazio e San Donaci: Tempietto di San Miserino
 - ✅ Sopra Torre Santa Susanna: Chiesetta di San Pietro a Crepacore
-- ❌ 18 per primi, 17 in più, 29 scelti nella seconda ricerca, 33 minori e 7 in più per San Pancrazio: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana
+- ❌ 18 per primi, 16 in più, 29 scelti nella seconda ricerca, 33 minori e 7 in più per San Pancrazio: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana
 
 **Uguali in tutti i paesi**
 - ✅ Stazione dei treni, treno e binari · Interno della sala slot e dell'officina · Barche e porti · Spiagge e bagnanti · Campi, ulivi, muretti a secco, pajare · Pezzi di case, chiese e condomini · Semafori, lampioni, panchine
@@ -142,7 +142,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 201 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (11), monumenti ai caduti, pochi altri luoghi e 104 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
+| Luoghi | 202 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (11), monumenti ai caduti, pochi altri luoghi e 103 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 598 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -164,7 +164,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Chiesa di Mater Domini, Squinzano | `squinzano_mater_domini` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
 
 ## Fatti
 
@@ -408,6 +407,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Sogliano Cavour | Frantoio ipogeo (inventato), quello delle missioni | `sogliano_frantoio` | in gioco | nuovo, 25/12/2026, inventato sul modo dei frantoi sotterranei salentini: portale di pietra sulla via, cortile lastricato in cui si entra in auto, scala che scende a 4,85 m sotto terra, sala della macina col lucernario, torchi di legno, giare e pile dell'olio, stalla col focolare; casotto bianco con la scala per il terrazzo. Spostato di 5 metri nel varco fra due case; di giorno le sale hanno solo luce diffusa, di notte le lanterne; 32 mila triangoli; note in `Tools/sorgenti/sogliano_frantoio/LEGGIMI.md`; da vedere in gioco |
 | Squinzano | Chiesa madre di San Nicola | `squinzano_san_nicola` | scritto, da provare in gioco | nuova, 31/12/2026, misurata su tre foto risolte insieme, ortofoto e Carta Tecnica, nessun rilievo trovato: facciata larga 20,8 m con gli angoli smussati, pilastri quadrati con dentro la colonna tonda che spunta dagli ovali, due rosoni, portale del 1612 in pietra leccese col santo nella nicchia, contrafforti curvi, cupola ottagona, transetto a timpano mosso, campanile a due ordini di colonne con balaustra e tamburo (circa 36 m), sagrato a gradini. Fianco nord, retro e sagrestia noti solo dall'alto. Fonti in `Tools/sorgenti/squinzano_san_nicola/LEGGIMI.md` |
 | Squinzano | Santuario della Santissima Annunziata | `squinzano_annunziata` | scritto, da provare in gioco | nuova, 1/1/2027, misurata su tre foto della chiesa e due del portico risolte, più le ortofoto, nessun rilievo trovato: facciata larga 11,6 m, festoni, finestrone con l'acanto, timpano mosso con la nicchia a conchiglia (17,5 m), portale a due colonne col Redentore dietro un timpanello a squame, la Madonna e l'arcangelo Gabriele nelle nicchie, fianchi a lesene, campanile a vela con tre campane, sagrato a otto lati su gradini; dietro, la balconata sul chiostro e il portico col pozzo miracoloso, in cui si entra. Lato est e interni delle finestre stimati. Raddrizzata anche la rotatoria davanti (`Tools/sorgenti/vie.json`). Fonti in `Tools/sorgenti/squinzano_annunziata/LEGGIMI.md` |
+| Squinzano | Chiesa di Mater Domini | `squinzano_mater_domini` | scritto, da provare in gioco | nuova, 1/1/2027, misurata su due foto risolte insieme e tre ortofoto, nessun rilievo trovato: facciata color crema con lo zoccolo ocra, larga 14 m con la sacrestia, coronamento mosso con volute, pinnacoli e croce di ferro (15 m), finestra a lobi con la vetrata azzurra, portale scolpito con due lesene a fogliame speculari e le testine ricciute, fianco di conci con archi ciechi, doccioni e pluviali, campanile a vela a sesto acuto con quattro campane, sagrato a più lati. Abside, retro e lato nord visti solo dall'alto, quindi in parte stimati; non si entra. Fonti in `Tools/sorgenti/squinzano_mater_domini/LEGGIMI.md` |
 | Cutrofiano | Fornace delle ceramiche (inventata), quella da cui partono cinque missioni | `cutrofiano_fornace` | in gioco | nuova, 25/12/2026, inventata sul modo delle vecchie fornaci a legna: cancello coi pumi e la tabella di maiolica, bottega coi vasi smaltati e le volte a stella, laboratorio coi torni sotto le capriate, portico ad archi, forno tondo col fuoco sotto e la camera dei vasi sopra (ci si sale e ci si entra), ciminiera di 15 m, legnaia, vasche della creta. Spostata dal centro a un campo vuoto vero all'ingresso del paese, perché cancellava un palazzo di Piazza Cavallotti; 67 mila triangoli; note in `Tools/sorgenti/cutrofiano_fornace/LEGGIMI.md`; da vedere in gioco |
 | Corsano | Chiesa dell'Immacolata | `corsano_immacolata` | in gioco | nuova, 24/12/2026, misurata su due foto risolte insieme e sulle ortofoto: facciata del Settecento a due ordini con le campate laterali che piegano indietro, lesene rosate coi triglifi e coi capitelli a volute, portale con la Madonna nell'ovale e i riccioli, finestrone a campana, San Francesco di Paola e Sant'Antonio col Bambino nelle nicchie, fastigio a volute col campanile a vela e la campana, guglie, contrafforti coi doccioni, sagrato di basole col muretto. In gioco la facciata era sul fianco nord: ora sta a est, sul sagrato, come nelle foto. 23 mila triangoli, 4 mila da lontano. Stimati il retro, il fianco sud e le finestre della navata. Non ancora vista in gioco |
 | Corsano | Chiesa di Santa Sofia | `corsano_santa_sofia` | in gioco | nuova, 24/12/2026, misurata su tre foto risolte insieme, ortofoto e Carta Tecnica: facciata romanica di pietra dorata coi due torrini, frontone con gli archetti e la loggetta a gradoni, rosone a dodici petali, portale strombato, navatelle coi contrafforti rampanti, transetto. 61 mila triangoli, 8,5 mila da lontano. Stimati il retro e il fianco ovest. Non ancora vista in gioco |
@@ -602,11 +602,10 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi". **Squi
 | Avetrana | Castello col torrione | 40.349941, 17.724318 | 9 |  |
 | Avetrana | Porta San Biagio | 40.350872, 17.726000 | da cercare | 17 foto nella categoria del paese |
 
-**In più, se c'è voglia: 17**
+**In più, se c'è voglia: 16**
 
 | Paese | Luogo | Punto (lat, lon) | Foto | Note |
 |---|---|---|---|---|
-| Squinzano (**in gioco**) | Chiesa di Mater Domini | 40.433960, 18.049670 | 1 |  |
 | Calimera | Chiesa dell'Immacolata | 40.249944, 18.282599 | 1 |  |
 | Calimera | Chiesetta di San Vito | 40.248293, 18.293233 | 1 | ha dentro la pietra col buco dove si passa a Pasquetta: buona per una missione |
 | Calimera | Stele greca nei giardini pubblici | 40.253870, 18.275902 | 1 | piccola, regalata da Atene; il punto è quello dei giardini |
