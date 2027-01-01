@@ -463,6 +463,9 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Quarantacinquesimo e quarantaseiesimo giro, gennaio 2027: altre 79 (`Tools/insegne_vere_giro45.py`, `_giro46.py`): **finito Gallipoli**. **Non provate in gioco.** Da guardare:
     - sui muri bassi (3,8-3,9 m), che non tocchino il tetto né la porta: Meiju, La Giudecca, La Palma;
     - le più alte (1,85-1,9 m), che non coprano finestre e balconi, soprattutto nei vicoli della città vecchia: Del Vico, Ma Mangi, Mamma Pia, Rosinerra, Barbera, Absorut, Malvin, Dimora Muzzio, Il Polpo, Del Mar, Il Ghiottone, Briganti.
+  - Quarantasettesimo e quarantottesimo giro, gennaio 2027: altre 90 (`Tools/insegne_vere_giro47.py`, `_giro48.py`): **finito Maglie**. **Non provate in gioco.** Da guardare:
+    - sui muri bassi (3,9-4,7 m), che non tocchino il tetto né la porta: Pizzeria da Jelly, Bar Caffetteria Bis, Due Volte da Umbelto, Gioie Samarcanda, Shoes Kids, Portaruri Pelletteria, Amerie, Arancineria Siciliana, Felicità;
+    - le più alte (1,9 m) sui muri attorno ai 5 metri: Da Albelto, Divino, Ragno, Bel Ami, Beipei, Ettore Maluccio, Gentleman, Locanda dei Semplici, Panino Dream, L'Uomo Hairdresser.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
