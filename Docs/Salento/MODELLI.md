@@ -415,7 +415,8 @@ e, per i bar, i locali e i negozi che lì mancano, da Overture Maps (voci con `"
 
 Ogni paese ha il suo elenco `Tools/negozi_<paese>.json`, con il nome nel gioco (`nome` + `titolo`), il motto, l'icona,
 i colori, le coordinate e `ispirato_a` (il nome reale, solo per riferimento). Se il posto vero è appena fuori dal paese,
-`entro` dice entro quanti metri cercargli una facciata (di solito 25). **I nomi automatici sono un punto di
+`entro` dice entro quanti metri cercargli una facciata (di solito 25). Se più locali veri stanno in fila, `"esatto": true`
+mette la vetrina nel punto della facciata più vicino a quello vero, invece che in mezzo al muro. **I nomi automatici sono un punto di
 partenza**: correggi a mano quelli che non ti piacciono, poi rilancia
 
 ```bash
