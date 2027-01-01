@@ -46,12 +46,12 @@ def f():
     b([(-1.5, .9), (1.5, .9), (1.5, .020), (-1.5, .020)], "salmone", 0)
     b(spostata(poligono(50, .230), .980, .060), "giallo", 1)
     b([(-1.5, .020), (1.5, .020), (1.5, -.9), (-1.5, -.9)], "petrolio", 2)
-    for k in range(5):
+    for k in range(4):
         y = -.060 - .110 * k
         b(riga([(.98 - .20 - .03 * k, y), (.98 + .20 + .03 * k, y)], .024), "giallo", 3)
     x = -.980
     pannello(gi(curva([(x - .380, -.690), (x - .340, -.420), (x - .120, -.330), (x + .120, -.330), (x + .340, -.420), (x + .380, -.690), (x, -.685)])), pittura("carminio", .06, lucido=.2), .030, z, smusso=.012)
-    pannello(gi(curva([(x - .190, .050), (x - .220, -.250), (x - .150, -.520), (x, -.560), (x + .150, -.520), (x + .220, -.250), (x + .190, .050)])), liscio((.085, .040, .020), .25, .8, .05), .024, z + .030, smusso=.012)
+    pannello(gi(curva([(x - .210, .050), (x - .250, -.180), (x - .330, -.400), (x - .230, -.560), (x - .060, -.520), (x + .080, -.590), (x + .250, -.540), (x + .310, -.380), (x + .240, -.180), (x + .210, .050)])), liscio((.085, .040, .020), .25, .8, .05), .024, z + .030, smusso=.012)
     pag = granuloso((.88, .70, .36), (.76, .56, .24), 40, .003, .9)
     zc = pannello(ovale(.440, .250, 60), pag, .030, z + .050, x=x, y=.140, smusso=.014)
     pannello(ovale(.250, .170, 50), pag, .040, zc - .002, x=x, y=.190, smusso=.022)
@@ -76,7 +76,7 @@ def f():
     ritaglia([gi([(-1.6, -.6), (-1.02, -.6), (-1.10, -.30), (-1.00, -.10), (-1.14, .08), (-1.04, .28), (-1.12, .6), (-1.6, .6)])], a, sa, z - .001, .010, -.012)
     r = random.Random(3)
     for _ in range(60):
-        sagomato([poligono(5, r.uniform(.006, .014))], .006, sa, z - .001, .002, r.uniform(-1.06, -.80), r.uniform(-.32, .32))
+        sagomato([poligono(5, r.uniform(.006, .014))], .006, sa, z - .001, .002, r.uniform(-1.06, -.93), r.uniform(-.32, .32))
     piatta("Terrazza", LILITA, -.330, .150, z + .001, 1.08, .220, pittura("panna", .05))
     piatta("Paletta", LILITA, -.330, -.080, z + .001, .98, .220, pittura("giallo", .05))
     piatta("cucina salentina", LILITA, -.290, -.290, z + .001, 1.00, .105, pittura("panna", .03))
@@ -343,8 +343,8 @@ def f():
     bi = [pittura(c, .06, lucido=.3) for c in ("panna", "carminio")]
     for k in range(8):
         x = -1.420 + .125 * k
-        pannello(gi([(x, -.400), (x + .6, -.330), (x + .6, .330), (x, .400)]), bi[k % 2], .050 + .0035 * (8 - k), .010, smusso=.010)
-        pannello(rett(.050, .880, .024), bi[0], .084 - .003 * k, .010, x=x + .010, smusso=.020)
+        pannello(gi([(x, -.400), (x + .6, -.330), (x + .6, .330), (x, .400)]), bi[k % 2], .050 + .0045 * k, .010, smusso=.010)
+        pannello(rett(.050, .880, .024), bi[0], .058 + .0045 * k, .010, x=x + .010, smusso=.020)
     a = gi([(-.440, -.420), (1.36, -.290), (1.36, .290), (-.440, .420)])
     z = pannello(a, pittura("carminio", .08, lucido=.3), .096, .010, smusso=.018)
     pannello(rett(.060, .930, .028), pittura("panna", .05), .110, .010, x=-.440, smusso=.024)
@@ -363,8 +363,8 @@ def f():
     piatta("SPOILER", BOWLBY, 0, .425, zs, 1.90, .270, pittura("panna", .04))
     def testo(t, x, y, a=.110): piatta(t, "CourierPrime.ttf", x, y, z, None, a, ne, ancora="s", peso=700)
     testo("Alla fine", -1.300, .090)
-    scatola(1.000, .130, .0012, ne, -.040, .100, z, 0)
-    scatola(.620, .130, .0012, ne, .960, .104, z, 0)
+    scatola(.780, .130, .0012, ne, .180, .104, z, 0)
+    scatola(.560, .130, .0012, ne, .990, .104, z, 0)
     scatola(1.300, .130, .0012, ne, -.650, -.110, z, 0)
     testo("e poi", .060, -.120)
     scatola(.640, .130, .0012, ne, .880, -.108, z, 0)

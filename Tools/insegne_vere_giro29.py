@@ -97,13 +97,13 @@ def f():
     le = vero("smoked_walnut_veneer", 1., tinge=(.44, .25, .12), forza=.7, luce=1.25, lucido=.35)
     pannello(rett(2.88, 1.46, .02), le, .030, .010, smusso=.008)
     ott = metallo("ottone", .2, .14, .2)
-    nomi = ("pasta", "fave", "ceci", "farina", "sale", "orzo")
+    nomi = ("pasta", "fave", "ceci", "farina", "sale", "fagioli")
     for j, y in enumerate((-.290, -.580)):
         for k in range(6):
             x = -1.180 + .472 * k
             z = pannello(rett(.440, .250, .012), le, .024, .040, x=x, y=y, smusso=.010)
-            zt = pannello(rett(.250, .078, .008), pittura("crema", .10, lucido=.2), .003, z, x=x, y=y + .050, smusso=.0006)
-            piatta((nomi if j == 0 else ("riso", "lenticchie", "zucchero", "caffè", "semola", "pane"))[k], YESEVA, x, y + .050, zt, .20 if k == 1 and j else None, .056, pittura("nero", 0, lucido=0))
+            zt = pannello(rett(.270, .084, .008), pittura("crema", .10, lucido=.2), .003, z, x=x, y=y + .050, smusso=.0006)
+            piatta((nomi if j == 0 else ("riso", "lupini", "zucchero", "caffè", "semola", "pane"))[k], YESEVA, x, y + .050, zt, None, .044, pittura("nero", 0, lucido=0))
             tornito([(0, .034), (.018, .032), (.026, .020), (.016, .006), (.018, 0)], ott, x, y - .060, z, "Z")
     zp = pannello(rett(2.74, .720, .02), pittura("bosco", .14), .016, .040, y=.290, filo=pittura("ocra", .04), dentro=.028, spesso=.012, smusso=.004)
     piatta("La Putea del Fornaio", YESEVA, 0, .350, zp, 2.40, .230, pittura("crema", .05))
@@ -157,14 +157,14 @@ def f():
     sagomato([rett(2.70, 1.28, .05), rett(2.67, 1.25, .04)[::-1]], .0008, pittura("blu", 0), z, .0001)
     oro_, ros = pittura("ocra", .06, lucido=.5), pittura("carminio", .06, lucido=.4)
     for s in (-1, 1):
-        x = s * 1.060
+        x = s * 1.010
         c = gi([(x - .190, .300), (x + .190, .300), (x + .160, .080), (x + .050, -.060), (x + .040, -.220), (x + .140, -.300), (x - .140, -.300), (x - .040, -.220), (x - .050, -.060), (x - .160, .080)])
         zc = pannello(raccorda(c + c[:1], .03), oro_, .012, z, y=-.060, smusso=.005)
         ritaglia([spostata(rett(1, .070), x, .100)], spostata(raccorda(c + c[:1], .03), 0, -.060), ros, zc, .0014, -.006)
         co = gi([(x - .150, .300), (x + .150, .300), (x + .190, .500), (x + .080, .400), (x, .540), (x - .080, .400), (x - .190, .500)])
         pannello(co, ros, .012, z, smusso=.004)
     for s in (-1, 1):
-        piatta("12", OSWALD, s * 1.240, s * .530, z, None, .100, pittura("blu", 0), gradi=0 if s > 0 else 180, peso=700)
+        piatta("12", OSWALD, s * 1.275, s * .540, z, None, .090, pittura("blu", 0), gradi=0 if s > 0 else 180, peso=700)
     piatta("Re", CINZEL, 0, .300, z, None, .300, pittura("bordeaux", .04), peso=900)
     piatta("Divino", CINZEL, 0, -.030, z, 1.30, .280, pittura("bordeaux", .04), peso=900)
     piatta("vini del Salento", CINZEL, 0, -.340, z, 1.24, .105, pittura("blu", .02), peso=800)
@@ -173,10 +173,10 @@ def f():
 @insegna("sanfoca_ete_piccinna")
 def f():
     """Ristorante: le infradito della stagione, quella del padre e quella della piccinna."""
-    strada((3.2, 1.45))
+    strada((3.2, 1.70))
     def piede(q):
         return gi(curva([(-1.0 * q, .02 * q), (-.92 * q, .26 * q), (-.55 * q, .30 * q), (0, .24 * q), (.55 * q, .36 * q), (.94 * q, .26 * q), (1.04 * q, -.02 * q), (.90 * q, -.30 * q), (.50 * q, -.38 * q), (0, -.28 * q), (-.55 * q, -.30 * q), (-.92 * q, -.24 * q)]))
-    for q, x, y, c, t, g in ((1.18, -.180, -.100, "petrolio", "panna", 0), (.52, .840, .440, "fucsia", "giallo", 10)):
+    for q, x, y, c, t, g in ((1.18, -.180, -.050, "petrolio", "panna", 0), (.50, .880, .550, "fucsia", "giallo", 10)):
         b = spostata(piede(q), 0, 0, g)
         pannello(b, plastica("panna", .3, .5), .034, .010, x=x, y=y, smusso=.008)
         z = pannello(largo_(b, -.012), plastica(c, .35, .5), .024, .044, x=x, y=y, smusso=.008)
@@ -185,9 +185,9 @@ def f():
         for s in (-1, 1):
             tubo([rr(.30, s * .31, z - .01), rr(.50, s * .20, z + .050 * q + .02), rr(.72, 0, z + .01)], .030 * q + .006, plastica(t, .2, .8))
         sagomato([poligono(18, .040 * q + .008)], .012, plastica(t, .2, .8), z, .004, rr(.74, 0, 0)[0], rr(.74, 0, 0)[1])
-    piatta("Été", LOBSTER, -.960, -.025, .0685, None, .290, pittura("giallo", .04))
-    piatta("Piccinna", LOBSTER, -.320, -.060, .0685, .82, .230, pittura("panna", .04))
-    sul_muro("cucina salentina", LOBSTER, .020, -.620, 1.30, .130, pittura("bordeaux", .04))
+    piatta("Été", LOBSTER, -.960, .025, .0685, None, .290, pittura("giallo", .04))
+    piatta("Piccinna", LOBSTER, -.320, -.010, .0685, .82, .230, pittura("panna", .04))
+    sul_muro("cucina salentina", LOBSTER, .020, -.650, 1.20, .120, pittura("bordeaux", .04))
 
 
 @insegna("sanfoca_gilo_bistrot")
@@ -241,11 +241,11 @@ def f():
         sagomato([gi(riga([(x - .10, .170), (x, .215), (x + .10, .170)], .026))], .003, bu, z, .001)
     pannello(poligono(40, .140), pittura("rosa", .08, lucido=.3), .020, z - .010, x=-.740, y=-.060, smusso=.009)
     sagomato([ovale(.050, .070, 26)], .006, bu, z - .006, .002, -.170, -.060)
-    for k, (y, x1, c) in enumerate(((.440, 1.20, "petrolio"), (-.520, 1.30, "petrolio"), (-.400, .90, "azzurro"))):
+    for k, (y, x1, c) in enumerate(((.440, 1.20, "petrolio"), (-.560, 1.30, "petrolio"), (-.420, .90, "azzurro"))):
         x0 = .02 if k else .10
-        tubo([(x0, y * .55, .030), (x0 + .5, y * .95, .030), (x1 - .25, y, .030), (x1, y + .050, .030), (x1 + .04, y + .13, .030), (x1 - .06, y + .14, .030)], .020, pittura(c, .04, lucido=.4))
-    sul_muro("Boreas", SHRIK, .700, .080, 1.36, .330, pittura("blu", .05))
-    sul_muro("cucina salentina", SHRIK, .700, -.220, 1.26, .120, pittura("bordeaux", .04))
+        tubo([(x0, y * .84, .030), (x0 + .5, y * .99, .030), (x1 - .25, y, .030), (x1, y + .050, .030), (x1 + .04, y + .13, .030), (x1 - .06, y + .14, .030)], .020, pittura(c, .04, lucido=.4))
+    sul_muro("Boreas", SHRIK, .790, .110, 1.22, .300, pittura("blu", .05))
+    sul_muro("cucina salentina", SHRIK, .790, -.170, 1.22, .120, pittura("bordeaux", .04))
 
 
 @insegna("sanfoca_mi_sciorgo")
