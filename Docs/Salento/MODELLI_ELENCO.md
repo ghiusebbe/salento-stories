@@ -159,6 +159,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Casa da comprare in Via Quarto (Galatina): facciata con garage e interno | casa_quarto casa_quarto_interno | claude/relaxed-ride-ll0y9f | 1/1/2027 |
 
 ## Fatti
 
