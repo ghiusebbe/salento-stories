@@ -157,7 +157,7 @@ namespace Salento.Missions
 
         /// <summary>Niente altro tiene lo schermo o i comandi.</summary>
         static bool SiPuo => !PlayerController.UiOpen && !PlayerController.CutsceneActive && !PlayerController.Seduto && !PlayerController.RuotaAperta
-            && !PlayerController.TelefonoAperto && !SalentoGame.InArresto && !SalaSlotInterno.Buio;
+            && !PlayerController.TelefonoAperto && !SalentoGame.InArresto && !SalaSlotInterno.Buio && !Tabacchi.Buio;
 
         // ------------------------------------------------------------------ spostarsi
 

@@ -1199,6 +1199,46 @@ def main():
     except (OSError, KeyError, TypeError, ValueError, IndexError, json.JSONDecodeError) as e:
         errors.append(f"parcheggi.json non si legge ({e!r})")
 
+    # --- rapine.json: le rapine ai negozi (Missions/Rapine.cs, Missions/Tabacchi.cs)
+    try:
+        rap = json.load(open(os.path.join(ROOT, "rapine.json"), encoding="utf-8"))
+        gente = {p["model"] for p in json.load(open(os.path.join(ROOT, "personaggi.json"), encoding="utf-8-sig"))["personaggi"]}
+        rubrica = {c["nome"] for c in json.load(open(os.path.join(ROOT, "telefono.json"), encoding="utf-8"))["contatti"]}
+        botteghe = {p["id"] for p in json.load(open(os.path.join(ROOT, "negozi.json"), encoding="utf-8"))["pois"]} | {p["id"] for p in world["pois"]}
+
+        def righe_rapina(dove, righe):
+            for l in righe or [{}]:
+                if not l.get("text") or l.get("speaker") not in ("{io}", "{lui}"):
+                    errors.append(f"rapine.json, {dove}: ogni riga vuole 'text' e chi parla: '{{io}}' o '{{lui}}'")
+
+        if not all(rap["maschera"][k] > 0 for k in ("prezzo", "spaventa", "passanti", "dopo")) or not all(rap["ore"][k] > 0 for k in ("vuota", "offesa", "ferita")):
+            errors.append("rapine.json: 'maschera' e 'ore' vogliono numeri più grandi di zero")
+        if not 0 < rap["cassa"][0] <= rap["cassa"][1] or not 0 < rap["mazzette"] <= 12 or not rap["primo"] > 0 or not rap["passo"] > 0:
+            errors.append("rapine.json: 'cassa' vuole due cifre dalla più bassa alla più alta, 'mazzette' da 1 a 12, 'primo' e 'passo' più di zero")
+        al = rap["allarme"]
+        if not (al["dopo"] >= 0 and 0 <= al["parte"] < 1 and 0 < al["cresce"] < 1 and al["distratto"] >= 1 and 1 <= al["stelle"] <= 5):
+            errors.append("rapine.json: i numeri di 'allarme' non vanno bene")
+        if rap["nonna"]["nome"] not in rubrica or len(rap["nonna"]["dopo"]) != 2 or not rap["nonna"]["chiamate"]:
+            errors.append("rapine.json, 'nonna': il nome non è in rubrica, 'dopo' non ha due numeri o mancano le 'chiamate'")
+        for i, c in enumerate(rap["nonna"]["chiamate"], 1):
+            righe_rapina(f"chiamata {i} della nonna", c["righe"])
+        for n in rap["negozi"]:
+            c = n["cassiera"]
+            if n["poi"] not in botteghe or len(n["offset"]) != 2 or not n.get("nome") or not n.get("paese") or not 0 <= n["apre"] < n["chiude"] <= 24:
+                errors.append(f"rapine.json: '{n['id']}': il luogo non esiste, o 'offset', 'nome', 'paese' o gli orari non vanno bene")
+            if not c.get("nome") or c.get("model") not in gente:
+                errors.append(f"rapine.json: '{n['id']}': chi sta alla cassa non ha nome, o il personaggio non esiste")
+            for quando in "saluta salutaSenza mani tardi svuota svuotaMuto vuota chiuso".split():
+                righe_rapina(f"'{n['id']}', '{quando}'", c.get(quando))
+            for quando in ("riconosce", "riconosceSenza"):
+                for scena in c.get(quando) or [{}]:
+                    righe_rapina(f"'{n['id']}', '{quando}'", scena.get("righe"))
+        for o in ("tabacchi_interno", "tabacchi_cassetto", "tabacchi_mazzetta", "passamontagna_uccio", "passamontagna_gino"):
+            if not os.path.exists(os.path.join(ROOT, "Props", o + ".json")):
+                errors.append(f"rapine.json: manca il modello Props/{o}.json")
+    except (OSError, KeyError, TypeError, ValueError, IndexError, json.JSONDecodeError) as e:
+        errors.append(f"rapine.json non si legge ({e!r})")
+
     # --- telefono.json: chi c'è in rubrica, che cosa risponde e la faccia di chi chiama (Missions/Telefono.cs)
     try:
         tel = json.load(open(os.path.join(ROOT, "telefono.json"), encoding="utf-8"))

@@ -18,6 +18,7 @@ OUT = os.path.join(ROOT, "Docs", "Salento", "COPIONE_DOPPIAGGIO.md")
 VOCE = {
     "Uccio": ("Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta", "Spiritoso, autoironico; si ferma nei momenti veri"),
     "Zio Cosimo": ("Galatina", "Caldo, minimizza, svia sul cibo"),
+    "Za' Pippina": ("Galatina", "Tabaccaia, amica della nonna: non si impressiona, fa la predica e poi la spia. Con chi è mascherato, due parole e basta"),
     "Nonna Tetta": ("Galatina", "Lenta, ordini brevi, ricordi come risposte"),
     "Gino": ("Galatina", "Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar"),
     "Barista Gino": ("Galatina", "Forte, allegro"),
@@ -69,6 +70,7 @@ ATTIVITA = [
     ("telefono.json", "Il telefono: chi risponde", "Uccio"),
     ("tassista.json", "Tassista abusivo (Lecce)", "Uccio"),
     ("parcheggi.json", "Guerra dei parcheggi (Gallipoli)", "Uccio"),
+    ("rapine.json", "Rapine ai negozi (Galatina)", "Uccio"),
     ("cavallo_di_ritorno.json", "Cavallo di ritorno: i padroni delle auto", "Uccio"),
     ("briscola.json", "Briscola al tavolo", "Un compagno di tavolo, chiunque"),
     ("patrunu.json", "Patrunu al tavolo", "Un compagno di tavolo, chiunque"),
@@ -275,6 +277,8 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 - **Secondarie:** *scegghiere* · *Tandu sinti lu primu* · *Ete na promessa* · *La bombola scarfa* · *Pìjate li calzetti* ·
   *calzetti* («calzini») · *Lu restu l'aggiu chiusu* · *nu te fermare pe' ciujeddhri* · *Ognunu tene la fede soa* ·
   *la tieni sempre, e poi no* · *face zumpare tuttu* · *Me dole la schena* (Lecce)
+- **Rapine (gen 2027), galatinese:** *passamuntagna* · *ncappucciatu* · *scontrinu* · *T'aggiu vistu trasire* · *l'urtima fiata* ·
+  *Cusì dicisti* · *l'aggiu puntatu la pistola* · *cuperta*
 - **Fuori missione (Parti 3–6):** *guitare* / *guidare* · *tuzzare* («urtare») · *aiutu!* ·
   i costrutti *sta spara* / *sta rria*
 """

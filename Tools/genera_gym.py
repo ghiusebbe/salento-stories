@@ -430,7 +430,7 @@ def guida():
 
 # i pannelli del gioco che si aprono da soli: i nomi che cominciano con ":" sono ActivityType (Missions/SalentoActivities.cs)
 TOTEM = ((":Betting", "SalentoBet"), ("slot", "Slot"), (":Food", "Bar"), (":Weapons", "Armi"), (":Garage", "Officina"), (":Train", "Treno"),
-         (":Bounty", "Taglie"), ("telefonata", "Telefonata"), ("dialogo", "Dialogo"), ("stelle", "Stelle"), ("fallita", "Fallita"), ("compiuta", "Compiuta"))
+         (":Bounty", "Taglie"), (":Tabacchi", "Tabacchi"), ("telefonata", "Telefonata"), ("dialogo", "Dialogo"), ("stelle", "Stelle"), ("fallita", "Fallita"), ("compiuta", "Compiuta"))
 
 
 def menu():
@@ -438,8 +438,8 @@ def menu():
     s.pavimento()
     s.portale(106, 15, 90)
     for i, (id, nome) in enumerate(TOTEM):
-        nord = i < 6
-        s.totem(id.strip(":").lower(), nome, 92 - (i % 6) * 16, 25 if nord else 5, 180 if nord else 0)
+        nord = i < 7
+        s.totem(id.strip(":").lower(), nome, 92 - (i % 7) * 14, 25 if nord else 5, 180 if nord else 0)
     s.scritta("Con ESC si torna qui", 50, 0.07, 15, 90, 1.0, terra=True)
     return s
 

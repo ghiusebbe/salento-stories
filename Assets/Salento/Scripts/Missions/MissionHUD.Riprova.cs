@@ -43,7 +43,7 @@ namespace Salento.Missions
             if (f == null || mm.Riprovo) return;
             float da = Time.time - f.quando;
             if (da > 30f && !f.compiuta) mm.LasciaStare();  // teneva aperto altro: ormai è andata
-            else if (libero && !m_apertura && !PlayerController.CutsceneActive && FollowCamera.ShowroomTarget == null && !OfficinaGarage.Buio && !SalaSlotInterno.Buio
+            else if (libero && !m_apertura && !PlayerController.CutsceneActive && FollowCamera.ShowroomTarget == null && !OfficinaGarage.Buio && !SalaSlotInterno.Buio && !Tabacchi.Buio
                 && (f.compiuta ? da > AttesaCompiuta && SiGioca() : da > (f.causa == MissionManager.Causa.Morte ? AttesaMorte : f.causa == MissionManager.Causa.Arresto ? AttesaArresto : Attesa)))
                 ApriEsito(mm, f);
         }

@@ -24,7 +24,7 @@ namespace Salento.Missions
         public KeyCode interactKey = KeyCode.E;
         public float interactRadius = 3.2f;
 
-        public enum ActivityType { Betting, Food, Weapons, Garage, Bounty, Train }
+        public enum ActivityType { Betting, Food, Weapons, Garage, Bounty, Train, Tabacchi }
 
         public class ActivitySpot
         {
@@ -213,6 +213,9 @@ namespace Salento.Missions
             AddSpot("act_wpn_galatina", "galatina_ferramenta", "Ferramenta Mesciu Cosimo", "Galatina", new Vector2(3.6f, 1.8f), ActivityType.Weapons);
             AddSpot("act_wpn_gallipoli", "gallipoli_mercato", "Bottega del Porto", "Gallipoli", new Vector2(6f, -4f), ActivityType.Weapons);
 
+            // i negozi che si possono rapinare (rapine.json)
+            foreach (var n in Rapine.R.negozi) AddSpot("act_tab_" + n.id, n.poi, n.nome, n.paese, new Vector2(n.offset[0], n.offset[1]), ActivityType.Tabacchi);
+
             AddSpot("act_gar_galatina", "galatina_officina", "Officina Don Mimmo", "Galatina", new Vector2(-2.2f, 3.8f), ActivityType.Garage);
             AddSpot("act_gar_gallipoli", "gallipoli_officina", "Officina del Porto", "Gallipoli", new Vector2(-4.2f, -0.2f), ActivityType.Garage);
 
@@ -260,6 +263,7 @@ namespace Salento.Missions
             AddSpot("act_wpn_gym", "gym_weapons", "Ferramenta della Gym", Qui, Vector2.zero, ActivityType.Weapons);
             AddSpot("act_gar_gym", "gym_garage", "Officina della Gym", Qui, Vector2.zero, ActivityType.Garage);
             AddSpot("act_bounty_gym", "gym_bounty", "Bacheca Taglie", Qui, Vector2.zero, ActivityType.Bounty);
+            AddSpot("act_tab_gym", "gym_tabacchi", "Tabacchi della Gym", Qui, Vector2.zero, ActivityType.Tabacchi);
             AddSpot("act_treno_gym", "gym_train", "Stazione dei menu", Qui, Vector2.zero, ActivityType.Train);
             AddSpot("act_treno_atrio", Gym.Id, "Stazione dell'atrio", "Atrio", new Vector2(14f, 0f), ActivityType.Train);
         }
@@ -393,6 +397,10 @@ namespace Salento.Missions
                 {
                     // nelle sale slot si entra a piedi: dentro si gioca alle slot, ai totem, alla cassa (SalaSlotInterno)
                     ped.TriggerInteract();
+                }
+                else if (NearbySpot != null && NearbySpot.type == ActivityType.Tabacchi)
+                {
+                    if (Salento.Core.Comandi.Giu(interactKey)) Tabacchi.Usa(NearbySpot, ped);
                 }
                 else if (NearbySpot != null && Salento.Core.Comandi.Giu(interactKey))
                 {
@@ -780,7 +788,9 @@ namespace Salento.Missions
             GUI.depth = IsOpen ? -10 : 0;      // un pannello aperto sta sopra al resto della HUD
             if (!IsOpen && !Hud.Adesso) return;
 
-            if (NearbySpot != null && !PlayerController.UiOpen && !PlayerController.CutsceneActive && mm.NearbyAvailableMission == null)
+            bool invita = NearbySpot != null && !PlayerController.UiOpen && !PlayerController.CutsceneActive && mm.NearbyAvailableMission == null;
+            if (invita && NearbySpot.type == ActivityType.Tabacchi) Tabacchi.InvitoPorta(NearbySpot, interactKey);
+            else if (invita)
             {
                 string sub = NearbySpot.type switch
                 {

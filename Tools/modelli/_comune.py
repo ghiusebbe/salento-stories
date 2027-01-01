@@ -372,6 +372,31 @@ def render_anteprima(nome, distanza=None, altezza_camera=None, larga=False):
     print("ANTEPRIMA", scena.render.filepath)
 
 
+# ------------------------------------------------------------------ scritte 3D
+
+def scritta(testo, centro, altezza, mat, verso, spessore=0.02):
+    """Testo 3D in piedi centrato in centro, alto circa altezza metri. verso: dove guarda ('+x', '-x', '+y', '-y')."""
+    cu = bpy.data.curves.new("scritta", "FONT")
+    cu.body = testo
+    cu.align_x = "CENTER"
+    cu.align_y = "CENTER"
+    cu.size = altezza * 1.38
+    cu.extrude = spessore / 2 if spessore >= 0.01 else 0.0   # le scritte piccole sono piatte: metà triangoli
+    cu.resolution_u = 1
+    ob = bpy.data.objects.new("scritta", cu)
+    _collega(ob)
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    bpy.ops.object.convert(target="MESH")
+    ob = bpy.context.view_layer.objects.active
+    ob.data.materials.clear()
+    ob.data.materials.append(mat)
+    rz = {"-y": 0.0, "+x": math.pi / 2, "+y": math.pi, "-x": -math.pi / 2}[verso]
+    ob.data.transform(Matrix.Translation(centro) @ Matrix.Rotation(rz, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X"))
+    return ob
+
+
 # ------------------------------------------------------------------ oggetti ripetuti (ulivi, pajare...)
 
 CARTELLA_PROPS = os.path.join(RADICE, "Assets", "Salento", "Resources", "Salento", "Props")

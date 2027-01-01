@@ -109,6 +109,11 @@ Parte 8 del [copione](COPIONE_DOPPIAGGIO.md). Scambi cortissimi: una riga a test
 - **Gigi, Vitu e Pippi**, quelli che ci metti tu, sono di Galatina: fanno rapporto al telefono, sempre con una scusa pronta.
 - **Il vigile**: italiano da verbale.
 
+### Rapine ai negozi (`rapine.json`, Galatina)
+- **Za' Pippina**, la tabaccaia: galatinese. Conosce nonna Tetta e non si impressiona: con la pistola puntata ti fa la predica, e poi la spiata.
+  Con chi ha il passamontagna non scherza: due parole e apre la cassa (deciso dall'utente).
+- **Nonna Tetta** al telefono, dopo: prima lo scorno, poi quanto c'era nella cassa, poi se hai mangiato.
+
 ### Cavallo di ritorno (`cavallo_di_ritorno.json`)
 - Otto padroni al telefono e all'appuntamento, metà in dialetto e metà in italiano. Da come parlano si deve capire come andrà:
   chi paga pensa ad altro (la parmigiana nel cofano), chi ha chiamato i carabinieri ripete le frasi a voce troppo chiara,

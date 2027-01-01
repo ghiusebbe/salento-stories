@@ -8,9 +8,9 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 - **Parte 2:** missioni secondarie (483 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (246 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
-- **Parte 8:** attività e telefono (402 battute), dai loro file di dati
+- **Parte 8:** attività e telefono (447 battute), dai loro file di dati
 
-**Totale:** **1570 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **1615 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -1873,6 +1873,8 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 - **Secondarie:** *scegghiere* · *Tandu sinti lu primu* · *Ete na promessa* · *La bombola scarfa* · *Pìjate li calzetti* ·
   *calzetti* («calzini») · *Lu restu l'aggiu chiusu* · *nu te fermare pe' ciujeddhri* · *Ognunu tene la fede soa* ·
   *la tieni sempre, e poi no* · *face zumpare tuttu* · *Me dole la schena* (Lecce)
+- **Rapine (gen 2027), galatinese:** *passamuntagna* · *ncappucciatu* · *scontrinu* · *T'aggiu vistu trasire* · *l'urtima fiata* ·
+  *Cusì dicisti* · *l'aggiu puntatu la pistola* · *cuperta*
 - **Fuori missione (Parti 3–6):** *guitare* / *guidare* · *tuzzare* («urtare») · *aiutu!* ·
   i costrutti *sta spara* / *sta rria*
 
@@ -1883,7 +1885,7 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 > Generata da `Tools/genera_copione.py` dai file delle attività in `Assets/Salento/Resources/Salento/`: per cambiare una battuta si cambia il JSON e si rigenera.
 > Le parole fra graffe (`{a}`, `{prezzo}`...) le riempie il gioco. Dove `it` è «—» la battuta è già in italiano. Gli ID sono provvisori: seguono l'ordine del file.
 
-### Il telefono: chi risponde (`telefono.json`, 71 battute)
+### Il telefono: chi risponde (`telefono.json`, 85 battute)
 
 | ID file | Personaggio | Battuta | Traduzione (`it`) | Quando |
 |---|---|---|---|---|
@@ -1958,6 +1960,20 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 | `att_telefono_069` | Don Mimmo | Me l'ài purtata a piezzi. A piezzi te pacu. | Me l'hai portata a pezzi. A pezzi ti pago. | Don Mimmo · rovinata |
 | `att_telefono_070` | Don Mimmo | Nu suntu rriate tutte. E lu pensieru nu rria mancu iddhru. | Non sono arrivate tutte. E il pensiero non arriva neanche lui. | Don Mimmo · lista_mancante |
 | `att_telefono_071` | Don Mimmo | Tutte e tre. Quistu ete lu pensieru meu. Mo' scrivu l'addhre. | Tutte e tre. Questo è un pensiero da parte mia. Adesso scrivo le altre. | Don Mimmo · lista_finita |
+| `att_telefono_072` | La commissaria (al telefono) | De Paolis. Sento le sirene fin da qui. | — | La commissaria · normale |
+| `att_telefono_073` | Uccio | Me le tolga. | — | La commissaria · normale |
+| `att_telefono_074` | La commissaria (al telefono) | La legalità costa. Duecento a stella. Fatto. | — | La commissaria · normale |
+| `att_telefono_075` | La commissaria (al telefono) | Ancora lei. Quante sono, stavolta? | — | La commissaria · normale |
+| `att_telefono_076` | Uccio | Troppe. | — | La commissaria · normale |
+| `att_telefono_077` | La commissaria (al telefono) | Duecento l'una. Le pattuglie le richiamo io. | — | La commissaria · normale |
+| `att_telefono_078` | La commissaria (al telefono) | De Paolis. Non la cerca nessuno. | — | La commissaria · prima |
+| `att_telefono_079` | Uccio | Ancora no. | — | La commissaria · prima |
+| `att_telefono_080` | La commissaria (al telefono) | Previdente. Duecento, e per un po' i miei guardano dall'altra parte. | — | La commissaria · prima |
+| `att_telefono_081` | La commissaria (al telefono) | Ha già pagato, De Paolis. Si goda i suoi minuti. | — | La commissaria · gia |
+| `att_telefono_082` | La commissaria (al telefono) | Con tutto quel rumore non posso farci niente. Fino a tre stelle, De Paolis. Oltre, se la sbrighi lei. | — | La commissaria · troppe |
+| `att_telefono_083` | La commissaria (al telefono) | La legalità costa, De Paolis. E lei non ce li ha. | — | La commissaria · senza_soldi |
+| `att_telefono_084` | La commissaria (al telefono) | Ha da fare, mi pare. Prima finisca. | — | La commissaria · missione |
+| `att_telefono_085` | La commissaria (al telefono) | Sono qui davanti a lei, De Paolis. Metta via quel telefono. | — | La commissaria · qui |
 
 ### Tassista abusivo (Lecce) (`tassista.json`, 85 battute)
 
@@ -2138,6 +2154,42 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 | `att_parcheggi_083` | Il vigile | E questi {sacca} euro in monetine? | — | prende |
 | `att_parcheggi_084` | Lui | Suntu pe' lu cafè. | Sono per il caffè. | prende |
 | `att_parcheggi_085` | Il vigile | Offre lei. Sequestrati. | — | prende |
+
+### Rapine ai negozi (Galatina) (`rapine.json`, 31 battute)
+
+| ID file | Personaggio | Battuta | Traduzione (`it`) | Quando |
+|---|---|---|---|---|
+| `att_rapine_001` | Nonna Tetta | M'à chiamatu la Pippina. | Mi ha chiamato Pippina. | Nonna Tetta |
+| `att_rapine_002` | Uccio | Nonna, nu su' statu iu. | Nonna, non sono stato io. | Nonna Tetta |
+| `att_rapine_003` | Nonna Tetta | Scornu. | Che vergogna. | Nonna Tetta |
+| `att_rapine_004` | Nonna Tetta | Quantu nc'era intra la cassa? | Quanto c'era nella cassa? | Nonna Tetta |
+| `att_rapine_005` | Uccio | {soldi} euru. | {soldi} euro. | Nonna Tetta |
+| `att_rapine_006` | Nonna Tetta | Sulu? ...Ài mangiatu? | Solo? ...Hai mangiato? | Nonna Tetta |
+| `att_rapine_007` | Nonna Tetta | Ntorna la Pippina? | Di nuovo Pippina? | Nonna Tetta |
+| `att_rapine_008` | Uccio | Ma comu m'à canusciutu? | Ma come mi ha riconosciuto? | Nonna Tetta |
+| `att_rapine_009` | Nonna Tetta | De la facce, Uccio. Quiddhra tieni. | Dalla faccia, Uccio. Quella hai. | Nonna Tetta |
+| `att_rapine_010` | Nonna Tetta | A la ferramenta tènenu lu passamuntagna. | In ferramenta hanno il passamontagna. | Nonna Tetta |
+| `att_rapine_011` | Nonna Tetta | La Pippina dice ca stai siccu. | Pippina dice che sei dimagrito. | Nonna Tetta |
+| `att_rapine_012` | Uccio | Nonna, l'aggiu puntatu la pistola! | Nonna, le ho puntato la pistola! | Nonna Tetta |
+| `att_rapine_013` | Nonna Tetta | E nu t'à datu mancu nu cafè? Veni a mangiare. | E non ti ha dato neanche un caffè? Vieni a mangiare. | Nonna Tetta |
+| `att_rapine_014` | Za' Pippina | Trasi, trasi. La Tetta comu stae? | Entra, entra. Tetta come sta? | Za' Pippina · saluta |
+| `att_rapine_015` | Za' Pippina | Uccio! Nu cafè, comu sempre? | Uccio! Un caffè, come sempre? | Za' Pippina · saluta |
+| `att_rapine_016` | Za' Pippina | Trasi, trasi. Nu cafè? | Entra, entra. Un caffè? | Za' Pippina · salutaSenza |
+| `att_rapine_017` | Za' Pippina | Nu sparare! La cassa ete quista. | Non sparare! La cassa è questa. | Za' Pippina · mani |
+| `att_rapine_018` | Za' Pippina | Chianu, chianu. Te dau tuttu. | Piano, piano. Ti do tutto. | Za' Pippina · mani |
+| `att_rapine_019` | Za' Pippina | Uccio! E la Tetta lu sape? | Uccio! E Tetta lo sa? | Za' Pippina |
+| `att_rapine_020` | Uccio | Za' Pippina, iu nu su' Uccio. | Zia Pippina, io non sono Uccio. | Za' Pippina |
+| `att_rapine_021` | Za' Pippina | E ci si', lu postinu? Moi la chiamu. | E chi sei, il postino? Adesso la chiamo. | Za' Pippina |
+| `att_rapine_022` | Za' Pippina | Ntorna tie? Quistu nu ete nu bancomat. | Di nuovo tu? Questo non è un bancomat. | Za' Pippina |
+| `att_rapine_023` | Uccio | L'urtima fiata, Za' Pippina. | L'ultima volta, zia Pippina. | Za' Pippina |
+| `att_rapine_024` | Za' Pippina | Cusì dicisti puru l'addhra fiata. | Così hai detto pure l'altra volta. | Za' Pippina |
+| `att_rapine_025` | Za' Pippina | {io}! Ma ci te pare ca nu te canuscu? | {io}! Ma ti pare che non ti conosco? | Za' Pippina |
+| `att_rapine_026` | Za' Pippina | E moi te lu minti? T'aggiu vistu trasire! | E adesso te lo metti? Ti ho visto entrare! | Za' Pippina · tardi |
+| `att_rapine_027` | Za' Pippina | Li spicci puru? | Anche gli spiccioli? | Za' Pippina · svuota |
+| `att_rapine_028` | Za' Pippina | Lu scontrinu nu te lu fazzu. | Lo scontrino non te lo faccio. | Za' Pippina · svuota |
+| `att_rapine_029` | Za' Pippina | Sta fazzu, sta fazzu. | Sto facendo, sto facendo. | Za' Pippina · svuotaMuto |
+| `att_rapine_030` | Za' Pippina | Ete spicciata. Nu nc'è cchiùi nienti. | È finita. Non c'è più niente. | Za' Pippina · vuota |
+| `att_rapine_031` | Za' Pippina | Pe' tie stamu chiusi. Puru lu cafè. | Per te siamo chiusi. Anche il caffè. | Za' Pippina · chiuso |
 
 ### Cavallo di ritorno: i padroni delle auto (`cavallo_di_ritorno.json`, 80 battute)
 

@@ -145,6 +145,7 @@ namespace Salento.Missions
                     SalentoActivities.ActivityType.Food => s.pesce ? "Cucina di mare, sull'acqua" : "Si mangia, si beve e si gioca a briscola",
                     SalentoActivities.ActivityType.Weapons => "Armi e giubbotto rinforzato",
                     SalentoActivities.ActivityType.Bounty => "Le taglie del Maresciallo Greco",
+                    SalentoActivities.ActivityType.Tabacchi => "Un caffè al banco, o la cassa con le cattive",
                     SalentoActivities.ActivityType.Train => "In treno da un paese all'altro, pagando il biglietto",
                     _ => "Riparazioni, noleggio e modifiche"
                 };
@@ -207,7 +208,7 @@ namespace Salento.Missions
         static void PaginaNumeri(SalentoSave s, Rect r)
         {
             if (!Hud.Adesso) return;
-            float u = Hud.U, alta = Mathf.Min(54f * u, r.height / 15f);
+            float u = Hud.U, alta = Mathf.Min(54f * u, r.height / 16f);
             var riga = new Rect(r.x, r.y, r.width, alta);
             void Dato(string nome, string valore, Color colore) { Menu.Dato(riga, nome, valore, colore); riga.y += alta; }
             Dato("Giocate in sala slot", $"{s.betsPlaced}, vinte {s.betsWon}", Hud.Panna);
@@ -221,6 +222,7 @@ namespace Salento.Missions
             Dato("Clienti da tassista abusivo", s.taxiClienti == 0 ? "0" : $"{s.taxiClienti}, {Hud.Euro(s.taxiGuadagno)}", Hud.Panna);
             int miei = Parcheggi.Miei(s);
             Dato("Parcheggi", $"{miei} su {Parcheggi.R.parcheggi.Count}" + (s.parcheggiIncasso > 0 ? $", {Hud.Euro(s.parcheggiIncasso)} ritirati" : ""), miei > 0 ? Hud.Verde : Hud.Panna);
+            Dato("Rapine ai negozi", s.rapine == 0 ? "0" : $"{s.rapine}, {Hud.Euro(s.rapineSoldi)}", Hud.Panna);
             Dato("Taglie riscosse", Hud.Numero(s.bountiesCompleted), Hud.Panna);
             Dato("Pasticciotti mangiati", Hud.Numero(s.pasticciottiEaten), Hud.Panna);
             Dato("Auto: motore", $"livello {s.carTurboLevel} di 3", Hud.Tufo);
@@ -233,7 +235,7 @@ namespace Salento.Missions
         {
             ("Cammina", KeyCode.W, null), ("Gira la visuale", KeyCode.Mouse2, null), ("Corri", KeyCode.LeftShift, null), ("Salta, o salta la battuta", KeyCode.Space, null),
             ("Accovacciati", KeyCode.C, null), ("Spara, o tira un pugno", KeyCode.Mouse0, null), ("Mira", KeyCode.Mouse1, null), ("Cambia arma (tieni: la ruota)", KeyCode.Q, null),
-            ("Sali su un mezzo", KeyCode.F, null), ("Missioni e attività", KeyCode.Y, "Y E"), ("Telefono", KeyCode.T, null), ("Mappa grande", KeyCode.Tab, null), ("Diario", KeyCode.J, null), ("Pausa", KeyCode.Pause, null),
+            ("Sali su un mezzo", KeyCode.F, null), ("Missioni e attività", KeyCode.Y, "Y E"), ("Passamontagna", KeyCode.H, null), ("Telefono", KeyCode.T, null), ("Mappa grande", KeyCode.Tab, null), ("Diario", KeyCode.J, null), ("Pausa", KeyCode.Pause, null),
         }, s_allaGuida =
         {
             ("Gas", KeyCode.Mouse0, "W"), ("Freno e retromarcia", KeyCode.Mouse1, "S"), ("Sterza", KeyCode.W, "A D"), ("Freno a mano", KeyCode.Space, null),

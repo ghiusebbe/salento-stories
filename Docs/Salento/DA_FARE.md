@@ -121,7 +121,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
   - Manca: guidare qualche tappa e tarare il tempo; avversari; pesca; raccolta delle olive.
-  - **Le prossime, scelte dall'utente il 26/12/2026**: auto su commissione, tassista abusivo e guerra dei parcheggi (fatti, qui sotto), rapine ai negozi con la maschera o senza. Come si
+  - **Le prossime, scelte dall'utente il 26/12/2026**: auto su commissione, tassista abusivo e guerra dei parcheggi e rapine ai negozi con la maschera o senza (fatti, qui sotto). Come si
     giocano, che cosa c'è già e che cosa manca: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md#scelte-dallutente-26122026), voci 16-19.
   - Idee in ordine, coi posti sulla mappa e il confronto con GTA 6: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md).
 - [ ] **Treni**: stazioni e binari nei paesi, col treno si va da un paese all'altro pagando
@@ -269,6 +269,15 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Il telefono sale, squilla e torna giù; il tempo per arrivare basta. Il proprio uomo si batte e poi torna al lavoro.
     - [ ] Soldi: a giornata piena 134, 177 e 224 €, cioè tre o quattro giorni di gioco per rifarsi della spesa. Quanto spesso arrivano i guai si sente solo giocando. Numeri in `parcheggi.json`.
     - [ ] Idee per dopo: gli altri paesi di mare, il pizzo sugli abusivi della cronaca.
+  - **Rapine ai negozi**, prima versione: 1/1/2027, scelta dall'utente. Fatta dal cloud, **da provare in Unity**: `Tabacchi.cs` (la stanza, la rapina, la nonna), `Rapine.cs` (regole e soldi), `Passamontagna.cs`, `rapine.json`, mani in alto in `Core/ManoAlzata.cs`. Si prova anche nella Gym, stanza *Menu e schermo*.
+    - [ ] La porta: il cerchio viola sta davanti al tabacchi giusto, si entra e si esce senza finire in un muro.
+    - [ ] L'interno rifatto l'1/1/2027 (il primo all'utente non piaceva): le luci sono calde come nelle anteprime, la telecamera non entra nei mobili, dalla vetrina si vede la via di giorno o di notte secondo l'ora.
+    - [ ] Za' Pippina sta dietro la cassa, si gira verso chi gioca e alza le mani senza strappi; il cassetto si apre e le mazzette compaiono sul bancone.
+    - [ ] Puntare: basta mirarla, anche dal telefono. Abbassando l'arma smette dopo due secondi e mezzo.
+    - [ ] Tempi: una cassa intera in 17-18 secondi, con il 40% di rischio; metà cassa in 9, col 6%. Numeri in `rapine.json`.
+    - [ ] Il passamontagna sta bene in testa con ogni vestito, in auto e camminando; per strada la gente scappa ma non troppo spesso.
+    - [ ] La nonna chiama dopo, quando è tutto tranquillo, e solo se ti hanno riconosciuto.
+    - [ ] Idee per dopo: altri negozi e altri paesi, la maschera di cartapesta.
   - **Telefono**, prima parte: 24/12/2026, chiesto "mettilo nel gioco". Fatto dal cloud, **da provare in Unity**: `MissionHUD.Telefono.cs` (lo schermo), `SalentoActivities.Telefono.cs` (Pandora, taxi, riparazione), `Telefono.cs` e `telefono.json` (contatti e risposte), `Core/Telefonino.cs` (la mano). Fuori da Unity il codice vero è stato provato regola per regola e su circa 480 schermate a caso, senza sovrapposizioni; la mano è provata in Blender. Come funziona e che cosa viene dopo: [TELEFONO.md](TELEFONO.md).
     - [ ] La commissaria (31/12/2026, dal cloud, compila, **da provare in Unity**): per ora è sempre in rubrica; con 1-3 stelle le toglie a 200 € l'una e le Gazzelle se ne vanno; con 4-5 dice di no; senza stelle copre per 5 minuti (colpire un passante non dà stelle), poi torna tutto normale. Guardare se 200 € e 5 minuti sono giusti.
     - [ ] **A gioco finito**: togliere `"sempre": true` dalla commissaria in `telefono.json`. L'utente l'ha voluta sempre in rubrica (1/1/2027) solo finché sistema la storia; poi torna a comparire dopo *La legalità*, e deve esserci a fine gioco.
@@ -449,6 +458,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Alleggerimenti che non si vedono** (1/1/2027, chiesti dall'utente; sessione cloud, il C# **compila**, **niente provato né misurato**)
   - Scritte: Unity chiamava ogni script della HUD due volte per fotogramma, la prima solo per impaginare `GUILayout`, che qui non si usa. Tolta a 14 script (`useGUILayout = false`). La tengono quelli che cambiano `GUI.depth` (HUD, pannelli, mappa, dissolvenze, pulsanti a tocco), perché da lì prendono l'ordine: HUD, attività e mappa però escono subito se non c'è un menu aperto.
   - Fisica, solo col livello Cellulare: dopo uno scatto recupera al massimo 0,1 s (5 passi) invece di 0,33 (16) (`Cellulare.Recupero`). Sotto i 10 fotogrammi al secondo il gioco rallenta un attimo invece di saltare.
+  - Secondo giro, stesso giorno. Passanti: gli angoli del percorso si leggono quando cambia strada, non a ogni fotogramma (ogni lettura era memoria da buttare). Visi: si riscrivono solo le forme che si muovono. Urti: Unity riusa lo stesso oggetto (`m_ReuseCollisionCallbacks`).
+  - Traffico: ogni auto guarda la strada una volta per fotogramma e non a ogni passo di fisica (`VehicleAI.FixedUpdate`); inseguimenti, fughe e interventi come prima. Regole provate con `PASSO=0.0333`, `0.05` e `0.1 python3 Tools/prova_traffico.py galatina lecce --minuti 3`: nessun contatto, nessuna auto bloccata. Sensori e pedali veri restano da provare.
+  - Pacchetto Android del menu Salento: non è più "di sviluppo". Restano fotogrammi e memoria (manca la voce "grafica", che Unity dà solo in sviluppo) e gli errori li scrive `Core/Misure.cs`, per 30 secondi, sotto i fotogrammi.
+  - Da guardare, secondo giro: i passanti girano gli angoli senza impuntarsi; bocche, palpebre ed espressioni in scene e chiacchiere; le auto si fermano a rossi, precedenze e dietro alle altre, e non sbandano; fotogrammi con lo stesso percorso prima e dopo.
   - Da guardare: scritte, radar, inviti "premi", stelle, radio e frasi dei passanti ci sono come prima; pausa, diario, negozi, mappa grande e i tavoli da gioco si aprono, rispondono al dito e stanno sopra al resto; in auto, dopo uno scatto, niente salti strani.
 - [ ] **Memoria degli script**: 1,3 GB riservati dalla generazione del mondo e mai restituiti; su cellulare è il problema numero uno
 - [x] **Controllo partita a Unity appena aperto**: rifatto il 13 dicembre 2026, OK con 3483 MB (soglia 5500). I 5700 MB di prima erano l'editor aperto da molte partite

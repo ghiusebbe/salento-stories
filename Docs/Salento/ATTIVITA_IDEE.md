@@ -34,7 +34,8 @@ giocare. Quello che c'è già è stato controllato nel codice il 26/12/2026; dov
   - Mancava, e adesso c'è: di chi è ogni parcheggio (salvato, e segnato sulla mappa grande), l'incasso che matura da solo, l'attacco da respingere, chi paga se l'auto la lasci tu.
   - Si lega a *Il dazio* (il lido di Junior e il suo parcheggio) e a `CRONACA.md` («Il pizzo sugli abusivi», con lo sconto nei giorni fiacchi). Niente fatti o persone vere riconoscibili.
   - *Per dopo*: gli altri paesi di mare; il pizzo sugli abusivi della cronaca, con qualcuno che vuole la sua parte su quello che incassi.
-- [ ] **19. Rapine ai negozi, con la maschera o senza** (lavoro medio): entri, punti l'arma e la cassa si apre.
+- [x] **19. Rapine ai negozi, con la maschera o senza** (lavoro medio): entri, punti l'arma e la cassa si apre.
+  - **Prima versione fatta l'1/1/2027** (un tabacchi a Galatina), da provare in Unity: [DA_FARE.md](DA_FARE.md). Com'è: [COSA_CE.md](COSA_CE.md).
   - **Deciso dall'utente**: **senza maschera** ti riconoscono (la cassiera conosce tua nonna, che poi ti telefona); **con la maschera** niente di tutto questo: nessuno ti riconosce
     e nessuna battuta su di te, solo la rapina.
   - Come si gioca: più a lungo minacci più soldi escono, ma più è facile che qualcuno chiami i carabinieri.
@@ -43,7 +44,8 @@ giocare. Quello che c'è già è stato controllato nel codice il 26/12/2026; dov
   - Maschere, *proposta*: il passamontagna dal ferramenta e una maschera di carnevale in cartapesta, leccese. Mai santi (`STORIA.md`, rispetto per le tradizioni).
   - C'è già: 2.727 negozi, quasi tutti solo facciata; il modo di entrare in una stanza (`SalaSlotInterno`); un oggetto attaccato alla testa (gli occhiali della folla in
     `CharacterRandomizer`); la nonna in rubrica con le sue risposte.
-  - Manca: almeno un interno piccolo da riusare con arredi diversi (tabacchi, alimentari), la cassiera che alza le mani, la maschera su Uccio, le telefonate **ricevute** fuori
+  - *Per dopo*: altri negozi con arredi diversi (alimentari, farmacia), altri paesi, la maschera di cartapesta.
+  - Mancava, e adesso c'è: almeno un interno piccolo da riusare con arredi diversi (tabacchi, alimentari), la cassiera che alza le mani, la maschera su Uccio, le telefonate **ricevute** fuori
     dalle missioni, i negozi che si ricordano di te.
   - Prima versione: un tabacchi a Galatina, il passamontagna, la telefonata della nonna.
 
