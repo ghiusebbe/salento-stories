@@ -10,17 +10,15 @@ namespace Salento.Core
     public sealed class Naspo : MonoBehaviour
     {
         /// <summary>Da dove il tubo lascia il rullo, in metri sul mezzo.</summary>
-        public static readonly Vector3 Uscita = new Vector3(-1.09f, 1.20f, -2.83f);
-        /// <summary>Il bordo su cui il tubo piega per scendere.</summary>
-        public static readonly Vector3 Soglia = new Vector3(-1.275f, 0.89f, -2.85f);
+        public static readonly Vector3 Uscita = Tubo.SulRullo(0f, Tubo.Avvolto);
         const float Chiusa = 0.875f;             // la maniglia a serranda giù
-        const float Raggio = 0.17f;              // del tubo avvolto
         const float Stecche = 5f;                // giri di texture al metro, come nel modello
         const float Discesa = 1.6f;              // m/s, quando scende da sola
 
         Car m_car;
         Transform m_fondo, m_rullo, m_cinghia;
         MeshFilter m_telo;
+        Light m_luce;
         Mesh m_mesh;
         readonly Vector3[] m_v = new Vector3[4];
         readonly Vector2[] m_uv = new Vector2[4];
@@ -82,6 +80,17 @@ namespace Salento.Core
             m_cinghia = go.transform;
             m_cinghia.SetParent(auto, false);
             go.SetActive(false);
+
+            // le strisce a led del vano: si accendono quando la serranda sale
+            m_luce = new GameObject("LuceVano").AddComponent<Light>();
+            m_luce.transform.SetParent(auto, false);
+            m_luce.transform.localPosition = new Vector3(-1.13f, 1.72f, -3.05f);
+            m_luce.type = LightType.Point;
+            m_luce.range = 1.7f;
+            m_luce.intensity = 0.9f;
+            m_luce.color = new Color(1f, 0.97f, 0.90f);
+            m_luce.shadows = LightShadows.None;
+            m_luce.enabled = false;
         }
 
         /// <summary>Il telo alzato di tanto: dal fondo che sale alla fascia rossa, con le stecche che scorrono in su.</summary>
@@ -119,10 +128,11 @@ namespace Salento.Core
             float su = maniglia - Chiusa;
             var auto = m_car.transform;
             Telo(su);
+            m_luce.enabled = su > 0.25f;
             m_fondo.position = auto.TransformPoint(m_fondoDa + Vector3.up * su);
             float lunga = Mathf.Min(0.51f, su - 0.04f);
             m_cinghia.gameObject.SetActive(lunga > 0.05f);
-            m_cinghia.localPosition = new Vector3(-1.236f, maniglia - lunga * 0.5f, -3.073f);
+            m_cinghia.localPosition = new Vector3(-1.260f, maniglia - lunga * 0.5f, -3.073f);
             m_cinghia.localScale = new Vector3(0.005f, lunga, 0.036f);
         }
 
@@ -131,7 +141,7 @@ namespace Salento.Core
         {
             if (Mathf.Abs(metri - m_steso) < 0.001f) return;
             m_steso = metri;
-            m_rullo.localRotation = m_rulloDa * Quaternion.AngleAxis(Mathf.Repeat(-metri / Raggio * Mathf.Rad2Deg, 360f), m_asse);
+            m_rullo.localRotation = m_rulloDa * Quaternion.AngleAxis(Mathf.Repeat(metri / Tubo.Avvolto * Mathf.Rad2Deg, 360f), m_asse);
         }
 
         void Update()

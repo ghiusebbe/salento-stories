@@ -182,6 +182,9 @@ Metodo per fare un veicolo da zero che stia accanto alla serie (primo: l'Ape 50,
    `"autore": "GTA-Galatina"` e passa da `veicoli_esterni.py` come un modello scaricato (sportelli, targa,
    budget, texture a 256 px). Opzioni nate qui: `"ruote": 3` (Ape: davanti Ruota0, Ruota1 vuoto). La linea
    degli sportelli va in `Modelli/sportelli.json` (`sportelli.md`).
+   **Vani e interni che si aprono**: due scatole e un cilindro l'utente li boccia ("troppo semplici"). Ogni attrezzo ha la sua forma
+   riconoscibile (motosega con la catena, estintore con manometro ed etichetta), tutto su un foglio solo da 256 px con colori pieni e
+   disegni piccoli: esempio `autopompa_vano.py` e `autopompa_vano_foglio.py`. Lascia vuoto dove passano le mani, e guarda anche a vano chiuso: niente deve spuntare.
 4. **Da un disegno in proiezione ortogonale**: l'utente vuole il modello *uguale* alle viste e a ogni linea del
    disegno, non "ispirato". Il procedimento completo (riferimenti da internet, calibrazione con
    `Tools/tavola_disegno.py`, linee tracciate, metodo per le auto a sezioni, banco di prova) è nella skill

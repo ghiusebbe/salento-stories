@@ -218,7 +218,7 @@ namespace Salento.World
             if (m_presa.Attivo) return;
             m_lancia = m_presa.InMano;
             m_presa = null;
-            if (m_lancia == null) m_lancia = Lancia.InMano(m_primo, m_mezzo.transform, Naspo.Uscita);
+            if (m_lancia == null) m_lancia = Lancia.InMano(m_primo, m_mezzo.transform);
             if (!Acceso && !Altro()) { VannoVia(); return; }
             Posiziona();
             Passa(Stato.Spegne);

@@ -8,6 +8,7 @@ Uccio che prende la lancia dall'autopompa (o la ripone): i fotogrammi salvati da
 """
 import math
 import os
+import re
 import sys
 
 import bpy
@@ -75,16 +76,23 @@ for m in bpy.data.materials:                                       # i colori pi
 
 lancia = bpy.data.objects.new("lancia", None)
 sc.collection.objects.link(lancia)
-ROSSO, OTTONE, NERO = tinta("l_rosso", (0.62, 0.07, 0.07)), tinta("l_ottone", (0.72, 0.58, 0.30)), tinta("l_nero", (0.07, 0.07, 0.08))
-for da, al, largo, mt in ((0.10, 0.40, 0.040, ROSSO), (-0.12, -0.04, 0.066, OTTONE), (-0.04, 0.10, 0.044, NERO), (0.40, 0.52, 0.062, NERO), (0.52, 0.60, 0.048, OTTONE)):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=18, radius=largo / 2, depth=al - da, location=(0, 0, (da + al) / 2))
+CS = open(os.path.join(F.PERSONAGGI, "..", "..", "..", "Scripts", "Core", "Lancia.Forma.cs"), encoding="utf-8").read()
+righe = re.sub(r"//.*", "", re.search(r"s_pezzi\s*=\s*\{(.*?)\};", CS, re.S).group(1))
+righe = np.array([float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", righe)]).reshape(-1, 7)
+colori = lambda t: [tuple(float(x) for x in c) for c in re.findall(r"new Color\(([\d.]+)f, ([\d.]+)f, ([\d.]+)f\)", t)]
+TINTE = [tinta("l_%d" % i, c) for i, c in enumerate(colori(re.search(r"s_tinte = .*", CS).group(0)))]
+NERO = TINTE[0]
+for q in righe:                                                    # qui la lancia ha la punta verso +Z e il su verso +Y
+    p0, p1 = Vector((0, q[1], q[2])), Vector((0, q[4], q[5]))
+    bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=q[3], radius2=q[6], depth=(p1 - p0).length, location=(p0 + p1) / 2, rotation=(p1 - p0).to_track_quat("Z", "Y").to_euler())
     o = bpy.context.object
-    o.data.materials.append(mt)
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
+    o.data.materials.append(TINTE[int(q[0])])
     o.parent = lancia
 cu = bpy.data.curves.new("tubo", "CURVE")
-cu.dimensions, cu.bevel_depth, cu.bevel_resolution = "3D", 0.0225, 3
+cu.dimensions, cu.bevel_depth, cu.bevel_resolution = "3D", 0.017, 3
 tubo = bpy.data.objects.new("tubo", cu)
-cu.materials.append(tinta("l_tela", (0.78, 0.74, 0.64)))
+cu.materials.append(tinta("l_gomma", colori(re.search(r"Gomma = .*", CS).group(0))[0]))
 sc.collection.objects.link(tubo)
 bpy.ops.mesh.primitive_cube_add(size=1)
 cinghia = bpy.context.object
@@ -103,7 +111,8 @@ cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
 sc.collection.objects.link(cam)
 sc.camera = cam
 da, verso, gradi = {"fianco": ((3.9, 6.6, 1.75), (1.75, 2.95, 1.12), 38), "spalle": ((5.6, 4.1, 2.1), (1.6, 2.9, 1.2), 40), "vicino": ((2.75, 4.55, 1.75), (1.55, 2.95, 1.25), 46),
-                    "davanti": ((3.0, 1.3, 1.75), (1.6, 2.95, 1.25), 44)}[vista]
+                    "davanti": ((3.0, 1.3, 1.75), (1.6, 2.95, 1.25), 44),
+                    "mani": ((2.6, 2.1, 1.75), (1.45, 2.95, 1.15), 32), "mani2": ((2.3, 4.2, 1.6), (1.5, 2.95, 1.15), 32), "lancia": ((1.75, 4.2, 1.62), (1.15, 3.06, 1.28), 34)}[vista]
 cam.location = da
 cam.rotation_euler = (Vector(da) - Vector(verso)).to_track_quat("Z", "Y").to_euler()
 cam.data.angle = math.radians(gradi)
@@ -123,22 +132,23 @@ sc.render.resolution_x = sc.render.resolution_y = L
 qui = lambda p: Vector((1.70 - float(p[2]), 2.95 + float(p[0]), float(p[1])))          # dal posto allo spazio del modello
 
 
-def spline(P, n=6):
-    """Catmull-Rom, come Lancia.Liscia."""
+RULLO, AVVOLTO = (0.900, 2.83, 1.095), 0.175                        # come in Core/Tubo.cs
+
+
+def linea(i):
+    """Il tubo, nello spazio del modello: dal giro attorno al rullo alla coda della lancia, curvo come lo disegna Lancia.Disegna."""
+    P = D["tubo"][i, :D["quanti"][i]]
+    P = np.c_[-P[:, 0], -P[:, 2], P[:, 1]]
+    g = math.atan2(P[0][2] - RULLO[2], P[0][0] - RULLO[0])
+    testa = [np.array([RULLO[0] + math.cos(g + k * 0.28) * (AVVOLTO - 0.007 * k), P[0][1], RULLO[2] + math.sin(g + k * 0.28) * (AVVOLTO - 0.007 * k)]) for k in (3, 2, 1)]
+    P = testa + list(P)
     out = []
-    for i in range(len(P) - 1):
-        p0, p1, p2, p3 = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
-        for k in range(n):
-            u = k / n
-            q = 0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3)
-            q[1] = max(q[1], min(p1[1], p2[1]))                     # mai sotto terra
-            out.append(q)
+    for j in range(len(P) - 1):
+        p0, p1, p2, p3 = P[max(j - 1, 0)], P[j], P[j + 1], P[min(j + 2, len(P) - 1)]
+        for k in range(3):
+            u = k / 3
+            out.append(0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3))
     return out + [P[-1]]
-
-
-def metri(i):
-    P = np.array(spline(D["tubo"][i]))
-    return float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum())
 
 
 colonne = min(len(quali), 6)
@@ -159,16 +169,18 @@ for k, i in enumerate(quali):
     fondo.location = fondo0 + Vector((0, 0, su))
     lunga = min(0.51, su - 0.04)
     cinghia.hide_render = lunga < 0.05
-    cinghia.location, cinghia.scale = (1.236, 3.073, 0.875 + su - lunga / 2), (0.005, 0.036, max(lunga, 0.01))
-    rullo.matrix_world = Matrix.Translation(rullo0.translation) @ Matrix.Rotation(-metri(i) / 0.17, 4, "Y") @ Matrix.Translation(-rullo0.translation) @ rullo0
+    cinghia.location, cinghia.scale = (1.260, 3.073, 0.875 + su - lunga / 2), (0.005, 0.036, max(lunga, 0.01))
+    rullo.matrix_world = Matrix.Translation(rullo0.translation) @ Matrix.Rotation(float(D["metri"][i]) / AVVOLTO, 4, "Y") @ Matrix.Translation(-rullo0.translation) @ rullo0
     p, d = qui(D["lancia"][i] + dietro), D["verso"][i]
-    lancia.matrix_world = Matrix.Translation(p) @ Vector((-d[2], d[0], d[1])).to_track_quat("Z", "X").to_matrix().to_4x4()
+    z = Vector((-d[2], d[0], d[1])).normalized()
+    x = Vector((0, 0, 1)).cross(z).normalized()
+    lancia.matrix_world = Matrix.Translation(p) @ Matrix((x, z.cross(x), z)).transposed().to_4x4()
     cu.splines.clear()
-    punti = spline(D["tubo"][i] + dietro)
+    punti = linea(i)
     s = cu.splines.new("POLY")
     s.points.add(len(punti) - 1)
     for q, r in zip(s.points, punti):
-        q.co = (*qui(r), 1)
+        q.co = (*r, 1)
     sc.render.filepath = uscita + ".tmp.png" if png else os.path.join(uscita, "%04d.png" % i)
     bpy.ops.render.render(write_still=True)
     if png:

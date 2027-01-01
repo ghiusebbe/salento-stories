@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Salento.Core
 {
     /// <summary>
-    /// Prendere la lancia dall'autopompa, e rimetterla: alza la serranda, sgancia la lancia, tira fuori il tubo a bracciate facendo due passi
+    /// Prendere la lancia dall'autopompa, e rimetterla: alza la serranda, impugna la lancia, la toglie dalla forcella, tira fuori il tubo a bracciate facendo due passi
     /// indietro mentre il rullo gira; al ritorno la riaggancia e tira giù la serranda dalla cinghia. Il corpo lo muovono le clip Prende_Lancia e
     /// Ripone_Lancia di Tools/prende_lancia.py; qui vanno insieme serranda, rullo (Core/Naspo), lancia e tubo (Core/Lancia), e le mani
     /// stringono quelli veri. Lo usano chi gioca (World/LanciaGiocatore.cs) e i pompieri (World/Pompieri.cs).
@@ -13,52 +13,54 @@ namespace Salento.Core
     {
         // Le tabelle qui sotto le legge anche Tools/prende_lancia.py: cambiate, va rilanciato. Metri e secondi; x a destra, y su, z verso il mezzo,
         // dai piedi di chi sta nel posto. Ogni riga è un istante e i suoi valori: in mezzo si passa morbidi (Curva).
-        const float PrendeFine = 4.45f, RiponeFine = 2.70f;
-        const float Sgancia = 1.80f, Aggancia = 0.95f;          // quando la lancia lascia i ganci, e quando ci torna
+        const float PrendeFine = 4.80f, RiponeFine = 2.75f;
+        const float Sgancia = 1.92f, Aggancia = 0.98f;          // quando la lancia lascia la forcella, e quando ci torna
         // la maniglia della serranda: altezza
         static readonly float[] s_apre = { 0.50f, 0.875f,  0.72f, 1.02f,  1.06f, 1.93f,  1.26f, 2.375f };
-        static readonly float[] s_chiude = { 1.42f, 2.375f,  1.60f, 2.20f,  1.90f, 1.42f,  2.04f, 0.875f };
+        static readonly float[] s_chiude = { 1.46f, 2.375f,  1.64f, 2.20f,  1.94f, 1.42f,  2.08f, 0.875f };
         // di quanto è indietreggiato
-        static readonly float[] s_indietro = { 2.50f, 0f,  3.05f, 0.35f,  3.42f, 0.35f,  3.95f, 0.70f };
-        // la lancia: impugnatura, verso della punta
+        static readonly float[] s_indietro = { 2.76f, 0f,  3.32f, 0.35f,  3.70f, 0.35f,  4.25f, 0.70f };
+        // la lancia: dove il manico si attacca alla canna, verso della punta
         static readonly float[] s_fuori =
         {
-            1.80f, 0.133f, 1.48f, 0.67f, -1f, 0f, 0f,
-            2.00f, 0.14f, 1.55f, 0.60f, -1f, 0f, 0.05f,
-            2.30f, 0.20f, 1.24f, 0.28f, -0.85f, -0.10f, 0.50f,
-            2.60f, 0.23f, 1.06f, 0.06f, -0.25f, -0.42f, 0.87f,
-            3.90f, 0.23f, 1.06f, 0.06f, -0.25f, -0.42f, 0.87f,
-            4.30f, 0.19f, 1.12f, 0.08f, -0.549f, -0.249f, 0.798f,
+            1.92f, 0.16f, 1.36f, 0.62f, -0.35f, 0.75f, 0.56f,
+            2.08f, 0.18f, 1.35f, 0.55f, -0.34f, 0.75f, 0.57f,
+            2.42f, 0.21f, 1.20f, 0.30f, -0.34f, 0.35f, 0.87f,
+            2.72f, 0.23f, 1.09f, 0.10f, -0.28f, -0.10f, 0.95f,
+            4.30f, 0.23f, 1.07f, 0.08f, -0.28f, -0.12f, 0.95f,
+            4.68f, 0.19f, 1.12f, 0.10f, -0.45f, -0.10f, 0.885f,
         };
         static readonly float[] s_dentro =
         {
-            0.00f, 0.19f, 1.12f, 0.08f, -0.549f, -0.249f, 0.798f,
-            0.45f, 0.17f, 1.38f, 0.34f, -0.95f, 0.02f, 0.30f,
-            0.76f, 0.14f, 1.55f, 0.63f, -1f, 0f, 0f,
-            0.95f, 0.133f, 1.48f, 0.67f, -1f, 0f, 0f,
+            0.00f, 0.19f, 1.12f, 0.10f, -0.45f, -0.10f, 0.885f,
+            0.46f, 0.20f, 1.26f, 0.34f, -0.35f, 0.38f, 0.86f,
+            0.78f, 0.18f, 1.35f, 0.55f, -0.34f, 0.75f, 0.57f,
+            0.98f, 0.16f, 1.36f, 0.62f, -0.35f, 0.75f, 0.56f,
         };
-        // la mano sinistra sul tubo: due bracciate
-        static readonly float[] s_bracciate = { 2.45f, -0.13f, 1.10f, 0.46f,  3.05f, -0.27f, 0.97f, 0.08f,  3.40f, -0.15f, 1.08f, 0.45f,  3.95f, -0.27f, 0.95f, 0.06f };
+        // la mano sinistra sul tubo: tira, ci scorre sopra in avanti, tira ancora
+        static readonly float[] s_bracciate = { 2.70f, 0.00f, 1.14f, 0.42f,  3.30f, -0.19f, 1.00f, 0.12f,  3.70f, -0.06f, 1.12f, 0.42f,  4.25f, -0.19f, 0.98f, 0.12f };
+        const float ScorreDa = 3.32f, ScorreA = 3.68f;
         // chi stringe cosa: mano (0 destra, 1 sinistra), cosa (0 maniglia, 1 lancia, 2 tubo, 3 cinghia), comincia, stretta, allenta, lasciata
         static readonly float[] s_presePrende =
         {
             0, 0, 0.20f, 0.46f, 1.06f, 1.18f,
-            0, 1, 1.45f, 1.72f, 9f, 9.1f,
-            1, 1, 1.34f, 1.76f, 2.14f, 2.30f,
-            1, 2, 2.30f, 2.46f, 3.04f, 3.13f,
-            1, 2, 3.20f, 3.41f, 3.92f, 4.10f,
-            1, 1, 4.00f, 4.34f, 9f, 9.1f,
+            0, 1, 1.30f, 1.74f, 9f, 9.1f,
+            1, 2, 2.36f, 2.70f, 4.25f, 4.40f,
+            1, 1, 4.34f, 4.68f, 9f, 9.1f,
         };
         static readonly float[] s_preseRipone =
         {
-            0, 1, -1f, -0.5f, 0.96f, 1.16f,
-            1, 1, -1f, -0.5f, 0.93f, 1.05f,
-            0, 3, 1.16f, 1.42f, 1.90f, 2.10f,
+            0, 1, -1f, -0.5f, 1.04f, 1.22f,
+            1, 1, -1f, -0.5f, 0.30f, 0.46f,
+            0, 3, 1.22f, 1.46f, 1.94f, 2.14f,
         };
+        // dove si stringono: le stesse quattro cose, col raggio
+        static readonly float[] s_grosse = { 0.011f, 0.019f, 0.017f, 0.007f };
+        const float CannaGrossa = 0.024f;                       // dove la tiene la sinistra
 
         /// <summary>Dove si mettono i piedi, in metri sul mezzo: davanti alla serranda dietro a sinistra, guardandola.</summary>
         static readonly Vector3 s_posto = new Vector3(-1.70f, 0f, -2.95f);
-        const float Traverso = 0.123f, Fuori = 0.46f;           // la maniglia dal posto: di lato e in avanti
+        const float Traverso = 0.123f, Fuori = 0.440f;          // la maniglia dal posto: di lato e in avanti
         const float Cinghia = 0.45f;                            // dalla maniglia a dove si afferra la cinghia
 
         Ped m_ped;
@@ -67,7 +69,6 @@ namespace Salento.Core
         Lancia m_lancia;
         Animator m_anim;
         readonly Transform[] m_ossa = new Transform[ManiManubrio.Braccio * 2];
-        readonly Quaternion[] m_prima = new Quaternion[ManiManubrio.Braccio];
         readonly float[] m_r = new float[6];
         bool m_mani, m_prende, m_clip, m_rumore;
         float m_t, m_ritmo, m_dietro;
@@ -156,7 +157,7 @@ namespace Salento.Core
 
         void Crea(bool guidata)
         {
-            m_lancia = Lancia.InMano(m_ped, m_car.transform, Naspo.Uscita);
+            m_lancia = Lancia.InMano(m_ped, m_car.transform);
             m_lancia.Guidata = guidata;
             if (!guidata) InMano = m_lancia;
         }
@@ -229,55 +230,53 @@ namespace Salento.Core
             Vector3 verso = Vector3.Slerp(auto.TransformDirection(new Vector3(v.z, v.y, -v.x)).normalized, io.TransformDirection(v).normalized, sua);
             m_lancia.Mettila(dove, verso);
 
-            // il tubo: la mano che lo tira, e il resto che si posa a terra man mano che esce
+            // il tubo: viene dal rullo quando la lancia o la mano lo tirano, e a riporlo rientra
             Curva(s_bracciate, 3, m_t, m_r);
             Vector3 mano = io.TransformPoint(new Vector3(m_r[0], m_r[1], m_r[2]));
-            float tira = m_prende ? Morbido(2.30f, 2.46f, m_t) * (1f - Morbido(3.95f, 4.2f, m_t)) : 0f;
-            float cala = m_prende ? Morbido(2.75f, 3.95f, m_t) : 1f - Morbido(0.05f, 0.7f, m_t);
-            float posa = m_prende ? Morbido(3.95f, 4.4f, m_t) : 1f - Morbido(0f, 0.5f, m_t);
-            m_lancia.Stendi(mano, tira, cala, posa, !m_prende);
-            if (m_naspo != null) m_naspo.Srotola(m_lancia.Steso);
+            bool tira = m_prende && m_t >= s_presePrende[2 * 6 + 3] - 0.06f && m_t < s_presePrende[2 * 6 + 4];
+            m_lancia.Tira(tira, mano, m_t > ScorreDa && m_t < ScorreA);
+            if (!m_prende) m_lancia.Riavvolge(Mathf.Lerp(m_lancia.Steso, Tubo.Riposo, m_t < Aggancia ? Mathf.Clamp01(Time.deltaTime / Mathf.Max(Time.deltaTime, Aggancia - 0.1f - m_t)) : 1f));
+            m_lancia.Segue(false);
 
             if (!m_mani) return;
             var prese = m_prende ? s_presePrende : s_preseRipone;
             for (int i = 0; i < prese.Length; i += 6)
             {
-                float peso = Morbido(prese[i + 2], prese[i + 3], m_t) * (1f - Morbido(prese[i + 4], prese[i + 5], m_t));
+                float peso = Morbido(prese[i + 2], prese[i + 3] - 0.06f, m_t) * (1f - Morbido(prese[i + 4], prese[i + 5], m_t));
                 if (peso <= 0f) continue;
+                // prima ci arriva con la mano aperta, poi chiude le dita; per lasciare le apre
+                float chiude = Morbido(prese[i + 3] - 0.16f, prese[i + 3] + 0.06f, m_t) * (1f - Morbido(prese[i + 4] - 0.05f, prese[i + 4] + 0.06f, m_t));
                 bool destra = prese[i] < 0.5f;
-                Vector3 capo, punta;
-                switch ((int)prese[i + 1])
+                int cosa = (int)prese[i + 1];
+                float grossa = s_grosse[cosa];
+                Vector3 capo, punta, palmo = Vector3.zero;
+                switch (cosa)
                 {
                     case 0:
                         capo = auto.TransformPoint(SulMezzo(new Vector3(Traverso + 0.05f, alta, Fuori)));
                         punta = auto.TransformPoint(SulMezzo(new Vector3(Traverso - 0.05f, alta, Fuori)));
                         break;
                     case 1:
-                        capo = dove + verso * (destra ? 0.08f : 0.25f);
-                        punta = dove + verso * (destra ? -0.02f : 0.15f);
+                        if (!destra) grossa = CannaGrossa;
+                        m_lancia.Manico(destra, out capo, out punta, out palmo);
                         break;
                     case 2:
-                        Vector3 lungo = (auto.TransformPoint(Naspo.Uscita) - mano).normalized * 0.05f;
+                        Vector3 lungo = (m_lancia.VersoIlRullo(mano) - mano).normalized * 0.05f;
                         capo = mano + lungo;
                         punta = mano - lungo;
+                        palmo = io.TransformDirection(s_palmoTubo);
+                        if (m_t > ScorreDa && m_t < ScorreA) chiude *= 0.8f;
                         break;
                     default:
                         capo = auto.TransformPoint(SulMezzo(new Vector3(Traverso, alta - Cinghia + 0.05f, Fuori)));
                         punta = auto.TransformPoint(SulMezzo(new Vector3(Traverso, alta - Cinghia - 0.05f, Fuori)));
                         break;
                 }
-                Stringi(destra ? 0 : ManiManubrio.Braccio, destra ? 1f : -1f, capo, punta, peso, io);
+                Presa.Stringi(m_ossa, destra ? 0 : ManiManubrio.Braccio, capo, punta, grossa, palmo, peso, chiude, io);
             }
         }
 
-        /// <summary>Come ManiManubrio.Stringi, ma solo per una parte: 0 = il braccio della clip, 1 = la mano stretta attorno alla cosa.</summary>
-        void Stringi(int b, float lato, Vector3 capo, Vector3 punta, float peso, Transform io)
-        {
-            for (int i = 0; i < ManiManubrio.Braccio; i++) m_prima[i] = m_ossa[b + i].localRotation;
-            ManiManubrio.Stringi(m_ossa, b, lato, capo, punta, io.right, io.up, io.forward);
-            if (peso >= 1f) return;
-            for (int i = 0; i < ManiManubrio.Braccio; i++) m_ossa[b + i].localRotation = Quaternion.Slerp(m_prima[i], m_ossa[b + i].localRotation, peso);
-        }
+        static readonly Vector3 s_palmoTubo = new Vector3(0.50f, 0.87f, 0f);      // la sinistra lo tiene da sotto e di lato
 
         static readonly float[] s_uno = new float[1];
 

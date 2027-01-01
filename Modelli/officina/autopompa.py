@@ -25,6 +25,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit                                                                         # noqa: E402
 import corriera as co                                                              # noqa: E402
+import autopompa_vano as vano                                                       # noqa: E402
 import autopompa_misure as m                                                       # noqa: E402
 from corriera import ARANCIO, CHIARO, NERO, ROSSO, centro, tab                      # noqa: E402
 
@@ -158,59 +159,22 @@ def naspo(off, ap):
         nero = bmesh.new()
     allu = bmesh.new()
     kit.scatola(allu, x - 0.030, x - 0.006, a + 0.032, b - 0.032, z0, mz1 + 0.022)
-    maniglia(Fondo, (x - 0.006, (ma + mb) / 2, (mz0 + mz1) / 2), (0, 1, 0), (1, 0, 0), mb - ma)
+    zm, xm = (mz0 + mz1) / 2, x + 0.035                                          # un corrimano tondo, che le dita girano (Core/PrendeLancia.cs)
+    kit.tubo(Fondo.nero, (xm, ma, zm), (xm, mb, zm), 0.011, seg=10)
+    for y in (ma + 0.014, mb - 0.014):
+        kit.tubo(Fondo.nero, (x - 0.008, y, zm), (xm, y, zm), 0.009, seg=8)
+        kit.scatola(Fondo.nero, x - 0.008, x - 0.002, y - 0.014, y + 0.014, zm - 0.020, zm + 0.020)
     kit.uv_punto(Fondo.nero, Fondo.nero.faces)
     for n, bm, mt in (("Shutter_Fondo", allu, off.colori["allu"]), ("Shutter_Fondo_Maniglia", Fondo.nero, off.m("fessura"))):
         bm.normal_update()
         off.oggetto(n, bm, mt)
 
-    # il rullo: due dischi rossi e il tubo avvolto in spire, piu' il mozzo d'ottone
-    cx, cz, ya, yb, r = m.NASPO
-    giri = 9
-    tubo, dischi, mozzo = bmesh.new(), bmesh.new(), bmesh.new()
-    passo = (yb - ya - 0.03) / giri
-    righe = [(ya + 0.015, r - 0.095)]
-    for i in range(giri):
-        for k, h in ((0.12, 0.018), (0.5, 0.034), (0.88, 0.018)):
-            righe.append((ya + 0.015 + passo * (i + k), r - 0.085 + h))
-        righe.append((ya + 0.015 + passo * (i + 1), r - 0.085))
-    kit.unisci(tubo, kit.loft([[(cx + q * math.cos(g), y, cz + q * math.sin(g)) for g in np.linspace(0, 2 * math.pi, 20, endpoint=False)] for y, q in righe]))
-    for y in (ya, yb):
-        kit.tubo(dischi, (cx, y - 0.007, cz), (cx, y + 0.007, cz), r, seg=24)
-        for k in range(3):                                                                               # le razze si vedono girare
-            g = 2 * math.pi * k / 3
-            for s in (1, -1):
-                p = Vector((cx, y + s * 0.010, cz))
-                kit.tubo(mozzo, p + Vector((math.cos(g), 0, math.sin(g))) * 0.05, p + Vector((math.cos(g), 0, math.sin(g))) * (r - 0.02), 0.009, seg=5)
-    kit.tubo(mozzo, (cx, ya - 0.045, cz), (cx, yb + 0.045, cz), 0.036, seg=12)
-    bmesh.ops.recalc_face_normals(tubo, faces=tubo.faces)
-    for n, bm, mt in (("Hose_Reel_Tubo", tubo, off.colori["tela"]), ("Hose_Reel_Dischi", dischi, off.colori["rossa"]), ("Hose_Reel_Mozzo", mozzo, off.colori["ottone"])):
+    # il rullo, che gira, e tutto il resto, che sta con la scocca: un materiale solo (autopompa_vano.py)
+    mt = vano.materiale()
+    for n, bm in (("Hose_Reel", vano.rullo()), ("Body_Vano", vano.fissi())):
         bm.normal_update()
-        kit.liscia(off.oggetto(n, bm, mt), 40)
-
-    # fissi, con la scocca: le staffe del rullo, i ganci della lancia, il ripiano coi rotoli di scorta, l'estintore
-    for y in (ya - 0.040, yb + 0.040):
-        kit.prisma(ap.nero, [(cx - 0.16, z0), (cx + 0.16, z0), (cx + 0.035, cz + 0.05), (cx - 0.035, cz + 0.05)], 1, y - 0.008, y + 0.008)
-    lx, lz, ly = m.NASPO_LANCIA
-    for y in (ly + 0.17, ly - 0.36):
-        kit.scatola(ap.nero, x0, lx + 0.045, y - 0.012, y + 0.012, lz - 0.058, lz - 0.040)
-        kit.scatola(ap.nero, lx + 0.033, lx + 0.045, y - 0.012, y + 0.012, lz - 0.040, lz - 0.010)
-    rip = 1.800
-    kit.scatola(ap.allu, x0, x - 0.10, a + 0.005, b - 0.005, rip - 0.022, rip)
-    def rotolo(y, z, q):
-        for h, c in ((q, ap.tela), (q * 0.72, ap.nero), (q * 0.66, ap.tela), (q * 0.36, ap.nero), (q * 0.30, ap.tela)):      # le spire, viste di faccia
-            k = (q - h) * 0.02
-            kit.tubo(c, (x - 0.30, y, z + q), (x - 0.17 + k, y, z + q), h, seg=18)
-        kit.tubo(ap.ottone, (x - 0.24, y + q * 0.45, z + 2 * q - 0.01), (x - 0.24, y + q * 0.45 + 0.07, z + 2 * q - 0.01), 0.034, seg=10)
-    for y in (a + 0.22, a + 0.58, a + 0.94):
-        rotolo(y, rip, 0.155)
-    rotolo(b - 0.24, z0, 0.165)
-    ex, ey = x - 0.24, b - 0.15
-    ez = z0 + 0.40
-    kit.scatola(ap.allu, x0, x - 0.10, yb + 0.075, b - 0.005, ez - 0.022, ez)
-    kit.tubo(ap.rossa, (ex, ey, ez), (ex, ey, ez + 0.36), 0.070, seg=14)
-    kit.tubo(ap.rossa, (ex, ey, ez + 0.36), (ex, ey, ez + 0.41), 0.070, seg=14, r2=0.026)
-    kit.scatola(ap.nero, ex - 0.018, ex + 0.018, ey - 0.030, ey + 0.095, ez + 0.41, ez + 0.455)
+        print("[autopompa]", n, sum(len(f.verts) - 2 for f in bm.faces), "triangoli")
+        kit.liscia(off.oggetto(n, bm, mt), 38)
 
 
 def maniglia(ap, c, lungo, fuori, l):
