@@ -468,6 +468,7 @@ namespace Salento.World
             if (aPassi) yield return NextFrame;
             ResolvePois();
             SpianaMonumenti();
+            StanzeVere.Prepara(this);
             Lap("luoghi+misura dei modelli");
 
             Segna("Terreno e mare...", 0.21f);

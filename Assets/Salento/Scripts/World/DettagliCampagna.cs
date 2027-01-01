@@ -25,6 +25,8 @@ namespace Salento.World
         readonly Mesh[] m_mesh = new Mesh[(int)Tipo.N];
         readonly Material[] m_mat = new Material[(int)Tipo.N];
         readonly List<Matrix4x4>[] m_tutti = new List<Matrix4x4>[(int)Tipo.N];
+        readonly List<Matrix4x4> m_vista = new List<Matrix4x4>();
+        readonly float[] m_raggio = new float[(int)Tipo.N];
         readonly Dictionary<Vector2Int, List<(Tipo tipo, Matrix4x4 m)>> m_celle = new Dictionary<Vector2Int, List<(Tipo, Matrix4x4)>>();
         readonly List<Vector2Int> m_via = new List<Vector2Int>();
         bool m_cambiato;
@@ -143,7 +145,9 @@ namespace Salento.World
                         if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dz)) != r) continue;
                         var k = new Vector2Int(qui.x + dx, qui.y + dz);
                         if (m_celle.ContainsKey(k)) continue;
-                        Solidi(k, m_celle[k] = Riempi(k));
+                        var cose = m_celle[k] = Riempi(k);
+                        foreach (var (tipo, m) in cose) m_raggio[(int)tipo] = Mathf.Max(m_raggio[(int)tipo], Inquadratura.Raggio(m_mesh[(int)tipo], m));
+                        Solidi(k, cose);
                         if (!SalentoWorld.FattoUnPezzo()) nuove++;       // allo schermo nero anche tutte insieme
                         m_cambiato = true;
                     }
@@ -155,9 +159,20 @@ namespace Salento.World
                 foreach (var cella in m_celle.Values)
                     foreach (var (tipo, m) in cella) m_tutti[(int)tipo].Add(m);
             }
+        }
+
+        void OnEnable() => Inquadratura.Disegna(Disegna);
+        void OnDisable() => Inquadratura.Togli(Disegna);
+
+        void Disegna(Vector3 cp)
+        {
+            if (m_world == null || !m_world.IsBuilt) return;
             for (int i = 0; i < m_tutti.Length; i++)
             {
-                var l = m_tutti[i];
+                if (m_tutti[i] == null) continue;
+                var l = m_vista;
+                l.Clear();
+                Inquadratura.Scegli(m_tutti[i], l, m_raggio[i]);
                 if (l.Count == 0) continue;
                 var rp = new RenderParams(m_mat[i])
                 {

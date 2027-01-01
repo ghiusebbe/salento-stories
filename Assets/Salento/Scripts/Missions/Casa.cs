@@ -6,7 +6,8 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// La casa di chi gioca (stanza "casa_quarto_interno", Tools/modelli/casa_interno.py, 45 m sotto come il tabacchi). Prima di comprarla
+    /// La casa di chi gioca (stanza "casa_quarto_interno", Tools/modelli/casa_interno.py): ci si entra a piedi dal portone, che si apre da
+    /// solo (World/StanzeVere.cs). Solo nella Gym si entra col tasto e la stanza sta 45 m sotto. Prima di comprarla
     /// ci si entra a guardare, e si compra dal tavolo; dopo ci si dorme (passano le ore, torna la vita, si salva e da lì si riparte), ci si
     /// cambia all'armadio, si beve il caffè della moka. Nel garage resta un'auto (GarageMemoria). Quali case e quanto costano: Case.cs.
     /// </summary>
@@ -31,6 +32,12 @@ namespace Salento.Missions
         Transform m_stanza;
         MeshRenderer m_vetrina;
         Punto m_vicino;
+
+        // ---- la porta vera (nella Gym non c'è)
+        PortaVera m_porta;
+        BoxCollider m_tappo;                         // il vano chiuso, dove la porta è finta
+        bool m_accesa = true;
+        readonly List<Light> m_luci = new List<Light>();
         string m_ora = "", m_compra, m_conferma;
         int m_minuto = -1;
         readonly Dictionary<string, GameObject> m_cartelli = new Dictionary<string, GameObject>();
@@ -60,6 +67,30 @@ namespace Salento.Missions
             Hud.InvitoLuogo(mia ? "Casa tua" : c.nome, Hud.Tufo, mia ? "Un letto, l'armadio, il caffè" : "In vendita a " + Hud.Euro(c.prezzo) + ", garage compreso", usa, mia ? "Entra" : "Entra a vedere");
         }
 
+        /// <summary>La stanza va dietro questa porta. La chiede PortaVera quando chi gioca è in zona; vero quando c'è.</summary>
+        public static bool Dietro(PortaVera porta)
+        {
+            if (s_io == null) return false;
+            if (s_io.m_porta == porta) return true;
+            var c = Case.Di(porta.Poi);
+            var spot = SalentoActivities.Instance != null ? SalentoActivities.Instance.Del(porta.Poi) : null;
+            if (c == null || spot == null || (s_io.m_stanza == null && !s_io.Costruisci())) return false;
+            s_io.Scelta(c, spot);
+            s_io.m_porta = porta;
+            s_io.m_tappo.enabled = false;
+            porta.Posa(s_io.m_stanza);
+            s_io.Via();
+            return true;
+        }
+
+        void Scelta(Case.Scheda c, SalentoActivities.ActivitySpot spot)
+        {
+            m_spot = spot;
+            m_casa = c;
+            m_compra = "Compra la casa: " + Hud.Euro(c.prezzo);
+            m_conferma = "Sicuro? Premi ancora e paghi " + Hud.Euro(c.prezzo);
+        }
+
         /// <summary>Il tasto davanti alla porta.</summary>
         public static void Usa(SalentoActivities.ActivitySpot spot, Ped ped)
         {
@@ -68,10 +99,7 @@ namespace Salento.Missions
             if (s_io.m_stanza == null && !s_io.Costruisci()) return;
             ped.TriggerInteract();
             SalentoAudio.PlayUi("hit");
-            s_io.m_spot = spot;
-            s_io.m_casa = c;
-            s_io.m_compra = "Compra la casa: " + Hud.Euro(c.prezzo);
-            s_io.m_conferma = "Sicuro? Premi ancora e paghi " + Hud.Euro(c.prezzo);
+            s_io.Scelta(c, spot);
             s_io.m_stato = Stato.Entra;
         }
 
@@ -109,17 +137,20 @@ namespace Salento.Missions
             m_vetrina = modello.Find("prop_neon_strada")?.GetComponent<MeshRenderer>();
 
             // da x a x, da z a z, alto fin qui (da terra)
-            void Muro(float x0, float x1, float z0, float z1, float alto, float da = 0f)
+            BoxCollider Muro(float x0, float x1, float z0, float z1, float alto, float da = 0f)
             {
                 var c = m_stanza.gameObject.AddComponent<BoxCollider>();
                 c.center = new Vector3((x0 + x1) / 2f, (da + alto) / 2f, (z0 + z1) / 2f);
                 c.size = new Vector3(x1 - x0, alto - da, z1 - z0);
+                return c;
             }
+            if (Gym.Attiva) lib.CreaOggetto(Modello + "_porta", m_stanza);
             Muro(-3f, 3f, -5.3f, 5.3f, 0f, -0.3f);
             Muro(-3f, 3f, -5.3f, 5.3f, 3.4f, 3.1f);              // la volta comincia qui: la telecamera resta sotto
             Muro(-3f, -2.7f, -5.3f, 5.3f, 3.2f);
             Muro(2.7f, 3f, -5.3f, 5.3f, 3.2f);
-            Muro(-2.7f, 2.7f, -5.3f, -5f, 3.2f);
+            PortaVera.Parete(m_stanza.gameObject, 2.7f, -5f, 3.2f, -1.15f, -0.05f, 2.2f);
+            m_tappo = Muro(-1.15f, -0.05f, -5.3f, -5f, 2.2f);
             Muro(-2.7f, 2.7f, 5f, 5.3f, 3.2f);
             Muro(-2.7f, -1.25f, -0.2f, 0.2f, 3.2f);              // le spalle dell'arco
             Muro(1.25f, 2.7f, -0.2f, 0.2f, 3.2f);
@@ -154,6 +185,7 @@ namespace Salento.Missions
                 l.intensity = 1f;
                 l.range = raggio;
                 l.shadows = LightShadows.None;
+                m_luci.Add(l);
             }
             SalentoAtmosphere.Interni.Add((m_stanza, new Bounds(new Vector3(0f, 1.9f, 0f), new Vector3(5.4f, 4f, 10f))));
             return true;
@@ -167,6 +199,7 @@ namespace Salento.Missions
             if (ped == null || MissionManager.Instance == null || Save == null) return;
             Cartelli();
             float dt = Time.unscaledDeltaTime;
+            if (!Gym.Attiva && m_stato != Stato.Dorme) { DallaStrada(ped, dt); return; }
             switch (m_stato)
             {
                 case Stato.Fuori:
@@ -207,9 +240,33 @@ namespace Salento.Missions
             }
         }
 
+        /// <summary>La casa dietro la porta vera: si entra a piedi, senza passaggi.</summary>
+        void DallaStrada(Ped ped, float dt)
+        {
+            m_nero = Mathf.MoveTowards(m_nero, 0f, dt * 3f);           // resta nero solo svegliandosi
+            bool dentro = m_porta != null && !ped.IsDead && NellaStanza(ped.transform.position);
+            bool vede = dentro || (m_porta != null && m_porta.Aperta > 0f);
+            if (vede != m_accesa)
+            {
+                m_accesa = vede;
+                foreach (var l in m_luci) l.enabled = vede;
+                if (vede) Via();
+            }
+            if (!dentro) { m_vicino = Punto.Niente; m_stato = Stato.Fuori; return; }
+            if (m_stato == Stato.Fuori)
+            {
+                m_sicuro = 0f;
+                if (!Case.Mia(Save, m_casa) && MissionManager.Instance.ActiveMission == null) Avvisa("In vendita a " + Hud.Euro(m_casa.prezzo) + ", garage compreso: se ti piace, la compri dal tavolo in cucina", 6f);
+            }
+            m_stato = Stato.Dentro;
+            m_vicino = Punto.Niente;
+            if (MissionManager.Instance.ActiveMission == null) Vivi(ped);      // durante una missione si entra e basta
+        }
+
         bool NellaStanza(Vector3 p)
         {
             Vector3 q = m_stanza.InverseTransformPoint(p);
+            if (m_porta != null) return Mathf.Abs(q.x) < 2.8f && Mathf.Abs(q.z) < 5.05f && q.y > -0.5f && q.y < 3.2f;
             return Mathf.Abs(q.x) < 3.1f && Mathf.Abs(q.z) < 5.4f && q.y > -2f && q.y < 4f;
         }
 
@@ -228,7 +285,7 @@ namespace Salento.Missions
 
         Punto Accanto(Vector3 q, bool mia)
         {
-            if ((new Vector2(q.x, q.z) - Porta).sqrMagnitude < 1f) return Punto.Porta;
+            if (m_porta == null && (new Vector2(q.x, q.z) - Porta).sqrMagnitude < 1f) return Punto.Porta;
             if (!mia) return (new Vector2(q.x, q.z) - Tavolo).sqrMagnitude < 1.7f * 1.7f ? Punto.Tavolo : Punto.Niente;
             if (q.x < -1.2f && Mathf.Abs(q.z + 2.55f) < 0.8f) return Punto.Moka;
             if (q.x < -1.1f && Mathf.Abs(q.z - 1.9f) < 1.1f) return Punto.Armadio;

@@ -35,6 +35,7 @@ import _comune  # noqa: E402
 import luce_cotta as LC  # noqa: E402
 import negozio as N  # noqa: E402
 import tabacchi as TB  # noqa: E402
+import apri_stanze  # noqa: E402
 from _comune import RADICE, _collega, box, cilindro, esporta_prop, materiale, nuova_scena, srgb, tubo, uv_cubo  # noqa: E402
 from negozio import T, quadro, tornito  # noqa: E402
 from sala_slot_texture import CARTELLI, SCHERMI  # noqa: E402
@@ -690,6 +691,7 @@ if __name__ == "__main__":
         bpy.data.objects.remove(o)
     print("TRIANGOLI", N.dividi())
     esporta_prop("sala_slot_interno")
+    apri_stanze.apri("sala_slot_interno")                # la porta vera la mette il gioco: World/StanzeVere.cs
     if "--senza-anteprima" not in args:
         LC.anteprima()
         slot_finte()

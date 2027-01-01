@@ -29,6 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _comune  # noqa: E402
 import luce_cotta as LC  # noqa: E402
 import negozio as N  # noqa: E402
+import apri_stanze  # noqa: E402
 from _comune import RADICE, _collega, box, cilindro, esporta_prop, materiale, nuova_scena, srgb  # noqa: E402
 from negozio import (ALTA, BANCO_ALTO, BANCO_FONDO, BANCO_Y, CARTELLA_TEX, CARTELLI, CASSA_X, INSEGNE, LARGA, LUNGA, T, VETRINA, X, Y,  # noqa: E402
                      cartello, quadro, scatola, tondo, tornito)
@@ -520,6 +521,8 @@ if __name__ == "__main__":
             LC.cuoci(LUCI, 32 if "--piccole" in args else 160, forza_luci=1.0)
         print("TRIANGOLI", chi, N.dividi())
         esporta_prop("tabacchi_" + chi)
+        if chi == "interno":
+            apri_stanze.apri("tabacchi_interno")                       # la porta vera la mette il gioco: World/StanzeVere.cs
         if "--senza-anteprima" in args or chi != "interno":
             continue
         LC.anteprima()

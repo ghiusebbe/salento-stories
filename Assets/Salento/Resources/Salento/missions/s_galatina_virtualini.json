@@ -131,8 +131,8 @@
       "poi": "maglie_scommesse",
       "radius": 14,
       "offset": {
-        "x": -4,
-        "y": 11
+        "x": -1.92,
+        "y": 2.31
       },
       "vehicleTag": "pandora_peppe"
     },
