@@ -159,6 +159,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Galatina, stazione (solo le scritte) | `galatina_stazione` | `claude/stoic-babbage-6w9u5c` | 1/1/2027 |
 
 ## Fatti
 
