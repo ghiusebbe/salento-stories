@@ -37,6 +37,7 @@ Assets/Salento/
   Resources/Salento/tassista.json     ← il tassista abusivo: clienti (chi, a che ora, da dove, che cosa li spaventa, mancia, battute), posti di Lecce, tariffe, il tassista vero
   Resources/Salento/parcheggi.json    ← la guerra dei parcheggi: dove sono, chi li tiene e chi ci metti tu, prezzi, incassi, ogni quanto arrivano i guai, battute
   Resources/Salento/case.json         ← le case da comprare: luogo, prezzo, porta, posto auto, e fino a che ora si dorme
+  Resources/Salento/video_calcio.json ← che cosa si vede in ogni filmato di calcio della sala (lo scrive Tools/video_calcio.py)
   Resources/Salento/rapine.json       ← le rapine: i negozi, chi sta alla cassa e che cosa dice, quanti soldi e ogni quanto escono, l'allarme, il passamontagna, le telefonate della nonna
   Resources/Salento/segnali.json, stemmi_veicoli.json, pose_mare.json ← cartelli e scritte a terra (Tools/genera_segnali.py), dove va lo stemma su ogni veicolo (Tools/posa_stemmi.py), pose dei bagnanti (Tools/bagnanti.py): generati, non si toccano a mano
   Resources/Salento/Interno.shader    ← interni (casa, tabacchi, sala slot, officina): luci e ombre già dipinte nella stanza (le calcola Tools/modelli/luce_cotta.py)
@@ -85,6 +86,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   piazze_anello.py      segna le piazze che OSM disegna come contorno, così il traffico non ci gira attorno: dopo viabilita.py
   prova_affluenza.py    quanti passanti e quante auto ci sono a ogni ora in un paese, in tabella e in mappa, coi conti veri del gioco, senza Unity (prova_affluenza.cs); prima librerie_unity.sh
   prova_traffico.py     fa girare auto finte sulla rete vera con le regole del gioco e conta urti e blocchi, senza Unity (prova_traffico.cs); prima librerie_unity.sh
+  prova_diretta.py      monta migliaia di dirette dei virtualini col copione vero e controlla gol, maglie e versi, senza Unity; --film ne fa un mp4
   librerie_unity.sh     scarica le librerie di Unity e un compilatore per compila_csharp.py (una volta per sessione cloud; niente licenza)
   scrivi_prefab.py      prefab di un monumento senza aprire Unity (sessioni cloud)
   fotocamera_foto.py    misure di un edificio dalle foto, senza errori di prospettiva

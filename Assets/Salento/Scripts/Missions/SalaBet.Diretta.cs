@@ -87,18 +87,26 @@ namespace Salento.Missions
             Fondo(r, s_tv, 8f);
             var bar = Qui(r, 0f, 0f, 0f, 48f);
             Fondo(bar, Color.white, 8f);
-            Colori(Qui(bar, 14f, 14f, 15f, 20f), p.casa);
+            InCampo(Qui(bar, 14f, 14f, 15f, 20f), p.casa, true);
             Scrivi(Sigla(p.casa), Qui(bar, 34f, 0f, 76f, 0f), 30f, Inchiostro, TextAnchor.MiddleCenter);
             var gol = Qui(bar, 114f, 0f, 108f, 0f);
             Fondo(gol, Bet);
             Scrivi(Punti(c, o), gol, 33f, Color.white, TextAnchor.MiddleCenter);
             Scrivi(Sigla(p.ospite), Qui(bar, 226f, 0f, 76f, 0f), 30f, Inchiostro, TextAnchor.MiddleCenter);
-            Colori(Qui(bar, 307f, 14f, 15f, 20f), p.ospite);
+            InCampo(Qui(bar, 307f, 14f, 15f, 20f), p.ospite, false);
             Fondo(Qui(bar, 336f, 0f, 0f, 0f), Scuro, 8f);
             Fondo(Qui(bar, 336f, 0f, 20f, 0f), Scuro);
             Scrivi(orologio, Qui(bar, 340f, 0f, -4f, 0f), 29f, Color.white, TextAnchor.MiddleCenter);
             Scrivi("Salento League", Qui(r, 14f, 48f, 180f, 0f), 15f, Color.white);
             Scrivi(Giornata(s_giornata), Qui(r, 200f, 48f, -14f, 0f), 15f, Chiaro, TextAnchor.MiddleRight, Hud.Mano.Piana);
+        }
+
+        /// <summary>I colori di una squadra sul tabellone: quelli delle maglie che si vedono, se c'è il filmato.</summary>
+        static void InCampo(Rect r, int squadra, bool casa)
+        {
+            if (!SalaSlotInterno.TvMaglia(casa, out var maglia, out var bordo)) { Colori(r, squadra); return; }
+            Fondo(new Rect(r.x - u, r.y - u, r.width + 2f * u, r.height + 2f * u), Grigio, 3f);   // il bianco su bianco non si vedrebbe
+            Colori(r, maglia, bordo);
         }
 
         static readonly string[] s_punteggi = new string[100];
@@ -118,6 +126,7 @@ namespace Salento.Missions
             var live = new Rect(r.xMax - 84f * u, r.yMax + 6f * u, 84f * u, 24f * u);
             Fondo(live, fase == Fase.Diretta ? Color.white : s_tv, 12f);
             if (fase != Fase.Diretta) { Scrivi(fase == Fase.Scommesse ? "TRA POCO" : "FINE", Qui(live, 6f, 0f, -6f, 0f), 14f, Color.white, TextAnchor.MiddleCenter); return; }
+            if (SalaSlotInterno.TvReplay) { Scrivi("REPLAY", Qui(live, 6f, 0f, -6f, 0f), 15f, Bet, TextAnchor.MiddleCenter); return; }
             if (Lampeggia) Fondo(Qui(live, 11f, 7f, 10f, 10f), Bet, 5f);
             Scrivi("LIVE", Qui(live, 26f, 0f, -8f, 0f), 15f, Bet, TextAnchor.MiddleCenter);
         }

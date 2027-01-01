@@ -149,10 +149,11 @@ namespace Salento.Missions
         static Color BordoDi(int i) => i >= 0 && i < Bordo.Length ? (Color)Bordo[i] : Color.white;
 
         /// <summary>I colori della squadra: la maglia con la riga in mezzo.</summary>
-        static void Colori(Rect r, int squadra)
+        static void Colori(Rect r, int squadra) => Colori(r, MagliaDi(squadra), BordoDi(squadra));
+        static void Colori(Rect r, Color32 maglia, Color32 bordo)
         {
-            Fondo(r, MagliaDi(squadra), 2.5f);
-            Fondo(new Rect(r.x, Mathf.Round(r.y + r.height * 0.36f), r.width, Mathf.Max(1f, Mathf.Round(r.height * 0.28f))), BordoDi(squadra));
+            Fondo(r, maglia, 2.5f);
+            Fondo(new Rect(r.x, Mathf.Round(r.y + r.height * 0.36f), r.width, Mathf.Max(1f, Mathf.Round(r.height * 0.28f))), bordo);
         }
 
         static bool Lampeggia => Mathf.Repeat(Time.unscaledTime, 1f) < 0.6f;

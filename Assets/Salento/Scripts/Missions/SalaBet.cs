@@ -152,8 +152,10 @@ namespace Salento.Missions
             public float attesiCasa, attesiOspite;
             public int golCasa, golOspite;       // il punteggio adesso
             public float prossimoGol;            // fra quanti secondi segna qualcuno (negativo: nessuno)
-            public bool golDiCasa;
-            public int chiave;                   // cambia quando cambia partita in evidenza o fase
+            public int partita;                  // cambia quando cambia la partita in evidenza
+            public int chiave;                   // e questa anche quando cambia la fase
+            public float[] tempiCasa, tempiOspite;   // quando segnano, da 0 a 1
+            public Color32 magliaCasa, magliaOspite;
         }
 
         public static Momento InRegia()
@@ -166,10 +168,13 @@ namespace Salento.Missions
             m.attesiCasa = p.attesiC; m.attesiOspite = p.attesiO;
             m.golCasa = Gol(p.tempiC, prog); m.golOspite = Gol(p.tempiO, prog);
             float prossimo = 2f;
-            foreach (float g in p.tempiC) if (g > prog && g < prossimo) { prossimo = g; m.golDiCasa = true; }
-            foreach (float g in p.tempiO) if (g > prog && g < prossimo) { prossimo = g; m.golDiCasa = false; }
+            foreach (float g in p.tempiC) if (g > prog && g < prossimo) prossimo = g;
+            foreach (float g in p.tempiO) if (g > prog && g < prossimo) prossimo = g;
             if (prossimo <= 1f && m.fase == Fase.Diretta) m.prossimoGol = (prossimo - prog) * TempoDiretta;
-            m.chiave = (s_giornata * NumPartite + s_evidenza) * 3 + (int)m.fase;
+            m.partita = s_giornata * NumPartite + s_evidenza;
+            m.chiave = m.partita * 3 + (int)m.fase;
+            m.tempiCasa = p.tempiC; m.tempiOspite = p.tempiO;
+            m.magliaCasa = MagliaDi(p.casa); m.magliaOspite = MagliaDi(p.ospite);
             return m;
         }
 
@@ -270,6 +275,7 @@ namespace Salento.Missions
                 p.attesiC = lc; p.attesiO = lo;
                 p.golC = Estrai(lc); p.golO = Estrai(lo);
                 p.tempiC = Tempi(p.golC); p.tempiO = Tempi(p.golO);
+                CopioneCalcio.Scosta(p.tempiC, p.tempiO, 0.06f);   // cinque secondi veri: il tempo di vedere ogni gol
                 s_partite[k] = p;
             }
             s_inizio = ora;

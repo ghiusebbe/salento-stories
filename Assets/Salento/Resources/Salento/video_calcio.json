@@ -1,0 +1,35 @@
+{
+  "partite": [
+    {"id": "rossoblu", "maglia": [190, 32, 46], "bordo": [38, 66, 160]},
+    {"id": "verdi", "maglia": [28, 38, 66], "bordo": [24, 140, 82]}
+  ],
+  "clip": [
+    {"nome": "gol_a1", "tipo": "gol", "partita": "rossoblu", "bianchi": 1, "attacca": 1, "momento": 11.3, "durata": 12.8},
+    {"nome": "gol_a2", "tipo": "gol", "partita": "rossoblu", "bianchi": 1, "attacca": 1, "momento": 12.2, "durata": 13.5},
+    {"nome": "gol_a3", "tipo": "gol", "partita": "rossoblu", "bianchi": -1, "attacca": -1, "momento": 10.1, "durata": 14.8},
+    {"nome": "gol_b1", "tipo": "gol", "partita": "verdi", "bianchi": 1, "attacca": 1, "momento": 9.9, "durata": 11.8},
+    {"nome": "azione_a1", "tipo": "azione", "partita": "rossoblu", "bianchi": 1, "attacca": 0, "momento": 0, "durata": 15.0},
+    {"nome": "azione_a2", "tipo": "azione", "partita": "rossoblu", "bianchi": 1, "attacca": 0, "momento": 0, "durata": 12.0},
+    {"nome": "azione_a3", "tipo": "azione", "partita": "rossoblu", "bianchi": 1, "attacca": 0, "momento": 0, "durata": 12.0},
+    {"nome": "azione_a4", "tipo": "azione", "partita": "rossoblu", "bianchi": 1, "attacca": 1, "momento": 0, "durata": 12.0},
+    {"nome": "azione_a5", "tipo": "azione", "partita": "rossoblu", "bianchi": 1, "attacca": 1, "momento": 0, "durata": 17.0},
+    {"nome": "azione_a6", "tipo": "azione", "partita": "rossoblu", "bianchi": 1, "attacca": 1, "momento": 0, "durata": 17.0},
+    {"nome": "azione_a7", "tipo": "azione", "partita": "rossoblu", "bianchi": -1, "attacca": -1, "momento": 0, "durata": 32.0},
+    {"nome": "azione_b1", "tipo": "azione", "partita": "verdi", "bianchi": -1, "attacca": -1, "momento": 0, "durata": 10.0},
+    {"nome": "azione_b2", "tipo": "azione", "partita": "verdi", "bianchi": 1, "attacca": 1, "momento": 0, "durata": 15.0},
+    {"nome": "azione_b3", "tipo": "azione", "partita": "verdi", "bianchi": 1, "attacca": 0, "momento": 0, "durata": 15.0},
+    {"nome": "azione_s1", "tipo": "azione", "partita": "verdi", "bianchi": -1, "attacca": 1, "momento": 0, "durata": 6.2},
+    {"nome": "parata_s1", "tipo": "parata", "partita": "verdi", "bianchi": -1, "attacca": 1, "momento": 8.1, "durata": 11.5},
+    {"nome": "parata_s2", "tipo": "parata", "partita": "verdi", "bianchi": -1, "attacca": 1, "momento": 5.8, "durata": 9.5},
+    {"nome": "tiro_s1", "tipo": "tiro", "partita": "verdi", "bianchi": 1, "attacca": 1, "momento": 6.0, "durata": 10.5},
+    {"nome": "parata_s3", "tipo": "parata", "partita": "verdi", "bianchi": 1, "attacca": 1, "momento": 7.6, "durata": 10.5},
+    {"nome": "pubblico_s1", "tipo": "pubblico", "partita": "verdi", "bianchi": 1, "attacca": 0, "momento": 0, "durata": 4.5},
+    {"nome": "azione_q1", "tipo": "azione", "partita": "rossoblu", "bianchi": -1, "attacca": -1, "momento": 0, "durata": 18.0},
+    {"nome": "gol_q1", "tipo": "gol", "partita": "rossoblu", "bianchi": -1, "attacca": -1, "momento": 11.7, "durata": 14.5},
+    {"nome": "gol_q2", "tipo": "gol", "partita": "rossoblu", "bianchi": -1, "attacca": 1, "momento": 13.4, "durata": 16.4},
+    {"nome": "gol_q3", "tipo": "gol", "partita": "rossoblu", "bianchi": -1, "attacca": 1, "momento": 12.8, "durata": 14.5},
+    {"nome": "fallo_q1", "tipo": "fallo", "partita": "rossoblu", "bianchi": -1, "attacca": 1, "momento": 0, "durata": 5},
+    {"nome": "fallo_q2", "tipo": "fallo", "partita": "rossoblu", "bianchi": -1, "attacca": 1, "momento": 0, "durata": 5.5},
+    {"nome": "azione_q2", "tipo": "azione", "partita": "rossoblu", "bianchi": 1, "attacca": 1, "momento": 0, "durata": 19.0}
+  ]
+}
