@@ -16,7 +16,10 @@ che cosa si vede, `RegiaCalcio.cs` lo manda in onda. Senza spezzoni il televisor
 Nelle riprese vere si gioca sempre in bianco contro blu. `cameraman.py` capisce di chi è ogni giocatore e fa diventare **grigie** le divise; sotto
 l'immagine aggiunge due mappe a metà misura (di chi è la stoffa, dove sono i pantaloncini), quindi il filmato è alto 864 invece di 576. In gioco
 `Maglie.shader` ci mette i colori sociali delle due squadre (`Maglia` e `Bordo` in `SalaBet.cs`); se si somigliano, una gioca con la seconda
-maglia (`CopioneCalcio.Divise`). Così ogni azione va bene per tutte le squadre e per tutte e due le parti. Chi cambia i conti dello shader cambia
+maglia (`CopioneCalcio.Divise`). Così ogni azione va bene per tutte le squadre e per tutte e due le parti.
+Il colore non deve sembrare appiccicato sopra (corretto dall'utente l'1/1/2027: coprendo la sagoma intera sembravano tute). Per questo `cameraman.py`
+trova spalle, gomiti, fianchi e ginocchia di ognuno (`pose`, col modello RTMPose) e `_spoglia` colora solo la stoffa: maglia fino a metà braccio, pantaloncini
+fin sopra il ginocchio, calzettoni; facce, braccia, gambe e numeri restano quelli ripresi, con le pieghe e le ombre vere. Chi cambia i conti dello shader cambia
 anche `vesti` in `cameraman.py`, che serve a guardare il risultato senza Unity. Vale solo per le panoramiche: gli altri video tengono le loro maglie.
 
 ## Come si aggiunge un video
@@ -53,7 +56,7 @@ anche `vesti` in `cameraman.py`, che serve a guardare il risultato senza Unity. 
   venga parata o esca, con `momento` a 0,2-0,4 s dalla fine: la regia passa subito al replay.
 - `scartato`: il motivo per cui uno spezzone (o una sorgente intera) non va nel gioco.
 
-3. Lancia `python3 Tools/video_calcio.py` (serve ffmpeg, e per le panoramiche `pip install numpy scipy pyarrow opencv-python-headless`; uno o due minuti a filmato, meglio a gruppi: `video_calcio.py gol_s1 gol_s2`): scrive i filmati in `Assets/Salento/Resources/Salento/Video/Calcio/`
+3. Lancia `python3 Tools/video_calcio.py` (serve ffmpeg, e per le panoramiche `pip install numpy scipy pyarrow opencv-python-headless onnxruntime`; da due a cinque minuti a filmato, quattro insieme si può, meglio a gruppi: `video_calcio.py gol_s1 gol_s2`): scrive i filmati in `Assets/Salento/Resources/Salento/Video/Calcio/`
    (1024x576 più le mappe, 25 fotogrammi al secondo, senza audio, circa 130 KB al secondo) e `Resources/Salento/video_calcio.json`. `--prova` controlla e basta.
 4. Lancia `python3 Tools/prova_diretta.py` (0 errori), poi guarda una partita intera: `--film <uscita.mp4> --seme <numero>`.
 

@@ -9,7 +9,7 @@ In quei filmati le divise sono grigie, e sotto l'immagine ci sono le mappe con c
 C'è un fotogramma intero ogni mezzo secondo: senza, il lettore del telefono non sa saltare a metà filmato e il gol arriva quando vuole.
 Gli spezzoni tolti da tagli.json, o con "scartato", vengono cancellati dalla cartella del gioco.
 
-Uso (serve ffmpeg; per le panoramiche anche numpy e opencv-python-headless, mezzo minuto a filmato):  python3 Tools/video_calcio.py [--prova] [id ...]
+Uso (serve ffmpeg; per le panoramiche anche numpy, opencv-python-headless e onnxruntime, 2-5 minuti a filmato):  python3 Tools/video_calcio.py [--prova] [id ...]
     --prova  controlla tagli.json e i file senza tagliare niente
     id       rifà solo quei filmati (il JSON lo riscrive sempre tutto)
 """

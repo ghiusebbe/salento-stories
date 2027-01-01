@@ -1,9 +1,10 @@
 """Il cameraman dei filmati di calcio: da una ripresa fissa di tutto il campo (SoccerTrack v2, panoramiche 4K) ricava un'inquadratura
-da diretta TV, che segue la palla e stringe sull'azione. Lo usa Tools/video_calcio.py per le sorgenti con "panoramica".
+da diretta TV, che segue la palla e stringe sull'azione; e prepara le divise, che il gioco colora coi colori delle squadre. Lo usa Tools/video_calcio.py per le sorgenti con "panoramica".
 
-Gli originali pesano 300 MB l'uno e restano fuori da git: si riscaricano. Uso (servono ffmpeg, numpy, opencv-python-headless, pyarrow):
+Gli originali pesano 300 MB l'uno e restano fuori da git: si riscaricano. Uso (servono ffmpeg, numpy, opencv-python-headless, pyarrow, onnxruntime):
     python3 Tools/cameraman.py --scarica 118578 [...]   video e posizioni dei giocatori in Tools/sorgenti/video_calcio/
     python3 Tools/cameraman.py --palla 118578 [...]     cerca la palla in tutta la partita (circa 5 minuti l'una) e stampa quando va verso una porta
+Il modello che trova spalle, gomiti, fianchi e ginocchia (RTMPose, Apache 2.0, 20 MB) si scarica da solo la prima volta.
 Poi si scrive il taglio in tagli.json e si lancia video_calcio.py.
 """
 import os
@@ -22,6 +23,12 @@ PW, PH = 4096, 1010      # la parte della panoramica che si usa
 # La telecamera del campo di Tsukuba, trovata su una ventina di punti del campo (incroci delle righe, pali): posizione in metri dal centro
 # (x lungo il campo, y verso il lato lontano, z in alto), tre angoli, pixel per radiante, centro, scala verticale. Errore di pochi pixel.
 CAM = (-1.356014, -50.559049, 6.824705, -0.0037069, -0.2777417, 0.0114452, 1539.9217, 2016.2670, 507.3045, 1.1753383)
+
+
+POSA = "https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk/rtmpose-s_simcc-body7_pt-body7_420e-256x192-acd4a1ef_20230504.zip"
+# uno in piedi, in frazioni dell'altezza dai piedi: spalle, gomiti, polsi, fianchi, ginocchia, caviglie
+IN_PIEDI = np.array([[-.09, -.8], [.09, -.8], [-.13, -.64], [.13, -.64], [-.13, -.5], [.13, -.5],
+                     [-.055, -.51], [.055, -.51], [-.06, -.28], [.06, -.28], [-.06, -.06], [.06, -.06]], np.float32)
 
 
 def _giri():
@@ -285,56 +292,221 @@ def squadre(partita):
     return chi
 
 
-def _spoglia(f, vuoto, q, squadra, palla_li):
-    """Le divise diventano grigie, con le loro pieghe: il colore ce lo mette il gioco (Maglie.shader), partita per partita. Pelle, capelli, numeri,
-    campo e palla restano com'erano. Rende l'immagine e due mappe: di chi è la stoffa (128 di nessuno, 255 di chi era in bianco, 0 di chi era
-    in blu) e dove sono i pantaloncini (255)."""
+def luci(partita):
+    """Quanto è chiara in quella partita la stoffa blu e quella bianca ben illuminate: il resto sono pieghe e ombre."""
+    fatto = percorso(partita, ".luci.npy")
+    if not os.path.exists(fatto):
+        gente, vuoto, chi, passo = giocatori(partita), sfondo(partita), squadre(partita), 400
+        visti = {1: [], 2: []}
+        for k, f in enumerate(leggi(partita, 0, len(gente) // passo, passo)):
+            for i, (x, y, h) in enumerate(gente[min(k * passo, len(gente) - 1), :, :3]):
+                if np.isnan(x) or not chi[i] or y - h < 0 or x - h * .1 < 0:
+                    continue
+                z = slice(int(y - h * .8), int(y - h * .55)), slice(int(x - h * .1), int(x + h * .1))
+                b, g, r = f[z].reshape(-1, 3).astype(np.float32).T
+                if chi[i] == 1:
+                    bene, quanto = (b - r > 48) & (b > g + 14), .45 * b + .55 * g
+                else:
+                    bene, quanto = np.minimum(np.minimum(b, g), r) > 105, .2 * b + .55 * g + .25 * r
+                if bene.sum() > 8:
+                    visti[chi[i]].append(np.percentile(quanto[bene], 75))
+        np.save(fatto, [np.median(visti[c]) for c in (1, 2)])
+    return np.load(fatto)
+
+
+def _rete():
+    """Il riconoscimento della posa: RTMPose-s (OpenMMLab, licenza Apache 2.0), 17 punti del corpo. Si scarica la prima volta e resta fuori da git."""
+    import io
+    import zipfile
+    import onnxruntime
+    dove = percorso("posa", ".onnx")
+    if not os.path.exists(dove):
+        with zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(POSA).read())) as z:
+            dati = z.read(next(n for n in z.namelist() if n.endswith("end2end.onnx")))
+        with open(dove, "wb") as f:
+            f.write(dati)
+    scelte = onnxruntime.SessionOptions()
+    scelte.intra_op_num_threads = 1
+    return onnxruntime.InferenceSession(dove, scelte, providers=["CPUExecutionProvider"])
+
+
+def pose(partita, k0, n, serve=None):
+    """[fotogramma, giocatore, punto, (x, y)]: spalle, gomiti, polsi, fianchi, ginocchia e caviglie (sinistra e destra), lisciati nel tempo.
+    serve[fotogramma, giocatore]: solo quelli che si vedono. Dove la rete non è sicura (mischie) entra la posa di uno in piedi."""
+    gente = giocatori(partita)[k0:k0 + n]
+    fatto = percorso(partita, f".posa.{k0}-{n}.npy")
+    if os.path.exists(fatto):
+        k = np.load(fatto)
+    else:
+        rete, k = _rete(), np.full((*gente.shape[:2], 12, 3), np.nan, np.float32)
+        media, scarto = np.float32([123.675, 116.28, 103.53]), np.float32([58.395, 57.12, 57.375])
+        for t, f in enumerate(leggi(partita, k0 / FPS, len(gente))):
+            qui = np.flatnonzero(~np.isnan(gente[t, :, 0]) & (serve[t] if serve is not None else True))
+            if not len(qui):
+                continue
+            x, y, h = gente[t, qui].T
+            scala = h * 1.25 / 256
+            pezzi = [cv2.warpAffine(f, np.float32([[1 / c, 0, 96 - a / c], [0, 1 / c, 128 - (b - d / 2) / c]]), (192, 256), flags=cv2.INTER_CUBIC)
+                     for a, b, c, d in zip(x, y, scala, h)]
+            sx, sy = rete.run(None, {rete.get_inputs()[0].name: ((np.float32(pezzi)[..., ::-1] - media) / scarto).transpose(0, 3, 1, 2)})
+            sx, sy = sx[:, 5:], sy[:, 5:]
+            k[t, qui] = np.stack([(sx.argmax(2) / 2 - 96) * scala[:, None] + x[:, None], (sy.argmax(2) / 2 - 128) * scala[:, None] + (y - h / 2)[:, None],
+                                  np.minimum(sx.max(2), sy.max(2))], -1)
+        np.save(fatto, k)
+    # in frazioni dell'altezza, dai piedi: così si possono mescolare con la posa di riserva e fra un fotogramma e l'altro
+    rel = (k[..., :2] - gente[:, :, None, :2]) / gente[:, :, None, 2:]
+    fede = np.clip((np.nan_to_num(k[..., 2:]) - .15) / .3, 0, 1)
+    somma, conta = np.zeros_like(rel), np.zeros_like(fede)
+    for d in range(-4, 5):
+        q = np.exp(-.5 * (d / 1.3) ** 2)
+        t = np.clip(np.arange(len(rel)) + d, 0, len(rel) - 1)
+        somma += q * np.nan_to_num(rel[t]) * fede[t]
+        conta += q * fede[t]
+    tanta = np.clip(conta / 1.2, 0, 1)
+    rel = somma / np.maximum(conta, 1e-6) * tanta + IN_PIEDI * (1 - tanta)
+    return rel * gente[:, :, None, 2:] + gente[:, :, None, :2]
+
+
+def _osso(u, v, a, b, ra, rb):
+    """Distanza dall'osso a-b in raggi (1 = sul bordo dell'arto) e a che punto si è lungo l'osso (0-1)."""
+    dx, dy = b - a
+    t = np.clip(((u - a[0]) * dx + (v - a[1]) * dy) / (dx * dx + dy * dy + 1e-6), 0, 1)
+    return np.hypot(u - a[0] - t * dx, v - a[1] - t * dy) / (ra + (rb - ra) * t), t
+
+
+def _gradino(x, a, b):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def _spoglia(f, vuoto, q, posa, squadra, luce, palla_li):
+    """Le divise diventano grigie, con le loro pieghe e le loro ombre: il colore ce lo mette il gioco (Maglie.shader), partita per partita. La posa
+    dice dove c'è stoffa: maglia fino a metà braccio, pantaloncini dai fianchi a sopra il ginocchio, calzettoni. Pelle, capelli, numeri, campo e palla
+    restano com'erano. Rende l'immagine e due mappe: di chi è la stoffa (128 di nessuno, 255 di chi era in bianco, 0 di chi era in blu) e dove sono
+    i pantaloncini (255)."""
     alt, lar = f.shape[:2]
     nuovo, di_chi, sotto = f.copy(), np.full((alt, lar), 128, np.uint8), np.zeros((alt, lar), np.uint8)
+    corpi, liscia_f = [], cv2.GaussianBlur(f, (0, 0), .7).astype(np.int16)
     for i in np.argsort(np.nan_to_num(q[:, 1])):       # dal più lontano al più vicino, che sta davanti
         x, y, h = q[i, :3]
-        if np.isnan(x) or not squadra[i]:
+        if np.isnan(x):
             continue
-        x0, x1, y0, y1 = max(0, int(x - h * .42)), min(lar, int(x + h * .42)), max(0, int(y - h * 1.08)), min(alt, int(y + h * .1))
+        x0, x1, y0, y1 = max(0, int(x - h * .55)), min(lar, int(x + h * .55)), max(0, int(y - h * 1.1)), min(alt, int(y + h * .1))
         if x1 - x0 < 4 or y1 - y0 < 8:
             continue
-        zona = slice(y0, y1), slice(x0, x1)
         v, u = np.mgrid[y0:y1, x0:x1].astype(np.float32)
-        c = cv2.GaussianBlur(f[zona], (0, 0), max(.8, h / 60)).astype(np.float32)
-        b, g, r = c[..., 0], c[..., 1], c[..., 2]
-        luce = f[zona].astype(np.float32).max(2)
-        m = np.clip((cv2.GaussianBlur(cv2.absdiff(f[zona], vuoto[zona]).max(2).astype(np.float32), (0, 0), 1) - 14) / 16, 0, 1)
-        blu = np.clip((b - r - 26) / 26, 0, 1) * np.clip((b - g - 2) / 16, 0, 1)
-        netto = blu * np.clip(((b - r) / np.maximum(b, 1) - .34) / .12, 0, 1)        # il bianco all'ombra è azzurrino, non blu
-        # i punti più vicini a un avversario che gli sta accanto; "copre": se quello gli sta anche davanti, o lui è lontano (il numero
-        # bianco sulla schiena di uno in blu non è la maglia di chi gli passa accanto)
-        suo, copre, mio = np.zeros_like(b), np.zeros_like(b), np.hypot((u - x) / .25, (v - y + h * .5) / .6) / h
-        for j in np.flatnonzero((squadra == 3 - squadra[i]) & (np.abs(q[:, 0] - x) < h) & (np.abs(q[:, 1] - y) < h)):
-            xj, yj, hj = q[j, :3]
-            li = mio > np.hypot((u - xj) / .25, (v - yj + hj * .5) / .6) / hj
-            suo[li] = 1
-            copre[li & ((yj > y) | (mio > 1.1))] = 1
+        p = posa[i]
+        spalle, fianchi = p[:2].mean(0), p[6:8].mean(0)
+        # il busto: dalle spalle ai fianchi, largo quanto le spalle (di profilo mai meno di un tanto)
+        largo = max(np.hypot(*(p[0] - p[1])) * .5 + .035 * h, .082 * h)
+        busto, _ = _osso(u, v, spalle + (fianchi - spalle) * .18, fianchi, largo, max(largo * .9, .08 * h))
+        maniche = [_osso(u, v, p[s], p[s] + (p[s + 2] - p[s]) * .62, .052 * h, .05 * h)[0] for s in (0, 1)]
+        braccia = [_osso(u, v, p[s + 2], p[s + 4], .04 * h, .036 * h)[0] for s in (0, 1)]
+        cosce = [_osso(u, v, p[s], p[s] + (p[s + 2] - p[s]) * .74, .078 * h, .07 * h)[0] for s in (6, 7)]
+        calze = [_osso(u, v, p[s] + (p[s + 2] - p[s]) * .22, p[s] + (p[s + 2] - p[s]) * .97, .06 * h, .052 * h)[0] for s in (8, 9)]
+        testa = np.hypot(u - spalle[0] - (spalle - fianchi)[0] * .38, v - spalle[1] - (spalle - fianchi)[1] * .38) / (.072 * h)
+        corpi.append((i, (slice(y0, y1), slice(x0, x1)), u, v, np.minimum.reduce([busto, *maniche]), np.minimum(*cosce), np.minimum(*calze), np.minimum(*braccia), testa))
+    # di chi è ogni punto: di chi ce l'ha più dentro, ma chi sta davanti copre
+    vicino, padrone = np.full((alt, lar), 9., np.float32), np.full((alt, lar), -1, np.int16)
+    padrone_di = np.zeros((alt, lar), np.uint8)
+    for i, zona, u, v, maglia, cosce, calze, braccia, testa in corpi:
+        d = np.minimum.reduce([maglia, cosce, calze, braccia, testa]).astype(np.float32)
+        prende = (d < vicino[zona]) | (d < .8)
         if squadra[i] == 1:
-            peso = (blu + (netto - blu) * suo) * np.clip((b - 40) / 30, 0, 1)
-            grigio = luce * .86 + 52
+            b, g, r = cv2.split(liscia_f[zona])
+            prende &= (d < np.where(vicino[zona] < 1.1, .55, .85)) | (np.minimum(np.minimum(b, g), r) < 110) | (r - b > 14) | (vicino[zona] > 2.2) | (padrone_di[zona] != 2)
+        if squadra[i] == 2:     # i pezzi bianchi che spuntano da dietro un avversario in blu sono suoi; il numero sulla schiena di quello no
+            b, g, r = cv2.split(liscia_f[zona])
+            prende |= (d < 2.2) & (vicino[zona] > .85) & (np.minimum(np.minimum(b, g), r) > 110) & (r - b < 14)
+        vicino[zona][prende] = d[prende]
+        padrone[zona][prende] = i
+        padrone_di[zona][prende] = squadra[i]
+    for i, zona, u, v, maglia, cosce, calze, braccia, testa in corpi:
+        if not squadra[i]:
+            continue
+        x, y, h = q[i, :3]
+        p, vero = posa[i], f[zona].astype(np.float32)
+        campo = vuoto[zona].astype(np.float32)
+        c = cv2.GaussianBlur(vero, (0, 0), .7)
+        b, g, r = c[..., 0], c[..., 1], c[..., 2]
+        mosso = np.clip((cv2.GaussianBlur(np.abs(vero - campo).max(2), (0, 0), .8) - 12) / 16, 0, 1)
+        mio = cv2.GaussianBlur((padrone[zona] == i).astype(np.float32), (0, 0), .6)
+        blu = np.clip((b - r - 22) / 26, 0, 1) * np.clip((b - g - 2) / 16, 0, 1)
+        netto = blu * np.clip(((b - r) / np.maximum(b, 1) - .34) / .12, 0, 1)        # il bianco all'ombra è azzurrino, non blu
+        stoffa = np.minimum.reduce([maglia, cosce, calze])
+        chiaro = .2 * vero[..., 0] + .55 * vero[..., 1] + .25 * vero[..., 2]
+        if squadra[i] == 1:
+            stoffa = np.minimum(stoffa, braccia)        # le maniche lunghe sotto la maglia
+            # un braccio blu davanti a un avversario in bianco è sempre suo
+            mio = np.maximum(mio, netto * (padrone_di[zona] == 2) * (1 - _gradino(stoffa, 1.5, 2.2)))
+            quanto = blu * np.clip((b - 38) / 26, 0, 1) * (1 - _gradino(stoffa, 1.9, 2.5))
+            grigio = 222 * ((.45 * vero[..., 0] + .55 * vero[..., 1]) / luce[0]) ** .85
+            base = vero.copy()      # attorno alla stoffa resta un filo di blu: via anche quello
+            base[..., 0] = np.minimum(base[..., 0], np.maximum(base[..., 1], base[..., 2]) + 6)
+            base = vero + (base - vero) * (mio * mosso * (1 - _gradino(stoffa, 2, 2.6)))[..., None]
         else:
-            bianco = (1 - netto) * (1 - copre) * np.clip((np.minimum(np.minimum(b, g), r) - 62) / 34, 0, 1)
-            bianco *= np.clip((30 - (r - b)) / 16, 0, 1) * np.clip((34 - (g - np.maximum(b, r))) / 16, 0, 1)
+            # quanto un punto è bianco: il canale più scuro, fra quello dell'erba e quello della stoffa lì attorno
+            meno = c.min(2)
+            # mezzo nascosto da un avversario la posa è incerta: vale anche la stoffa un po' più in là
+            accanto = (squadra == 1) & (np.abs(q[:, 0] - x) < .35 * h) & (np.abs(q[:, 1] - y) < .6 * h)
+            coperto = .7 * accanto.any()
+            dentro = (stoffa < 1) & (padrone[zona] == i)
+            pieno = max(105., np.percentile(meno[dentro], 70)) if dentro.sum() > 8 else 150.
+            fondo = np.minimum(cv2.GaussianBlur(campo.min(2), (0, 0), 2), .42 * pieno)
+            quanto = _gradino((meno - fondo) / (pieno * .72 - fondo), .12, .9)
+            # la pelle tira al rosso; ma un bianco così chiaro è stoffa al sole
+            quanto = quanto * np.maximum(np.clip((24 - (r - b)) / 16, 0, 1), _gradino(meno, 178, 205)) * np.clip((36 - (g - np.maximum(b, r))) / 16, 0, 1)
+            quanto = np.maximum(quanto, netto * np.clip((b - 44) / 30, 0, 1) * (1 - .85 * accanto.any())) * (1 - _gradino(stoffa, 1.25 + coperto, 1.6 + coperto))
+            # sulle braccia, sul collo e sulle ginocchia la stoffa finisce dove dice la posa
+            quanto = quanto * (1 - _gradino(stoffa - np.minimum(braccia, testa), 0, .35) * (np.minimum(braccia, testa) < 1.3))
             if palla_li is not None:
-                bianco *= np.hypot(u - palla_li[0], v - palla_li[1]) > palla_li[2]
-            # le strisce blu della divisa bianca: stoffa anche quelle, un po' più scura. Ma non la maglia di un avversario che gli sta accanto
-            netto = netto * (1 - suo) * np.clip((b - 48) / 30, 0, 1)
-            peso = np.maximum(bianco, netto)
-            grigio = luce * (1 - .28 * netto)
-        peso = peso * m * np.clip((.42 - np.abs(u - x) / h) / .08, 0, 1)
-        peso = cv2.GaussianBlur(peso.astype(np.float32), (0, 0), .7)
-        nuovo[zona] = (nuovo[zona] * (1 - peso[..., None]) + np.clip(grigio, 0, 244)[..., None] * peso[..., None]).astype(np.uint8)
-        di_chi[zona] = (di_chi[zona] * (1 - peso) + (0 if squadra[i] == 1 else 255) * peso).round().astype(np.uint8)
-        su = (y - v) / h        # da terra: 0 i piedi, 1 la testa
-        corti = np.clip((su - .25) / .03, 0, 1) * np.clip((.50 - su) / .03, 0, 1) * 255
-        largo = cv2.dilate(peso, np.ones((5, 5)))
-        sotto[zona] = (sotto[zona] * (1 - largo) + corti * largo).astype(np.uint8)
+                quanto = quanto * ((np.hypot(u - palla_li[0], v - palla_li[1]) > palla_li[2]) | (stoffa < .9))       # attaccata al piede non si porta via il calzettone
+            grigio = 240 * (chiaro / luce[1]) ** 1.25
+            base = vero
+        quanto = np.clip(quanto * mosso * mio, 0, 1)
+        # il corpo è tondo: verso i bordi la stoffa prende meno luce (dove la ripresa è tutta bianca le pieghe non si vedono più)
+        tondo = cv2.GaussianBlur(quanto, (0, 0), max(1., h * .032))
+        grigio = grigio * (.74 + .26 * np.clip(tondo * 1.15, 0, 1))
+        giu = p[6:8].mean(0) - p[:2].mean(0)
+        lungo = np.hypot(*giu) + 1e-6
+        giu = giu / lungo
+        orlo = ((u - p[6:8, 0].mean()) * giu[0] + (v - p[6:8, 1].mean()) * giu[1]) / max(lungo, .2 * h)      # 0 ai fianchi, cresce verso terra
+        corti = _gradino(orlo, .07, .17) * (calze > cosce * .8)
+        grigio = grigio * (1 - .2 * np.exp(-((orlo - .15) / .06) ** 2) * (cosce < 1.2))       # l'ombra della maglia sui pantaloncini
+        grigio = np.clip(grigio, 0, 246)[..., None]
+        if squadra[i] == 2:       # al bordo la stoffa bianca è mescolata all'erba: lì ci va più erba, se no resta un filo bianco attorno alla maglia scura
+            a = quanto[..., None]
+            solo = (vicino[zona] > .55)[..., None] & (padrone[zona] == i)[..., None]
+            pulito = (campo * (1 - a) + grigio * a * .45) / (1 - a + a * .45)
+            grigio = np.where(solo & (a < .97), pulito, grigio)
+            a = np.where(solo, np.sqrt(a), a)
+            nuovo[zona] = np.clip(nuovo[zona] * (1 - a) + grigio * a, 0, 255).astype(np.uint8)
+        else:
+            a = quanto[..., None]
+            suoi = (padrone[zona] == i)[..., None]
+            nuovo[zona] = np.clip(np.where(suoi, base, nuovo[zona]) * (1 - a) + grigio * a, 0, 255).astype(np.uint8)
+        di_chi[zona] = (di_chi[zona] * (1 - quanto) + (0 if squadra[i] == 1 else 255) * quanto).round().astype(np.uint8)
+        tutto = cv2.dilate(quanto.astype(np.float32), np.ones((5, 5))) * (padrone[zona] == i)
+        sotto[zona] = (sotto[zona] * (1 - tutto) + corti * 255 * tutto).astype(np.uint8)
+    # nelle mischie restano pezzi di stoffa blu che la posa non ha dato a nessuno: sono di chi è in blu lì accanto
+    for i, zona, u, v, maglia, cosce, calze, braccia, testa in corpi:
+        if squadra[i] != 1:
+            continue
+        b, g, r = (c.astype(np.float32) for c in cv2.split(nuovo[zona]))
+        li = np.minimum.reduce([maglia, cosce, calze, braccia])
+        resta = np.clip((b - np.maximum(r, g) - 18) / 24, 0, 1) * np.clip((b - 44) / 26, 0, 1) * (1 - _gradino(li, 2.6, 3.6))
+        resta = resta * np.clip((np.abs(f[zona].astype(np.float32) - vuoto[zona]).max(2) - 20) / 20, 0, 1)
+        resta = cv2.GaussianBlur(resta.astype(np.float32), (0, 0), .6)
+        grigio = np.clip(206 * ((.45 * b + .55 * g) / luce[0]) ** .85, 0, 246)
+        nuovo[zona] = (nuovo[zona] * (1 - resta[..., None]) + (grigio * resta)[..., None]).astype(np.uint8)
+        di_chi[zona] = (di_chi[zona] * (1 - resta)).round().astype(np.uint8)
     return nuovo, di_chi, sotto
+
+
+def _tessuto(c):
+    """Il colore sociale come viene su una stoffa vera ripresa da lontano: un po' meno acceso, e il nero mai del tutto nero."""
+    c = np.float32(c)[::-1] / 255
+    return np.maximum((c + (c @ np.float32([.114, .587, .299]) - c) * .09) * 1.08, .1)
 
 
 def vesti(fotogramma, bianchi, blu):
@@ -347,9 +519,11 @@ def vesti(fotogramma, bianchi, blu):
     quanto = np.clip((np.abs(segno) - .08) / .8, 0, 1)[..., None]
     tinta = np.zeros((alt, lar, 3), np.float32)
     for (maglia, corti), suo in ((bianchi, segno > 0), (blu, segno <= 0)):
-        stoffa = [np.maximum(np.float32(c)[::-1] / 255 * 1.12, .13) for c in (maglia, corti)]
+        stoffa = [_tessuto(c) for c in (maglia, corti)]
         tinta[suo] = (stoffa[0] + (stoffa[1] - stoffa[0]) * sotto[..., None])[suo]
-    return (fotogramma[:alt] * (1 - quanto + quanto * tinta)).clip(0, 255).astype(np.uint8)
+    c = fotogramma[:alt] / np.float32(255)
+    lucido = np.maximum(c - .68, 0) * .4 * (1 - tinta)        # dove batte la luce il colore si schiarisce
+    return ((c * (1 - quanto + quanto * tinta) + lucido * quanto) * 255).clip(0, 255).astype(np.uint8)
 
 
 def gira(partita, da, a, larga, alta, mira=None, zoom=1.):
@@ -411,7 +585,11 @@ def gira(partita, da, a, larga, alta, mira=None, zoom=1.):
     larghi = np.pad(stringe, 30, mode="edge")
     focale = focale * liscia(np.array([larghi[k:k + 61].max() for k in range(n)]), 12)
     becca = np.array([inclina(k) for k in range(n)])
-    chi = squadre(partita)
+    chi, luce = squadre(partita), luci(partita)
+    d = raggi(gente[..., :2])
+    vede = np.abs(np.arctan2(d[..., 0], d[..., 1]) - imbarda[:, None]) < np.arctan(larga / 2 / focale)[:, None] + .06
+    posa = pose(partita, k0, n, vede)
+    posa = np.concatenate([posa, np.repeat(posa[-1:], n - len(posa), 0)])
     for k, f in enumerate(leggi(partita, da, n)):
         # dove non si muove niente si mette il campo vuoto: via il formicolio, e il filmato pesa molto meno
         mosso = cv2.threshold(cv2.blur(cv2.cvtColor(cv2.absdiff(f, vuoto), cv2.COLOR_BGR2GRAY), (5, 5)), 7, 255, cv2.THRESH_BINARY)[1]
@@ -419,7 +597,7 @@ def gira(partita, da, a, larga, alta, mira=None, zoom=1.):
         mosso = cv2.merge([mosso] * 3)
         f = cv2.add(cv2.multiply(f, mosso, scale=1 / 255), cv2.multiply(liscio, 255 - mosso, scale=1 / 255))
         grande = CAM[6] * .22 / np.hypot(np.hypot(*(terra(dov_e[k]) - POSTO[:2])), POSTO[2])
-        f, di_chi, sotto = _spoglia(f, vuoto, gente[k], chi, (*dov_e[k], grande * .75 + 1.5) if vista[k] else None)
+        f, di_chi, sotto = _spoglia(f, vuoto, gente[k], posa[k], chi, luce, (*dov_e[k], grande * .75 + 1.5) if vista[k] else None)
         z = f[zona]
         gente_li = cv2.GaussianBlur(np.abs(z.astype(np.int16) - prima).max(2).astype(np.float32), (0, 0), 2) > 34
         copri = quanto * (1 - cv2.dilate(gente_li.astype(np.uint8), np.ones((5, 5)))[..., None])

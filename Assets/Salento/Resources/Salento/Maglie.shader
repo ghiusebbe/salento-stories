@@ -26,14 +26,21 @@ Shader "Hidden/Salento/Maglie"
                 return dot(tex2D(_MainTex, p + float2(lato, 0)).rgb, float3(0.299, 0.587, 0.114));
             }
 
+            // il colore sociale come viene su una stoffa vera ripresa da lontano: un po' meno acceso, e il nero mai del tutto nero
+            float3 tessuto (float3 c)
+            {
+                return max(lerp(c, dot(c, float3(0.299, 0.587, 0.114)).xxx, 0.09) * 1.08, 0.1);
+            }
+
             fixed4 frag (v2f_img i) : SV_Target
             {
                 float3 c = tex2D(_MainTex, float2(i.uv.x, (1 + 2 * i.uv.y) / 3)).rgb;
                 float segno = (mappa(i.uv, 0) - 0.502) * 2, corti = mappa(i.uv, 0.5);
                 float quanto = saturate((abs(segno) - 0.08) / 0.8);
-                // un po' più chiari, perché la stoffa grigia li scurisce; e il nero non del tutto nero, se no spariscono le pieghe
-                float3 maglia = max((segno > 0 ? _Bianchi : _Blu).rgb * 1.12, 0.13), sotto = max((segno > 0 ? _BianchiCorti : _BluCorti).rgb * 1.12, 0.13);
-                return fixed4(saturate(c * lerp(float3(1, 1, 1), lerp(maglia, sotto, corti), quanto)), 1);
+                float3 tinta = lerp(tessuto((segno > 0 ? _Bianchi : _Blu).rgb), tessuto((segno > 0 ? _BianchiCorti : _BluCorti).rgb), corti);
+                // dove batte la luce il colore si schiarisce
+                float3 lucido = max(c - 0.68, 0) * 0.4 * (1 - tinta);
+                return fixed4(saturate(c * lerp(float3(1, 1, 1), tinta, quanto) + lucido * quanto), 1);
             }
             ENDCG
         }
