@@ -266,6 +266,7 @@ namespace Salento.World
                     if (s_mesh.TryGetValue(kv.Key, out var vecchio) && vecchio != null) Destroy(vecchio);
                     s_fatti[kv.Key] = kv.Value.Count;
                     Costruisci(kv.Key, kv.Value);
+                    SalentoWorld.FattoUnPezzo();
                     break;
                 }
             if (buio <= 0f || cam == null)

@@ -543,6 +543,8 @@ namespace Salento.Missions
             cap = Mathf.Min(cap, cap * W * 0.85f / Mathf.Max(1f, Hud.LargaScritta(m_viaggio, cap)));
             Hud.Riga(m_partenza, W * 0.5f, H * 0.5f - cap * 0.75f, 46f * u, rosso, 0.5f, Hud.Mano.Penna);
             Hud.Scritta(m_viaggio, W * 0.5f, H * 0.5f + cap * 0.65f, cap, tufo, 0.5f);
+            string fase = SalentoWorld.Instance != null ? SalentoWorld.Instance.FaseArrivo : null;      // si vede che va avanti
+            if (fase != null) Hud.Riga(fase + "...", W * 0.5f, H - 48f * u, 28f * u, new Color(Hud.Panna.r, Hud.Panna.g, Hud.Panna.b, 0.7f * m_nero), 0.5f);
             if (m_battuta != null) Hud.Paragrafo(m_battuta, W * 0.5f, H * 0.5f + cap * 1.05f, Mathf.Min(W * 0.8f, 1100f * u), 40f * u, new Color(1f, 1f, 1f, m_nero), true);
         }
     }
