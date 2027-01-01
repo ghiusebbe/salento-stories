@@ -52,17 +52,17 @@ def f():
     ve = liscio((.80, .88, .90), .05, 1., 0)
     vi = liscio(col("giallo"), .06, .95, .01)
     for s in (-1, 1):
-        m = lambda p: gi([(s * u, v) for u, v in spostata(p, .640, .250, 24)])
+        m = lambda p: gi([(s * u, v) for u, v in spostata(p, .440, .150, 24)])
         pannello(m([(-.030, -.760), (.030, -.760), (.030, -.250), (-.030, -.250)]), ve, .040, .020, smusso=.016)
         c = curva([(-.200, .440), (-.230, .100), (-.150, -.180), (0, -.280), (.150, -.180), (.230, .100), (.200, .440), (0, .450)])
         z = pannello(m(c), ve, .070, .014, smusso=.030)
         ritaglia([m([(-.5, .190), (.5, .190), (.5, -.5), (-.5, -.5)])], m(largo_(gi(c), -.035)), vi, z - .001, .003, 0)
         for u, v in ((-.06, .05), (.05, -.06), (.08, .10), (-.03, -.14)):
             sagomato([m(spostata(poligono(16, .016), u, v))], .003, pittura("bianco", 0), z + .002, .0005)
-    pannello(gi([(-.150, .560), (-.085, .640), (.085, .640), (.150, .560), (0, .390)]), liscio(col("azzurro"), .02, 1., 0), .080, .050, smusso=.022)
+    pannello(gi([(-.150, .600), (-.085, .680), (.085, .680), (.150, .600), (0, .430)]), liscio(col("azzurro"), .02, 1., 0), .080, .100, smusso=.022)
     for g in (30, 60, 90, 120, 150):
         u = math.radians(g)
-        tubo([(.17 * math.cos(u), .600 + .10 * math.sin(u), .050), (.26 * math.cos(u), .600 + .19 * math.sin(u), .050)], .010, metallo("oro", .1), morbido=False)
+        tubo([(.17 * math.cos(u), .640 + .09 * math.sin(u), .110), (.25 * math.cos(u), .640 + .17 * math.sin(u), .110)], .010, metallo("oro", .1), morbido=False)
     targa(0, -.500, 2.60, .580, "notte", "ocra", (("Brindisino", PLAYBALL, .070, 1.80, .250, "crema"), ("gioielli · orologi", YESEVA, -.180, 1.10, .105, "ocra")), z=.110)
 
 
@@ -172,8 +172,8 @@ def f():
     ot = metallo("ottone", .2, .12, .1)
     pannello(gi(curva([(-1.42, .075), (-1.20, .060), (-.90, .110), (-.620, .360), (-.560, .400), (-.560, -.400), (-.620, -.360), (-.90, -.110), (-1.20, -.060), (-1.42, -.075)], True, 8)), ot, .090, .012, smusso=.036)
     tubo([(-1.18, -.070, .050), (-1.14, -.290, .050), (-.98, -.330, .050), (-.86, -.140, .050)], .026, ot)
-    for k, (t, x, a, c) in enumerate((("ta", -.330, .250, "ocra"), ("ra", .080, .320, "arancio"), ("tèu", .800, .480, "carminio"))):
-        sul_muro(t, CHANGO, x, .060, None, a, pittura(("mattone", "carminio", "bordeaux")[k], .05))
+    for k, (t, x, a, w) in enumerate((("ta", -.330, .200, .36), ("ra", .110, .260, .46), ("tèu", .890, .420, 1.00))):
+        sul_muro(t, CHANGO, x, .060, w, a, pittura(("mattone", "carminio", "bordeaux")[k], .05))
     sul_muro("caffè · aperitivi", CHANGO, .420, -.480, 1.70, .150, pittura("notte", .04))
 
 
@@ -183,18 +183,17 @@ def f():
     strada((3.2, 1.6))
     x = -.860
     oro_ = metallo("oro", .22, .12, .1)
-    def morsa(q):
-        p = []
-        for k in range(120):
-            g = 2 * math.pi * k / 120
-            u, v = q * math.cos(g), q * math.sin(g)
-            if (u - .600) ** 2 + (v - .440) ** 2 > (.270 + .76 - q) ** 2:
-                p.append((u, v))
-        return p
-    a = gi([(x + u, v) for u, v in morsa(.740)])
-    z = pannello(a, oro_, .060, .012, smusso=.022)
-    figura_("fleur-de-lys", x - .060, -.060, z - .002, .700, oro_, d=.022)
-    targa(.560, -.060, 1.76, .860, "bordeaux", "ocra", (("Oro", CINZEL, .210, None, .230, "giallo"), ("Zecchino", CINZEL, -.050, 1.40, .230, "crema"), ("gioielli · orologi", CINZEL, -.300, 1.26, .095, "ocra")))
+    a = []
+    for k in range(240):                                                  # il tondo, e dove i denti sono entrati il raggio si accorcia
+        g, d = math.radians(1.5 * k), .640
+        for dente, q in ((62, .135), (43, .150), (24, .135)):
+            v = g - math.radians(dente)
+            if math.cos(v) > 0 and .640 * abs(math.sin(v)) < q:
+                d = min(d, .640 * math.cos(v) - math.sqrt(q * q - (.640 * math.sin(v)) ** 2))
+        a.append((x + d * math.cos(g), d * math.sin(g)))
+    z = pannello(gi(a), oro_, .060, .012, smusso=.016)
+    figura_("fleur-de-lys", x - .060, -.080, z - .002, .620, oro_, d=.022)
+    targa(.650, -.060, 1.60, .860, "bordeaux", "ocra", (("Oro", CINZEL, .210, None, .210, "giallo"), ("Zecchino", CINZEL, -.050, 1.34, .230, "crema"), ("gioielli · orologi", CINZEL, -.300, 1.26, .095, "ocra")))
 
 
 @insegna("aradeo_artigiano_e_mezzo")
@@ -365,7 +364,7 @@ def f():
     tubo([(-1.02, .340, z + .001), (-.92, .10, z + .001), (-.94, -.15, z + .001), (-1.04, -.340, z + .001)], .012, pittura("notte", 0))
     sagomato([poligono(28, .060)], .006, pittura("bianco", 0), z, .001, -1.170, .090)
     sagomato([poligono(18, .030)], .004, pittura("nero", 0), z + .006, .001, -1.170, .090)
-    piatta("Crudo", OLEO, -.520, .030, z, .70, .230, pittura("panna", .05))
+    piatta("Crudo", OLEO, -.560, .030, z, .60, .210, pittura("panna", .05))
     # l'altra metà
     pannello(rett(1.36, .060, .02), bi, .040, .020, x=.540, smusso=.016)
     for k in range(5):
@@ -405,7 +404,7 @@ def f():
     le = vero("wood_table_worn", 1., tinge=(.62, .42, .24), forza=.7, luce=1.4)
     sc = vero("wood_table_worn", 1., tinge=(.38, .24, .13), forza=.6, luce=1.2)
     x = -.800
-    figura_("cow", x, .200, .014, 1.260, le, d=.080)
+    figura_("cow", x, .020, .014, 1.260, le, d=.080)
     pannello(rett(1.24, .110, .02), sc, .100, .010, x=x, y=-.480, smusso=.016)
     for dx in (-.420, .420):
         pannello(poligono(50, .190), sc, .060, .060, x=x + dx, y=-.610, smusso=.018)
@@ -455,7 +454,7 @@ def f():
 @insegna("aradeo_mille_e_due_torte")
 def f():
     """Pasticceria: la torta col numero sopra: mille e due candeline, riassunte in quattro."""
-    strada((3.2, 1.65))
+    strada((3.2, 1.85))
     pa = pittura("panna", .04, lucido=.6)
     for k, c in enumerate("1002"):
         x = -.540 + .360 * k
