@@ -331,9 +331,11 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Polizia
 
 - Livello di ricercato da 1 a 5 stelle: per seminarli sparisci dalla vista, cambia auto o rivernicia in officina; da 3 stelle trovi posti di blocco.
-- Con una stella sola non sparano: ti corrono dietro e, se ti restano addosso, ti arrestano (multa e rilascio in paese); dalla seconda tirano fuori la pistola.
+- Con una stella sola non sparano: ti corrono dietro e, se ti restano addosso, ti arrestano (multa, e si esce dalla caserma dei Carabinieri più vicina); dalla seconda tirano fuori la pistola.
 - Le "Gazzelle" dei Carabinieri inseguono sulle strade vere, con lampeggianti e sirena; quando le hai seminate spengono la sirena e se ne vanno per strada.
 - Non scatta negli scontri delle missioni.
+- **Caserme vere, nei posti veri**: 20 dei Carabinieri, 5 della Polizia di Stato (la Questura di Lecce e i commissariati di Galatina, Nardò, Gallipoli e Otranto) e 5 dei Vigili del Fuoco (Lecce, Maglie, Gallipoli, Tricase, Ugento), con la pianta e l'altezza dell'edificio vero, l'insegna, le bandiere, il traliccio della radio e, dove c'è, il cortile recintato col cancello. Hanno tutte la porta su una strada.
+- Davanti stanno parcheggiate le loro Gazzelle, le Pantere e le autopompe: si possono rubare, ma la Gazzella costa due stelle. Sulla mappa grande hanno la loro voce, *Caserme*: blu scuro i Carabinieri, azzurro la Polizia, rosso i Vigili del Fuoco.
 - I carabinieri hanno la divisa vera (berretto con la fiamma, bandoliera bianca, alamari, banda rossa) con i segni del grado (carabiniere, appuntato, maresciallo) e ognuno ha una faccia diversa, scelta a caso.
 
 ### Veicoli e barche

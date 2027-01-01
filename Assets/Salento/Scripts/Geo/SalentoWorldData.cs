@@ -173,6 +173,9 @@ namespace Salento.Geo
         /// <summary>Solo modelli della libreria (Props): il modello sta tutto alla quota del suo punto e solo i piedi seguono il terreno,
         /// come i palazzi. Senza, ogni pezzo segue il terreno per conto suo: giusto per una tettoia lunga, non per una torre.</summary>
         public bool rigido;
+        /// <summary>Mezzi di servizio sempre parcheggiati qui davanti, "modello,x,z,gradi;...": metri a est e a nord dal punto del luogo,
+        /// gradi = dove guarda il muso (0 = nord). Li scrive Tools/modelli/caserme.py, li mette ParkedVehicles.</summary>
+        public string mezzi;
         /// <summary>Pianta che i pedoni aggirano, "x,z;x,z;..." come clearArea. Senza, vale il riquadro che contiene il modello: per una
         /// pianta a L (una scalinata lungo due lati di una piazza) chiuderebbe tutta la piazza. Più pezzi si separano con "|" (le due spalle di una porta: in mezzo si cammina).</summary>
         public string ingombro;

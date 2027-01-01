@@ -19,7 +19,7 @@ namespace Salento.Missions
         // ------------------------------------------------------------------ che cosa si segna
 
         /// <summary>I gruppi dell'elenco a destra, nell'ordine in cui si vedono.</summary>
-        enum Gruppo { Missioni, Secondarie, Obiettivo, Nemici, Taglie, Pattuglie, Scommesse, Mangiare, Ferramenta, Officine, Bacheche, Treni, Parcheggi, Tamburelli, Barche, Jet, Luoghi, Botteghe }
+        enum Gruppo { Missioni, Secondarie, Obiettivo, Nemici, Taglie, Pattuglie, Scommesse, Mangiare, Ferramenta, Officine, Bacheche, Treni, Parcheggi, Tamburelli, Barche, Jet, Caserme, Luoghi, Botteghe }
 
         /// <summary>Un'icona sulla mappa.</summary>
         struct Segno
@@ -44,7 +44,7 @@ namespace Salento.Missions
             ("Parcheggi abusivi", "parcheggio", new Color32(62, 160, 74, 255)),
             ("Tamburelli", "tamburello", new Color32(226, 120, 14, 255)), ("Barche", "barca", new Color32(18, 142, 176, 255)),
             ("Jet", "aereo", new Color32(92, 112, 58, 255)),
-            ("Luoghi", "piazza", new Color32(134, 92, 62, 255)), ("Botteghe", "negozio", new Color32(112, 116, 128, 255)),
+            ("Caserme", "pattuglia", new Color32(26, 46, 104, 255)), ("Luoghi", "piazza", new Color32(134, 92, 62, 255)), ("Botteghe", "negozio", new Color32(112, 116, 128, 255)),
         };
 
         /// <summary>L'icona di un luogo dal suo campo "landmark"; quelli che mancano si riconoscono dal nome.</summary>
@@ -206,6 +206,16 @@ namespace Salento.Missions
                 }
                 if (Ferrovia.EStazione(poi) || poi.landmark == "bar" || poi.landmark == "pasticceria") continue;     // sono già fra le attività
                 string nome = SenzaNota(poi.name), basso = nome.ToLowerInvariant();
+                if (poi.landmark == "caserma")       // blu scuro i Carabinieri, azzurro la Polizia, rosso i Vigili del Fuoco
+                {
+                    bool fuoco = poi.id.StartsWith("caserma_vf_"), polizia = poi.id.StartsWith("caserma_ps_");
+                    m_fissi.Add(new Segno
+                    {
+                        gruppo = Gruppo.Caserme, nome = nome, sotto = Paese(poi.town), p = p, icona = Icona(fuoco ? "pompieri" : "pattuglia"), vista = 7000f, scritta = 2400f,
+                        colore = fuoco ? new Color32(196, 44, 32, 255) : polizia ? new Color32(28, 104, 190, 255) : s_gruppi[(int)Gruppo.Caserme].colore,
+                    });
+                    continue;
+                }
                 if (!s_iconaLuogo.TryGetValue(poi.landmark ?? "", out string icona))
                 {
                     icona = "piazza";
@@ -558,7 +568,7 @@ namespace Salento.Missions
             int primiFissi = m_messi.Count;
             m_scritteNomi.Clear();
             NomiPaesi(u);
-            for (int i = 0; i < m_fissi.Count; i++) if (m_fissi[i].gruppo == Gruppo.Luoghi && m_vista < m_fissi[i].vista) MettiSegno(m_fissi[i], 23f * u, false);
+            for (int i = 0; i < m_fissi.Count; i++) if (m_fissi[i].gruppo != Gruppo.Botteghe && m_vista < m_fissi[i].vista) MettiSegno(m_fissi[i], 23f * u, false);
             for (int i = 0; i < m_messi.Count; i++) NomeAccanto(m_messi[i].r, m_messi[i].s, u);
             Targhe(u);
             LiberaPercorso(u);
@@ -873,7 +883,7 @@ namespace Salento.Missions
         {
             Array.Clear(m_conta, 0, m_conta.Length);
             foreach (var s in m_segni) m_conta[(int)s.gruppo]++;
-            foreach (var s in m_fissi) if (s.gruppo == Gruppo.Luoghi) m_conta[(int)s.gruppo]++;       // le botteghe sono troppe per girarle una a una
+            foreach (var s in m_fissi) if (s.gruppo != Gruppo.Botteghe) m_conta[(int)s.gruppo]++;       // le botteghe sono troppe per girarle una a una
         }
 
         const float RigaElenco = 32f;

@@ -140,6 +140,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   modelli/fontane.py    (con Blender) le 43 fontane vere e la fontanina dell'Acquedotto: modelli in Props/ e acqua in fontane.json (le posa World/Fontana.Paesi.cs); statue in modelli/statue_fontana.py
   genera_texture_fontane.py  pietre, tessere, mosaici, foglie d'acanto, alghe, bronzo e ringhiere delle fontane
   modelli/arbusti.py    oleandri, lentischi e palme nane leggeri per aiuole e giardini, senza Blender
+  modelli/caserme.py    caserme dei Carabinieri, commissariati e Vigili del Fuoco, senza Blender: modelli in Props/caserma_*.json e i loro luoghi in world.json, da sorgenti/caserme.json (--disegni rifà anche insegne e facciate, con caserme_disegni.py); dopo: stacca_case.py, bordi_strade.py --solo-varchi, segnali_strade.py --solo-attacchi
   modelli/confine.py    cantiere eterno, recinzioni e cartelli del confine della mappa, senza Blender (li posa World/Confine.cs lungo la linea `confine` di world.json)
   fbx_modello.py        rifà forme e colori di un modello dentro il suo FBX, senza Blender: nomi e prefab restano gli stessi
   togli_pezzo_fbx.py    toglie o accorcia un pezzo dentro un FBX, senza Blender

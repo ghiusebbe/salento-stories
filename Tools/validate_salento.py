@@ -35,7 +35,7 @@ STEP_TYPES = {"dialogue", "goto", "deliver", "spawnVehicle", "enterVehicle", "sp
               "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "attack", "message", "bet", "heal", "chase", "playAs", "incendio", "fuochiArtificio", "scoppio"}
 LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione", "aeroporto", "pista",
              "pasticceria", "bar", "palazzo", "casa", "mercato", "frantoio", "fornace", "masseria", "porto",
-             "cava", "pineta", "quercia", "giardino", "porta"}
+             "cava", "pineta", "quercia", "giardino", "porta", "caserma"}
 
 errors, warnings = [], []
 

@@ -186,6 +186,12 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Scritto il 31/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; la corsa è stata provata fuori da Unity in mezzo al traffico di sei paesi: 349 arrivi e nessuna rimasta per strada, in media 38 secondi; lancia in mano, salita e discesa guardate in Blender). `World/Pompieri.cs`, `World/Fuochi.cs`, `Core/Lancia.cs`.
   - Da guardare: sala prove, Paesino, bottone "auto in fiamme"; un'auto fatta esplodere in un vicolo di Lecce; la fine di "L'ulivo che brucia" (vengono a spegnere le braci); la fluidità col getto acceso; la sirena, se è troppo forte.
   - Idee: il giocatore che spruzza l'acqua; incendi di sterpaglie d'estate.
+- [ ] **Caserme, commissariati e Vigili del Fuoco** nei posti veri (30)
+  - Scritto l'1/1/2027 in una sessione cloud, **non provato in gioco** (il C# compila, i modelli sono stati guardati in Blender, 22 piante su 30 controllate sull'ortofoto). `Tools/modelli/caserme.py`, dati e fonti in `Tools/sorgenti/caserme.json`; mezzi parcheggiati in `ParkedVehicles.DiServizio`, rilascio in `SalentoGame.CasermaVicina`.
+  - Otto non sono nel punto esatto, perché lì la mappa accorciata non ha la strada: stanno accanto alla strada più vicina che c'è anche nella realtà (Soleto 15 m, Tricase Vigili 12 m, Salice 36 m, Gallipoli Carabinieri 141 m e Polizia 153 m, Lecce Vigili 220 m, Maglie Vigili 231 m, Gallipoli Vigili 306 m).
+  - Le facciate sono "di tipo": foto da terra non se ne sono trovate. Da confermare il civico di Corsano e la casa di Corigliano d'Otranto.
+  - Da guardare: che si entri in auto dai cancelli; che i mezzi compaiano nei cortili e non dentro i muri; il rilascio dopo un arresto; le case accanto a Galatone, Nardò (Polizia) e Otranto, che sono state divise.
+  - Fuori dai paesi del gioco, quindi assenti: commissariato di Taurisano, Vigili del Fuoco di Veglie. Mancano le Polizie Locali.
 
 ## 4. Chiarezza
 
