@@ -239,7 +239,7 @@ namespace Salento.Missions
         }, s_allaGuida =
         {
             ("Gas", KeyCode.Mouse0, "W"), ("Freno e retromarcia", KeyCode.Mouse1, "S"), ("Sterza", KeyCode.W, "A D"), ("Freno a mano", KeyCode.Space, null),
-            ("Guarda indietro", KeyCode.C, null), ("Cambia telecamera", KeyCode.V, null), ("Cambia radio (tieni: la ruota)", KeyCode.R, null), ("Clacson", KeyCode.H, null),
+            ("Guarda indietro", KeyCode.C, null), ("Cambia telecamera", KeyCode.V, null), ("Cambia radio (tieni: la ruota)", KeyCode.R, null), ("Clacson, o sirena", KeyCode.H, null),
             ("Consegne, corse a tempo, taxi", KeyCode.L, null), ("Scendi", KeyCode.F, null), ("Telefono", KeyCode.T, null), ("Mappa grande", KeyCode.Tab, null), ("Diario", KeyCode.J, null), ("Pausa", KeyCode.Pause, null),
         };
 

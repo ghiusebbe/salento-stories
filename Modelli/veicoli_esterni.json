@@ -175,7 +175,7 @@
     {"id": "573", "nome": "Autopompa dei Vigili del Fuoco (officina)", "zip": "autopompa_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/autopompa.py", "muso": "-Y",
      "lunghezza": 7.7999, "budget": {"Ruota": 1300, "Interni": 2800}, "targa": "VF24115",
      "materiali": {"Bianco_VF": "bianco_vf", "Giallo_VF": "giallo_vf", "Alluminio": "alluminio", "Blu_Spento": "blu_spento", "Luce_Blu": "luce_blu", "Sedile_VF": "sedile_vf", "Rosso_Strisce": "rosso_strisce",
-                   "Ottone": "ottone", "Scala_Legno": "scala_legno", "Scritta_Bianca": "scritta_bianca", "Serranda": "serranda", "Mandorlato": "mandorlato"},
+                   "Ottone": "ottone", "Tela_Tubo": "tela_tubo", "Rosso_Naspo": "rosso_naspo", "Scala_Legno": "scala_legno", "Scritta_Bianca": "scritta_bianca", "Serranda": "serranda", "Mandorlato": "mandorlato", "Vano_VF": "vano_vf"},
      "livrea": {"materiale": "rosso_cc", "fondo": [0.74, 0.055, 0.045]}},
     {"id": "437", "nome": "Pullman del Sud Estremo (officina)", "zip": "pullman_sud_estremo_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/pullman_sud_estremo.py", "muso": "-Y", "lunghezza": 12.075, "budget": {"Ruota": 1300, "Interni": 2600}, "materiali": {"Sedile_Blu": "sedile_blu", "Scritta_Bianca": "scritta_bianca"}, "livrea": {"materiale": "azzurro_ps", "fondo": [0.10, 0.50, 0.77], "fianco": "veicoli_esterni/livrea_pullman_fianco.png", "px": 200}},
     {"id": "499", "nome": "OMM Gattino (officina)", "zip": "omm_gattino_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/omm_gattino.py", "muso": "-Y", "lunghezza": 4.889, "budget": {"Ruota": 1300}},

@@ -13,6 +13,7 @@ namespace Salento.Core
         float m_fuoco, m_nero;                // fiamme e fumo del relitto, da 1 a 0
         float m_scoppiatoAlle, m_bagnatoAlle = -10f;
         bool m_spentoConAcqua, m_atteso;
+        float m_raffreddato;                  // secondi d'acqua sul cofano in fiamme
 
         Vector3 IFuoco.Punto => transform.TransformPoint(new Vector3(0f, m_bodySize.y * 0.45f, 0f));
         float IFuoco.Raggio => Mathf.Max(m_bodySize.x, m_bodySize.z) * 0.5f;
@@ -25,6 +26,17 @@ namespace Salento.Core
             m_spentoConAcqua = true;
             m_nero = Mathf.Min(m_nero, 0.55f);
             if (m_fuoco > 0f && (m_fuoco -= secondi / RelittoAcqua) <= 0f) Spento();
+        }
+
+        /// <summary>Acqua sul motore che brucia, prima del botto: un secondo e mezzo basta a spegnerlo. Il mezzo resta malconcio.</summary>
+        public void Raffredda(float secondi)
+        {
+            if (!IsBurning) return;
+            m_explodeAt += secondi;             // sotto l'acqua non scoppia
+            if ((m_raffreddato += secondi) < 1.5f) return;
+            m_raffreddato = 0f;
+            m_explodeAt = -1f;
+            Health = MaxHealth * 0.15f;
         }
 
         void Spento()
