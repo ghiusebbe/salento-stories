@@ -624,25 +624,26 @@ def f():
 
 @insegna("otranto_il_salaceno")
 def f():
-    """Abbigliamento: il saraceno delle giostre, quello di legno: gira, ma adesso sul braccio porta le grucce."""
+    """Abbigliamento: il saraceno delle giostre medievali, il manichino girevole col bersaglio: ora regge le grucce."""
     strada((3.2, 1.15))
     x = -1.0
-    le = legno("medio")
-    asse(x, -.50, .50, .08, le, .11, .03, .02)
-    asse(x, -.38, .08, .24, le, .07, .03, .01)
-    asse(x, .02, .98, .065, le, .06, .05, .02)
-    z = molle([(x - .18, .12), (x + .18, .12), (x + .22, -.30), (x - .22, -.30)], "viola", .11, .07)
-    asse(x, -.14, .42, .065, metallo("oro", .06, .1, .08), .12, .07, .02)
-    zt = disco(x, .22, .15, "marrone", .11, .08)
-    viso(x, .22, .060, .034, zt, "crema")
-    for k, (u, v, a, b, g) in enumerate(((0, .44, .13, .070, 0), (-.06, .36, .15, .060, 16), (.06, .36, .15, .060, -16))):
-        uovo(x + u, v, a, b, "bianco", .12, .08 + .004 * k, g)
-    disco(x, .37, .036, "verde", .03, .205)
+    le = legno("chiaro")
+    asse(x, -.50, .50, .08, legno("medio"), .11, .03, .02)
+    asse(x, -.38, .08, .24, legno("medio"), .07, .03, .01)
+    asse(x, .06, .98, .065, legno("medio"), .06, .05, .02)
+    z = molle([(x - .18, .14), (x + .18, .14), (x + .21, -.30), (x - .21, -.30)], le, .11, .07)
+    for q, c in ((.155, "carminio"), (.105, "bianco"), (.055, "carminio")):
+        z = disco(x, -.09, q, c, .012, z - .001, .003)
+    zt = disco(x, .28, .15, le, .11, .08)
+    viso(x, .25, .060, .034, zt)
+    pezzo([(x + .165 * math.cos(math.radians(g)), .31 + .16 * math.sin(math.radians(g))) for g in range(0, 181, 9)], metallo("acciaio", .10, .1, .10), .13, .08, .020)
+    asse(x, .315, .36, .045, metallo("ottone", .08, .1, .08), .14, .08, .01)
+    pezzo(goccia(0, 0, .20, .09, 180), "carminio", .05, .10, x=x + .01, y=.47, gradi=24)
     for s, c in ((-1, "carminio"), (1, "giallo")):
         o = x + s * .38
-        filo([(o, .06), (o, -.02)], .009, metallo("acciaio"), .11, True)
-        pezzo([(o, .0), (o + .13, -.07), (o + .13, -.10), (o - .13, -.10), (o - .13, -.07)], "cacao", .03, .09, .005)
-        duro([(o - .12, -.08), (o - .04, -.12), (o + .04, -.12), (o + .12, -.08), (o + .10, -.38), (o - .10, -.38)], c, .05, .10, .01)
+        filo([(o, .10), (o, .02)], .009, metallo("acciaio"), .11, True)
+        pezzo([(o, .04), (o + .13, -.03), (o + .13, -.06), (o - .13, -.06), (o - .13, -.03)], "cacao", .03, .09, .005)
+        duro([(o - .12, -.04), (o - .04, -.08), (o + .04, -.08), (o + .12, -.04), (o + .10, -.36), (o - .10, -.36)], c, .05, .10, .01)
     scritta("bordeaux", "ocra", SANCREEK, "Il Saraceno", "moda donna · uomo", x=.72, w=1.50, y=0, h=.92, cn="crema")
 
 

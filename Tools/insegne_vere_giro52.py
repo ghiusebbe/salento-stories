@@ -246,14 +246,14 @@ def f():
     strada((3.2, 1.9))
     x = -.90
     sa = granuloso((.94, .80, .54), (.84, .66, .38), 30, .008, .95)
-    molle([(x - .62, -.56), (x, -.48), (x + .60, -.56), (x + .58, -.82), (x - .60, -.82)], sa, .09, .02)
+    molle([(x - .56, -.56), (x, -.48), (x + .60, -.56), (x + .58, -.82), (x - .55, -.82)], sa, .09, .02)
     asse(x + .24, .04, .045, 1.20, legno("chiaro"), .05, .03, .015, 8)
     for k in range(6):
         a0, a1 = 8 + 180 * k / 6, 8 + 180 * (k + 1) / 6
         pezzo([(x + .10, .34)] + [(x + .10 + .58 * math.cos(math.radians(a0 + (a1 - a0) * j / 6)), .34 + .50 * math.sin(math.radians(a0 + (a1 - a0) * j / 6))) for j in range(7)], "azzurro" if k % 2 else "bianco", .09, .05, .012)
     zt = disco(x + .10, .58, .15, "giallo", .03, .14)
     piatta("22", ALFA, x + .10, .58, zt, .20, .13, pittura("blu", 0))
-    duro([(x - .58, -.30), (x - .48, -.30), (x - .36, -.62), (x + .10, -.62), (x + .10, -.70), (x - .42, -.70)], "carminio", .11, .07, .02)
+    duro([(x - .55, -.30), (x - .46, -.30), (x - .36, -.62), (x + .10, -.62), (x + .10, -.70), (x - .42, -.70)], "carminio", .11, .07, .02)
     z = disco(x - .22, -.30, .24, crosta(), .12, .09)
     for s in (-1, 1):
         uovo(x - .22 + s * .09, -.26, .080, .060, "nero", .024, z)
@@ -815,9 +815,9 @@ def f():
     zt = molle([(x - .16, .56), (x, .62), (x + .16, .56), (x + .15, .40), (x, .28), (x - .15, .40)], "cipria", .12, .08)
     viso(x, .47, .065, .034, zt, "carminio")
     disco(x - .09, .39, .012, "nero", .003, zt, .0005)
-    for k, (u, v, q) in enumerate(((-.20, .54, .09), (.20, .54, .09), (-.17, .66, .11), (.17, .66, .11), (0, .70, .14), (-.06, .82, .09))):
+    for k, (u, v, q) in enumerate(((-.20, .54, .09), (.20, .54, .09), (-.17, .66, .11), (.17, .66, .11), (0, .70, .14), (-.06, .79, .09))):
         disco(x + u, v, q, "bianco", .11, .06 + .003 * k)
-    disco(x - .04, .90, .050, "carminio", .07, .11)
+    disco(x - .04, .87, .048, "carminio", .07, .11)
     for s in (-1, 1):
         striscia([(x + s * .17, .24), (x + s * .36, .10), (x + s * (.44 if s > 0 else .30), (.24 if s > 0 else -.10))], .075, "cipria", .06, .11)
     for k in range(6):
@@ -1082,30 +1082,25 @@ def f():
 
 @insegna("otranto_moro")
 def f():
-    """Bar: il chicco moro e ricciolo, col pettine in mano e lo sguardo da attore del cinema muto."""
+    """Bar: il moro è l'arancia rossa di Sicilia: spaccata a metà, con la cannuccia e tre gocce di spremuta."""
     strada((3.2, 1.9))
     x = -.90
-    ca = pittura("cacao", .02, lucido=1.)
-    for s in (-1, 1):
-        asse(x + s * .14, -.72, .10, .22, "crema", .08, .04, .03)
-        uovo(x + s * .18, -.83, .12, .045, "nero", .10, .045)
-    z = uovo(x, -.06, .42, .58, ca, .14, .05)
-    for k, (u, v, q) in enumerate(((-.28, .38, .12), (-.14, .48, .14), (.04, .52, .15), (.20, .46, .14), (.32, .34, .11), (.10, .64, .11), (.20, .70, .08))):
-        disco(x + u, v, q, "nero", .13, .08 + .003 * k)
-        anello(x + u, v, q * .55, .012, "ardesia", .006, .205 + .003 * k)
-    for s in (-1, 1):
-        segno([(x + s * .15 - .08, .12), (x + s * .15, .15), (x + s * .15 + .08, .12)], .030, pittura("nero", 0), z)
-        sagomato([poligono(28, .066)], .006, pittura("bianco", 0), z, .001, x + s * .15, .03)
-        sagomato([poligono(20, .034)], .004, pittura("nero", 0), z + .006, .001, x + s * .15 + .012, .03)
-    segno([(x - .11, -.20), (x + .02, -.24), (x + .14, -.16)], .030, pittura("crema", 0), z)
-    segno([(x - .04, -.32), (x + .03, -.44), (x - .02, -.58)], .026, pittura("nero", 0), z - .004)
-    for s in (-1, 1):
-        molle([(x, -.40), (x + s * .17, -.31), (x + s * .17, -.49)], "carminio", .05, z - .01)
-    striscia([(x + .38, -.06), (x + .58, .06), (x + .54, .28)], .09, ca, .07, .07)
-    asse(x + .52, .40, .10, .32, "giallo", .05, .13, .02, 12)
-    for k in range(6):
-        asse(x + .44 - .010 * k, .30 + .045 * k, .10, .018, "giallo", .045, .131, .005, 12)
-    scritta("cacao", "ocra", LIMELIGHT, "Moro", "caffè · aperitivi", cn="crema", legno=True)
+    z = disco(x, -.06, .58, "arancio", .12, .04)
+    zz = disco(x, -.06, .52, "crema", .008, z - .001, .002)
+    for k in range(9):
+        g = 90 + 40 * k
+        p = [(x + d * math.cos(math.radians(g + a)), -.06 + d * math.sin(math.radians(g + a))) for d, a in ((.16, 0), (.46, -16), (.48, 0), (.46, 16))]
+        duro(p, ("carminio", "bordeaux", "carminio")[k % 3], .020, zz, .035, .006)
+    zf = disco(x, -.06, .25, "arancio", .050, zz + .010)
+    viso(x, -.02, .085, .052, zf)
+    striscia([(x + .26, .28), (x + .38, .62), (x + .54, .78)], .060, "bianco", .05, zz + .03, True)
+    for d in (.34, .44, .54):
+        asse(x + .215 + d * .30, d + .02, .064, .045, "carminio", .006, zz + .079, .004, -19)
+    pezzo(goccia(0, 0, .34, .17, 180), "verde", .05, .09, x=x - .10, y=.60, gradi=160)
+    pezzo(goccia(0, 0, .26, .13, 180), "bosco", .05, .095, x=x - .04, y=.64, gradi=40)
+    for u, v, q in ((-.40, -.70, .11), (-.22, -.80, .08), (.44, -.66, .13)):
+        pezzo(goccia(0, 0, q * 1.5, q * .8, 90), "carminio", .04, .03, x=x + u, y=v)
+    scritta("bordeaux", "arancio", LIMELIGHT, "Moro", "caffè · aperitivi", cn="crema", cm="crema")
 
 
 costruisci_tutte()
