@@ -13,7 +13,7 @@ namespace Salento.Core
         /// <summary>Piantato sulle gambe, di tre quarti: la lancia sta sul fianco destro e l'acqua spinge.</summary>
         public bool Saldo;
 
-        const float TreQuarti = 35f;        // con il busto dritto la mano sinistra non arriva alla lancia
+        public const float TreQuarti = 35f;        // con il busto dritto la mano sinistra non arriva alla lancia
 
         Vector3 m_meta;
         float m_vicino, m_limite;

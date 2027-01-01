@@ -16,7 +16,7 @@ namespace Salento.Core
     ///   croce su          azione vicina (missione, negozio, lavoro)      croce destra  radio (tenuta: la ruota)      croce giù  clacson
     ///   croce sinistra    telefono (aperto: la croce sceglie sullo schermo, A apre, B torna indietro)
     ///   Start             pausa (da lì anche il diario)                  Back  mappa grande (A: segnaposto al centro)
-    ///   levetta destra premuta   cambia visuale in auto
+    ///   levetta destra premuta   cambia visuale in auto            levetta sinistra premuta   clacson e sirena (come croce giù)
     /// Sul telefono leva, visuale e pulsanti sono sullo schermo (<see cref="Tocco"/>) e arrivano qui come tasti veri.
     /// I pad PlayStation hanno assi e pulsanti in un altro ordine: stessi posti (A = croce, B = cerchio, X = quadrato,
     /// Y = triangolo, Back = Share, Start = Options), tradotti da <see cref="PlayStation"/>.
@@ -310,6 +310,13 @@ namespace Salento.Core
                 default: return KeyCode.None;
             }
         }
+
+        /// <summary>Clacson, e sirena sui mezzi che ce l'hanno: come in GTA, E sulla tastiera e levetta sinistra premuta sul pad. Restano anche H e croce giù.</summary>
+        public static bool Clacson => Giu(KeyCode.H) || (Input.GetKeyDown(KeyCode.E) && !ELuogo)
+            || Input.GetKeyDown(PlayStation ? KeyCode.JoystickButton10 : KeyCode.JoystickButton8);
+
+        /// <summary>Lì accanto E serve al luogo: l'officina, dove si entra al volante.</summary>
+        static bool ELuogo => Salento.Missions.SalentoActivities.Instance != null && Salento.Missions.SalentoActivities.Instance.NearbySpot != null;
 
         /// <summary>Pausa: Esc (o Pausa) sulla tastiera, Start sul pad. Non B, che vale Esc solo dentro i menu.</summary>
         public static bool Pausa => Input.GetKeyDown(KeyCode.Escape) || Giu(KeyCode.Pause);

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Salento.World;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -6,23 +5,27 @@ using UnityEngine.Rendering;
 namespace Salento.Core
 {
     /// <summary>
-    /// La lancia antincendio in mano a un pompiere: tenuta al fianco con tutte e due le mani (stessi conti di ManiManubrio), la manichetta che
-    /// si srotola per terra dietro di lui fino all'autopompa, e il getto, un arco d'acqua vero che finisce dov'è puntato e bagna il fuoco.
-    /// Chi la usa (World/Pompieri.cs) dice solo dove e quando: <see cref="Fuoco"/> e <see cref="Aperta"/>.
+    /// La lancia antincendio in mano a un pompiere: una pistola da naspo tenuta al fianco con tutte e due le mani (Core/Presa.cs), il tubo che
+    /// si srotola per terra dietro di lui fino all'autopompa (Core/Tubo.cs), e il getto, un arco d'acqua vero che finisce dov'è puntato e bagna il fuoco.
+    /// Chi la usa dice solo dove e quando: World/Pompieri.cs con <see cref="Fuoco"/> e <see cref="Aperta"/>, chi gioca
+    /// (World/LanciaGiocatore.cs) con <see cref="Libera"/> e <see cref="Punta"/>.
     /// </summary>
-    public class Lancia : MonoBehaviour
+    public partial class Lancia : MonoBehaviour
     {
         const float Pressione = 17f;                 // velocità dell'acqua alla bocca, m/s: arriva a una ventina di metri
-        const float Lunga = 0.60f;                    // dalla presa di dietro alla bocca
+        const float Lunga = 0.44f;                   // dal manico alla bocca
         const int Fette = 16;                        // pezzi dell'arco d'acqua
-        const float Passo = 0.55f;                   // ogni quanti metri la manichetta si segna un punto
-        static readonly Vector3 s_fianco = new Vector3(0.19f, 1.12f, 0.08f);      // la presa di dietro, dai piedi del pompiere: più avanti la mano sinistra non arriva
-        static readonly Color s_rosso = new Color(0.62f, 0.07f, 0.07f), s_ottone = new Color(0.72f, 0.58f, 0.30f), s_tela = new Color(0.78f, 0.74f, 0.64f);
+        static readonly Vector3 s_fianco = new Vector3(0.19f, 1.12f, 0.10f);      // dove il manico si attacca alla canna, dai piedi del pompiere: più avanti la mano sinistra non arriva
         static Material s_acqua;
 
         /// <summary>Il fuoco da bagnare; se è spento si continua a raffreddare lo stesso punto.</summary>
         public IFuoco Fuoco { get => m_fuoco; set { m_fuoco = value; if (value != null) m_punto = value.Punto; } }
         public bool Aperta;
+        /// <summary>In mano a chi gioca: si punta dove dice <see cref="Punta"/> e l'acqua si ferma su quello che incontra.</summary>
+        public bool Libera;
+        public Vector3 Punta;
+        /// <summary>Puntata anche con l'acqua chiusa.</summary>
+        public bool Pronta;
 
         IFuoco m_fuoco;
         Ped m_ped;
@@ -31,10 +34,8 @@ namespace Salento.Core
         readonly Transform[] m_ossa = new Transform[ManiManubrio.Braccio * 2];
         bool m_mani;
         Transform m_lancia, m_mezzo;
-        Vector3 m_bocca, m_punto, m_dir;             // dove la manichetta esce dall'autopompa; dove si punta; il verso della lancia
+        Vector3 m_punto, m_dir;                      // dove si punta; il verso della lancia
         float m_apre, m_gocce, m_battuta;
-        LineRenderer m_tubo;
-        readonly List<Vector3> m_traccia = new List<Vector3>();
         AudioSource m_suono;
 
         GameObject m_getto;
@@ -43,13 +44,17 @@ namespace Salento.Core
         readonly Vector2[] m_uv = new Vector2[(Fette + 1) * 2];
         readonly Color[] m_c = new Color[(Fette + 1) * 2];
 
-        /// <summary>La prende dall'autopompa. bocca = dove è attaccata la manichetta, in metri sul mezzo.</summary>
-        public static Lancia InMano(Ped ped, Transform mezzo, Vector3 bocca)
+        /// <summary>La muove Core/PrendeLancia.cs (la sta prendendo o riponendo): qui non si fa niente.</summary>
+        internal bool Guidata;
+        /// <summary>I metri di tubo fuori dal rullo.</summary>
+        public float Steso => m_tubo.Steso;
+
+        /// <summary>La prende dall'autopompa.</summary>
+        public static Lancia InMano(Ped ped, Transform mezzo)
         {
             var l = ped.gameObject.AddComponent<Lancia>();
             l.m_ped = ped;
             l.m_mezzo = mezzo;
-            l.m_bocca = bocca;
             l.m_dir = ped.transform.forward;
             l.Prepara();
             return l;
@@ -66,19 +71,7 @@ namespace Salento.Core
             }
 
             m_lancia = new GameObject("Lancia").transform;                   // +Z = da dove esce l'acqua
-            Pezzo("tubo", 0.10f, 0.40f, 0.040f, Looks.Material("lancia_rossa", s_rosso));
-            Pezzo("raccordo", -0.12f, -0.04f, 0.066f, Looks.Material("lancia_ottone", s_ottone));
-            Pezzo("impugnatura", -0.04f, 0.10f, 0.044f, Looks.Material("lancia_nera", new Color(0.07f, 0.07f, 0.08f)));
-            Pezzo("corpo", 0.40f, 0.52f, 0.062f, Looks.Material("lancia_nera", new Color(0.07f, 0.07f, 0.08f)));
-            Pezzo("bocchello", 0.52f, Lunga, 0.048f, Looks.Material("lancia_ottone", s_ottone));
-
-            m_tubo = m_lancia.gameObject.AddComponent<LineRenderer>();
-            m_tubo.useWorldSpace = true;
-            m_tubo.widthMultiplier = 0.065f;
-            m_tubo.numCornerVertices = 2;
-            m_tubo.generateLightingData = true;
-            m_tubo.sharedMaterial = Looks.Material("manichetta", s_tela);
-            m_tubo.shadowCastingMode = ShadowCastingMode.Off;
+            Forma();
 
             if (s_acqua == null)
             {
@@ -118,22 +111,11 @@ namespace Salento.Core
             Tieni();
         }
 
-        void Pezzo(string nome, float da, float a, float largo, Material mat)
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);     // alto 2 m lungo y
-            go.name = nome;
-            Destroy(go.GetComponent<Collider>());
-            go.transform.SetParent(m_lancia, false);
-            go.transform.localPosition = new Vector3(0f, 0f, (da + a) * 0.5f);
-            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            go.transform.localScale = new Vector3(largo, (a - da) * 0.5f, largo);
-            go.GetComponent<Renderer>().sharedMaterial = mat;
-        }
-
         void OnDestroy()
         {
             if (m_anim != null) m_anim.cullingMode = m_culling;
             if (m_lancia != null) Destroy(m_lancia.gameObject);
+            TogliTubo();
             if (m_getto != null) Destroy(m_getto);
             if (m_mesh != null) Destroy(m_mesh);
         }
@@ -141,19 +123,33 @@ namespace Salento.Core
         void LateUpdate()
         {
             if (m_ped == null || m_ped.IsDead || m_ped.IsInCraft || m_mezzo == null) { Destroy(this); return; }
-            if (m_fuoco != null && m_fuoco.Arde) m_punto = m_fuoco.Punto;
+            if (Libera) m_punto = Punta;
+            else if (m_fuoco != null && m_fuoco.Arde) m_punto = m_fuoco.Punto;
+
+            if (Guidata)
+            {
+                if (m_getto.activeSelf) m_getto.SetActive(false);
+                if (m_suono.isPlaying) m_suono.Stop();
+                m_apre = 0f;
+                return;
+            }
 
             Vector3 bocchello = m_lancia.position + m_lancia.forward * Lunga;
             Vector3 v0 = Lancio(bocchello, m_punto, out float volo);
             // chiusa, si porta con la punta in basso; aperta, segue l'arco che serve per arrivare al fuoco
-            Vector3 voluta = Aperta ? v0.normalized : (transform.forward * 0.8f - transform.right * 0.55f - Vector3.up * 0.25f).normalized;
-            m_dir = Vector3.RotateTowards(m_dir, voluta, 2.2f * Time.deltaTime, 0f);
+            Vector3 voluta = Aperta || Pronta ? v0.normalized : (transform.forward * 0.8f - transform.right * 0.41f - Vector3.up * 0.09f).normalized;
+            m_dir = Vector3.RotateTowards(m_dir, voluta, (Libera ? 4.5f : 2.2f) * Time.deltaTime, 0f);
             Tieni();
 
-            bool puntata = Vector3.Angle(m_dir, v0) < 6f;
+            bool puntata = Vector3.Angle(m_dir, v0) < (Libera ? 35f : 6f);      // chi gioca la gira con l'acqua aperta
             m_apre = Mathf.MoveTowards(m_apre, Aperta && puntata ? 1f : 0f, Time.deltaTime * (Aperta ? 1.6f : 4f));
-            Acqua(m_lancia.position + m_lancia.forward * Lunga, m_dir * v0.magnitude, volo);
-            Manichetta();
+            bocchello = m_lancia.position + m_lancia.forward * Lunga;
+            v0 = m_dir * v0.magnitude;
+            Collider preso = null;
+            bool batte = true;
+            if (Libera && m_apre > 0.01f) batte = Cade(bocchello, v0, out volo, out preso);
+            Acqua(bocchello, v0, volo, batte, preso);
+            Segue(true);
         }
 
         /// <summary>La velocità con cui deve uscire l'acqua per cadere sul punto (l'arco basso), e quanto ci mette ad arrivarci. Fuori portata: 45 gradi.</summary>
@@ -173,15 +169,84 @@ namespace Salento.Core
         /// <summary>La lancia al fianco e le due mani attorno: la destra dietro, la sinistra avanti.</summary>
         void Tieni()
         {
-            Vector3 destra = transform.right, su = transform.up, avanti = transform.forward;
             m_lancia.SetPositionAndRotation(transform.TransformPoint(s_fianco), Quaternion.LookRotation(m_dir));
             if (!m_mani) return;
-            Vector3 p = m_lancia.position, z = m_lancia.forward;
-            ManiManubrio.Stringi(m_ossa, 0, 1f, p + z * 0.08f, p - z * 0.02f, destra, su, avanti);
-            ManiManubrio.Stringi(m_ossa, ManiManubrio.Braccio, -1f, p + z * 0.25f, p + z * 0.15f, destra, su, avanti);
+            Manico(true, out var capo, out var punta, out var palmo);
+            Presa.Stringi(m_ossa, 0, capo, punta, 0.019f, palmo, 1f, 1f, transform);
+            Manico(false, out capo, out punta, out palmo);
+            Presa.Stringi(m_ossa, ManiManubrio.Braccio, capo, punta, 0.024f, palmo, 1f, 1f, transform);
         }
 
-        void Acqua(Vector3 da, Vector3 v0, float volo)
+        /// <summary>Dove la si impugna: la destra il manico, la sinistra la canna da sotto. capo dalla parte dell'indice; palmo: dove guarda.</summary>
+        internal void Manico(bool destra, out Vector3 capo, out Vector3 punta, out Vector3 palmo)
+        {
+            Vector3 p = m_lancia.position, su = m_lancia.up, avanti = m_lancia.forward, lato = m_lancia.right;
+            capo = destra ? p - su * 0.035f : p + avanti * 0.255f;
+            punta = destra ? p - su * 0.115f - avanti * 0.020f : p + avanti * 0.165f;
+            palmo = destra ? -lato : su * 0.94f + lato * 0.35f;
+        }
+
+        const float VoloMax = 3.6f, PassoVolo = 0.1f;
+
+        /// <summary>Segue l'arco finché tocca qualcosa, l'acqua del mare o un albero che brucia (le chiome non hanno collisione). Falso se non tocca niente.</summary>
+        bool Cade(Vector3 da, Vector3 v0, out float volo, out Collider preso)
+        {
+            preso = null;
+            volo = 0f;
+            // il primo tratto parte dall'impugnatura: con la lancia contro un muro l'acqua non esce dall'altra parte
+            if (Physics.Linecast(m_lancia.position, da, out var h, Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore)) { preso = h.collider; volo = 0.02f; return true; }
+            Vector3 prima = da;
+            for (float t = PassoVolo; t <= VoloMax; t += PassoVolo)
+            {
+                Vector3 p = da + v0 * t + Physics.gravity * (0.5f * t * t);
+                if (Physics.Linecast(prima, p, out h, Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore))
+                {
+                    preso = h.collider;
+                    volo = t - PassoVolo + PassoVolo * h.distance / Mathf.Max(0.01f, Vector3.Distance(prima, p));
+                    return true;
+                }
+                volo = t;
+                if (p.y < Boat.WaterY) return true;
+                for (int i = 0; i < Fuochi.Accesi.Count; i++)
+                    if (!(Fuochi.Accesi[i] is Car) && Addosso(Fuochi.Accesi[i], p, 0f)) return true;
+                prima = p;
+            }
+            return false;
+        }
+
+        static bool Addosso(IFuoco f, Vector3 p, float largo)
+        {
+            Vector3 d = p - f.Punto;
+            return Mathf.Abs(d.y) < 2f && d.x * d.x + d.z * d.z < (f.Raggio + largo) * (f.Raggio + largo);
+        }
+
+        /// <summary>Quello che l'acqua di chi gioca fa dove arriva: spegne, raffredda un motore in fiamme, spinge via la gente. Vero se lì brucia.</summary>
+        bool Bagna(Vector3 dove, Vector3 verso, Collider preso)
+        {
+            bool brucia = false;
+            for (int i = Fuochi.Accesi.Count - 1; i >= 0; i--)      // all'indietro: chi si spegne si toglie dall'elenco
+            {
+                var f = Fuochi.Accesi[i];
+                if (!f.Arde || !Addosso(f, dove, 1f)) continue;
+                brucia = true;
+                f.Bagna(Time.deltaTime);
+            }
+            if (preso == null) return brucia;
+            var car = preso.GetComponentInParent<Car>();
+            if (car != null && car.IsBurning) { brucia = true; car.Raffredda(Time.deltaTime); }
+            if (Time.time < m_spinge) return brucia;
+            var ped = preso.GetComponentInParent<Ped>();
+            if (ped == null || ped == m_ped || ped.IsDead || ped.IsInCraft) return brucia;
+            var passante = ped.GetComponent<SalentoWalker>();
+            if (passante == null && ped.GetComponent<PedAI>() == null) return brucia;       // chi dà le missioni resta al suo posto
+            m_spinge = Time.time + 0.25f;
+            ped.Spingi(verso, 0.6f, 0.25f);
+            if (passante != null) passante.PanicFrom(transform.position, 6f);
+            return brucia;
+        }
+        float m_spinge;
+
+        void Acqua(Vector3 da, Vector3 v0, float volo, bool batte, Collider preso)
         {
             bool esce = m_apre > 0.01f;
             if (m_getto.activeSelf != esce) m_getto.SetActive(esce);
@@ -217,36 +282,20 @@ namespace Salento.Core
             m_mesh.bounds = b;
 
             Effetti.Getto(da, v0, fin, ref m_gocce);
-            if (m_apre < 0.95f) return;
+            if (m_apre < 0.95f || !batte) return;
             Vector3 fine = da + v0 * volo + Physics.gravity * (0.5f * volo * volo);
-            bool brucia = m_fuoco != null && m_fuoco.Arde;
-            Effetti.Battuta(fine, (v0 + Physics.gravity * volo).normalized, brucia, ref m_battuta);
-            if (brucia && (fine - m_punto).sqrMagnitude < 4f) m_fuoco.Bagna(Time.deltaTime);
+            Vector3 arriva = (v0 + Physics.gravity * volo).normalized;
+            bool brucia = Libera ? Bagna(fine, arriva, preso) : m_fuoco != null && m_fuoco.Arde;
+            Effetti.Battuta(fine, arriva, brucia, ref m_battuta);
+            if (!Libera && brucia && (fine - m_punto).sqrMagnitude < 4f) m_fuoco.Bagna(Time.deltaTime);
         }
 
-        /// <summary>La manichetta segue i passi di chi porta la lancia, e tornando indietro si raccoglie.</summary>
-        void Manichetta()
+        // ------------------------------------------------------------------ presa e riposta (Core/PrendeLancia.cs)
+
+        internal void Mettila(Vector3 dove, Vector3 verso)
         {
-            Vector3 qui = transform.position + Vector3.up * 0.04f - transform.forward * 0.35f + transform.right * 0.3f;
-            int n = m_traccia.Count;
-            if (n == 0 || (m_traccia[n - 1] - qui).sqrMagnitude > Passo * Passo)
-            {
-                // è ripassato vicino a un punto di prima: da lì in poi è già raccolta
-                int torna = -1;
-                for (int i = 0; i < n - 3 && torna < 0; i++) if ((m_traccia[i] - qui).sqrMagnitude < 0.8f * 0.8f) torna = i;
-                if (torna >= 0) m_traccia.RemoveRange(torna + 1, n - torna - 1);
-                else m_traccia.Add(qui);
-            }
-            n = m_traccia.Count;
-            m_tubo.positionCount = n + 5;
-            Vector3 bocca = m_mezzo.TransformPoint(m_bocca), fuori = m_mezzo.TransformPoint(m_bocca + new Vector3(Mathf.Sign(m_bocca.x) * 0.28f, -0.12f, 0f));
-            m_tubo.SetPosition(0, bocca);
-            m_tubo.SetPosition(1, fuori);
-            for (int i = 0; i < n; i++) m_tubo.SetPosition(i + 2, m_traccia[i]);
-            Vector3 coda = m_lancia.position - m_lancia.forward * 0.12f;
-            m_tubo.SetPosition(n + 2, qui);
-            m_tubo.SetPosition(n + 3, Vector3.Lerp(qui, coda, 0.55f) - transform.forward * 0.22f);
-            m_tubo.SetPosition(n + 4, coda);
+            m_dir = verso;
+            m_lancia.SetPositionAndRotation(dove, Quaternion.LookRotation(verso));
         }
     }
 }

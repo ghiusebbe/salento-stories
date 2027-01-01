@@ -72,6 +72,7 @@ Un secondo target nello stesso progetto, come `Gioco` ma con:
 4. Aprilo. In alto a sinistra ci sono fotogrammi al secondo e memoria; quattro dita sullo schermo li tolgono e li rimettono.
 5. Che cosa segnare: i due numeri appena parte, a Galatina e arrivando a Lecce; se si chiude da solo, dopo quanto e dove.
    Nel log della costruzione, dopo la riga `[Costruzione] peso`, c'è quanto pesa ogni cartella.
+   Se sono cambiate le regole delle immagini (`Editor/ImmaginiCellulare.cs`), Unity le reimporta tutte e quella volta ci mette di più.
 
 Dal PC, con il modulo Android installato, la stessa cosa la fa **Salento > 5. Crea pacchetto Android di prova**.
 

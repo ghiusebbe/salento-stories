@@ -33,8 +33,8 @@ namespace Salento.Core
             "DEF-f_ring.01", "DEF-f_ring.02", "DEF-f_ring.03", "DEF-f_pinky.01", "DEF-f_pinky.02", "DEF-f_pinky.03",
             "DEF-thumb.01", "DEF-thumb.02", "DEF-thumb.03"
         };
-        const int GambaD = 5, GambaS = 9, Corpo = 13, Indice = 3, Medio = 6, Mignolo = 12, Pollice = 15;
-        internal const int Braccio = 18;
+        const int GambaD = 5, GambaS = 9, Corpo = 13;
+        internal const int Braccio = 18, Indice = 3, Medio = 6, Mignolo = 12, Pollice = 15;
 
         Ped m_ped;
         Animator m_anim;

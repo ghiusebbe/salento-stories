@@ -85,8 +85,8 @@ sottofondo (stesso comando senza `--prova`). Poi `python3 Tools/insegne_installa
 `genera_negozi.py`) e in `Resources/Salento/Insegne/`, col `.meta`. Non tocca quelle che ci sono già, a meno di scriverne l'id: se una è
 fatta con Nano Banana, chiedi prima di sostituirla.
 
-Nel `.meta` delle insegne `nPOTScale` deve stare a 0 (lo mette anche `LandmarkImport.cs`): il gioco prende altezza e larghezza dalla
-texture, e portata a potenza di due un'insegna 1024×320 usciva schiacciata di un quinto.
+Nel `.meta` delle insegne `nPOTScale` deve stare a 0 (lo mette anche `LandmarkImport.cs`). Sul telefono ci pensa da solo `ImmaginiCellulare.cs`:
+le porta a potenza di due per poterle comprimere, e il gioco prende le proporzioni vere da `World/MisureInsegne.cs`, mai da `tex.width` e `tex.height`.
 
 ## Prima di dire "fatto"
 

@@ -168,6 +168,7 @@ namespace Salento.Core
             Register("hit",      () => SynthTone(0.055f, 1350f, 980f, 0.35f));
             Register("hit_kill", () => SynthTone(0.11f, 920f, 1480f, 0.45f));
             Register("door",     () => SynthThud(0.14f, 110f, 48f, 0.60f));
+            Register("serranda", () => SynthSerranda(0.62f));
             Register("horn",     () => SynthHorn(0.38f, 410f, 515f));
             Register("crash",    () => SynthCrash(0.42f));
             Register("glass",    () => SynthGlass(0.34f));
@@ -247,12 +248,14 @@ namespace Salento.Core
             UpdateFootsteps(ped);
             UpdateAmbient(world, ped);
 
-            // Clacson con tasto H solo se il mezzo non è un relitto
+            // Clacson solo se il mezzo non è un relitto
             if (!PlayerController.UiOpen && ped.IsInVehicle && !ped.CurrentVehicle.IsWrecked
-                && Comandi.Giu(KeyCode.H) && Time.time >= m_hornCooldown)
+                && Comandi.Clacson && Time.time >= m_hornCooldown)
             {
                 m_hornCooldown = Time.time + 0.45f;
-                PlayHorn(ped.CurrentVehicle.transform.position);
+                // sui mezzi con la sirena quel tasto la accende e la spegne
+                if (ped.CurrentVehicle.TryGetComponent(out CarabinieriLightbar luci)) luci.Zitta = !luci.Zitta;
+                else PlayHorn(ped.CurrentVehicle.transform.position);
             }
         }
 
@@ -459,6 +462,12 @@ namespace Salento.Core
         public static void PlayDoor(Vector3 pos)
         {
             Instance?.Play3D("door", pos, 0.55f, UnityEngine.Random.Range(0.95f, 1.05f));
+        }
+
+        /// <summary>La serranda avvolgibile dell'autopompa: una raffica di stecche di lamiera.</summary>
+        public static void PlaySerranda(Vector3 pos)
+        {
+            Instance?.Play3D("serranda", pos, 0.6f, UnityEngine.Random.Range(0.96f, 1.04f));
         }
 
         /// <summary>Vetro che si crepa (piano) o va in frantumi (forte).</summary>
@@ -890,6 +899,37 @@ namespace Salento.Core
                 data[i] = Mathf.Clamp((Mathf.Sin(phase) * 0.85f + noise) * env * gain, -1f, 1f);
             }
             return MakeClip("thud", data);
+        }
+
+        /// <summary>Le stecche che passano nella guida una dopo l'altra, sempre più in fretta, e il colpo in fondo.</summary>
+        static AudioClip SynthSerranda(float dur)
+        {
+            int n = Mathf.RoundToInt((dur + 0.16f) * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(573);
+            float passato = 0f, corpo = 0f, freno = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate, u = t / dur;
+                float rumore = (float)(rng.NextDouble() * 2.0 - 1.0), v = 0f;
+                corpo += (rumore - corpo) * 0.35f;
+                if (u < 1f)
+                {
+                    float prima = Mathf.Floor(passato);
+                    passato += Mathf.Lerp(26f, 58f, u) / SampleRate;
+                    if (Mathf.Floor(passato) > prima) freno = 0.7f + 0.3f * (float)rng.NextDouble();
+                    freno *= 1f - 95f / SampleRate;
+                    v = corpo * freno * 0.55f + corpo * 0.06f;
+                    v += Mathf.Sin(2f * Mathf.PI * 740f * t) * freno * 0.10f;
+                }
+                else
+                {
+                    float e = Mathf.Exp(-(t - dur) * 34f);
+                    v = (Mathf.Sin(2f * Mathf.PI * 105f * t) * 0.6f + corpo * 0.45f) * e;
+                }
+                data[i] = Mathf.Clamp(v, -1f, 1f);
+            }
+            return MakeClip("serranda", data);
         }
 
         /// <summary>Squillo del cellulare: due trilli brevi (due note alternate veloci).</summary>
