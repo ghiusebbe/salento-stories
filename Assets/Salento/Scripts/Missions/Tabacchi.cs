@@ -14,7 +14,7 @@ namespace Salento.Missions
     /// più si resta e più si porta via, ma più è facile che qualcuno chiami i carabinieri. A viso scoperto ti riconoscono: per qualche
     /// giorno lì non entri più, e poi telefona la nonna. Col passamontagna no. Regole e testi: Rapine.cs.
     /// </summary>
-    public class Tabacchi : MonoBehaviour
+    public partial class Tabacchi : MonoBehaviour
     {
         const float Sotto = 45f, Mirino = 14f;       // gradi fra il centro dello schermo e chi sta alla cassa
 
@@ -417,12 +417,13 @@ namespace Salento.Missions
             Rapina(ped);
 
             m_vicino = Punto.Niente;
-            if (PlayerController.UiOpen || PlayerController.TelefonoAperto || PlayerController.RuotaAperta) return;
+            if (m_porge || PlayerController.UiOpen || PlayerController.TelefonoAperto || PlayerController.RuotaAperta) return;
             Vector3 q = m_stanza.InverseTransformPoint(ped.transform.position);
             if (new Vector2(q.x - Porta.x, q.z - Porta.z).sqrMagnitude < 1.2f * 1.2f) m_vicino = m_porta != null ? Punto.Niente : Punto.Porta;
             else if (q.z > 0f && q.z < 1.15f && (m_sulBanco > 0 ? Mathf.Abs(q.x - Cassa.x) < 1.3f : !m_rapina && !Passamontagna.Addosso && q.x > -2.6f && q.x < 2.2f)) m_vicino = Punto.Banco;
             if (m_vicino == Punto.Niente || !Comandi.Giu(KeyCode.E)) return;
-            ped.TriggerInteract();
+            bool panino = m_vicino == Punto.Banco && m_sulBanco == 0 && m_negozio.banco.vita > 0f;
+            if (!panino) ped.TriggerInteract();
             if (m_vicino == Punto.Porta) { m_stato = Stato.Esce; SalentoAudio.PlayUi("hit"); }
             else if (m_sulBanco > 0) Prendi();
             else Serve(ped);
@@ -432,13 +433,11 @@ namespace Salento.Missions
         void Serve(Ped ped)
         {
             var b = m_negozio.banco;
-            if (b.vita > 0f && ped.Health >= ped.MaxHealth - 0.5f) { Avvisa("Hai la pancia piena: la vita è al massimo", 3f); return; }
+            if (ped.ColPanino) { Avvisa("Finisci prima quello che hai in mano", 3f); return; }
             if (!Save.TrySpend(b.prezzo)) { Avvisa("Non hai abbastanza soldi", 3f); return; }
+            if (b.vita > 0f) { SalentoAudio.PlayUi("monete"); StartCoroutine(Porge(ped, b)); return; }
             m_lei.TriggerInteract();
-            if (b.vita <= 0f) { Avvisa(Caffeina(m_chi), 4f); return; }
-            ped.Health = Mathf.Min(ped.MaxHealth, ped.Health + b.vita);
-            SalentoAudio.PlayUi("ui_ok");
-            Avvisa(b.dopo, 4f);
+            Avvisa(Caffeina(m_chi), 4f);
         }
 
         /// <summary>Che cosa fa un caffè, qui e a casa: trenta secondi di corsa, e la sbornia che cala. Restituisce che cosa dire.</summary>
@@ -472,7 +471,7 @@ namespace Salento.Missions
 
         void Rapina(Ped ped)
         {
-            if (m_lei == null) return;
+            if (m_lei == null || m_porge) return;
             if (m_lei.IsDead || m_lei.Health < m_lei.MaxHealth) Ferita(ped);
             bool puntata = !m_lei.IsDead && Puntata(ped);
             if (puntata) m_tiroFino = Time.time + 2.5f;      // non si rimette tranquilla appena si abbassa il braccio
