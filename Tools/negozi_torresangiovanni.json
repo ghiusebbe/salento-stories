@@ -247,7 +247,8 @@
    "testo": "#4a2c12",
    "lat": 39.889589,
    "lon": 18.111409,
-   "ispirato_a": "Il Riccio"
+   "ispirato_a": "Il Riccio",
+   "esatto": true
   },
   {
    "id": "torresangiovanni_petla_nera",
@@ -260,7 +261,8 @@
    "testo": "#efe6f8",
    "lat": 39.88963,
    "lon": 18.111386,
-   "ispirato_a": "Petra Nera"
+   "ispirato_a": "Petra Nera",
+   "esatto": true
   },
   {
    "id": "torresangiovanni_potium",
@@ -273,7 +275,8 @@
    "testo": "#e6f6f4",
    "lat": 39.889682,
    "lon": 18.111353,
-   "ispirato_a": "Podium"
+   "ispirato_a": "Podium",
+   "esatto": true
   },
   {
    "id": "torresangiovanni_focaccia_olio",
@@ -299,7 +302,8 @@
    "testo": "#f2e6c9",
    "lat": 39.889722,
    "lon": 18.111259,
-   "ispirato_a": "Caffè Teatro"
+   "ispirato_a": "Caffè Teatro",
+   "esatto": true
   },
   {
    "id": "torresangiovanni_wirry_roger",

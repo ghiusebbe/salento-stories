@@ -18,6 +18,8 @@ per gli altri paesi l'insegna è composta dal gioco (pannello colorato, testi e 
 così 2.600 locali non pesano più di 300 MB di immagini. Fanno eccezione i pochi in vista disegnati dai Tools/insegne_vere*.py.
 
 Un'attività vera appena fuori dal bordo del paese (dove non ci sono case) prende "entro": metri entro cui cercarle una facciata.
+Dove i locali veri sono in fila su case larghe, "esatto": true mette la vetrina nel punto della facciata più vicino a quello vero, e non in
+mezzo al lato: così due stanno sulla stessa casa e nessuno scivola sul retro (Corso Annibale a Torre San Giovanni).
 
 Con --osm (o se esiste Tools/osm_cache/<paese>.osm) lo script:
   - evita di mettere un locale inventato a meno di 35 m da un'attività VERA dello stesso tipo;
@@ -389,7 +391,7 @@ def process(spec_path, osm_path, out_all):
         return any(math.hypot(x - a, y - b) < 8.5 for a, b in modelli) or any(dentro(x, y, a + a[:1]) for a in aree)
 
     # lati degli edifici (OSM e generati): candidati per le vetrine
-    edges = []
+    edges, interi = [], []
     for b in tdata["buildings"]:
         if b["kind"] in ("church", "basilica", "chapel", "cathedral"):
             continue
@@ -423,6 +425,8 @@ def process(spec_path, osm_path, out_all):
                 elif (mx - cx) * nx + (my - cy) * ny < 0:  # normale verso l'esterno
                     nx, ny = -nx, -ny
                 edges.append((mx, my, nx, ny, L / pezzi, inadatta))
+            if not isolato and not inadatta:
+                interi.append((ax, ay, (bx - ax) / L, (by - ay) / L, L, nx, ny))
 
     rng = random.Random(7)
     out = []
@@ -486,14 +490,28 @@ def process(spec_path, osm_path, out_all):
                 return (mx + nx * 0.05, my + ny * 0.05, nx, ny)
         return None
 
+    def posto_esatto(lx, ly, entro=15):
+        """Il punto più vicino a quello vero sulle facciate che guardano una via, a 1,9 m almeno dagli spigoli."""
+        scelta = None
+        for ax, ay, ux, uy, L, nx, ny in interi:
+            t = min(max((lx - ax) * ux + (ly - ay) * uy, 1.9), L - 1.9)
+            x, y = ax + ux * t, ay + uy * t
+            d = math.hypot(x - lx, y - ly)
+            if d > entro or scelta and d >= scelta[0] or su_monumento(x, y) or murata(x, y, nx, ny):
+                continue
+            if near_street(x + nx * 3.5, y + ny * 3.5, 3.0) and not any(math.hypot(x - a, y - b) < 4.1 for a, b in taken):
+                scelta = (d, x + nx * 0.05, y + ny * 0.05, nx, ny)
+        return scelta and scelta[1:]
+
     # --fermi: chi sta ancora bene al suo posto non si muove (e occupa il posto prima degli altri)
     fermi, case = {}, []
     if "--fermi" in sys.argv:
         for b in tdata["buildings"]:
             g = [(b["points"][i], b["points"][i + 1]) for i in range(0, len(b["points"]) - 1, 2)]
             case.append((min(q[0] for q in g), max(q[0] for q in g), min(q[1] for q in g), max(q[1] for q in g), g, b.get("comuni", ())))
+        esatti = {n["id"] for n in spec["negozi"] if n.get("esatto")}              # questi si rimettono ogni volta al loro punto
         for poi in json.load(open(os.path.join(RES, "negozi.json"), encoding="utf-8"))["pois"]:
-            if poi["town"] == spec["town"] and ancora_buono(*to_local(poi["lat"], poi["lon"]), poi["heading"], case):
+            if poi["town"] == spec["town"] and poi["id"] not in esatti and ancora_buono(*to_local(poi["lat"], poi["lon"]), poi["heading"], case):
                 fermi[poi["id"]] = poi
                 taken.append(to_local(poi["lat"], poi["lon"]))
 
@@ -506,6 +524,8 @@ def process(spec_path, osm_path, out_all):
             # locale "ispirato a" un'attività vera: stessa posizione, nome storpiato
             qui, nuovo = to_local(n["lat"], n["lon"]), n.get("fonte") == "overture"     # di quelli di Overture si perde qualcuno, ma nessuno sta male
             best = (place_at(*qui, 25, True, True) or place_at(*qui, 40, True, True) or place_at(*qui, 40, True)) if nuovo else place_at(*qui, n.get("entro", 25))
+            if n.get("esatto"):
+                best = posto_esatto(*qui) or best
             if not best:
                 print(f"ATTENZIONE: nessuna facciata vicino a '{full_name}'")
                 continue
