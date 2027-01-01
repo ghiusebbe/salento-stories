@@ -42,6 +42,7 @@ namespace Salento.Missions
 
         public const float Anticipo = 9.5f;             // quanto prima del gol si può attaccare il suo spezzone (video_calcio.py controlla che basti)
         const float Attesa = 5f;                        // e quanto prima, al più tardi, se c'è il tempo
+        public const int InGiornata = 5;              // partite in una giornata: è SalaBet.NumPartite, che qui non si vede perché il copione si prova da solo
         const float Lento = 0.5f, LentoFine = 0.65f;
 
         readonly Dati m_dati;
@@ -53,6 +54,7 @@ namespace Salento.Missions
         float m_durata = 90f;
         int m_prossimoGol, m_replay, m_finale;
         Clip m_ultimo;
+        int m_meta;                // quale metà degli spezzoni si preferisce in questa partita
 
         public CopioneCalcio(Dati dati) { m_dati = dati; }
 
@@ -90,7 +92,10 @@ namespace Salento.Missions
                     else if (Bastano(s, !lontana, volte)) buone.Add((s, !lontana));
                 }
             if (buone.Count == 0) buone.Add((m_dati.partite[0], true));
-            var scelta = buone[m_caso.Next(buone.Count)];
+            // a turno, non a caso: due partite di fila non vengono dallo stesso campo, e quando quel campo torna si parte dalle azioni dell'altra volta rimaste fuori
+            int turno = TurnoDi(seme);
+            var scelta = buone[turno % buone.Count];
+            m_meta = turno / m_dati.partite.Length % 2;
             m_squadre = scelta.s;
             m_casaBianca = scelta.bianca;
 
@@ -117,6 +122,9 @@ namespace Salento.Missions
         }
 
         int Verso(float ora) => ora < m_durata * 0.5f ? m_primoTempo : -m_primoTempo;
+
+        /// <summary>Cresce di uno sia quando si passa alla partita accanto sia quando cambia giornata.</summary>
+        static int TurnoDi(int seme) => Math.Abs(seme) / InGiornata + Math.Abs(seme) % InGiornata;
 
         static float Distanza(int[] a, Squadre s)
         {
@@ -228,11 +236,13 @@ namespace Salento.Missions
         {
             float bianchi = m_casaBianca ? casa : 1f - casa, somma = 0f;
             bool trovato = false;
-            int azioni = 0, occasioni = 0;
+            int azioni = 0, occasioni = 0, quale = 0;
             foreach (var c in m_dati.clip) if (c.partita == m_squadre.id) { if (c.tipo == "azione") azioni++; else if (c.tipo != "gol") occasioni++; }
             foreach (var c in m_dati.clip)
             {
-                if (c.partita != m_squadre.id || c.tipo == "gol" || c == m_ultimo || (c.bianchi == verso) == specchio) continue;
+                if (c.partita != m_squadre.id || c.tipo == "gol") continue;
+                bool altraVolta = quale++ % 2 != m_meta;
+                if (c == m_ultimo || (c.bianchi == verso) == specchio) continue;
                 float da, dura, palla = -1f, peso;
                 if (c.tipo == "azione")
                 {
@@ -256,6 +266,7 @@ namespace Salento.Missions
                     peso = (c.momento > 0f ? 1.2f * intensita : 0.35f) / occasioni;
                 }
                 peso *= c.attacca == 0 ? 0.5f : c.attacca > 0 ? bianchi : 1f - bianchi;
+                if (altraVolta) peso *= 0.15f;
                 somma += peso;
                 if (m_caso.NextDouble() * somma >= peso) continue;
                 trovato = true;

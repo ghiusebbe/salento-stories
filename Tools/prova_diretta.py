@@ -6,7 +6,7 @@ I due lettori di Unity (RegiaCalcio.cs) qui non ci sono: quelli si provano nel g
   python3 Tools/prova_diretta.py                        # 3000 partite, pochi secondi
   python3 Tools/prova_diretta.py --film uscita.mp4 --seme 12     # monta quella partita in un filmato (serve ffmpeg)
 """
-import argparse, glob, json, os, subprocess, sys, tempfile
+import argparse, glob, json, os, re, subprocess, sys, tempfile
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
@@ -171,6 +171,10 @@ def main():
     ap.add_argument("--seme", type=int, default=1)
     ap.add_argument("--film", help="monta la partita col --seme dato in questo mp4")
     a = ap.parse_args()
+    quante = [re.search(nome + r" = (\d+)", open(os.path.join(RADICE, "Assets", "Salento", "Scripts", "Missions", f), encoding="utf-8").read()).group(1)
+              for f, nome in (("SalaBet.cs", "NumPartite"), ("CopioneCalcio.cs", "InGiornata"))]
+    if quante[0] != quante[1]:
+        sys.exit("1 errori: CopioneCalcio.InGiornata deve essere uguale a SalaBet.NumPartite")
     dati, tutte = partite(a.seme, 1 if a.film else a.partite)
     if a.film:
         p = tutte[0]

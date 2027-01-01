@@ -3,12 +3,12 @@
 Legge Tools/sorgenti/video_calcio/tagli.json e scrive:
     Assets/Salento/Resources/Salento/Video/Calcio/<id>.mp4   uno spezzone ciascuno, senza audio
     Assets/Salento/Resources/Salento/video_calcio.json       che cosa si vede in ognuno (lo legge la regia)
-Lo spezzone si taglia dal video originale, se c'è; se no dalla copia piccola in Tools/sorgenti/video_calcio/spezzoni/<id>.mp4.
-Il filmato del gioco è 512x288 a 30 fotogrammi (quelli in mezzo sono calcolati: gli originali piccoli ne hanno 15), con un fotogramma
-intero ogni mezzo secondo: senza, il lettore del telefono non sa saltare a metà filmato e il gol arriva quando vuole.
+Gli originali si riscaricano dal link (le panoramiche con Tools/cameraman.py --scarica): restano fuori da git. Chi non li ha tiene il filmato
+che c'è già nel gioco e riscrive solo il JSON. Per le sorgenti "panoramica" l'inquadratura la fa Tools/cameraman.py, seguendo la palla.
+C'è un fotogramma intero ogni mezzo secondo: senza, il lettore del telefono non sa saltare a metà filmato e il gol arriva quando vuole.
 Gli spezzoni tolti da tagli.json, o con "scartato", vengono cancellati dalla cartella del gioco.
 
-Uso (serve ffmpeg, circa un minuto):  python3 Tools/video_calcio.py [--prova] [id ...]
+Uso (serve ffmpeg; per le panoramiche anche numpy e opencv-python-headless, mezzo minuto a filmato):  python3 Tools/video_calcio.py [--prova] [id ...]
     --prova  controlla tagli.json e i file senza tagliare niente
     id       rifà solo quei filmati (il JSON lo riscrive sempre tutto)
 """
@@ -21,13 +21,12 @@ from concurrent.futures import ThreadPoolExecutor
 QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(QUI)
 SORGENTI = os.path.join(QUI, "sorgenti", "video_calcio")
-SPEZZONI = os.path.join(SORGENTI, "spezzoni")
 DATI = os.path.join(RADICE, "Assets", "Salento", "Resources", "Salento")
 USCITA = os.path.join(DATI, "Video", "Calcio")
 TIPI = {"azione", "tiro", "parata", "angolo", "fallo", "gol", "esultanza", "pubblico"}
 CON_MOMENTO = {"gol", "tiro", "parata", "angolo"}
 LICENZE_OK = ("CC0", "CC BY", "CC-BY", "PUBBLICO DOMINIO", "PUBLIC DOMAIN")
-W, H = 512, 288     # multipli di 16: certi telefoni sulle altre misure lasciano una riga verde in fondo
+W, H = 1024, 576     # multipli di 16: certi telefoni sulle altre misure lasciano una riga verde in fondo
 ERBA = (106, 112, 70)     # il verde del campo nella maggior parte degli spezzoni: chi ha 'erba' viene riportato a questo
 ANTICIPO = 9.5      # CopioneCalcio.Anticipo: quanto prima del gol può cominciare il suo spezzone
 
@@ -108,17 +107,20 @@ def main():
             errori.append(f"{dove}: serve 'momento', quando la palla entra o viene parata, in secondi dall'inizio del taglio e dentro 'tieni'")
         if tipo == "gol" and m < ANTICIPO:
             errori.append(f"{dove}: prima del gol servono almeno {ANTICIPO} secondi (ce ne sono {m:.1f})")
-        originale, copia = os.path.join(SORGENTI, sorgenti[sid]["file"]), os.path.join(SPEZZONI, nome + ".mp4")
+        originale, mira = os.path.join(SORGENTI, sorgenti[sid]["file"]), None
+        if sorgenti[sid].get("panoramica"):
+            mira = {"partita": sorgenti[sid]["file"].split(".")[0], "zoom": t.get("zoom", 1), "scambia": t.get("scambia", False),
+                    "mira": [[q[0] - t0, *q[1:]] for q in t["mira"]] if "mira" in t else None}
         if buono(originale):
-            fatti[nome] = (originale, da + t0, t1 - t0, filtri[sid])
-        elif buono(copia):
-            fatti[nome] = (copia, t0, t1 - t0, "")     # già senza logo
+            fatti[nome] = (originale, da + t0, t1 - t0, filtri[sid], mira)
+        elif os.path.exists(os.path.join(USCITA, nome + ".mp4")) and nome not in argomenti:
+            fatti[nome] = None      # si tiene quello del gioco
         else:
-            errori.append(f"{dove}: manca il video. Scaricalo dal link, oppure: git lfs pull --include=\"Tools/sorgenti/video_calcio/spezzoni/*\"")
-        if "erba" in t and nome in fatti:      # tinta diversa dagli altri: una curva per canale, che lascia fermi il nero e il bianco
-            src, t_da, dura, logo = fatti[nome]
+            errori.append(f"{dove}: manca il video originale. Scaricalo dal link (le panoramiche: python3 Tools/cameraman.py --scarica <partita>)")
+        if "erba" in t and fatti.get(nome):      # tinta diversa dagli altri: una curva per canale, che lascia fermi il nero e il bianco
+            src, t_da, dura, logo, mira = fatti[nome]
             fatti[nome] = (src, t_da, dura, logo + "curves=" + ":".join(
-                f"{c}='0/0 {v / 255:.3f}/{e / 255:.3f} 1/1'" for c, v, e in zip("rgb", t["erba"], ERBA)) + ",")
+                f"{c}='0/0 {v / 255:.3f}/{e / 255:.3f} 1/1'" for c, v, e in zip("rgb", t["erba"], ERBA)) + ",", mira)
         clip.append({"nome": nome, "tipo": tipo, "partita": sorgenti[sid].get("partita"),
                      "bianchi": 1 if t.get("bianchi") == "dx" else -1,
                      "attacca": {"bianchi": 1, "altri": -1}.get(t.get("attacca"), 0),
@@ -137,21 +139,31 @@ def main():
         return 0
 
     def taglia(nome):
-        src, da, dura, logo = fatti[nome]
+        src, da, dura, filtri, mira = fatti[nome]
         dest = os.path.join(USCITA, nome + ".mp4")
-        fps = fotogrammi(src)
-        mezzo = "" if fps >= 24 else "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff:scd_threshold=8,"
-        vf = (f"{logo}hqdn3d=1.5:1.5:4:4,{mezzo}scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,"
-              f"crop={W}:{H},cas=0.45,fps=30")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-threads", "1", "-ss", f"{da:.2f}", "-i", src, "-t", f"{dura:.2f}", "-an",
-                        "-vf", vf, "-c:v", "libx264", "-profile:v", "baseline", "-pix_fmt", "yuv420p", "-crf", "27",
-                        "-g", "15", "-keyint_min", "15", "-sc_threshold", "0", "-threads", "1", "-movflags", "+faststart", dest], check=True)
+        codifica = ["-c:v", "libx264", "-profile:v", "main", "-preset", "slow", "-pix_fmt", "yuv420p", "-crf", "34", "-keyint_min", "12",
+                    "-sc_threshold", "0", "-threads", "1", "-movflags", "+faststart", dest]
+        ffmpeg = ["ffmpeg", "-v", "error", "-y", "-threads", "1"]
+        if mira:
+            import cameraman
+            p = subprocess.Popen(ffmpeg + ["-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(cameraman.FPS), "-i", "-",
+                                           "-vf", f"{filtri}null", "-g", "12"] + codifica, stdin=subprocess.PIPE)
+            for f in cameraman.gira(mira["partita"], da, da + dura, W, H, mira["mira"], mira["zoom"], mira["scambia"]):
+                p.stdin.write(f.tobytes())
+            p.stdin.close()
+            if p.wait():
+                raise RuntimeError(f"ffmpeg non ha scritto {nome}")
+        else:
+            mezzo = "" if fotogrammi(src) >= 24 else "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff:scd_threshold=8,"
+            vf = (f"{filtri}hqdn3d=1.5:1.5:4:4,{mezzo}scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,"
+                  f"crop={W}:{H},cas=0.45,fps=30")
+            subprocess.run(ffmpeg + ["-ss", f"{da:.2f}", "-i", src, "-t", f"{dura:.2f}", "-an", "-vf", vf, "-g", "15"] + codifica, check=True)
         return f"  {nome}  {os.path.getsize(dest) // 1024} KB"
 
     os.makedirs(USCITA, exist_ok=True)
     with ThreadPoolExecutor(max(1, os.cpu_count() or 1)) as squadra:
-        for riga in squadra.map(taglia, argomenti or sorted(fatti)):
-            print(riga)
+        for riga in squadra.map(taglia, [n for n in argomenti or sorted(fatti) if fatti[n]]):
+            print(riga, flush=True)
     with open(os.path.join(DATI, "video_calcio.json"), "w", encoding="utf-8") as f:
         righe = lambda l: "[\n" + ",\n".join("    " + json.dumps(x, ensure_ascii=False) for x in l) + "\n  ]"
         f.write('{\n  "partite": ' + righe(dati["partite"]) + ',\n  "clip": ' + righe(clip) + "\n}\n")
