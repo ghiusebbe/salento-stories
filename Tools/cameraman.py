@@ -421,6 +421,7 @@ def _spoglia(f, vuoto, q, posa, squadra, luce, palla_li):
         vicino[zona][prende] = d[prende]
         padrone[zona][prende] = i
         padrone_di[zona][prende] = squadra[i]
+    piedi = [(*posa[c[0]][s], q[c[0], 2]) for c in corpi for s in (10, 11)]
     for i, zona, u, v, maglia, cosce, calze, braccia, testa in corpi:
         if not squadra[i]:
             continue
@@ -455,18 +456,26 @@ def _spoglia(f, vuoto, q, posa, squadra, luce, palla_li):
             fondo = np.minimum(cv2.GaussianBlur(campo.min(2), (0, 0), 2), .42 * pieno)
             quanto = _gradino((meno - fondo) / (pieno * .72 - fondo), .12, .9)
             # la pelle tira al rosso; ma un bianco così chiaro è stoffa al sole
-            quanto = quanto * np.maximum(np.clip((24 - (r - b)) / 16, 0, 1), _gradino(meno, 178, 205)) * np.clip((36 - (g - np.maximum(b, r))) / 16, 0, 1)
+            quanto = quanto * np.clip((36 - (g - np.maximum(b, r))) / 16, 0, 1)
+            manica = quanto * np.clip((16 - (r - b)) / 12, 0, 1) * (1 - _gradino(braccia, 1.3, 1.7))      # maniche lunghe: bianche davvero, non pelle
+            quanto = quanto * np.maximum(np.clip((24 - (r - b)) / 16, 0, 1), np.where(calze < .95, _gradino(meno, 145, 175), _gradino(meno, 178, 205)))
             quanto = np.maximum(quanto, netto * np.clip((b - 44) / 30, 0, 1) * (1 - .85 * accanto.any())) * (1 - _gradino(stoffa, 1.25 + coperto, 1.6 + coperto))
             # sulle braccia, sul collo e sulle ginocchia la stoffa finisce dove dice la posa
             quanto = quanto * (1 - _gradino(stoffa - np.minimum(braccia, testa), 0, .35) * (np.minimum(braccia, testa) < 1.3))
+            quanto = np.maximum(quanto, manica * (testa > 1.1))
             if palla_li is not None:
                 quanto = quanto * ((np.hypot(u - palla_li[0], v - palla_li[1]) > palla_li[2]) | (stoffa < .9))       # attaccata al piede non si porta via il calzettone
             grigio = 240 * (chiaro / luce[1]) ** 1.25
             base = vero
         quanto = np.clip(quanto * mosso * mio, 0, 1)
+        if squadra[i] == 1 and (quanto > .6).sum() > 12:
+            # il blu è scuro e la sua grana, schiarita, diventava una mimetica: pieghe più dolci, e chi è in ombra un po' meno scuro
+            solito = np.median(grigio[quanto > .6])
+            grigio = 205 * (solito / 205) ** .6 * (np.maximum(grigio, 1) / solito) ** .55
         # il corpo è tondo: verso i bordi la stoffa prende meno luce (dove la ripresa è tutta bianca le pieghe non si vedono più)
         tondo = cv2.GaussianBlur(quanto, (0, 0), max(1., h * .032))
-        grigio = grigio * (.74 + .26 * np.clip(tondo * 1.15, 0, 1))
+        giro = .26 if squadra[i] == 1 else .34
+        grigio = grigio * (1 - giro + giro * np.clip(tondo * 1.15, 0, 1))
         giu = p[6:8].mean(0) - p[:2].mean(0)
         lungo = np.hypot(*giu) + 1e-6
         giu = giu / lungo
@@ -500,6 +509,38 @@ def _spoglia(f, vuoto, q, posa, squadra, luce, palla_li):
         grigio = np.clip(206 * ((.45 * b + .55 * g) / luce[0]) ** .85, 0, 246)
         nuovo[zona] = (nuovo[zona] * (1 - resta[..., None]) + (grigio * resta)[..., None]).astype(np.uint8)
         di_chi[zona] = (di_chi[zona] * (1 - resta)).round().astype(np.uint8)
+    # lo stesso per i pezzi bianchi, dove la posa sbaglia nei contrasti: scarpe, palla, righe e numeri sulle schiene no
+    for i, zona, u, v, maglia, cosce, calze, braccia, testa in corpi:
+        if squadra[i] != 2:
+            continue
+        b, g, r = (c.astype(np.float32) for c in cv2.split(cv2.GaussianBlur(f[zona], (0, 0), .7)))
+        meno, h = np.minimum(np.minimum(b, g), r), q[i, 2]
+        li = np.minimum.reduce([maglia, cosce, calze, braccia])
+        resta = np.clip((meno - vuoto[zona].min(2) - 50) / 40, 0, 1) * np.clip((16 - (r - b)) / 12, 0, 1) * (1 - _gradino(li, 3, 4))
+        resta = resta * (testa > 1.15) * np.clip(1 - np.abs(di_chi[zona].astype(np.float32) - 128) / 40, 0, 1)
+        resta = resta * ((padrone[zona] == i) | (padrone_di[zona] == 2) | (vicino[zona] > .8))
+        for px, py, ph in piedi:
+            resta = resta * (np.hypot((u - px) / 1.25, v - py - .035 * ph) > .062 * ph)
+        # un tondino bianco staccato dal resto è la palla (o una mano)
+        quante, quale, misure, _ = cv2.connectedComponentsWithStats((resta > .2).astype(np.uint8))
+        for m in range(1, quante):
+            lati = misure[m, 2:4]
+            if lati.max() < .2 * h and lati.min() > .6 * lati.max():
+                resta[quale == m] = 0
+        if palla_li is not None:
+            resta = resta * (np.hypot(u - palla_li[0], v - palla_li[1]) > palla_li[2])
+        resta = cv2.GaussianBlur(resta.astype(np.float32), (0, 0), .6)
+        grigio = np.clip(225 * ((.2 * b + .55 * g + .25 * r) / luce[1]) ** 1.25, 0, 246)
+        nuovo[zona] = (nuovo[zona] * (1 - resta[..., None]) + (grigio * resta)[..., None]).astype(np.uint8)
+        di_chi[zona] = (di_chi[zona] * (1 - resta) + 255 * resta).round().astype(np.uint8)
+    # il filo azzurro che la ripresa lascia attorno ai corpi: lì il blu non passa quello dell'erba
+    for i, zona, u, v, maglia, cosce, calze, braccia, testa in corpi:
+        if squadra[i]:
+            campo = cv2.GaussianBlur(vuoto[zona], (0, 0), 3).astype(np.float32)
+            z = nuovo[zona].astype(np.float32)
+            troppo = np.maximum(z[..., 0] - np.maximum(z[..., 2], z[..., 1] * campo[..., 0] / np.maximum(campo[..., 1], 1)) - 4, 0)
+            z[..., 0] -= troppo * (1 - _gradino(np.minimum.reduce([maglia, cosce, calze, braccia, testa]), 2.4, 3.4)) * ((padrone[zona] < 0) | (squadra[padrone[zona]] > 0))
+            nuovo[zona] = z.astype(np.uint8)
     return nuovo, di_chi, sotto
 
 
@@ -590,11 +631,52 @@ def gira(partita, da, a, larga, alta, mira=None, zoom=1.):
     vede = np.abs(np.arctan2(d[..., 0], d[..., 1]) - imbarda[:, None]) < np.arctan(larga / 2 / focale)[:, None] + .06
     posa = pose(partita, k0, n, vede)
     posa = np.concatenate([posa, np.repeat(posa[-1:], n - len(posa), 0)])
+    ferma = None
     for k, f in enumerate(leggi(partita, da, n)):
         # dove non si muove niente si mette il campo vuoto: via il formicolio, e il filmato pesa molto meno
         mosso = cv2.threshold(cv2.blur(cv2.cvtColor(cv2.absdiff(f, vuoto), cv2.COLOR_BGR2GRAY), (5, 5)), 7, 255, cv2.THRESH_BINARY)[1]
         mosso = cv2.blur(cv2.dilate(cv2.morphologyEx(mosso, cv2.MORPH_OPEN, np.ones((3, 3))), np.ones((9, 9))), (7, 7))
         mosso = cv2.merge([mosso] * 3)
+        # e dove cambia poco (luci dei fari, aloni, ombre leggere) resta il cambiamento senza la grana: di sera l'erba friggeva attorno a chi corre
+        scarto = f.astype(np.int16) - liscio
+        senza_grana = cv2.GaussianBlur(scarto.astype(np.float32), (0, 0), 1.6)
+        fine = cv2.GaussianBlur(scarto.astype(np.float32), (0, 0), .9)
+        # col segno: la grana si annulla da sola, un corpo no; con la sfocatura fine si tengono anche le cose piccole, come le scarpe
+        corpo = np.maximum(np.abs(senza_grana).max(2), np.abs(fine).max(2) * .75)
+        # solo le macchie che da qualche parte cambiano tanto: giocatori, ombre nette, palla
+        quante, quale = cv2.connectedComponents((corpo > 16).astype(np.uint8))
+        forti = np.zeros(quante, bool)
+        forti[quale[corpo > 34]] = True
+        forti[0] = False
+        netto = cv2.GaussianBlur(cv2.dilate(forti[quale].astype(np.float32), np.ones((3, 3))), (0, 0), 1)[..., None]
+        # le ombre lunghe però restano nette: senza, chi sta in piedi sembra incollato sul prato
+        # (si cercano nel verde: il blu dell'erba è già scuro e all'ombra non cambia)
+        ombra = np.clip((-senza_grana[..., 1] - 5) / 5, 0, 1) * np.clip((9 - senza_grana.max(2)) / 6, 0, 1)
+        ombra = (cv2.dilate(ombra, np.ones((3, 3))) * np.clip((20 - fine.max(2)) / 8, 0, 1))[..., None]
+        netta = liscio + np.clip(senza_grana + (fine - senza_grana).mean(2, keepdims=True), -80, 12)
+        morbido = cv2.GaussianBlur(np.clip(scarto, -26, 26).astype(np.float32), (0, 0), 3)
+        morbido = (liscio + morbido) * (1 - ombra) + netta * ombra
+        # dentro quelle macchie, dove il corpo non c'è, via la grana
+        pieno = np.clip((corpo - 24) / 16, 0, 1)[..., None]
+        pulita = f * pieno + (cv2.medianBlur(f, 5) * (1 - ombra) + netta * ombra) * (1 - pieno)
+        if ferma is None:
+            ferma = np.median(np.abs(scarto).max(2)) < 11       # se la ripresa trema il campo vuoto non combacia, e pulire sfoca: si lascia com'è
+        if ferma:
+            # addosso ai giocatori (lo dice la posa) e alla palla resta la ripresa vera: una gamba scura sull'erba scura sembrerebbe un'ombra
+            addosso = np.zeros(f.shape[:2], np.uint8)
+            for (x, y, h), p in zip(gente[k][:, :3], posa[k]):
+                if np.isnan(x) or np.isnan(p).any():
+                    continue
+                p = p.astype(int)
+                for a, b in ((0, 1), (0, 2), (2, 4), (1, 3), (3, 5), (0, 6), (1, 7), (6, 7), (6, 8), (8, 10), (7, 9), (9, 11)):
+                    cv2.line(addosso, tuple(map(int, p[a])), tuple(map(int, p[b])), 255, max(2, int(.11 * h)))
+                for s in (10, 11):
+                    cv2.circle(addosso, (int(p[s][0]), int(p[s][1] + .03 * h)), max(2, int(.075 * h)), 255, -1)
+            if vista[k]:
+                cv2.circle(addosso, tuple(map(int, dov_e[k])), 9, 255, -1)
+            addosso = cv2.GaussianBlur(addosso.astype(np.float32) / 255, (0, 0), 1) * np.clip((np.abs(fine).max(2) - 7) / 8, 0, 1)
+            pulita = pulita * netto + morbido * (1 - netto)
+            f = np.clip(f * addosso[..., None] + pulita * (1 - addosso[..., None]), 0, 255).astype(np.uint8)
         f = cv2.add(cv2.multiply(f, mosso, scale=1 / 255), cv2.multiply(liscio, 255 - mosso, scale=1 / 255))
         grande = CAM[6] * .22 / np.hypot(np.hypot(*(terra(dov_e[k]) - POSTO[:2])), POSTO[2])
         f, di_chi, sotto = _spoglia(f, vuoto, gente[k], posa[k], chi, luce, (*dov_e[k], grande * .75 + 1.5) if vista[k] else None)

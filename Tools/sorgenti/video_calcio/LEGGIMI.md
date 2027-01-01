@@ -17,6 +17,10 @@ Nelle riprese vere si gioca sempre in bianco contro blu. `cameraman.py` capisce 
 l'immagine aggiunge due mappe a metà misura (di chi è la stoffa, dove sono i pantaloncini), quindi il filmato è alto 864 invece di 576. In gioco
 `Maglie.shader` ci mette i colori sociali delle due squadre (`Maglia` e `Bordo` in `SalaBet.cs`); se si somigliano, una gioca con la seconda
 maglia (`CopioneCalcio.Divise`). Così ogni azione va bene per tutte le squadre e per tutte e due le parti.
+
+Prima di ricolorare si pulisce il prato: dove la ripresa è quasi uguale al campo vuoto si toglie la grana (di sera friggeva), ma restano le ombre lunghe e,
+lungo lo scheletro di ognuno e attorno alla palla, la ripresa vera. Se cambi quei conti in `gira` guarda i **piedi** di chi sta sull'erba in ombra
+(`azione_g10` a metà): sono i primi a sparire. `gol_g4` non si pulisce, lì la ripresa trema.
 Il colore non deve sembrare appiccicato sopra (corretto dall'utente l'1/1/2027: coprendo la sagoma intera sembravano tute). Per questo `cameraman.py`
 trova spalle, gomiti, fianchi e ginocchia di ognuno (`pose`, col modello RTMPose) e `_spoglia` colora solo la stoffa: maglia fino a metà braccio, pantaloncini
 fin sopra il ginocchio, calzettoni; facce, braccia, gambe e numeri restano quelli ripresi, con le pieghe e le ombre vere. Chi cambia i conti dello shader cambia
