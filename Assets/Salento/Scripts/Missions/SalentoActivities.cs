@@ -302,6 +302,15 @@ namespace Salento.Missions
                 spot.marker = null;
                 world.TryGetPoi(poi, out _, out var verso);
                 spot.worldPos = PortaVera.Davanti(stanza, p, verso, type == ActivityType.Garage ? 3f : 1.2f);
+                // una bottega col suo interno: il cerchio sta davanti al bancone
+                var bottega = world.Data.pois.Find(x => x.id == poi);
+                if (Interno.Punto(world, bottega, bottega?.interno?.banco, out var alBanco))
+                {
+                    alBanco.y = StanzeVere.Pavimento(stanza, p, verso);
+                    spot.banco = alBanco;
+                    spot.marker = MissionMarker.Create(alBanco, 0.6f, MissionMarker.Kind.Activity, title);
+                    return;
+                }
                 if (type != ActivityType.Garage) return;
                 spot.fuori = verso * Vector3.back * 4f;
                 // a piedi si parla alla scrivania, dentro

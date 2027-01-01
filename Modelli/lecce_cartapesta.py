@@ -352,32 +352,19 @@ def arcone():
 
 
 # ---- porte, vetrina, insegna, edicola ---------------------------------------------------
-def anta(x, d, w, z1, gradi, mano):
-    """anta a riquadri, coi cardini in (x, d)."""
-    with qui(x, d, gradi):
-        a, b = sorted((0.0, mano * w))
-        box(LV, a, b, 0.10, z1, -0.022, 0.022)
-        for z0, z2 in ((0.22, 0.78), (0.90, 1.38), (1.50, z1 - 0.12)):
-            for s in (-1, 1):
-                prism(LV, rett(a + 0.09, b - 0.09, z0, z2), s * 0.022, s * 0.040)
-                box(LS, a + 0.13, b - 0.13, z0 + 0.04, z2 - 0.04, *sorted((s * 0.030, s * 0.050)))
-        tube(OR, (mano * (w - 0.06), 1.12, -0.06), (mano * (w - 0.06), 1.12, 0.06), 0.022, seg=8)
-
-
 def porte():
-    d = FI + 0.24
-    # portone: sopraluce fisso a raggi, due ante aperte verso dentro
+    """sopraluci, vetrina e inferriate; le ante le mette il gioco, che le apre (World/StanzeVere.cs, Tools/modelli/ingressi.py)."""
+    d = FI + 0.02
+    # portone: sopraluce fisso a raggi
     kit.arch_band(LV, XA, ZA, RA - 0.07, RA - 0.07, 0.08, d - 0.04, d + 0.04, 16)
     box(LV, XA - RA, XA + RA, ZA - 0.05, ZA + 0.05, d - 0.045, d + 0.045)
     for t in (0.2, 0.4, 0.6, 0.8):
         a = math.pi * t
         tube(LV, (XA + 0.26 * math.cos(a), ZA + 0.26 * math.sin(a), d), (XA + (RA - 0.05) * math.cos(a), ZA + (RA - 0.05) * math.sin(a), d), 0.018, seg=5)
     kit.arch_band(LV, XA, ZA, 0.24, 0.24, 0.045, d - 0.03, d + 0.03, 10)
-    anta(XA - RA + 0.02, FI - 0.02, RA - 0.03, ZA - 0.06, 80, 1)
-    anta(XA + RA - 0.02, FI - 0.02, RA - 0.03, ZA - 0.06, -80, -1)
-    # porta piccola: un'anta sola
+    # porta piccola
     box(LV, XC - WC, XC + WC, HC - 0.06, HC, d - 0.05, d + 0.05)
-    anta(XC + WC - 0.02, FI - 0.02, 2 * WC - 0.05, HC - 0.07, -84, -1)
+    d = FI + 0.24
     for k in range(-3, 4):                                             # occhio ovale sopra la porta
         x = XC + 0.09 * k
         y = 0.25 * math.sqrt(max(0, 1 - (0.09 * k / 0.34) ** 2))

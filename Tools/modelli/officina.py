@@ -322,7 +322,7 @@ def parete_sinistra(M, r):
     arredo("banco_officina", 1300, 256, (x + 0.42, 1.7, 0), rot=math.pi / 2, misure=(0.8, 3.7, 1.75))
     arredo("sgabello_meccanico", 300, 128, (x + 1.3, 0.9, 0), rot=0.6, misure=(0.42, 0.42, 0.5))
     arredo("carrello_rosso", 600, 128, (-3.05, -0.6, 0), rot=-0.35, misure=(0.5, 0.95, 0.85))
-    arredo("pannello_forato", 24, 256, (x + 0.03, -2.2, 1.35), rot=math.pi, misure=(0.04, 2.0, 1.15))
+    arredo("pannello_forato", 24, 256, (x + 0.03, -2.2, 1.35), rot=0.0, misure=(0.04, 2.0, 1.15))
     for pid, y, cima, tris, come in ATTREZZI:                             # appesi per la testa, ognuno al suo chiodo
         ob = arredo(pid, tris, 128, (x + 0.055, y, 0), rot=math.pi / 2, a_muro=False, **come)
         alto = max(v.co.z for v in ob.data.vertices)
@@ -340,7 +340,7 @@ def parete_sinistra(M, r):
     z = 0.895
     arredo("metal_tool_chest", 700, 256, (x + 0.3, -1.66, z), rot=math.pi / 2, larghezza=0.62)
     arredo("metal_toolbox", 520, 128, (x + 0.3, -2.75, z), rot=math.pi / 2 + 0.1)
-    arredo("small_oil_can_01", 260, 128, (x + 0.36, -2.28, z), rot=0.7)
+    arredo("small_oil_can_01", 1100, 128, (x + 0.36, -2.28, z), rot=0.7)
     arredo("metal_jerrycan", 260, 128, (x + 0.35, -3.35, 0), rot=0.4)
     # sul banco: il trapano, latte, spray, stracci
     for pid, y, tris, rz, k in (("drill_press_01", 3.15, 1500, math.pi / 2, 0.78), ("oil_tin", 2.15, 220, 0.4, 1.0), ("spray_paint_bottles", 1.9, 300, math.pi / 2, 1.0), ("can_rusted", 0.55, 120, 0, 1.0)):
@@ -349,7 +349,7 @@ def parete_sinistra(M, r):
     for k in range(3):
         disteso(M, ("carta", "blu", "carta")[k], x + 0.56, 1.05 + k * 0.19, zb + 0.004 + k * 0.002, 0.21, 0.3, r.uniform(-0.5, 0.5))
     for xx, yy in LAMPADE:                                                # le lampade basse col loro cavo
-        arredo("hanging_industrial_lamp", 420, 128, (xx, yy, 2.6), luce=M["neon_lampada"])
+        arredo("hanging_industrial_lamp", 1200, 128, (xx, yy, 2.6), luce=M["neon_lampada"])
         cilindro("lampada_cavo", (xx, yy, 3.9), 0.008, ALTA - 3.9, M["nero"], lati=6)
     quadro("calendario", (x + 0.008, -0.75, 1.9), 0.42, 0.63, M["calendario"], "+x")
     targa(M, "orologio", (x, 1.7, 2.95), 0.46, "+x", "blu", 0.05, 0.0)

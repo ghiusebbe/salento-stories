@@ -181,15 +181,12 @@ def campata(D, S, s, c):
         tube(FI, (x - 0.10, 5.60, 0.08), (x + 0.10, 5.60, 0.08), 0.065, seg=8)
         box(ME, x - 0.12, x + 0.12, 5.90, 5.97, 0.0, 0.38)
     if s > 0:
-        # la cappella: ante turchesi aperte verso l'interno, scuri dell'ovale, cartello della chiesa
+        # la cappella: telaio turchese con la lunetta fissa, scuri dell'ovale, cartello della chiesa; le ante le mette il gioco, che le apre (World/StanzeVere.cs, Tools/modelli/ingressi.py)
+        prism(TU, [(c - w, IMP - 0.03), (c + w, IMP - 0.03)] + ribassato(c, w, IMP, FRE, 12), TEL - 0.02, TEL + 0.02)
         for q in (-1, 1):
-            xa = c + q * (w - 0.03)
-            box(TU, *sorted((xa, xa + q * 0.05)), 0.02, IMP + 0.03, TEL - 0.66, TEL)
-            for z0, z1 in ((0.10, 0.42), (0.52, 1.32), (1.40, 1.70), (1.80, 2.55)):
-                nastro_anta(xa, -q, z0, z1)
             box(TU, *sorted((c + q * (w - 0.045), c + q * (w + 0.01))), 0.0, IMP + 0.02, TEL - 0.03, TEL + 0.04)
         nastro(TU, [(x, z - 0.02) for x, z in ribassato(c, w, IMP, FRE, 12)], 0.05, TEL - 0.03, TEL + 0.04)
-        box(TO, *sorted((c - w + 0.029, c - w + 0.034)), 1.10, 1.42, TEL - 0.30, TEL - 0.12)                       # avviso attaccato all'anta
+        box(TO, c - w - 0.01, c - w + 0.006, 1.10, 1.42, TEL - 0.30, TEL - 0.12)                       # avviso attaccato alla spalla
         for q in (-1, 1):
             box(LE, *sorted((c + q * 0.015, c + q * OA)), OZ - OB, OZ + OB, -0.32, -0.28)
         box(BU, c - 0.015, c + 0.015, OZ - OB, OZ + OB, -0.32, -0.275)
@@ -202,14 +199,6 @@ def campata(D, S, s, c):
                 p, q0 = taglio_ovale(c + 0.22 * k, OZ, v, c, OZ, OA, OB)
                 if p:
                     tube(FE, (*p, -0.27), (*q0, -0.27), 0.008, seg=4)
-
-
-def nastro_anta(x, s, z0, z1):
-    """specchiatura rilevata sull'anta aperta (la faccia guarda verso s)."""
-    d0, d1 = TEL - 0.60, TEL - 0.07
-    for a, b, e, f in ((z0, z0 + 0.04, d0, d1), (z1 - 0.04, z1, d0, d1), (z0, z1, d0, d0 + 0.04), (z0, z1, d1 - 0.04, d1)):
-        box(TU, *sorted((x, x + s * 0.022)), a, b, e, f)
-    box(TU, *sorted((x, x + s * 0.010)), z0 + 0.08, z1 - 0.08, d0 + 0.08, d1 - 0.08)
 
 
 def disc_ovale(mat, cx, cz, a, b, d0, d1, n=28):

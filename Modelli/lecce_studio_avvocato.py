@@ -358,7 +358,8 @@ def anta(x, d, w, z0, z1, gradi, mano, quadri, sp=0.045):
 
 
 def portone():
-    d = FI + 0.30
+    """la rosta sopra il portone; le ante le mette il gioco, che le apre (World/StanzeVere.cs, Tools/modelli/ingressi.py)."""
+    d = FI + 0.02
     box(NO, -RP, RP, ZP - 0.06, ZP + 0.07, d - 0.05, d + 0.05)
     kit.arch_band(NO, 0, ZP, RP - 0.01, RP - 0.01, 0.09, d - 0.045, d + 0.045, 20)
     kit.arch_band(FE, 0, ZP + 0.02, 0.34, 0.34, 0.035, d - 0.02, d + 0.02, 14)
@@ -367,9 +368,6 @@ def portone():
         a = math.pi * k / 10
         tube(FE, (0.32 * math.cos(a), ZP + 0.02 + 0.32 * math.sin(a), d), ((RP - 0.05) * math.cos(a), ZP + 0.02 + (RP - 0.05) * math.sin(a), d), 0.012, seg=5)
     kit.inscription("1742", -0.24, 0.24, ZP + 0.17, 0.13, d + 0.022, OT, 1)
-    q = ((0.34, 0.92), (1.06, 1.58), (1.72, 2.32))
-    anta(-RP + 0.03, FI - 0.03, RP - 0.05, 0.17, ZP - 0.08, 84, 1, q, 0.07)
-    anta(RP - 0.03, FI - 0.03, RP - 0.05, 0.17, ZP - 0.08, -84, -1, q, 0.07)
 
 
 def sul_vico():
@@ -920,11 +918,10 @@ def urti():
     wedge(MU, -AX, AX, [(SC + 0.12, PAV - 0.2), (SC + 0.12, PAV), (fine, zt), (fine, PAV - 0.2)])
     b(-AX, AX, PAV - 0.2, zt, DI, fine)
     b(L - 0.25, L + 0.17, -0.2, 3.6, F - 0.25, F + 0.17)
-    for s in (-1, 1):                                                  # pilastri del portone, balconi, vasi, ante aperte
+    for s in (-1, 1):                                                  # pilastri del portone, balconi, vasi
         b(*sorted((s * 1.27, s * 1.97)), -0.2, ZP, F, F + 0.14)
         b(s * XF - 1.14, s * XF + 1.14, Z1, PN + 0.98, F, F + 0.74)
         b(s * 1.50 - 0.20, s * 1.50 + 0.20, PAV, PAV + 0.75, SC + 0.13, SC + 0.53)
-        b(*sorted((s * (RP - 0.09), s * (RP + 0.03))), PAV, ZP, FI - RP + 0.05, FI)
     b(-1.98, 1.98, Z1, PN + 0.98, F, F + 0.98)
     # mobili
     for q in ((-6.36, -4.24, PAV, PAV + 0.78, -4.07, -3.03), (-5.62, -4.98, PAV, PAV + 1.2, -4.78, -4.12), (-7.45, -2.75, PAV, 2.65, DS, DS + 0.42), (-6.14, -5.70, PAV, PAV + 0.9, -2.68, -2.18),

@@ -131,8 +131,8 @@
       "vehicleTag": "kapa",
       "radius": 8,
       "offset": {
-        "x": 0,
-        "y": -8
+        "x": 6.4,
+        "y": 2.8
       }
     },
     {
@@ -143,12 +143,12 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": 2,
-        "y": -4
+        "x": 1.7,
+        "y": 2.4
       },
       "heading": 0,
       "mustSurvive": false,
-      "model": 14
+      "model": 958
     },
     {
       "type": "dialogue",

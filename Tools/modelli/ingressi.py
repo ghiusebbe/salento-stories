@@ -28,7 +28,7 @@ SOTTO = -0.45                 # le soglie scendono sotto il marciapiede, dove la
 
 def tavolozza():
     c = {"antracite": (52, 53, 60), "nero": (26, 26, 30), "rosso": (196, 30, 40), "acciaio": (146, 148, 154), "cromo": (164, 168, 176), "fumo": (44, 50, 58), "verde": (38, 74, 58), "verde_scuro": (28, 56, 44),
-         "ottone": (196, 152, 72), "bianco": (238, 236, 228), "ferro": (58, 54, 50)}
+         "ottone": (196, 152, 72), "bianco": (238, 236, 228), "ferro": (58, 54, 50), "salvia": (68, 94, 80), "celeste": (59, 102, 112), "turchese": (38, 79, 105)}
     M = {k: materiale("ing_" + k, srgb(*v)) for k, v in c.items()}
     for k, t in (("cartelli", "sala_cartelli"), ("noce", "tab_noce"), ("conci", "tab_conci"), ("marmo", "tab_marmo"), ("intonaco", "tab_intonaco"), ("legno", "ing_legno")):
         M[k] = N.tex("ing_t_" + k, t)
@@ -122,6 +122,15 @@ def anta_tabacchi(M):
     for s in (-1, 1):
         pezzo(l - 0.065, l - 0.035, min(0, s * 0.07), max(0, s * 0.07), 1.03, 1.06, M["ottone"])
         pezzo(l - 0.17, l - 0.035, min(s * 0.055, s * 0.075), max(s * 0.055, s * 0.075), 1.03, 1.06, M["ottone"])
+
+
+def ingresso_ferramenta(M):
+    """La stessa vetrina del tabacchi, di legno verde."""
+    ingresso_tabacchi({**M, "noce": M["salvia"]})
+
+
+def anta_ferramenta(M):
+    anta_tabacchi({**M, "noce": M["salvia"]})
 
 
 def ingresso_casa(M):
@@ -221,7 +230,43 @@ def anta_studio(M):
             pezzo(l - 0.053, l - 0.037, *sorted((0.0, s * 0.06)), z, z + 0.016, M["ottone"])
 
 
-FATTI = [ingresso_sala, anta_sala, ingresso_tabacchi, anta_tabacchi, ingresso_casa, anta_casa, ingresso_officina, anta_vetrina, anta_portone, anta_masseria, anta_cantina, anta_studio]
+def riquadri(M, l, h, m, quadri, z0=0.012, sp=0.022, pomo="ottone", bordo=0.09):
+    """Un'anta a specchiature rilevate da tutte e due le parti, col pomo."""
+    pezzo(0.0, l, -sp, sp, z0, h, M[m])
+    for s in (-1, 1):
+        for a, b in quadri:
+            pezzo(bordo, l - bordo, *sorted((s * sp, s * (sp + 0.014))), a, b, M[m])
+            pezzo(bordo + 0.05, l - bordo - 0.05, *sorted((s * (sp + 0.014), s * (sp + 0.026))), a + 0.05, b - 0.05, M[m])
+        cilindro("gambo", (l - 0.05, s * (sp + 0.02), 1.03), 0.012, 0.03, M[pomo], lati=6)
+        N.palla("pomo", (l - 0.05, s * (sp + 0.045), 1.045), 0.030, M[pomo], 1, 10, 6)
+
+
+def anta_avvocato(M):
+    """Il portone di noce dello studio Carrozzo, a Lecce."""
+    riquadri(M, 1.12, 2.37, "noce", ((0.19, 0.77), (0.91, 1.43), (1.57, 2.20)), sp=0.035, bordo=0.11)
+
+
+def anta_cartapesta(M):
+    """Il portone verde della bottega della cartapesta."""
+    riquadri(M, 1.12, 2.00, "salvia", ((0.12, 0.66), (0.78, 1.26), (1.38, 1.86)))
+
+
+def anta_bottega(M):
+    """La porta piccola della cartapesta, a un'anta sola."""
+    riquadri(M, 1.05, 2.285, "salvia", ((0.12, 0.70), (0.84, 1.34), (1.48, 2.12)))
+
+
+def anta_fornace(M):
+    """La porta azzurra della bottega delle ceramiche di Cutrofiano."""
+    riquadri(M, 0.88, 2.085, "celeste", ((0.16, 0.90), (1.06, 1.92)))
+
+
+def anta_cappella(M):
+    """La porta turchese della Cappella di San Paolo, a Galatina: quattro specchiature, come nelle foto."""
+    riquadri(M, 0.665, 2.588, "turchese", ((0.10, 0.42), (0.52, 1.32), (1.40, 1.70), (1.80, 2.48)))
+
+
+FATTI = [ingresso_ferramenta, anta_ferramenta, ingresso_sala, anta_sala, ingresso_tabacchi, anta_tabacchi, ingresso_casa, anta_casa, ingresso_officina, anta_vetrina, anta_portone, anta_masseria, anta_cantina, anta_studio, anta_avvocato, anta_cartapesta, anta_bottega, anta_fornace, anta_cappella]
 
 if __name__ == "__main__":
     voglio = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []                  # "-- anta_vetrina ...": solo quelli
