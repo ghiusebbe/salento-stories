@@ -45,6 +45,9 @@ namespace Salento.World
             CaricaLuoghiAttorno(p, CaricaLuoghi);
         }
 
+        /// <summary>Il giocatore è già al suo posto ma lo schermo è ancora nero: si può far comparire gente davanti a lui.</summary>
+        public bool AlBuio => m_alBuio && !m_arrivo.HasValue;
+
         public bool ArrivoPronto => !m_arrivo.HasValue || !Manca(m_arrivo.Value);
 
         /// <summary>Il giocatore è al suo posto: il paese di prima si può togliere.</summary>

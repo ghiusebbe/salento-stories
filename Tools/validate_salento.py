@@ -366,6 +366,19 @@ def main():
     if world.get("startPoi") not in pois:
         errors.append(f"startPoi '{world.get('startPoi')}' inesistente")
 
+    # --- affluenza.json: curve di 24 ore fra 0 e 1 (World/Affluenza.cs)
+    try:
+        aff = json.load(open(os.path.join(ROOT, "affluenza.json"), encoding="utf-8"))
+        for k in ("casa", "negozi", "bar", "tavole", "passeggio"):
+            if len(aff["curve"][k]) != 24 or not all(0 <= v <= 1 for v in aff["curve"][k]):
+                errors.append(f"affluenza.json: la curva '{k}' vuole 24 numeri fra 0 e 1")
+            if aff["peso"][k] < 0:
+                errors.append(f"affluenza.json: il peso di '{k}' è negativo")
+        if len(aff["strade"]) != 4 or min(aff["raggio"], aff["raggioCentro"], aff["pieno"], aff["esponente"], aff["contrasto"]) <= 0 or not (aff["parole"]["bar"] and aff["parole"]["tavole"]):
+            errors.append("affluenza.json: servono 4 strade, le parole di bar e tavole, e raggio, pieno, esponente e contrasto sopra zero")
+    except (OSError, KeyError, TypeError, json.JSONDecodeError) as e:
+        errors.append(f"affluenza.json non si legge ({e!r})")
+
     # --- andature.json: ogni andatura ha le sue clip e una velocità possibile (Core/Andature.cs, Tools/andature_100style.py)
     andature = {"normale"}
     try:
