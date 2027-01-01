@@ -387,6 +387,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - le scritte poggiate sul muro, su intonaci di colore diverso: Gi Erre Esse, Leuca Dolce, Poca Baguette (Leuca), La Pipa (Corsano), M.A.G.I.C. e Sciapò (Porto Cesareo);
     - le più alte, che non tocchino porte e balconi: Del Cortiletto e Da Leone (Leuca), Arte Regalata (Corsano), Parenti in Posa e Idee Sfiorite (Porto Cesareo);
     - di notte: le finestre accese di Villa Malincanto (Porto Cesareo) e la brace de La Pipa (Corsano).
+  - Ventisettesimo e ventottesimo giro, gennaio 2027: altre 39 (`Tools/insegne_vere_giro27.py`, `_giro28.py`): **finito Castro**. **Non provate in gioco.** Da guardare:
+    - il muro è basso (3,9-4,3 m) per 366, Lo Scoglio del Sole, Lido La Sorgente, Da Pibbo e Ale, Mc Puccia, Scrive, Caffetterie Mardinucci e La Roccia: che non arrivino al tetto;
+    - scritte direttamente sul muro: Tee, Sottovento e Irios Cafè: che si leggano;
+    - di notte: le due lanterne, rossa e verde, di Portu Vecchiu e le lampade sotto i portici di Plaza Café.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
