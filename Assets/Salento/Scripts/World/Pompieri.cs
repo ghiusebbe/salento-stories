@@ -21,7 +21,7 @@ namespace Salento.World
         const float Gruppo = 55f;           // i fuochi così vicini sono lo stesso intervento
         const float Distanza = 6.5f;        // dal bordo del fuoco a chi tiene la lancia
         const float Raffredda = 2.5f;       // acqua ancora per un po' quando le fiamme sono spente
-        static readonly Vector3 s_bocca = new Vector3(-1.27f, 0.80f, -1.4f);     // da dove esce la manichetta, sul fianco sinistro
+        public static readonly Vector3 Bocca = new Vector3(-1.27f, 0.80f, -1.4f);     // da dove esce la manichetta, sul fianco sinistro
         static readonly float[] s_angoli = { 0f, 30f, -30f, 60f, -60f, 95f, -95f, 140f, -140f };
 
         enum Stato { Attesa, Viaggio, Scende, Spegne, Risale }
@@ -43,7 +43,11 @@ namespace Salento.World
         Lancia m_lancia;
         float m_vita;
 
-        void Start() => m_traffico = GetComponent<TrafficManager>();
+        void Start()
+        {
+            m_traffico = GetComponent<TrafficManager>();
+            AlLavoro = false;
+        }
 
         void Update()
         {
@@ -65,7 +69,10 @@ namespace Salento.World
             }
         }
 
-        void Passa(Stato s) { m_stato = s; m_da = Time.time; }
+        /// <summary>C'è una squadra chiamata, al lavoro o che sta risalendo.</summary>
+        public static bool AlLavoro { get; private set; }
+
+        void Passa(Stato s) { m_stato = s; m_da = Time.time; AlLavoro = s != Stato.Attesa; }
 
         // ------------------------------------------------------------------ la chiamata
 
@@ -76,6 +83,7 @@ namespace Salento.World
             var f = Vicino(ped.transform.position, Vista, null);
             if (f != m_visto) { m_visto = f; m_vistoDa = Time.time; m_tentativi = 0; }
             if (f == null || Time.time - m_vistoDa < Allarme) return;
+            if (LanciaGiocatore.CiPensa(f.Punto)) return;       // l'autopompa ce l'ha chi gioca: tocca a lui
             if (Chiama(f)) return;
             m_prossimo = Time.time + 2f;
             // da qui non passa nessuno: il fuoco finisce da solo, e prima di riprovare con lo stesso si aspetta un pezzo
@@ -204,13 +212,13 @@ namespace Salento.World
             if (m_spentoDa < 0f)                // davanti alla serranda: allunga la mano e tira fuori la lancia
             {
                 m_spentoDa = Time.time;
-                m_uno.Guarda = m_mezzo.transform.TransformPoint(s_bocca);
+                m_uno.Guarda = m_mezzo.transform.TransformPoint(Bocca);
                 m_primo.TriggerInteract();
                 return;
             }
             if (Time.time - m_spentoDa < 0.9f) return;
             m_spentoDa = -1f;
-            m_lancia = Lancia.InMano(m_primo, m_mezzo.transform, s_bocca);
+            m_lancia = Lancia.InMano(m_primo, m_mezzo.transform, Bocca);
             if (!Acceso && !Altro()) { VannoVia(); return; }
             Posiziona();
             Passa(Stato.Spegne);
@@ -296,7 +304,7 @@ namespace Salento.World
         {
             var car = m_mezzo.Car;
             // la lancia la rimette a posto passando davanti alla serranda
-            if (m_lancia != null && (m_uno.Arrivato || Vector3.Distance(m_primo.transform.position, car.transform.TransformPoint(s_bocca)) < 2.2f)) { Destroy(m_lancia); m_lancia = null; }
+            if (m_lancia != null && (m_uno.Arrivato || Vector3.Distance(m_primo.transform.position, car.transform.TransformPoint(Bocca)) < 2.2f)) { Destroy(m_lancia); m_lancia = null; }
             // ognuno dal suo sportello, con la mossa vera; si parte quando sono dentro tutti e due
             if (m_due != null && m_due.Arrivato)
             {

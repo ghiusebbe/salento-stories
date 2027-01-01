@@ -252,7 +252,9 @@ namespace Salento.Core
                 && Comandi.Giu(KeyCode.H) && Time.time >= m_hornCooldown)
             {
                 m_hornCooldown = Time.time + 0.45f;
-                PlayHorn(ped.CurrentVehicle.transform.position);
+                // sui mezzi con la sirena quel tasto la accende e la spegne
+                if (ped.CurrentVehicle.TryGetComponent(out CarabinieriLightbar luci)) luci.Zitta = !luci.Zitta;
+                else PlayHorn(ped.CurrentVehicle.transform.position);
             }
         }
 

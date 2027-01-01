@@ -615,10 +615,12 @@ namespace Salento.Core
     {
         /// <summary>Inseguimento finito: luci e sirena spente anche con l'agente al volante.</summary>
         public bool Spenta;
-        /// <summary>Solo le luci, senza sirena: un'ambulanza che gira per strada, l'autopompa già sul posto. Chi la ruba la sirena la sente lo stesso.</summary>
+        /// <summary>Solo le luci, senza sirena: un'ambulanza che gira per strada, l'autopompa già sul posto. Chi la ruba la sirena la sente lo stesso, finché non la spegne (<see cref="Zitta"/>).</summary>
         public bool Muta;
         /// <summary>Accesa anche senza nessuno al volante (i pompieri sono scesi a spegnere).</summary>
         public bool Sempre;
+        /// <summary>Chi gioca, al volante, ha spento la sirena col tasto del clacson: restano le luci.</summary>
+        public bool Zitta;
         Light m_light;
         Renderer m_blueLens, m_redLens;
         bool m_soloBlu;
@@ -693,7 +695,7 @@ namespace Salento.Core
         void Update()
         {
             // accesa anche con l'agente sceso a piedi, finché l'inseguimento dura
-            // chi la ruba la sirena la accende comunque
+            // chi la ruba la sirena la accende comunque (e col clacson la spegne: SalentoAudio)
             bool rubata = m_car != null && m_car.Driver != null && m_car.Driver == Ped.Instance;
             bool active = m_car != null && !m_car.IsWrecked
                 && (rubata || Sempre || (!Spenta && (m_car.Driver != null || (WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0))));
@@ -701,7 +703,7 @@ namespace Salento.Core
             if (m_siren != null)
             {
                 m_siren.volume = SalentoAudio.SirenVolume;
-                bool suona = active && (rubata || !Muta);
+                bool suona = active && (rubata ? !Zitta : !Muta);
                 if (suona && !m_siren.isPlaying) m_siren.Play();
                 else if (!suona && m_siren.isPlaying) m_siren.Stop();
             }

@@ -1,6 +1,6 @@
 # Comandi
 
-Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i tasti, tastiera e pad insieme, sono nella scheda *Comandi* della pausa e del diario. Vai a: [tastiera e mouse](#tastiera-e-mouse) · [Gym](#gym) · [jet](#jet) · [telefono a tocco](#sul-telefono-a-tocco) · [gamepad](#gamepad)
+Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i tasti, tastiera e pad insieme, sono nella scheda *Comandi* della pausa e del diario. Vai a: [tastiera e mouse](#tastiera-e-mouse) · [autopompa](#autopompa) · [Gym](#gym) · [jet](#jet) · [telefono a tocco](#sul-telefono-a-tocco) · [gamepad](#gamepad)
 
 ## Tastiera e mouse
 
@@ -14,7 +14,7 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i ta
 | **Spazio** | Salta; salta la battuta di dialogo. A nuoto, vicino a uno scoglio o a un molo: ti tiri su. Dopo il seggiolino del jet: apre il paracadute (da solo a 80 m dal suolo) | Freno a mano / derapata |
 | **C** | Accovacciati | Guarda indietro (tenuto) |
 | **V** | | Cambia telecamera |
-| **H** | Accanto a un parcheggiatore abusivo: caccialo | Clacson |
+| **H** | Accanto a un parcheggiatore abusivo: caccialo | Clacson. Sui mezzi con la sirena (Gazzella, ambulanza, autopompa): la spegne e la riaccende |
 | **F** | Sali in auto o in barca (anche se c'è qualcuno dentro) | Scendi |
 | **E** | Attività (marcatori viola). Accanto a un parcheggiatore: paga la sosta; tenuto premuto, compra il parcheggio; se è già tuo, ritira i soldi | |
 | **R** | | Stazione radio dopo. Tenuto: ruota della radio |
@@ -26,6 +26,19 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i ta
 | **Tab** | Mappa grande (rotellina = zoom dove punti, trascina o frecce = sposta, **clic** = metti il segnaposto, clic sul segnaposto = toglilo, clic su una voce dell'elenco = vai alla più vicina, **C** = torna da Uccio) | |
 | **Esc** | Pausa: il gioco si ferma, coi suoni. Da lì mappa, diario, [opzioni](#opzioni), abbandona la missione, esci dal gioco | Pausa |
 | **F3** | Fotogrammi al secondo e memoria (divisa fra script, grafica e audio) in alto a sinistra (sul telefono: quattro dita sullo schermo); nel primo minuto anche quanto è durato l'avvio e i sei pezzi più lenti | Fotogrammi al secondo |
+
+## Autopompa
+
+A piedi, davanti alla serranda di dietro sul fianco sinistro (nessuno al volante, mezzo fermo).
+
+| Tastiera | Pad | |
+|---|---|---|
+| **E** | **Croce su** | Prendi la lancia; lì davanti, la riponi |
+| **Tasto sinistro** (tenuto) | **RT** | Apre l'acqua, dove sta il mirino: arriva a una trentina di metri |
+| **Tasto destro** | **LT** | Punta senza aprire |
+| **Q**, **1–7** | **LB** | Lascia la lancia e tira fuori un'altra arma |
+
+La lancia si lascia anche salendo su un mezzo, aprendo il telefono o tirando oltre i quaranta metri di manichetta.
 
 ## Gym
 
@@ -101,7 +114,7 @@ Tutto è in `Scripts/Core/Comandi.cs`.
 | **Croce su** | Azione vicina: missione, attività, parcheggiatore (tenuta: compra il parcheggio) | Lavoro: consegne con l'Apetta, corsa a tempo da fermo; tenuta, a Lecce, tassista abusivo |
 | **Croce destra** | | Stazione radio dopo. Tenuta: ruota della radio |
 | **Croce sinistra** | Telefono: vedi [sotto](#il-telefono) | Lo stesso |
-| **Croce giù** | Accanto a un parcheggiatore: caccialo | Clacson |
+| **Croce giù** | Accanto a un parcheggiatore: caccialo | Clacson. Sui mezzi con la sirena (Gazzella, ambulanza, autopompa): la spegne e la riaccende |
 | **Start** | Pausa. Da lì si apre anche il diario | Pausa |
 | **Back** | Mappa grande (**LB** / **RB** zoom, **A** mette o toglie il segnaposto al centro, **croce giù** cambia voce dell'elenco, **croce destra** va alla più vicina) | Mappa grande |
 

@@ -155,6 +155,14 @@ namespace Salento.Core
             HandleWeaponSwitch();
 
             bool aiming = Comandi.Mira && !TelefonoAperto;
+            if (Salento.World.LanciaGiocatore.InMano)       // la lancia dell'autopompa prende il posto dell'arma
+            {
+                if (!Input.GetMouseButton(0)) FollowCamera.SwallowClick = false;
+                bool acqua = Comandi.Fuoco && maniLibere && Comandi.ClicDiGioco;
+                IsAiming = aiming || acqua;
+                Salento.World.LanciaGiocatore.Comanda(m_ped, f, FindCrosshairTarget(cam), aiming, acqua);
+                return;
+            }
             IsAiming = aiming;
             m_ped.Heading = aiming ? f : Vector3.zero;
 
@@ -537,7 +545,8 @@ namespace Salento.Core
 
             // zoom di mira solo con quello che si punta (armi da fuoco, granata), mai da morto
             bool aiming = !inCraft && !ped.IsSwimming && !ped.IsDead && !PlayerController.UiOpen
-                && Comandi.Mira && !PlayerController.TelefonoAperto && Weapons.SiPunta(ped.Weapon);
+                && (Salento.World.LanciaGiocatore.InMano ? Comandi.Mira || Salento.World.LanciaGiocatore.Spruzza : Comandi.Mira && Weapons.SiPunta(ped.Weapon))
+                && !PlayerController.TelefonoAperto;
             float activeYaw = lookBack ? m_yaw + 180f : m_yaw;
             Quaternion rot = Quaternion.Euler(m_pitch, activeYaw, 0);
 
@@ -574,7 +583,7 @@ namespace Salento.Core
                 float baseDist = Mathf.Clamp(car.BodySize.z * 1.32f + 1.15f, 4.8f, 13.5f);
                 dist = baseDist * modeMult + Mathf.Clamp(Mathf.Abs(craftSpeed) * 0.035f, 0f, 1.2f);
             }
-            else dist = aiming ? 2.6f : distanceOnFoot;
+            else dist = !aiming ? distanceOnFoot : Salento.World.LanciaGiocatore.InMano ? 3.2f : 2.6f;     // con la lancia serve vedere dove cade l'acqua
 
             // FOV dinamico in velocità (sensazione di scatto da GTA!)
             if (m_cam != null)

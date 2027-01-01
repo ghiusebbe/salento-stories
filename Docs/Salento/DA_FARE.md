@@ -185,7 +185,9 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Pompieri**: ambulanza, auto dei Vigili e autopompa nel traffico; l'autopompa va agli incendi
   - Scritto il 31/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; la corsa è stata provata fuori da Unity in mezzo al traffico di sei paesi: 349 arrivi e nessuna rimasta per strada, in media 38 secondi; lancia in mano, salita e discesa guardate in Blender). `World/Pompieri.cs`, `World/Fuochi.cs`, `Core/Lancia.cs`.
   - Da guardare: sala prove, Paesino, bottone "auto in fiamme"; un'auto fatta esplodere in un vicolo di Lecce; la fine di "L'ulivo che brucia" (vengono a spegnere le braci); la fluidità col getto acceso; la sirena, se è troppo forte.
-  - Idee: il giocatore che spruzza l'acqua; incendi di sterpaglie d'estate.
+  - La lancia in mano al giocatore: scritta l'1/1/2027 in una sessione cloud, **non provata in gioco** (il C# compila). `World/LanciaGiocatore.cs`, `Core/Lancia.cs` (`Libera`).
+    - Da guardare: le mani sulla lancia camminando e puntando in alto; se la visuale lascia vedere dove cade l'acqua; un'auto danneggiata spenta prima del botto; la fine della manichetta; la sirena che si spegne col clacson.
+  - Idee: una caserma dove trovare sempre l'autopompa; un lavoro da pompiere con le chiamate e la paga; incendi di sterpaglie d'estate.
 
 ## 4. Chiarezza
 
