@@ -617,7 +617,7 @@ namespace Salento.World
             l.Clear();
         }
 
-        /// <summary>Butta le zone lontane e ne crea al massimo una per fotogramma, dalla più vicina.</summary>
+        /// <summary>Butta le zone lontane e ne crea al massimo una per fotogramma (di più allo schermo nero), dalla più vicina.</summary>
         void Aggiorna(Vector3 cp)
         {
             var qui = CellaDi(cp);
@@ -629,7 +629,11 @@ namespace Salento.World
                 else if (kv.Value.solido != null && Mathf.Sqrt(kv.Value.bounds.SqrDistance(cp)) > DistanzaUrto + 40f) ViaSolido(kv.Value);
             }
             foreach (var k in m_via) { ViaSolido(m_celle[k]); m_celle.Remove(k); }
+            while (Crea(qui, cp) && SalentoWorld.FattoUnPezzo()) { }
+        }
 
+        bool Crea(Vector2Int qui, Vector3 cp)
+        {
             for (int r = 0; r <= RaggioGrandi; r++)
                 for (int dz = -r; dz <= r; dz++)
                     for (int dx = -r; dx <= r; dx++)
@@ -641,17 +645,18 @@ namespace Salento.World
                             float q = Rilievo.Quota((k.x + 0.5f) * Zona, (k.y + 0.5f) * Zona);
                             m_celle[k] = m_qui = c = new Cella { bounds = new Bounds(new Vector3((k.x + 0.5f) * Zona, q + 4f, (k.y + 0.5f) * Zona), new Vector3(Zona, 20f, Zona)) };
                             Grandi(k);
-                            return;
+                            return true;
                         }
                         if (r <= RaggioPiccoli && !c.piccoli)
                         {
                             c.piccoli = true;
                             m_qui = c;
                             Piccoli(k);
-                            return;
+                            return true;
                         }
-                        if (r <= RaggioPiccoli && c.solido == null && Mathf.Sqrt(c.bounds.SqrDistance(cp)) < DistanzaUrto) { Solidi(k, c); return; }
+                        if (r <= RaggioPiccoli && c.solido == null && Mathf.Sqrt(c.bounds.SqrDistance(cp)) < DistanzaUrto) { Solidi(k, c); return true; }
                     }
+            return false;
         }
     }
 }

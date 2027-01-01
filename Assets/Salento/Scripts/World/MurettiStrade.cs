@@ -70,7 +70,7 @@ namespace Salento.World
                 if (Mathf.Abs(k.x - qui.x) > raggio + 1 || Mathf.Abs(k.y - qui.y) > raggio + 1) m_via.Add(k);
             foreach (var k in m_via) { Butta(m_blocchi[k]); m_blocchi.Remove(k); }
 
-            Crea(qui, raggio);
+            while (Crea(qui, raggio) && SalentoWorld.FattoUnPezzo()) { }
 
             GeometryUtility.CalculateFrustumPlanes(cam, m_piani);
             const float VistaSq = Muretto.Vista * Muretto.Vista;
@@ -98,8 +98,8 @@ namespace Salento.World
             }
         }
 
-        /// <summary>Una zona nuova per fotogramma, dalla più vicina; quelle senza muretti non costano niente.</summary>
-        void Crea(Vector2Int qui, int raggio)
+        /// <summary>Una zona nuova per fotogramma (di più allo schermo nero), dalla più vicina; quelle senza muretti non costano niente.</summary>
+        bool Crea(Vector2Int qui, int raggio)
         {
             for (int r = 0; r <= raggio; r++)
                 for (int dz = -r; dz <= r; dz++)
@@ -109,8 +109,9 @@ namespace Salento.World
                         var k = new Vector2Int(qui.x + dx, qui.y + dz);
                         if (m_blocchi.ContainsKey(k) || !m_tratti.TryGetValue(k, out var tratti)) continue;
                         m_blocchi[k] = Riempi(k, tratti);
-                        return;
+                        return true;
                     }
+            return false;
         }
 
         static void Butta(Blocco b)

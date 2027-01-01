@@ -144,7 +144,7 @@ namespace Salento.World
                         var k = new Vector2Int(qui.x + dx, qui.y + dz);
                         if (m_celle.ContainsKey(k)) continue;
                         Solidi(k, m_celle[k] = Riempi(k));
-                        nuove++;
+                        if (!SalentoWorld.FattoUnPezzo()) nuove++;       // allo schermo nero anche tutte insieme
                         m_cambiato = true;
                     }
 
