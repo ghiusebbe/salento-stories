@@ -57,7 +57,7 @@ namespace Salento.Missions
         static SalentoSave Save => MissionManager.Instance.Save;
         static void Avvisa(string s, float secondi = 5f) => AutoSuCommissione.Instance?.Avvisa(s, secondi);
 
-        void Awake() => s_io = this;
+        void Awake() { s_io = this; useGUILayout = false; }
         void OnDestroy() { if (s_io == this) s_io = null; }
 
         // ------------------------------------------------------------------ alla porta
@@ -465,6 +465,7 @@ namespace Salento.Missions
 
         void OnGUI()
         {
+            if (!Hud.Adesso) return;
             SalaSlotInterno.Velo(m_nero);
             if (!Invita || PlayerController.UiOpen || PlayerController.CutsceneActive) return;
             if (m_vicino == Punto.Porta) Hud.Invito(KeyCode.E, "Esci");

@@ -24,7 +24,7 @@ namespace Salento.Missions
         public static bool SiPuo => s_io != null && s_io.Pronto(Ped.Instance, MissionManager.Instance);
         public static string Azione => Addosso ? "Togliti il passamontagna" : "Mettiti il passamontagna";
 
-        void Awake() => s_io = this;
+        void Awake() { s_io = this; useGUILayout = false; }
         void OnDestroy() { if (s_io == this) s_io = null; }
 
         bool Pronto(Ped me, MissionManager mm) => me != null && mm != null && mm.Save.passamontagna && mm.ActiveMission == null && !me.IsDead && !me.IsInCraft && !me.IsSwimming && !me.ATerra
@@ -99,6 +99,7 @@ namespace Salento.Missions
         // col tocco non c'è un pulsante suo: quando ce l'ha in faccia, toglierselo è un invito da toccare
         void OnGUI()
         {
+            if (!Hud.Adesso) return;
             if (!m_su || !Tocco.Mostra || PlayerController.UiOpen || Tabacchi.Invita || !SiPuo || GuerraParcheggi.Vicino) return;
             if (SalentoActivities.Instance != null && SalentoActivities.Instance.NearbySpot != null) return;
             Hud.Invito(Tasto, Azione);
