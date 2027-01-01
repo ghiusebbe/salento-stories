@@ -604,7 +604,7 @@ def f():
     segno([(x - .15, -.01), (x, -.07), (x + .17, .01)], .030, pittura("bordeaux", 0), z)
     pezzo([(x + .05, -.045), (x + .12, -.025), (x + .085, -.10)], "bianco", .012, z + .002)
     pezzo([(-.06, -.04), (.06, -.04), (.0, .20)], "crema", .08, .09, x=x, y=.64)
-    scritta("notte", "giallo", BOWLBY, ("Il", "Ciclope"), "moda donna · uomo", c2="giallo")
+    scritta("notte", "giallo", ALFA, ("Il", "Ciclope"), "moda donna · uomo", c2="giallo")
 
 
 @insegna("otranto_ontine")

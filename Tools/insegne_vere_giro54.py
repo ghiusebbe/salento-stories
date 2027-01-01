@@ -483,8 +483,8 @@ def f():
     o = x + .44
     duro([(o - .09, -.34), (o + .09, -.34), (o + .07, -.60), (o - .07, -.60)], "giallo", .09, .10, .02)
     anello(o + .11, -.46, .055, .020, "giallo", .04, .11)
-    asse(x + .02, -.76, .46, .16, "crema", .04, .10, .02, -4)
-    piatta("OTRANTO", OSWALD, x + .02, -.76, .139, .38, .09, pittura("blu", 0), peso=700, gradi=-4)
+    zf = asse(x + .02, -.76, .46, .16, "crema", .04, .10, .02, -4)
+    piatta("OTRANTO", OSWALD, x + .02, -.76, zf, .38, .09, pittura("blu", 0), peso=700, gradi=-4)
     scritta("giallo", "carminio", LILITA, ("I Souvenir", "di Otranto"), "idee regalo", cn="carminio", c2="blu", cm="nero")
 
 
@@ -772,9 +772,9 @@ def f():
     strada((3.2, 1.2))
     x = -1.0
     bi = pittura("bianco", 0, lucido=.3)
-    asse(x, 0, .96, 1.08, bi, .04, .012, .03)
+    asse(x, .01, .94, 1.02, bi, .04, .012, .03)
     for k in range(6):
-        disco(x - .40 + .16 * k, -.54, .060, bi, .04, .010 + .002 * k)
+        disco(x - .40 + .16 * k, -.49, .058, bi, .04, .010 + .002 * k)
     disco(x, .04, .36, pittura("bianco", 0, lucido=1.), .05, .055)
     z = disco(x, .04, .25, pittura("panna", 0, lucido=1.), .020, .098)
     viso(x, .09, .085, .048, z, "grigio")
@@ -990,8 +990,8 @@ def f():
     asse(x, -.68, 1.16, .34, legno("medio"), .12, .06, .02)
     for v in (-.60, -.76):
         filo([(x - .55, v), (x + .55, v)], .005, "cacao", .178, True)
-    asse(x + .02, -.68, .46, .18, "crema", .02, .175, .02, 3)
-    piatta("fresco!", CAVEAT, x + .02, -.68, .194, .36, .12, pittura("carminio", 0), peso=700, gradi=3)
+    zf = asse(x + .02, -.68, .46, .18, "crema", .02, .175, .02, 3)
+    piatta("fresco!", CAVEAT, x + .02, -.68, zf, .36, .12, pittura("carminio", 0), peso=700, gradi=3)
     scritta("blu", "crema", SHRIK, "Da Biagiu", "pesce fresco", cn="crema")
 
 
@@ -1174,7 +1174,7 @@ def f():
         asse(x + .56 + e, .80, .018, .12, metallo("acciaio", .05, .1, .08), .04, .12, .005)
     asse(x - .56, .60, .050, .44, metallo("acciaio", .05, .1, .08), .04, .12, .02)
     duro([(x - .28, -.56), (x + .28, -.56), (x + .18, -.76), (x, -.66), (x - .18, -.76)], "bianco", .04, z - .03, .02)
-    zt = scritta("bordeaux", "giallo", CHANGO, ("Il", "Ghiottone"), "cucina salentina", cn="crema", x=.80, w=1.28)
+    zt = scritta("bordeaux", "giallo", ALFA, ("Il", "Ghiottone"), "cucina salentina", cn="crema", x=.80, w=1.28)
 
 
 @insegna("otranto_bordelline")

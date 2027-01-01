@@ -41,14 +41,18 @@ def f():
 
 @insegna("otranto_cobo_dei_mori")
 def f():
-    """Bar: la grotta buia dove qualcuno ti guarda, e il tesoro nel forziere sono i chicchi di caffè."""
+    """Bar: la grotta coi tre pipistrelli a testa in su, per una volta, e il tesoro nel forziere è il caffè."""
     strada((3.2, 1.9))
     x = -.90
     pi = granuloso((.62, .52, .42), (.44, .36, .28), 10, .014, .95)
     duro([(x - .64, -.82), (x - .62, .14), (x - .46, .58), (x - .18, .82), (x + .20, .80), (x + .48, .54), (x + .62, .10), (x + .62, -.82)], pi, .09, .015, .05)
     z = molle([(x - .44, -.78), (x - .42, .10), (x - .20, .52), (x + .16, .54), (x + .42, .10), (x + .44, -.78)], "nero", .008, .104, .002)
-    for u, v, q in ((-.20, .14, .050), (.14, .26, .042), (.26, -.06, .036)):
-        occhi(x + u, v, q * 1.25, q, z, (.008, -.008))
+    for u, v, q in ((-.20, .12, .052), (.12, .34, .044), (.22, .04, .040)):
+        for s in (-1, 1):
+            pezzo([(x + u + s * q * .8, v + q * .8), (x + u + s * q * 3.6, v + q * 1.6), (x + u + s * q * 3.2, v - q * .6), (x + u + s * q * 2.2, v + q * .1), (x + u + s * q * 1.3, v - q * 1.1)], "lilla", .03, z, .006)
+            pezzo([(x + u + s * q * .3, v + q * 1.6), (x + u + s * q * 1.3, v + q * 2.6), (x + u + s * q * 1.4, v + q * 1.0)], "viola", .04, z, .006)
+        zb = uovo(x + u, v, q * 1.7, q * 2.0, "viola", .06, z + .004)
+        viso(x + u, v + q * .4, q * .72, q * .52, zb, "crema")
     le = legno("medio")
     zf = asse(x, -.60, .66, .34, le, .14, .10, .02)
     duro([(x - .33, -.36), (x + .33, -.36), (x + .27, -.14), (x - .27, -.14)], le, .10, .105, .04)
@@ -97,7 +101,7 @@ def f():
     x = -.90
     Y = -.10
     striscia([(x - .34, Y + .06), (x - .54, Y + .36), (x - .30, Y + .54)], .13, "salmone", .08, .03)
-    z = pezzo(raccorda(gi(rett(.66, .62, .01)), .03), "carminio", .13, .05, .024, x=x, y=Y + .10, gradi=-10)
+    z = asse(x, Y + .10, .66, .62, "carminio", .13, .05, .04, -10)
     pezzo(rett(.11, .625, .005), "giallo", .008, z, .002, x=x, y=Y + .10, gradi=-10)
     occhi(x + .02, Y + .24, .12, .070, z + .014, (.016, 0))
     for s in (-1, 1):
@@ -533,16 +537,16 @@ def f():
     c = ("carminio", "azzurro", "verde", "viola", "arancio", "petrolio")
     for k in range(12):
         g = 30 * k + 15
-        a = pezzo([(0, .045), (.08, .030), (.30, .075), (.40, 0), (.30, -.075), (.08, -.030), (0, -.045)], c[k % 6], .05, .03 + .002 * k, .010, x=x + .44 * math.cos(math.radians(g)), y=.02 + .44 * math.sin(math.radians(g)), gradi=g)
+        a = pezzo([(0, .040), (.06, .026), (.22, .062), (.29, 0), (.22, -.062), (.06, -.026), (0, -.040)], c[k % 6], .05, .03 + .002 * k, .010, x=x + .33 * math.cos(math.radians(g)), y=.02 + .33 * math.sin(math.radians(g)), gradi=g)
         for j in range(2):
-            d = .44 + .17 + .09 * j
-            pezzo(rett(.022, .09 + .02 * j, .002), "crema", .004, a - .001, .001, x=x + d * math.cos(math.radians(g)), y=.02 + d * math.sin(math.radians(g)), gradi=g + 24)
-    z = disco(x, .02, .42, "giallo", .14, .05)
-    viso(x, .08, .15, .074, z)
+            d = .33 + .13 + .065 * j
+            pezzo(rett(.022, .070 + .016 * j, .002), "crema", .004, a - .001, .001, x=x + d * math.cos(math.radians(g)), y=.02 + d * math.sin(math.radians(g)), gradi=g + 24)
+    z = disco(x, .02, .345, "giallo", .14, .05)
+    viso(x, .07, .125, .062, z)
     for s in (-1, 1):
-        disco(x + s * .25, -.06, .060, "arancio", .004, z, .001)
-        duro([(x, -.28), (x + s * .20, -.17), (x + s * .20, -.39)], "nero", .06, z - .02, .020)
-    disco(x, -.28, .050, "nero", .07, z - .02)
+        disco(x + s * .21, -.05, .050, "arancio", .004, z, .001)
+        duro([(x, -.25), (x + s * .17, -.16), (x + s * .17, -.34)], "nero", .06, z - .02, .020)
+    disco(x, -.25, .044, "nero", .07, z - .02)
     scritta("bordeaux", "giallo", PAYTONE, "Raggianti", "moda donna · uomo", cn="giallo", cm="crema", x=.76, w=1.34)
 
 
@@ -881,7 +885,7 @@ def f():
         for k in range(3):
             disco(x + s * (.25 - .01 * k), -.26 - .13 * k, .020, metallo("acciaio", .05, .1, .08), .02, z + .020)
         asse(x + s * .13, -.80, .17, .12, "nero", .12, .03, .03)
-    scritta("nero", "verde", SHRIK, ("L'Alternativa", "Pizzeria"), "cucina salentina", cn="crema", c2="verde")
+    scritta("nero", "verde", SHRIK, ("L'Alternativa", "Pizzeria"), "cucina salentina", cn="crema", c2="limone")
 
 
 @insegna("otranto_giardino_bar")
