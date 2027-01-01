@@ -30,7 +30,7 @@ def tavolozza():
     c = {"antracite": (52, 53, 60), "nero": (26, 26, 30), "rosso": (196, 30, 40), "acciaio": (146, 148, 154), "cromo": (164, 168, 176), "fumo": (44, 50, 58), "verde": (38, 74, 58), "verde_scuro": (28, 56, 44),
          "ottone": (196, 152, 72), "bianco": (238, 236, 228), "ferro": (58, 54, 50), "salvia": (68, 94, 80), "celeste": (59, 102, 112), "turchese": (38, 79, 105)}
     M = {k: materiale("ing_" + k, srgb(*v)) for k, v in c.items()}
-    for k, t in (("cartelli", "sala_cartelli"), ("noce", "tab_noce"), ("conci", "tab_conci"), ("marmo", "tab_marmo"), ("intonaco", "tab_intonaco"), ("legno", "ing_legno")):
+    for k, t in (("cartelli", "sala_cartelli"), ("noce", "tab_noce"), ("conci", "tab_conci"), ("marmo", "tab_marmo"), ("intonaco", "tab_intonaco"), ("legno", "ing_legno"), ("rovere", "put_rovere")):
         M[k] = N.tex("ing_t_" + k, t)
     M["vetro"] = materiale("vetro_chiaro", srgb(205, 225, 232), 0.1)
     return M
@@ -131,6 +131,15 @@ def ingresso_ferramenta(M):
 
 def anta_ferramenta(M):
     anta_tabacchi({**M, "noce": M["salvia"]})
+
+
+def ingresso_putea(M):
+    """E quella dell'alimentari di Nardò, di rovere chiaro come l'insegna."""
+    ingresso_tabacchi({**M, "noce": M["rovere"]})
+
+
+def anta_putea(M):
+    anta_tabacchi({**M, "noce": M["rovere"]})
 
 
 def ingresso_casa(M):
@@ -266,7 +275,7 @@ def anta_cappella(M):
     riquadri(M, 0.665, 2.588, "turchese", ((0.10, 0.42), (0.52, 1.32), (1.40, 1.70), (1.80, 2.48)))
 
 
-FATTI = [ingresso_ferramenta, anta_ferramenta, ingresso_sala, anta_sala, ingresso_tabacchi, anta_tabacchi, ingresso_casa, anta_casa, ingresso_officina, anta_vetrina, anta_portone, anta_masseria, anta_cantina, anta_studio, anta_avvocato, anta_cartapesta, anta_bottega, anta_fornace, anta_cappella]
+FATTI = [ingresso_ferramenta, anta_ferramenta, ingresso_putea, anta_putea, ingresso_sala, anta_sala, ingresso_tabacchi, anta_tabacchi, ingresso_casa, anta_casa, ingresso_officina, anta_vetrina, anta_portone, anta_masseria, anta_cantina, anta_studio, anta_avvocato, anta_cartapesta, anta_bottega, anta_fornace, anta_cappella]
 
 if __name__ == "__main__":
     voglio = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []                  # "-- anta_vetrina ...": solo quelli

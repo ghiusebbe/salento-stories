@@ -9,33 +9,34 @@
   "ore": { "vuota": 24, "offesa": 48, "ferita": 72 },
   "nonna": {
     "nome": "Nonna Tetta",
-    "dopo": [25, 60],
-    "chiamate": [
-      { "righe": [
-        { "speaker": "{lui}", "text": "M'à chiamatu la Pippina.", "it": "Mi ha chiamato Pippina." },
-        { "speaker": "{io}", "text": "Nonna, nu su' statu iu.", "it": "Nonna, non sono stato io." },
-        { "speaker": "{lui}", "text": "Scornu.", "it": "Che vergogna." },
-        { "speaker": "{lui}", "text": "Quantu nc'era intra la cassa?", "it": "Quanto c'era nella cassa?" },
-        { "speaker": "{io}", "text": "{soldi} euru.", "it": "{soldi} euro." },
-        { "speaker": "{lui}", "text": "Sulu? ...Ài mangiatu?", "it": "Solo? ...Hai mangiato?" }
-      ] },
-      { "righe": [
-        { "speaker": "{lui}", "text": "Ntorna la Pippina?", "it": "Di nuovo Pippina?" },
-        { "speaker": "{io}", "text": "Ma comu m'à canusciutu?", "it": "Ma come mi ha riconosciuto?" },
-        { "speaker": "{lui}", "text": "De la facce, Uccio. Quiddhra tieni.", "it": "Dalla faccia, Uccio. Quella hai." },
-        { "speaker": "{lui}", "text": "A la ferramenta tènenu lu passamuntagna.", "it": "In ferramenta hanno il passamontagna." }
-      ] },
-      { "righe": [
-        { "speaker": "{lui}", "text": "La Pippina dice ca stai siccu.", "it": "Pippina dice che sei dimagrito." },
-        { "speaker": "{io}", "text": "Nonna, l'aggiu puntatu la pistola!", "it": "Nonna, le ho puntato la pistola!" },
-        { "speaker": "{lui}", "text": "E nu t'à datu mancu nu cafè? Veni a mangiare.", "it": "E non ti ha dato neanche un caffè? Vieni a mangiare." }
-      ] }
-    ]
+    "dopo": [25, 60]
   },
   "negozi": [
     {
       "id": "ginnastica", "poi": "real_ginnastica", "nome": "Caffè Tabacchi Ginnastica", "paese": "Galatina", "offset": [-1.25, 3.8],
-      "apre": 7.5, "chiude": 20.5, "caffe": 1,
+      "apre": 7.5, "chiude": 20.5, "stanza": "tabacchi",
+      "banco": { "invito": "Prendi un caffè", "sotto": "Un caffè al banco. E una cassa", "diario": "Un caffè al banco, o la cassa con le cattive", "prezzo": 1 },
+      "chiamate": [
+        { "righe": [
+          { "speaker": "{lui}", "text": "M'à chiamatu la Pippina.", "it": "Mi ha chiamato Pippina." },
+          { "speaker": "{io}", "text": "Nonna, nu su' statu iu.", "it": "Nonna, non sono stato io." },
+          { "speaker": "{lui}", "text": "Scornu.", "it": "Che vergogna." },
+          { "speaker": "{lui}", "text": "Quantu nc'era intra la cassa?", "it": "Quanto c'era nella cassa?" },
+          { "speaker": "{io}", "text": "{soldi} euru.", "it": "{soldi} euro." },
+          { "speaker": "{lui}", "text": "Sulu? ...Ài mangiatu?", "it": "Solo? ...Hai mangiato?" }
+        ] },
+        { "righe": [
+          { "speaker": "{lui}", "text": "Ntorna la Pippina?", "it": "Di nuovo Pippina?" },
+          { "speaker": "{io}", "text": "Ma comu m'à canusciutu?", "it": "Ma come mi ha riconosciuto?" },
+          { "speaker": "{lui}", "text": "De la facce, Uccio. Quiddhra tieni.", "it": "Dalla faccia, Uccio. Quella hai." },
+          { "speaker": "{lui}", "text": "A la ferramenta tènenu lu passamuntagna.", "it": "In ferramenta hanno il passamontagna." }
+        ] },
+        { "righe": [
+          { "speaker": "{lui}", "text": "La Pippina dice ca stai siccu.", "it": "Pippina dice che sei dimagrito." },
+          { "speaker": "{io}", "text": "Nonna, l'aggiu puntatu la pistola!", "it": "Nonna, le ho puntato la pistola!" },
+          { "speaker": "{lui}", "text": "E nu t'à datu mancu nu cafè? Veni a mangiare.", "it": "E non ti ha dato neanche un caffè? Vieni a mangiare." }
+        ] }
+      ],
       "cassiera": {
         "nome": "Za' Pippina", "model": 949,
         "saluta": [
@@ -70,6 +71,77 @@
         "svuotaMuto": [ { "speaker": "{lui}", "text": "Sta fazzu, sta fazzu.", "it": "Sto facendo, sto facendo." } ],
         "vuota": [ { "speaker": "{lui}", "text": "Ete spicciata. Nu nc'è cchiùi nienti.", "it": "È finita. Non c'è più niente." } ],
         "chiuso": [ { "speaker": "{lui}", "text": "Pe' tie stamu chiusi. Puru lu cafè.", "it": "Per te siamo chiusi. Anche il caffè." } ]
+      }
+    },
+    {
+      "id": "ripiano", "poi": "nardo_il_ripiano_del_gusto", "nome": "Il Ripiano del Gusto", "paese": "Nardò", "offset": [-1.9, -1.3],
+      "apre": 8, "chiude": 21, "stanza": "putea",
+      "banco": { "invito": "Prendi un panino", "sotto": "Un panino con la mortadella. E una cassa", "diario": "Un panino al banco, o la cassa con le cattive", "dopo": "Pane di grano duro e mortadella: ti senti meglio", "prezzo": 3, "vita": 40 },
+      "chiamate": [
+        { "righe": [
+          { "speaker": "{lui}", "text": "M'à chiamatu Pantaleu, de Nardò.", "it": "Mi ha chiamato Pantaleo, da Nardò." },
+          { "speaker": "{io}", "text": "Nonna, aggiu pijatu sulu {soldi} euru.", "it": "Nonna, ho preso solo {soldi} euro." },
+          { "speaker": "{lui}", "text": "E la mortadella?", "it": "E la mortadella?" },
+          { "speaker": "{io}", "text": "No, nonna.", "it": "No, nonna." },
+          { "speaker": "{lui}", "text": "Fessa. Quiddhra ete bona.", "it": "Scemo. Quella è buona." }
+        ] },
+        { "righe": [
+          { "speaker": "{lui}", "text": "Pantaleu dice ca nu l'ài salutatu.", "it": "Pantaleo dice che non l'hai salutato." },
+          { "speaker": "{io}", "text": "Nonna, era na rapina!", "it": "Nonna, era una rapina!" },
+          { "speaker": "{lui}", "text": "E ce ole dire? Se saluta sempre.", "it": "E che vuol dire? Si saluta sempre." }
+        ] },
+        { "righe": [
+          { "speaker": "{lui}", "text": "Pantaleu dice ca li sordi te li mpresta iddhru.", "it": "Pantaleo dice che i soldi te li presta lui." },
+          { "speaker": "{io}", "text": "E nu me lu putìa dire?", "it": "E non me lo poteva dire?" },
+          { "speaker": "{lui}", "text": "Te l'à dittu. Tie cuntavi li sordi.", "it": "Te l'ha detto. Tu contavi i soldi." }
+        ] }
+      ],
+      "cassiera": {
+        "nome": "Mesciu Pantaleu", "model": 959,
+        "saluta": [
+          { "speaker": "{lui}", "text": "Trasi, Uccio. Nu picca de mortadella?", "it": "Entra, Uccio. Un po' di mortadella?" },
+          { "speaker": "{lui}", "text": "Nu paninu, Uccio? Sanu o menzu?", "it": "Un panino, Uccio? Intero o mezzo?" }
+        ],
+        "salutaSenza": [
+          { "speaker": "{lui}", "text": "Trasi, trasi. Nu paninu?", "it": "Entra, entra. Un panino?" }
+        ],
+        "mani": [
+          { "speaker": "{lui}", "text": "Nu sparare, ca me scasci la vetrina!", "it": "Non sparare, che mi rompi la vetrina!" },
+          { "speaker": "{lui}", "text": "Chianu, chianu. Moi apru la cassa.", "it": "Piano, piano. Adesso apro la cassa." }
+        ],
+        "riconosce": [
+          { "righe": [
+            { "speaker": "{lui}", "text": "Uccio! Me ne su' sciutu de Galatina cu nu vìsciu cchiùi ste cose.", "it": "Uccio! Me ne sono andato da Galatina per non vedere più queste cose." },
+            { "speaker": "{io}", "text": "Fazzu subbitu, Mesciu Pantaleu.", "it": "Faccio subito, mastro Pantaleo." },
+            { "speaker": "{lui}", "text": "Iu puru. Moi chiamu la Tetta.", "it": "Anch'io. Adesso chiamo Tetta." }
+          ] },
+          { "righe": [
+            { "speaker": "{lui}", "text": "Ntorna tie? Quantu ne taju osci?", "it": "Di nuovo tu? Quanto ne taglio oggi?" },
+            { "speaker": "{io}", "text": "Tutta la cassa.", "it": "Tutta la cassa." },
+            { "speaker": "{lui}", "text": "Sana, o a feddhre?", "it": "Intera, o a fette?" }
+          ] }
+        ],
+        "riconosceSenza": [
+          { "righe": [
+            { "speaker": "{lui}", "text": "{io}! Puru a Nardò vieni a rrubbare?", "it": "{io}! Anche a Nardò vieni a rubare?" }
+          ] }
+        ],
+        "tardi": [
+          { "speaker": "{lui}", "text": "E moi t'accucci la facce? Ete tardu.", "it": "E adesso ti copri la faccia? È tardi." }
+        ],
+        "svuota": [
+          { "speaker": "{lui}", "text": "Ete nu picca de cchiùi. Lassu?", "it": "È un po' di più. Lascio?" },
+          { "speaker": "{lui}", "text": "Li sordi te li ncartu?", "it": "I soldi te li incarto?" }
+        ],
+        "svuotaMuto": [
+          { "speaker": "{lui}", "text": "Sta fazzu. Nu tuccare lu presuttu.", "it": "Sto facendo. Non toccare il prosciutto." }
+        ],
+        "vuota": [
+          { "speaker": "{lui}", "text": "Ete spicciata. M'è rimasta sulu la mortadella.", "it": "È finita. Mi è rimasta solo la mortadella." }
+        ],
+        "chiuso": [
+          { "speaker": "{lui}", "text": "Pe' tie nu tegnu nienti. Mancu lu pane.", "it": "Per te non ho niente. Neanche il pane." }
+        ]
       }
     }
   ]

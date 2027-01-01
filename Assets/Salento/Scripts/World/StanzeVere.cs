@@ -46,6 +46,8 @@ namespace Salento.World
                         porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_tabacchi", anta = "anta_tabacchi", mano = 0.74f },
             new Forma { nome = "ferramenta", mezzaX = 2.8f, mezzaZ = 3.3f, alta = 3.95f, varchi = new[] { new Vector4(-0.5f, 0.5f, 0f, 2.3f), new Vector4(-2.4f, -0.56f, 0.6f, 2.3f), new Vector4(0.56f, 2.4f, 0.6f, 2.3f) },
                         porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_ferramenta", anta = "anta_ferramenta", mano = 0.74f },
+            new Forma { nome = "putea", mezzaX = 2.8f, mezzaZ = 3.3f, alta = 3.95f, varchi = new[] { new Vector4(-0.5f, 0.5f, 0f, 2.3f), new Vector4(-2.4f, -0.56f, 0.6f, 2.3f), new Vector4(0.56f, 2.4f, 0.6f, 2.3f) },
+                        porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_putea", anta = "anta_putea", mano = 0.74f },
             new Forma { nome = "casa", mezzaX = 2.7f, mezzaZ = 5f, alta = 3.95f, stringi = 0.92f, x = -1.936f, filo = 0.35f, soglia = 0.12f, varchi = new[] { new Vector4(-3.35f, -2.05f, 0f, 2.23f) },
                         porta0 = -2.99f, porta1 = -1.985f, portaAlta = 2.2f, ante = 2, ingresso = "ingresso_casa", anta = "anta_casa", mano = 0.36f, spessa = 0.028f, fuori = 70f },
             new Forma { nome = "officina", mezzaX = 5.5f, mezzaZ = 6.5f, alta = 4.4f, varchi = new[] { new Vector4(-1.8f, 1.8f, 0f, 2.45f) } },
@@ -78,7 +80,7 @@ namespace Salento.World
         static string Nome(PoiData poi) =>
             !string.IsNullOrEmpty(poi.stanza) ? poi.stanza : poi.garage ? "officina"
             : Missions.Case.Tutte.Exists(c => c.poi == poi.id) ? "casa"
-            : Missions.Rapine.R.negozi.Exists(n => n.poi == poi.id) ? "tabacchi" : null;
+            : Missions.Rapine.R.negozi.Find(n => n.poi == poi.id)?.stanza;
 
         static readonly Dictionary<string, Forma> s_di = new Dictionary<string, Forma>();
 
@@ -371,7 +373,7 @@ namespace Salento.World
         bool Qui() => Forma.nome switch
         {
             "sala_slot" => Missions.SalaSlotInterno.Dietro(this),
-            "tabacchi" => Missions.Tabacchi.Dietro(this),
+            "tabacchi" or "putea" => Missions.Tabacchi.Dietro(this),
             "casa" => Missions.Casa.Dietro(this),
             "ferramenta" => StanzaFerma.Dietro(this),
             _ => true,

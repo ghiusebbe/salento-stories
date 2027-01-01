@@ -19,6 +19,7 @@ VOCE = {
     "Uccio": ("Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta", "Spiritoso, autoironico; si ferma nei momenti veri"),
     "Zio Cosimo": ("Galatina", "Caldo, minimizza, svia sul cibo"),
     "Za' Pippina": ("Galatina", "Tabaccaia, amica della nonna: non si impressiona, fa la predica e poi la spia. Con chi è mascherato, due parole e basta"),
+    "Mesciu Pantaleu": ("Galatina", "Salumiere trasferito a Nardò, conosce la nonna: serve anche il rapinatore come un cliente, col tono di chi pesa la mortadella"),
     "Nonna Tetta": ("Galatina", "Lenta, ordini brevi, ricordi come risposte"),
     "Gino": ("Galatina", "Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar"),
     "Barista Gino": ("Galatina", "Forte, allegro"),
@@ -70,7 +71,7 @@ ATTIVITA = [
     ("telefono.json", "Il telefono: chi risponde", "Uccio"),
     ("tassista.json", "Tassista abusivo (Lecce)", "Uccio"),
     ("parcheggi.json", "Guerra dei parcheggi (Gallipoli)", "Uccio"),
-    ("rapine.json", "Rapine ai negozi (Galatina)", "Uccio"),
+    ("rapine.json", "Rapine ai negozi (Galatina, Nardò)", "Uccio"),
     ("cavallo_di_ritorno.json", "Cavallo di ritorno: i padroni delle auto", "Uccio"),
     ("briscola.json", "Briscola al tavolo", "Un compagno di tavolo, chiunque"),
     ("patrunu.json", "Patrunu al tavolo", "Un compagno di tavolo, chiunque"),
@@ -109,7 +110,7 @@ def battute_attivita(nome_file, chiunque):
             righe.append((sp, o["text"], o.get("it"), " · ".join(x for x in [di_chi] + dove if x)))
         for k, v in o.items():
             if isinstance(v, (dict, list)):
-                gira(v, di_chi, dove if isinstance(o.get("text"), str) else dove + ([k] if k not in ("righe", "frasi") and isinstance(v, list) and v and isinstance(v[0], dict) and "text" in v[0] else []))
+                gira(v, dati["nonna"]["nome"] if k == "chiamate" and "nonna" in dati else di_chi, dove if isinstance(o.get("text"), str) else dove + ([k] if k not in ("righe", "frasi") and isinstance(v, list) and v and isinstance(v[0], dict) and "text" in v[0] else []))
 
     gira(dati, "", [])
     return righe

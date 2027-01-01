@@ -1255,12 +1255,17 @@ def main():
         al = rap["allarme"]
         if not (al["dopo"] >= 0 and 0 <= al["parte"] < 1 and 0 < al["cresce"] < 1 and al["distratto"] >= 1 and 1 <= al["stelle"] <= 5):
             errors.append("rapine.json: i numeri di 'allarme' non vanno bene")
-        if rap["nonna"]["nome"] not in rubrica or len(rap["nonna"]["dopo"]) != 2 or not rap["nonna"]["chiamate"]:
-            errors.append("rapine.json, 'nonna': il nome non è in rubrica, 'dopo' non ha due numeri o mancano le 'chiamate'")
-        for i, c in enumerate(rap["nonna"]["chiamate"], 1):
-            righe_rapina(f"chiamata {i} della nonna", c["righe"])
+        if rap["nonna"]["nome"] not in rubrica or len(rap["nonna"]["dopo"]) != 2 :
+            errors.append("rapine.json, 'nonna': il nome non è in rubrica, o 'dopo' non ha due numeri")
         for n in rap["negozi"]:
             c = n["cassiera"]
+            for i, scena in enumerate(n.get("chiamate") or [{}], 1):
+                righe_rapina(f"'{n['id']}', chiamata {i} della nonna", scena.get("righe"))
+            b = n.get("banco", {})
+            if not b.get("invito") or not b.get("sotto") or not b.get("diario") or not b.get("prezzo", 0) > 0 or (b.get("vita", 0) > 0 and not b.get("dopo")):
+                errors.append(f"rapine.json: '{n['id']}': 'banco' vuole 'invito', 'sotto', 'diario', 'prezzo' e, se ridà vita, 'dopo'")
+            if n.get("stanza", "tabacchi") not in ("tabacchi", "putea"):
+                errors.append(f"rapine.json: '{n['id']}': la stanza '{n['stanza']}' non c'è in World/StanzeVere.cs")
             if n["poi"] not in botteghe or len(n["offset"]) != 2 or not n.get("nome") or not n.get("paese") or not 0 <= n["apre"] < n["chiude"] <= 24:
                 errors.append(f"rapine.json: '{n['id']}': il luogo non esiste, o 'offset', 'nome', 'paese' o gli orari non vanno bene")
             if not c.get("nome") or c.get("model") not in gente:
@@ -1270,7 +1275,7 @@ def main():
             for quando in ("riconosce", "riconosceSenza"):
                 for scena in c.get(quando) or [{}]:
                     righe_rapina(f"'{n['id']}', '{quando}'", scena.get("righe"))
-        for o in ("tabacchi_interno", "tabacchi_cassetto", "tabacchi_mazzetta", "passamontagna_uccio", "passamontagna_gino"):
+        for o in (*{n.get("stanza", "tabacchi") + "_interno" for n in rap["negozi"]}, "tabacchi_cassetto", "tabacchi_mazzetta", "passamontagna_uccio", "passamontagna_gino"):
             if not os.path.exists(os.path.join(ROOT, "Props", o + ".json")):
                 errors.append(f"rapine.json: manca il modello Props/{o}.json")
     except (OSError, KeyError, TypeError, ValueError, IndexError, json.JSONDecodeError) as e:
