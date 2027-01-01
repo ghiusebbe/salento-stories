@@ -522,7 +522,7 @@ namespace Salento.Missions
                 Tasto(KeyCode.R, "Radio (tieni: tutte)");
             }
             else if (me.IsInBoat) { Tasto(KeyCode.W, "Naviga"); Tasto(KeyCode.F, "Sbarca"); Tasto(KeyCode.R, "Radio (tieni: tutte)"); }
-            else if (me.IsSwimming) { Tasto(KeyCode.W, "Nuota"); Tasto(KeyCode.LeftShift, "Veloce"); Tasto(KeyCode.F, "Sali in barca"); }
+            else if (me.IsSwimming) { Tasto(KeyCode.W, "Nuota"); Tasto(KeyCode.LeftShift, "Veloce"); Tasto(KeyCode.Space, "Tirati su"); Tasto(KeyCode.F, "Sali in barca"); }
             else if (me.IsInVehicle)
             {
                 if (pad) { Tasto(KeyCode.Mouse0, "Gas"); Tasto(KeyCode.Mouse1, "Freno"); }

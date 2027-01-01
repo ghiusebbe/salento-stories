@@ -2,7 +2,7 @@
 
 Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.
 
-**940 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
+**988 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
 va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.
 
 ![Tutte le insegne disegnate](anteprime/insegne.jpg)
@@ -13,6 +13,8 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | San Pancrazio Salentino | 91 | 91 |
 | Squinzano | 89 | 89 |
 | Galatina | 71 | 71 |
+| Tuglie | 45 | 45 |
+| Corigliano d'Otranto | 41 | 41 |
 | Nardò | 40 | 259 |
 | Tricase | 40 | 195 |
 | Salice Salentino | 37 | 37 |
@@ -24,8 +26,6 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Gallipoli | 24 | 103 |
 | Aradeo | 22 | 82 |
 | Cutrofiano | 21 | 84 |
-| Tuglie | 19 | 45 |
-| Corigliano d'Otranto | 19 | 41 |
 | Galatone | 18 | 84 |
 | Melpignano | 18 | 18 |
 | Sogliano Cavour | 16 | 16 |
@@ -52,6 +52,10 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 **Galatina** (60): Abbigliamento Cielo, Abbigliamento Stretto, Alimentari Terre - Sapori Alimentari, Animali Bestie House, Bar Bicchiere Salentino (Nano Banana), Bar Chalet dei Gerani, Bar Chiavi (Nano Banana), Bar Della Via, Bar Katy, Bar Pilastri, Bar Stazione (sporge dal muro), Bar · Pasticceria Dolci e Paraggi, Bazar Tuttocento, Caffè Del Campanile (sporge dal muro), Caffè Madò, Caffè Paradiso 3.0 (Nano Banana), Caffè Vanitoso (Nano Banana), Caffè · Tabacchi Ginnastica, Café Cristallo, Cantina Fiorentina (sporge dal muro), Cantine Valle del Re, Cartoleria Virgola, Chiosco Da Giampaolo, Copisteria Non Solo Selfie, Cremeria Muscara, Erboristeria Galenica Leccese, Focacceria Degli Orsetti, Forno Frisella Corner, Foto · Ottica Domo, Frutta e verdura Ponento, Gallerie Teatro Averno, Gioielleria Cose Costose, Immobiliare Salento Sogno Case, Libreria Favola, Libreria Fiordipagina, Libreria Il Cantafavole (sporge dal muro), Libreria Viva Minerva, Pasticceria Cupido (Nano Banana), Pasticceria Riva, Pasticceria Scalone, Pizzeria La Guglia, Pizzeria Partenopea, Pizzeria Pizza Follia, Pizzeria con cucina Bacca, Pub Lo Sperone (sporge dal muro), Regali Dekko (sporge dal muro), Regali L'Albero di Osiride (sporge dal muro), Ristorante Anima & Pancia (sporge dal muro), Ristorante Civico 11 (sporge dal muro), Ristorante Corte della Brace, Ristorante Il Loggiato, Ristorante Il Nido della Taranta, Ristorante Il Pagliaio, Ristorante La Tana della Volpe (sporge dal muro), Ristorante Zona Libera, Rosticceria Arrostipizza, Rosticceria Muscarda, Rosticceria Soraurora, Telefonia Coniglio's, Trattoria Santa Cristina.
 
+**Tuglie** (44): Abbigliamento Fate e Malefatte, Agraria Tutto Zappa, Alimentari Il Girone dei Magri, Alimentari Lu Pizzicarulu, Arredamento Casa e Corredo, Arredamento Pianetarredo, Bar Stretto 21, Barbiere Sfumatura, Caffè Dei Mille e Uno, Caffè Illillo, Caffè Per Sbaglio, Cartoleria La Ricreazione, Ceramiche Cocci Interi, Estetica Danesina, Estetica Schianto, Ferramenta Mazzimi, Forno Santu Pane, Gioielleria Prestigiatore, Intimo Almelissa, Intimo Blandino, Macelleria Da Tito, Macelleria Fornello Acceso, Macelleria La Bombetta, Macelleria Si O No, Macelleria Voglia di Ciccia, Market La Bottega dei Notai, Market Mercato Scoperto, Orologeria In Ritardo, Ottica Tona, Parrucchiere Lunatica, Parrucchiere Luxi, Parrucchiere Matto D'Arte, Pasticceria Dolce Vite, Pasticceria Liquida, Pasticceria Provenzale, Pizzeria Il Mozzo, Pizzeria La Sfilata, Profumeria Nasoteca, Pub Il Calendario, Ristorante Le Cucume, Ristorante Origini, Ristorante Tuie e Cipressi, Tabacchi L'Urtima, Trattoria Zia Carmela.
+
+**Corigliano d'Otranto** (40): Abbigliamento Coccole a Righe, Abbigliamento Store 58, Arredamento Fratacchione, Arredamento Pausa Lunga, Bar Il Birichino, Bar Il Fossato, Bar Il Sipario, Bar Lucs, Caffè Dell'Archetto, Caffè Kili Cafè, Caffè Smania, Copisteria Colosso, Elettronica Trovabili, Estetica Miriamì, Fiori Fior di Martedì, Fiori Franchina, Fiori Grin Garden, Giocattoli Un Mondo per Nonni, Gioielleria De Mattinis, Lavanderia Lavi Tu, Libreria Pagina Strappata, Osteria Mieru Miu, Ottica Riflessi Lenti, Ottica Scaletta, Paninoteca Burzum, Parrucchiere Grazie Mille, Pizzeria Pik-man, Pub Acquolina, Pub Golden Times, Regali Malumore, Ristorante 401 Il Ristorantino, Ristorante Esdia, Ristorante Kòriandolo, Ristorante Olo Kilo, Ristorante Pipels, Ristorante Promemoria Food, Ristorante Sinfonia, Tabacchi L'Accendino (sporge dal muro), Trattoria La Botteghina, Trattoria Osteria del Brav'uomo.
+
 **Nardò** (25): Abbigliamento Dressina, Alimentari Il Ripiano del Gusto, Bar Gamberinus, Bar Il Cantuccio, Bar Il Monsignore, Bar Largo Antonio Salandra, Bar Largo Salandra, Bar Randevù, Bar Vittoria Ai Punti, Bistrot Dei Dottoroni, Caffè Il Movente, Caffè Nuovo Battistero, Caffè Parigi, Macelleria Fai da Te, Osteria Da Robertone, Pizzeria La Catena di Montaggio, Pizzeria La Cattedra, Pub Il Sacro Boccale, Pub Scataflash, Ristorante Il Cortile, Ristorante Il Dodicesimo Tocco, Ristorante Pizzeria Pagliarunga, Ristorante Vecchia Trattoria Salandra (sporge dal muro), Rosticceria Buone Maniere, Rosticceria C'è Pinsa per Te.
 
 **Tricase** (13): Bar Della Stazione, Caffè Cappuccini, Fiori Piante e Petali L'Orchidea, Foto Superstudio, Gelateria Il Gelato da Mimmu, Market Bio & Senza, Panificio La Putea del Fornaio, Parrucchiere Maria Acconciature, Pasticceria Dolcemente Cake Design, Pasticceria Golosa, Pizzeria Pinocchio, Ristorante El Paso, Rosticceria Pizza Roma 72.
@@ -73,10 +77,6 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 **Aradeo** (18): Bar Anno Uno, Bar Santa Pazienza, Caffè Palmeto, Cicli e Ricicli, Elettronica Digita Tu, Elettronica Il Muro, Elettronica Telecomando, Frutta Lu Ficurinniu, Ottica Lungimirante, Panificio Arcivescovo, Panificio La Puccia Carda, Parrucchiera La Permanente, Parrucchiere Brrr Cool, Pescheria Fisc Market, Profumeria L'Immaginario, Profumeria Micio's, Tabacchi Fumu Persu, Tabacchi La Miccia.
 
 **Cutrofiano** (17): Abbigliamento I Frutti del Sarto, Bar Commercialista, Bar Fabbrichetta, Bar Smaile, Caffè 71 Metri Quadri, Caffè Saracinesca, Cappelleria Doretta 1906, Elettronica Offline, Erboristeria Il Cardo, Frutta e verdura Virgola Frutta, Pizzeria Mastica Pizza, Regali Casa del Fischio, Ristorante Grigio Chiaro, Ristorante Pesce Fatto e Fritto, Ristorante Scimmia Food, Rosticceria Temperino, Tabacchi La Cinquina.
-
-**Tuglie** (18): Agraria Tutto Zappa, Alimentari Il Girone dei Magri, Caffè Dei Mille e Uno, Caffè Per Sbaglio, Cartoleria La Ricreazione, Ceramiche Cocci Interi, Gioielleria Prestigiatore, Intimo Almelissa, Macelleria Da Tito, Macelleria Fornello Acceso, Macelleria La Bombetta, Market Mercato Scoperto, Parrucchiere Lunatica, Pasticceria Provenzale, Profumeria Nasoteca, Pub Il Calendario, Ristorante Tuie e Cipressi, Tabacchi L'Urtima.
-
-**Corigliano d'Otranto** (19): Abbigliamento Coccole a Righe, Abbigliamento Store 58, Bar Il Fossato, Bar Il Sipario, Caffè Dell'Archetto, Caffè Kili Cafè, Estetica Miriamì, Gioielleria De Mattinis, Lavanderia Lavi Tu, Libreria Pagina Strappata, Osteria Mieru Miu, Ottica Riflessi Lenti, Regali Malumore, Ristorante Kòriandolo, Ristorante Olo Kilo, Ristorante Pipels, Ristorante Promemoria Food, Ristorante Sinfonia, Tabacchi L'Accendino (sporge dal muro).
 
 **Galatone** (15): Arredamento Min Design, Barbiere The Barber's Pollo, Caffè Moka Moka Moka, Cartoleria Cartuccia, Cartoleria La Graffetta, Ferramenta La Brugola, Fiori Meglio Fiori, Materassi Sogni D'Ottone, Ottica Nicolino, Parrucchiere Classe 83, Parrucchiere Doremì, Ristorante Il Morso, Salumeria Polo Nord, Sartoria Ago Senza Filo, Supermercato Primissimo.
 
@@ -191,7 +191,7 @@ Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `To
 | Wicom Cosmetics | 2 | Lecce, Nardò | fatta |
 | Yamamai | 2 | Lecce, Otranto | fatta |
 
-**Marchi di franchising con una sede sola nel gioco**: Acdion (Tricase); Adidos Originals (Lecce); Berska (Lecce); Beta (Tricase, fatta); Carrefur Express (Corigliano d'Otranto); Erena Mirò (Lecce); Euronix (Tricase); Falconeli (Lecce); Foot Docker (Lecce); Geix (Casarano); Giocoleria (Lecce); Giunti al Puntino (Lecce, fatta); Goldenboint (Lecce); Guttelidge (Lecce); Kika Milano (Lecce); La Feltrinello (Lecce); Lacosde (Lecce); Lebi's (Lecce); Lindl (Ugento); Lio Jo (Lecce); Luisa Spagnori (Lecce); Max Mala (Lecce); McRonald's (Lecce); Modivi (Lecce); Napabijri (Otranto); Penna Market (Nardò); Pimko (Lecce); Putea Verde (Tricase); Sdefanel (Lecce); Sephola (Lecce); Súper Omega (Casarano); Thon (Lecce); Tigotò (Tricase); Timbelland (Lecce); Todos (Nardò); Twimset Milano (Lecce); Under Colors of Benettone (Lecce); Uniaureo (Nardò); Vecchio West (Lecce); Weekend Max Mala (Lecce); Yves Rochar (Lecce); Zaro (Lecce); Zerododici of Benettone (Maglie).
+**Marchi di franchising con una sede sola nel gioco**: Acdion (Tricase); Adidos Originals (Lecce); Berska (Lecce); Beta (Tricase, fatta); Carrefur Express (Corigliano d'Otranto, fatta); Erena Mirò (Lecce); Euronix (Tricase); Falconeli (Lecce); Foot Docker (Lecce); Geix (Casarano); Giocoleria (Lecce); Giunti al Puntino (Lecce, fatta); Goldenboint (Lecce); Guttelidge (Lecce); Kika Milano (Lecce); La Feltrinello (Lecce); Lacosde (Lecce); Lebi's (Lecce); Lindl (Ugento); Lio Jo (Lecce); Luisa Spagnori (Lecce); Max Mala (Lecce); McRonald's (Lecce); Modivi (Lecce); Napabijri (Otranto); Penna Market (Nardò); Pimko (Lecce); Putea Verde (Tricase); Sdefanel (Lecce); Sephola (Lecce); Súper Omega (Casarano); Thon (Lecce); Tigotò (Tricase); Timbelland (Lecce); Todos (Nardò); Twimset Milano (Lecce); Under Colors of Benettone (Lecce); Uniaureo (Nardò); Vecchio West (Lecce); Weekend Max Mala (Lecce); Yves Rochar (Lecce); Zaro (Lecce); Zerododici of Benettone (Maglie).
 
 ## Le prossime da fare
 
@@ -208,8 +208,6 @@ che non ce l'hanno, dal più vicino a una missione o a un monumento.
 - **Gallipoli**: Ristorante Marea, Trattoria Gusto di Mare, Rosticceria Mojnò, Osteria Trattoria Molo Antico, Osteria Del Vico, Ristorante Focaccia Olio e Fantasia
 - **Aradeo**: Estetica Kiarissima, Gioielleria Brindisino, Giocattoli Scarafone, Abbigliamento Vetrina dei Sonni, Parrucchiere Tagliati X Tutto, Giocattoli L'Erba del Vicino
 - **Cutrofiano**: Gioielleria Erre Gioielli, Bar Da Pippino, Calzature Mercato della Scarpa, Estetica Ninfea, Telefonia Bassotto, Boutique Franchina Blanca
-- **Tuglie**: Parrucchiere Luxi, Abbigliamento Fate e Malefatte, Pizzeria La Sfilata, Forno Santu Pane, Orologeria In Ritardo, Estetica Schianto
-- **Corigliano d'Otranto**: Trattoria La Botteghina, Caffè Smania, Ottica Scaletta, Ristorante Esdia, Bar Lucs, Trattoria Osteria del Brav'uomo
 - **Galatone**: Abbigliamento Visconte Store, Lavanderia Tulipano, Estetica Giannette, Panificio Lu Furnaru, Bomboniere L'Angolo Umano, Casalinghi Biondo
 - **Porto Cesareo**: Parrucchiere Luc e Trend, Caffè Lokalino, Abbigliamento Cra Cra Beach, Supermercato Scontatissimo, Foto Parenti in Posa, Ristorante Villa Malincanto
 - **Ugento**: Ristorante Barone, Tabacchi Peluche, Gelateria Il Meteorite, Rosticceria Padellamalma, Profumeria Meri, Ferramenta La Bombola

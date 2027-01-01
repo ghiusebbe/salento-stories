@@ -403,6 +403,12 @@ namespace Salento.Core
                     }
                     if (free) IsSwimming = false;
                 }
+                // la roccia sommersa può fermarlo prima di arrivare a portata del bordo: se spinge e non va avanti, o salta, cerca più in là
+                bool spinge = move.sqrMagnitude > 0.01f && Spinge(move * (swimSpeed * Time.deltaTime), transform.position - before);
+                if (IsSwimming && (spinge || JumpRequested)
+                    && Appiglio(transform.position, move.sqrMagnitude > 0.01f ? move : transform.forward, pelo, out Vector3 su))
+                    TiratiSu(su);
+                JumpRequested = false;      // se no il salto resta in sospeso e parte appena è a riva
 
                 if (move.sqrMagnitude > 0.01f)
                     transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(move), 360f * Time.deltaTime);
@@ -456,6 +462,13 @@ namespace Salento.Core
             Vector3 prima = transform.position, passo = (move * speed + (Time.time < m_spintaFino ? m_spinta : Vector3.zero)) * Time.deltaTime;
             m_cc.Move(passo + Vector3.up * (m_vy * Time.deltaTime));
             Sblocca(aTerra, passo, transform.position - prima);
+            // coi piedi in acqua, fermo contro un gradino di roccia o un bordo: anche da lì ci si tira su
+            if (aTerra && world != null && prima.y < pelo - 0.1f && move.sqrMagnitude > 0.01f && world.SullAcqua(prima, out _)
+                && Spinge(move * (speed * Time.deltaTime), transform.position - prima) && Appiglio(transform.position, move, pelo, out Vector3 appiglio))
+            {
+                TiratiSu(appiglio);
+                return;
+            }
             // in aria: subito se ha saltato, dopo un attimo se cade (niente scatti scendendo un gradino)
             m_airTime = m_cc.isGrounded ? 0f : m_airTime + Time.deltaTime;
             SetAnimBool(P_Airborne, m_vy > 0.5f || m_airTime > 0.25f);
@@ -1058,14 +1071,61 @@ namespace Salento.Core
             SetAnimBool(P_InCar, true);
         }
 
+        float m_spingeDa;
+
+        /// <summary>In acqua spinge da un momento contro qualcosa e non va avanti?</summary>
+        bool Spinge(Vector3 voluto, Vector3 fatto)
+        {
+            voluto.y = fatto.y = 0f;
+            if (Vector3.Dot(fatto, voluto) > 0.4f * voluto.sqrMagnitude) { m_spingeDa = Time.time; return false; }
+            if (Time.time - m_spingeDa > 1f) m_spingeDa = Time.time;      // ha appena cominciato (o la ricerca di prima non ha trovato niente: si riprova fra poco)
+            return Time.time - m_spingeDa > 0.25f;
+        }
+
+        /// <summary>Esce dall'acqua sul posto trovato da <see cref="Appiglio"/>, con la mossa dei muretti.</summary>
+        void TiratiSu(Vector3 posto)
+        {
+            IsSwimming = false;
+            SetAnimBool(P_Swimming, false);
+            Vector3 verso = posto - transform.position; verso.y = 0f;
+            if (verso.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(verso);
+            Gesto("Scavalca", 0.75f);
+            StartCoroutine(Scavalca(posto));
+        }
+
+        static readonly float[] s_lati = { 0f, 30f, -30f, 60f, -60f };
+
+        /// <summary>
+        /// Dove ci si può tirare su spingendo da quella parte: il posto asciutto più vicino; se non c'è, uno scoglio appena sommerso su cui
+        /// stare in piedi. Fra chi nuota e il posto non ci devono essere muri.
+        /// </summary>
+        static bool Appiglio(Vector3 io, Vector3 verso, float pelo, out Vector3 posto)
+        {
+            verso.y = 0f;
+            verso.Normalize();
+            for (int giro = 0; giro < 2; giro++)
+                for (float d = 0.5f; d < 2.6f; d += 0.3f)
+                    foreach (float lato in s_lati)
+                    {
+                        if (!Approdo(io + Quaternion.AngleAxis(lato, Vector3.up) * verso * d, pelo, 1.7f, true, out posto, giro == 0 ? 0.05f : -0.7f)) continue;
+                        if (posto.y < io.y + 0.25f) continue;      // ci sta già
+                        Vector3 sopra = new Vector3(io.x, posto.y + 1f, io.z);
+                        if (!Physics.Linecast(io + Vector3.up, sopra, ~0, QueryTriggerInteraction.Ignore)
+                            && !Physics.Linecast(sopra, posto + Vector3.up, ~0, QueryTriggerInteraction.Ignore)) return true;
+                    }
+            posto = io;
+            return false;
+        }
+
         /// <summary>C'è un posto asciutto dove stare in piedi in quel punto (terra, banchina, pontile, scoglio)?</summary>
         /// <param name="pelo">quota dell'acqua da cui si sale</param>
         /// <param name="alto">quanto può stare sopra il pelo dell'acqua</param>
         /// <param name="ancheBarche">vanno bene anche le barche ormeggiate e i massi del porto</param>
-        static bool Approdo(Vector3 p, float pelo, float alto, bool ancheBarche, out Vector3 posto)
+        /// <param name="basso">quanto deve stare almeno sopra il pelo dell'acqua (negativo: va bene anche sommerso)</param>
+        static bool Approdo(Vector3 p, float pelo, float alto, bool ancheBarche, out Vector3 posto, float basso = 0.05f)
         {
             posto = p;
-            if (!Physics.Raycast(new Vector3(p.x, pelo + alto, p.z), Vector3.down, out var h, alto - 0.05f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            if (!Physics.Raycast(new Vector3(p.x, pelo + alto, p.z), Vector3.down, out var h, alto - basso, ~0, QueryTriggerInteraction.Ignore)) return false;
             if (!ancheBarche && h.collider.name == Salento.World.Porti.Urti) return false;
             if (h.normal.y < 0.6f || h.rigidbody != null || h.collider.GetComponentInParent<Boat>() != null || h.collider.GetComponentInParent<Ped>() != null) return false;
             posto = h.point + Vector3.up * 0.06f;

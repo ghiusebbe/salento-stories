@@ -310,7 +310,7 @@ namespace Salento.Core
         void OnDestroy()
         {
             All.Remove(this);
-            Salento.World.Fuochi.Togli(this);
+            Spento();       // chi la stava spegnendo (Pompieri, Lancia) smette di cercarla
             Spinte.TogliCarrozzeria(m_body);
             Spinte.TogliCarrozzeria(m_paraurti);
         }
