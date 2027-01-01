@@ -14,7 +14,7 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i ta
 | **Spazio** | Salta; salta la battuta di dialogo. A nuoto, vicino a uno scoglio o a un molo: ti tiri su. Dopo il seggiolino del jet: apre il paracadute (da solo a 80 m dal suolo) | Freno a mano / derapata |
 | **C** | Accovacciati | Guarda indietro (tenuto) |
 | **V** | | Cambia telecamera |
-| **H** | Accanto a un parcheggiatore abusivo: caccialo | Clacson. Sui mezzi con la sirena (Gazzella, ambulanza, autopompa): la spegne e la riaccende |
+| **H** | Accanto a un parcheggiatore abusivo: caccialo | Clacson (anche **E**, come in GTA). Sui mezzi con la sirena (Gazzella, ambulanza, autopompa): la spegne e la riaccende |
 | **F** | Sali in auto o in barca (anche se c'è qualcuno dentro) | Scendi |
 | **E** | Attività (marcatori viola). Accanto a un parcheggiatore: paga la sosta; tenuto premuto, compra il parcheggio; se è già tuo, ritira i soldi | |
 | **R** | | Stazione radio dopo. Tenuto: ruota della radio |
@@ -33,7 +33,7 @@ A piedi, davanti alla serranda di dietro sul fianco sinistro (nessuno al volante
 
 | Tastiera | Pad | |
 |---|---|---|
-| **E** | **Croce su** | Prendi la lancia; lì davanti, la riponi |
+| **E** | **Croce su** | Prendi la lancia; con la lancia in mano, lì davanti la riponi, altrove la lasci |
 | **Tasto sinistro** (tenuto) | **RT** | Apre l'acqua, dove sta il mirino: arriva a una trentina di metri |
 | **Tasto destro** | **LT** | Punta senza aprire |
 | **Q**, **1–7** | **LB** | Lascia la lancia e tira fuori un'altra arma |
@@ -66,17 +66,19 @@ In volo la velocità e la quota sono in basso a destra.
 ## Sul telefono, a tocco
 
 Scritti a dicembre 2026 senza un telefono in mano: il codice si compila, ma **nessuno li ha ancora provati** (che cosa guardare: [DA_FARE.md](DA_FARE.md), "Versione per cellulare").
-Sul PC si vedono con **Salento > Prova il livello Cellulare sul PC**: lì il mouse fa da dito, uno solo. Le due immagini sono disegni fatti con le misure del codice, non foto del gioco.
+Sul PC si vedono con **Salento > Prova il livello Cellulare sul PC**: lì il mouse fa da dito, uno solo. Le tre immagini sono disegni fatti con le misure del codice, non foto del gioco.
 
 ![A piedi](hud/tocco_a_piedi.jpg)
 ![In auto](hud/tocco_in_auto.jpg)
+![Con la lancia dell'autopompa](hud/tocco_lancia.jpg)
 
 | Dove | Che cosa fa |
 |---|---|
 | **Pollice sinistro**, in basso a sinistra | La leva: nasce dove posi il pollice. A piedi cammini, su auto e barca sterzi, sul jet è la cloche |
-| **Trascinare** sul resto dello schermo | Gira la visuale (quanto in fretta: *Opzioni > Dito*) |
+| **Trascinare** sul resto dello schermo | Gira la visuale (quanto in fretta: *Opzioni > Dito*). La gira anche il dito che tiene premuto lo sparo o l'acqua, se striscia |
 | **Pulsanti a destra, a piedi** | Spara o colpisci (tenuto) · salta (a nuoto: ti tiri su; dopo il seggiolino diventa il paracadute) · corri (resta acceso finché ti muovi) · mira (si accende e si spegne; solo con un'arma da fuoco o la granata) · accovacciati · sali, quando sei vicino a un mezzo |
-| **Pulsanti a destra, su un mezzo** | Gas · freno e retromarcia · scendi (in volo: paracadute) · freno a mano · clacson · spara dal finestrino con pistola o mitraglietta (tenuto: compare il mirino). Sul jet: il cannone |
+| **Pulsanti a destra, con l'autopompa** | Davanti alla serranda: prendi la lancia (l'estintore). Con la lancia in mano: acqua (tenuto) · punta (si accende e si spegne) · riponi (la freccia che torna: davanti alla serranda la rimetti a posto, altrove la lasci) · corri. Stanno tutti nell'angolo: il resto dello schermo è per la visuale |
+| **Pulsanti a destra, su un mezzo** | Gas · freno e retromarcia · scendi (in volo: paracadute) · freno a mano · clacson (sui mezzi con la sirena: la accende e la spegne) · spara dal finestrino con pistola o mitraglietta (tenuto: compare il mirino). Sul jet: il cannone |
 | **In alto, accanto al radar** | Pausa (anche nelle scene) · telefono |
 | **Sotto il radar, su un mezzo** | Cambia visuale · radio: un tocco = stazione dopo, tenuto = ruota |
 | **Il radar** | Apre la mappa grande |
@@ -102,6 +104,7 @@ Tutto è in `Scripts/Core/Comandi.cs`.
 | Pulsante | A piedi | In auto / in barca |
 |---|---|---|
 | **Levetta sinistra** | Cammina | Sterzo |
+| **Levetta sinistra premuta** | | Clacson e sirena, come in GTA (anche croce giù) |
 | **Levetta destra** | Gira la telecamera | Gira la telecamera |
 | **Levetta destra premuta** | | Cambia telecamera |
 | **RT** | Spara (senza arma: pugno) | Gas |

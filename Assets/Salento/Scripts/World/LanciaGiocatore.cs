@@ -25,12 +25,20 @@ namespace Salento.World
         Lancia m_lancia;
         Ped m_ped;                           // chi la tiene
         CarabinieriLightbar m_luci;          // accese da qui: si rispengono da qui
-        float m_prende = -1f, m_tira, m_prossimo;
+        PrendeLancia m_mossa;                // la sta prendendo o riponendo
+        bool m_riponendo;
+        float m_tira, m_prossimo;
         int m_arma;
-        bool m_vicino, m_diTurno;
+        bool m_vicino, m_diTurno, m_altro;
 
         /// <summary>Chi gioca ha la lancia in mano.</summary>
-        public static bool InMano => s_io != null && s_io.m_lancia != null;
+        public static bool InMano => s_io != null && s_io.m_lancia != null && !Occupato;
+        /// <summary>La sta prendendo o riponendo: niente spari, pugni e armi.</summary>
+        public static bool Occupato => s_io != null && s_io.m_mossa != null;
+        /// <summary>Il tasto adesso la prende.</summary>
+        public static bool SiPrende => s_io != null && s_io.m_vicino && s_io.m_lancia == null && !Occupato;
+        /// <summary>Il tasto adesso la ripone, o lontano dal mezzo la lascia.</summary>
+        public static bool SiLascia => InMano && !s_io.m_altro;
         /// <summary>E l'acqua è aperta.</summary>
         public static bool Spruzza => InMano && s_io.m_lancia.Aperta;
 
@@ -61,7 +69,7 @@ namespace Salento.World
             }
 
             // in fondo alla manichetta non si va oltre: si può solo girarle attorno o tornare
-            Vector3 via = ped.transform.position - io.m_mezzo.transform.TransformPoint(Pompieri.Bocca);
+            Vector3 via = ped.transform.position - io.m_mezzo.transform.TransformPoint(Naspo.Uscita);
             via.y = 0f;
             float fuori = via.magnitude > Manichetta ? Vector3.Dot(ped.Movement, via.normalized) : 0f;
             if (fuori <= 0.05f) { io.m_tira = 0f; return; }
@@ -76,6 +84,20 @@ namespace Salento.World
             if (ped == null || ped.IsDead) { Lascia(); m_vicino = false; return; }
             if (ped.CurrentVehicle != null && ped.CurrentVehicle != m_mezzo && ped.CurrentVehicle.Model == Pompieri.Autopompa) Sale(ped.CurrentVehicle);
 
+            if (m_mossa != null)
+            {
+                if (ped == m_ped && m_mossa.Attivo) { m_vicino = false; return; }
+                var fatta = m_mossa;
+                m_mossa = null;
+                m_lancia = ped == m_ped ? fatta.InMano : null;
+                if (m_lancia == null) Lascia();
+                else
+                {
+                    m_arma = ped.Weapon;
+                    if (!m_riponendo) Presa();
+                }
+            }
+
             bool libero = !ped.IsInCraft && !ped.IsSwimming && !ped.ATerra && !ped.StaSalendo && !SalentoGame.InArresto
                 && !PlayerController.CutsceneActive && !PlayerController.Seduto && !PlayerController.TelefonoAperto && !PlayerController.UiOpen;
             if (m_lancia != null)
@@ -89,21 +111,16 @@ namespace Salento.World
             else if (m_ped != null) Lascia();        // la Lancia si è tolta da sola
 
             m_vicino = false;
-            if (libero && !Altro())
+            m_altro = !libero || Altro();
+            if (!m_altro)
             {
                 var car = m_lancia != null ? m_mezzo : Cerca(ped.transform.position);
                 m_vicino = car != null && Davanti(car, ped.transform.position);
-                if (m_vicino && m_prende < 0f && Comandi.Giu(Tasto))
+                if (Comandi.Giu(Tasto))
                 {
-                    ped.TriggerInteract();
-                    if (m_lancia != null) Lascia();
-                    else { m_mezzo = car; m_prende = Time.time + 0.5f; }
+                    if (m_vicino) Comincia(ped, car);
+                    else if (m_lancia != null) Lascia();
                 }
-            }
-            if (m_prende >= 0f && Time.time >= m_prende)     // la mano è arrivata alla serranda
-            {
-                m_prende = -1f;
-                if (libero && m_lancia == null && Buona(m_mezzo) && Davanti(m_mezzo, ped.transform.position)) Prende(ped);
             }
 
             if (Time.time < m_prossimo) return;
@@ -122,7 +139,7 @@ namespace Salento.World
         static bool Davanti(Car c, Vector3 p)
         {
             Vector3 q = c.transform.InverseTransformPoint(p);
-            return q.x < -c.HalfWidth + 0.2f && Mathf.Abs(q.y) < 2f && new Vector2(q.x - Pompieri.Bocca.x, q.z - Pompieri.Bocca.z).sqrMagnitude < Accanto * Accanto;
+            return q.x < -c.HalfWidth + 0.2f && Mathf.Abs(q.y) < 2f && new Vector2(q.x - Naspo.Uscita.x, q.z - Naspo.Uscita.z).sqrMagnitude < Accanto * Accanto;
         }
 
         static Car Cerca(Vector3 p)
@@ -145,13 +162,22 @@ namespace Salento.World
             luci.Attach("sirena_soccorso");
         }
 
-        void Prende(Ped ped)
+        /// <summary>Davanti alla serranda: la apre e prende la lancia, o la rimette a posto e chiude.</summary>
+        void Comincia(Ped ped, Car car)
         {
+            m_mezzo = car;
             m_ped = ped;
-            m_arma = ped.Weapon;
             m_tira = 0f;
+            m_vicino = false;
             ped.ArmaVia = true;
-            m_lancia = Lancia.InMano(ped, m_mezzo.transform, Pompieri.Bocca);
+            ped.IsCrouching = false;
+            m_riponendo = m_lancia != null;
+            if (m_riponendo) { m_lancia.Aperta = m_lancia.Pronta = false; }
+            m_mossa = m_riponendo ? PrendeLancia.Ripone(ped, car, m_lancia) : PrendeLancia.Prende(ped, car);
+        }
+
+        void Presa()
+        {
             var luci = m_mezzo.GetComponent<CarabinieriLightbar>();
             if (luci != null && !luci.Sempre) { m_luci = luci; luci.Sempre = true; }
         }
@@ -160,7 +186,8 @@ namespace Salento.World
         {
             if (m_lancia != null) Destroy(m_lancia);
             m_lancia = null;
-            m_prende = -1f;
+            if (m_mossa != null) m_mossa.Annulla();
+            m_mossa = null;
             if (m_luci != null) m_luci.Sempre = false;
             m_luci = null;
             if (m_ped != null && !PlayerController.CutsceneActive) m_ped.ArmaVia = false;      // in una scena l'arma in tasca la decide la scena
@@ -180,12 +207,17 @@ namespace Salento.World
                 else if ((f.Punto - io).sqrMagnitude < Zona * Zona) f.Atteso = true;
         }
 
+        static readonly KeyCode[] s_nessuno = new KeyCode[0];
+        static readonly string[] s_niente = new string[0];
+
         void OnGUI()
         {
             if (!Hud.Adesso || PlayerController.UiOpen || PlayerController.CutsceneActive) return;
             if (m_lancia != null && m_tira > 0f) Hud.Avviso(Hud.Posto.Avviso, "La manichetta finisce qui: se tiri ancora la lasci", Hud.Tufo, 32f);
-            if (!m_vicino || m_prende >= 0f) return;
-            if (m_lancia != null) Hud.InvitoLuogo("Autopompa", Hud.Tufo, "La manichetta si riavvolge da sola", Tasto, "Riponi la lancia");
+            if (!m_vicino) return;
+            // col tocco c'è il pulsante sotto il pollice: qui solo la scritta, che non si tocca e lascia girare la visuale
+            if (Tocco.Mostra) Hud.InvitoLuogo("Autopompa", Hud.Tufo, m_lancia != null ? "Riponi la lancia" : "Prendi la lancia", s_nessuno, s_niente, 0);
+            else if (m_lancia != null) Hud.InvitoLuogo("Autopompa", Hud.Tufo, "La manichetta si riavvolge da sola", Tasto, "Riponi la lancia");
             else Hud.InvitoLuogo("Autopompa", Hud.Tufo, "Quaranta metri di manichetta", Tasto, "Prendi la lancia");
         }
     }

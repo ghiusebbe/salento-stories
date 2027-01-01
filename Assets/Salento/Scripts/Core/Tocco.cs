@@ -29,9 +29,9 @@ namespace Salento.Core
         enum Icona
         {
             Disco, Anello, Pomello, Spara, Pugno, Mira, Salta, Corri, Giu, Sali, Scendi, Gas, Freno, FrenoAMano, Clacson, Visuale, Radio, Telefono, Pausa,
-            Tocca, Avanti, Paracadute, Chiudi, Mappa
+            Tocca, Avanti, Paracadute, Chiudi, Mappa, Acqua, Lancia, Riponi, Sirena
         }
-        const int Colonne = 8, Righe = 3;
+        const int Colonne = 8, Righe = 4;
 
         enum Cosa { Tasto, Fuoco, Mira, Corri, Gas, Freno }
         enum Ruolo { Libera, Pulsante, Zona, Attesa, Leva, Visuale, Menu }
@@ -312,9 +312,14 @@ namespace Salento.Core
             bool arma = io != null && SiPunta(io);
             bool finestrino = modo == Modo.Auto && Weapons.CanDriveBy(io.Weapon) && !io.CurrentVehicle.ShowsDriver;
             bool sali = Time.frameCount - s_invitoSali <= 1;
+            // l'autopompa: la lancia si prende, si ripone e si lascia con un pulsante suo; con la lancia in mano lo sparo è l'acqua
+            bool occupato = modo == Modo.Piedi && Salento.World.LanciaGiocatore.Occupato;
+            bool lancia = modo == Modo.Piedi && Salento.World.LanciaGiocatore.InMano;
+            bool prendi = modo == Modo.Piedi && Salento.World.LanciaGiocatore.SiPrende, lascia = lancia && Salento.World.LanciaGiocatore.SiLascia;
+            bool sirena = modo == Modo.Auto && HaSirena(io.CurrentVehicle);
             int firma = (int)modo | (mani ? 8 : 0) | (arma ? 16 : 0) | (finestrino ? 32 : 0) | (sali ? 64 : 0) | (io != null && io.IsSwimming ? 128 : 0)
                 | (modo == Modo.Jet && !io.CurrentPlane.ATerra ? 256 : 0) | (PlayerController.TelefonoAperto ? 512 : 0)
-                | (io != null && io.VelaDaAprire ? 1024 : 0);
+                | (io != null && io.VelaDaAprire ? 1024 : 0) | (lancia ? 2048 : 0) | (prendi ? 4096 : 0) | (lascia ? 8192 : 0) | (occupato ? 16384 : 0) | (sirena ? 32768 : 0);
             if (firma != s_firma || modo != s_modo)
             {
                 s_cambiati = true;
@@ -346,14 +351,16 @@ namespace Salento.Core
                 Metti(DaDestra(15f, 13f, 0f), 12f, Icona.Avanti, Cosa.Tasto, KeyCode.Return);
             else if (modo == Modo.Piedi)
             {
-                if (mani)
+                if (mani && !occupato)
                 {
                     bool nuota = io.IsSwimming;
-                    if (!nuota) Metti(DaDestra(17f, 19f, 0f), 15f, arma ? Icona.Spara : Icona.Pugno, Cosa.Fuoco);
-                    Metti(DaDestra(36f, 12f, 0f), io.VelaDaAprire ? 14f : 12f, io.VelaDaAprire ? Icona.Paracadute : Icona.Salta, Cosa.Tasto, KeyCode.Space);
-                    Metti(DaDestra(34f, 29f, 0f), 12f, Icona.Corri, Cosa.Corri, KeyCode.None, s_corri);
+                    if (!nuota) Metti(DaDestra(17f, 19f, 0f), 15f, lancia ? Icona.Acqua : arma ? Icona.Spara : Icona.Pugno, Cosa.Fuoco, KeyCode.None, Salento.World.LanciaGiocatore.Spruzza);
+                    if (!lancia) Metti(DaDestra(36f, 12f, 0f), io.VelaDaAprire ? 14f : 12f, io.VelaDaAprire ? Icona.Paracadute : Icona.Salta, Cosa.Tasto, KeyCode.Space);
+                    // con la lancia non si salta: la corsa scende lì, e sopra resta libero per girare la visuale
+                    Metti(lancia ? DaDestra(36f, 12f, 0f) : DaDestra(34f, 29f, 0f), 12f, Icona.Corri, Cosa.Corri, KeyCode.None, s_corri);
                     if (arma && !nuota) Metti(DaDestra(14f, 39f, 0f), 12f, Icona.Mira, Cosa.Mira, KeyCode.None, s_mira);
-                    if (!nuota) Metti(DaDestra(51f, 11f, 0f), 10f, Icona.Giu, Cosa.Tasto, KeyCode.C, io.IsCrouching);
+                    if (!nuota && !lancia && !prendi) Metti(DaDestra(51f, 11f, 0f), 10f, Icona.Giu, Cosa.Tasto, KeyCode.C, io.IsCrouching);
+                    if (prendi || lascia) Metti(DaDestra(52f, 12f, 0f), 12f, prendi ? Icona.Lancia : Icona.Riponi, Cosa.Tasto, KeyCode.E);
                 }
                 if (sali && !PlayerController.TelefonoAperto) Metti(DaDestra(50f, 26f, 0f), 11f, Icona.Sali, Cosa.Tasto, KeyCode.F);
             }
@@ -368,7 +375,7 @@ namespace Salento.Core
                     if (modo == Modo.Auto)
                     {
                         Metti(DaDestra(14f, 39f, 0f), 11f, Icona.FrenoAMano, Cosa.Tasto, KeyCode.Space);
-                        Metti(DaDestra(52f, 25f, 0f), 10f, Icona.Clacson, Cosa.Tasto, KeyCode.H);
+                        Metti(DaDestra(52f, 25f, 0f), 10f, sirena ? Icona.Sirena : Icona.Clacson, Cosa.Tasto, KeyCode.H, sirena && !s_luci.Zitta);
                         if (finestrino) Metti(DaDestra(33f, 47f, 0f), 11f, Icona.Spara, Cosa.Fuoco);
                     }
                     else if (modo == Modo.Jet) Metti(DaDestra(14f, 39f, 0f), 12f, Icona.Spara, Cosa.Fuoco);
@@ -393,6 +400,15 @@ namespace Salento.Core
             }
         }
         static int s_firma = -1;
+        static Car s_luciDi;
+        static CarabinieriLightbar s_luci;
+
+        /// <summary>Su questo mezzo quel pulsante accende e spegne la sirena. Si guarda quando si cambia mezzo, non a ogni fotogramma.</summary>
+        static bool HaSirena(Car car)
+        {
+            if (car != s_luciDi || (s_luci == null && Time.frameCount % 30 == 0)) { s_luciDi = car; s_luci = car != null ? car.GetComponent<CarabinieriLightbar>() : null; }
+            return s_luci != null;
+        }
 
         /// <summary>In mano ha qualcosa che si punta: un'arma, o la lancia dell'autopompa.</summary>
         static bool SiPunta(Ped io) => Salento.World.LanciaGiocatore.InMano || Weapons.SiPunta(io.Weapon);
@@ -456,7 +472,7 @@ namespace Salento.Core
             Presa p = Di(dito);
             for (int i = 0; i < s_prese.Length && p == null; i++) if (s_prese[i].ruolo == Ruolo.Libera) p = s_prese[i];
             if (p == null) return;
-            p.dito = dito; p.inizio = p.qui = qui; p.passo = Vector2.zero; p.visto = p.nato = Time.frameCount; p.quando = Time.unscaledTime; p.ruolo = Ruolo.Menu;
+            p.dito = dito; p.inizio = p.qui = qui; p.passo = Vector2.zero; p.visto = p.nato = Time.frameCount; p.quando = Time.unscaledTime; p.ruolo = Ruolo.Menu; p.tieni = false;
 
             // 1. un pulsante: vale anche un po' fuori dal bordo, e fra due vicini vince il centro più vicino
             int scelto = -1;
@@ -524,6 +540,12 @@ namespace Salento.Core
         const float LevaMm = 9f;            // quanto si sposta il pollice per andare a fondo corsa
         const float GradiPerSchermo = 200f; // un dito da un bordo all'altro gira la visuale di tanto
 
+        static bool Strisciato(Presa p)
+        {
+            if (!p.tieni && (p.qui - p.inizio).magnitude > FermoMm * Mm) p.tieni = true;
+            return p.tieni;
+        }
+
         static void Muovi(int dito, Vector2 qui)
         {
             var p = Di(dito);
@@ -542,7 +564,9 @@ namespace Salento.Core
                 float quanto = Mathf.Clamp01((lungo / corsa - morta) / (1f - morta));
                 s_leva = lungo > 0.001f ? new Vector2(v.x, -v.y) / lungo * quanto : Vector2.zero;
             }
-            else if (p.ruolo == Ruolo.Visuale)
+            // anche il dito che tiene lo sparo (o l'acqua) gira la visuale: se no per mirare sparando servirebbe un terzo pollice.
+            // Il primo tratto non conta, così un tocco secco non sposta il mirino
+            else if (p.ruolo == Ruolo.Visuale || (p.ruolo == Ruolo.Pulsante && p.cosa == Cosa.Fuoco && s_modo != Modo.Jet && Strisciato(p)))
             {
                 Vector2 d = (qui - prima) * (GradiPerSchermo / Mathf.Max(1, Screen.width));
                 s_sguardo += new Vector2(d.x, -d.y);

@@ -27,6 +27,8 @@ se l'utente non l'ha chiesto, ma dillo se c'entrano con il difetto.
 
 - Il gioco legge tastiera e pad attraverso `Comandi`: una lettura nuova va lì, con il suo equivalente per il pad,
   non come `Input.GetKey` in mezzo al codice di gioco.
+- **Comandi come in GTA, su PC e pad** (regola dell'utente, 1/1/2027): un comando nuovo va dove lo metterebbe GTA V (azione vicina = E; mira e
+  sparo = destro e sinistro, LT e RT; clacson e sirena = E sul mezzo, levetta sinistra premuta). Se lì c'è già altro non spostarlo di passaggio: dillo.
 - **Levette**: zona morta radiale (sul vettore intero, non per asse, che taglia le diagonali), poi una curva di
   risposta separata dalla sensibilità.
 - **Mouse e levetta non sono la stessa cosa**: lo spostamento del mouse è già una distanza e non va moltiplicato per
@@ -52,6 +54,8 @@ finché in `Docs/Salento/DA_FARE.md` c'è scritto "mai provato", non dare per bu
 - **Un comando nuovo che serve giocando** vuole il suo pulsante in `Tocco.Disponi` (posto in millimetri dal bordo, simbolo nuovo in
   `Tools/genera_tocco.py` e nell'elenco `Icona`, nello stesso ordine) oppure un invito toccabile. Poi aggiorna la bozza:
   `python3 Tools/sorgenti/tocco/bozza.py Docs/Salento/hud/tocco`.
+- **Spazio per la visuale** (chiesto dall'utente): i pulsanti stanno raccolti nell'angolo in basso a destra, il centro e la parte alta restano liberi per trascinare.
+  Un comando nuovo prende il posto di uno che in quel momento non serve (con la lancia: via salto e accovacciati), e chi ha il suo pulsante non ha anche la scritta da toccare in mezzo.
 - **Misure in millimetri** (`Tocco.Mm`), non in pixel né in `Hud.U`: un pulsante sotto i 9 mm non si prende. Gli angoli in basso sono dei pollici
   (deciso dall'utente: sul telefono via tachimetro, nome del paese e del mezzo; il radar sale in alto a sinistra). Un pezzo di HUD
   nuovo in basso si guarda anche con `Tocco.Mostra` acceso; i pulsanti hanno le loro voci in `Hud.Posto` e vincono loro.

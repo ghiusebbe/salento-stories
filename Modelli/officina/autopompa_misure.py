@@ -62,6 +62,10 @@ FASCIA_ALTA = 2.468                                             # dove comincian
 SERRANDE = [(-0.035, 0.530, 1.355), (1.414, 1.262, 2.733), (2.795, 0.838, 4.015)]       # cornice: y0, z sotto, y1
 GIALLE = [(-0.075, 0.465, 1.430, 0.530), (1.376, 1.203, 2.795, 1.262), (2.755, 0.783, 4.090, 0.838)]
 MANIGLIE_SERR = [(0.507, 0.860, 0.553, 0.588), (1.910, 2.260, 1.300, 1.334), (3.240, 3.600, 0.858, 0.895)]
+# la serranda che si apre, dietro a sinistra: cornice (y0, y1) e fondo del vano (x); rullo: asse (x, z), fianchi (y), raggio; lancia sui ganci: x, z e
+# y dell'impugnatura, con la punta verso il muso. Le rileggono Core/Naspo.cs e Tools/prende_lancia.py (li' y e' -z, spostata di 0,35)
+NASPO_VANO = (2.795, 4.015, 0.665)
+NASPO, NASPO_LANCIA = (0.930, 1.100, 2.900, 3.460, 0.225), (1.030, 1.480, 3.430)
 CORNICE = [(1.425, 0.485), (1.425, 1.198), (2.752, 1.198), (2.752, 0.485)]
 ARCO_POST = [(1.526, 0.483), (1.550, 0.645), (1.598, 0.848), (1.669, 0.975), (1.776, 1.050), (1.895, 1.076), (2.324, 1.078), (2.419, 1.047), (2.514, 0.960), (2.586, 0.842), (2.645, 0.665), (2.686, 0.483)]
 CASSETTO = [(2.755, 0.783), (4.090, 0.783), (4.090, 0.690), (3.835, 0.465), (2.755, 0.465)]

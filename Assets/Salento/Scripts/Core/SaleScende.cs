@@ -90,9 +90,12 @@ namespace Salento.Core
         }
 
         /// <summary>Si può stare in piedi accanto a quello sportello? Muri, altre auto, gente e dislivelli dicono di no.</summary>
-        public static bool Libero(Car car, bool sinistra, Ped lui, out Vector3 posto)
+        public static bool Libero(Car car, bool sinistra, Ped lui, out Vector3 posto) => Libero(car, Locale(car, sinistra, out _, out _), lui, out posto);
+
+        /// <summary>Lo stesso per un altro posto attorno al mezzo, in metri sul mezzo.</summary>
+        public static bool Libero(Car car, Vector3 locale, Ped lui, out Vector3 posto)
         {
-            posto = ATerra(car, car.transform.TransformPoint(Locale(car, sinistra, out _, out _)), out bool terra);
+            posto = ATerra(car, car.transform.TransformPoint(locale), out bool terra);
             if (!terra || Mathf.Abs(posto.y - car.transform.position.y) > 0.7f) return false;
             var world = World.SalentoWorld.Instance;
             if (world != null && !world.IsOnLand(posto)) return false;

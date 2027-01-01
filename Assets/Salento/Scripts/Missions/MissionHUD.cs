@@ -543,7 +543,8 @@ namespace Salento.Missions
                 Tasto(KeyCode.W, "Muovi");
                 Tasto(KeyCode.Mouse0, "Apri l'acqua");
                 Tasto(KeyCode.Mouse1, "Punta");
-                Tasto(KeyCode.Q, "Lascia la lancia per un'arma");
+                Tasto(KeyCode.E, "Riponi, o lascia");
+                Tasto(KeyCode.Q, "Lasciala per un'arma");
             }
             else
             {

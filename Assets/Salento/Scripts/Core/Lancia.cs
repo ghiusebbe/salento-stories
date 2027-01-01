@@ -49,6 +49,11 @@ namespace Salento.Core
         readonly Vector2[] m_uv = new Vector2[(Fette + 1) * 2];
         readonly Color[] m_c = new Color[(Fette + 1) * 2];
 
+        /// <summary>La muove Core/PrendeLancia.cs (la sta prendendo o riponendo): qui non si fa niente.</summary>
+        internal bool Guidata;
+        /// <summary>I metri di tubo fuori dal rullo.</summary>
+        public float Steso { get; private set; }
+
         /// <summary>La prende dall'autopompa. bocca = dove è attaccata la manichetta, in metri sul mezzo.</summary>
         public static Lancia InMano(Ped ped, Transform mezzo, Vector3 bocca)
         {
@@ -80,7 +85,7 @@ namespace Salento.Core
 
             m_tubo = m_lancia.gameObject.AddComponent<LineRenderer>();
             m_tubo.useWorldSpace = true;
-            m_tubo.widthMultiplier = 0.065f;
+            m_tubo.widthMultiplier = 0.045f;
             m_tubo.numCornerVertices = 2;
             m_tubo.generateLightingData = true;
             m_tubo.sharedMaterial = Looks.Material("manichetta", s_tela);
@@ -149,6 +154,14 @@ namespace Salento.Core
             if (m_ped == null || m_ped.IsDead || m_ped.IsInCraft || m_mezzo == null) { Destroy(this); return; }
             if (Libera) m_punto = Punta;
             else if (m_fuoco != null && m_fuoco.Arde) m_punto = m_fuoco.Punto;
+
+            if (Guidata)
+            {
+                if (m_getto.activeSelf) m_getto.SetActive(false);
+                if (m_suono.isPlaying) m_suono.Stop();
+                m_apre = 0f;
+                return;
+            }
 
             Vector3 bocchello = m_lancia.position + m_lancia.forward * Lunga;
             Vector3 v0 = Lancio(bocchello, m_punto, out float volo);
@@ -318,7 +331,8 @@ namespace Salento.Core
         {
             Vector3 qui = transform.position + Vector3.up * 0.04f - transform.forward * 0.35f + transform.right * 0.3f;
             int n = m_traccia.Count;
-            if (n == 0 || (m_traccia[n - 1] - qui).sqrMagnitude > Passo * Passo)
+            if (n == 0) { m_traccia.Add(Appoggia(m_mezzo.TransformPoint(s_sotto))); n = 1; }
+            if ((m_traccia[n - 1] - qui).sqrMagnitude > Passo * Passo)
             {
                 // è ripassato vicino a un punto di prima: da lì in poi è già raccolta
                 int torna = -1;
@@ -327,16 +341,106 @@ namespace Salento.Core
                 else m_traccia.Add(qui);
                 if (m_traccia.Count > TracciaMax) Tende();
             }
-            n = m_traccia.Count;
-            m_tubo.positionCount = n + 5;
-            Vector3 bocca = m_mezzo.TransformPoint(m_bocca), fuori = m_mezzo.TransformPoint(m_bocca + new Vector3(Mathf.Sign(m_bocca.x) * 0.28f, -0.12f, 0f));
-            m_tubo.SetPosition(0, bocca);
-            m_tubo.SetPosition(1, fuori);
-            for (int i = 0; i < n; i++) m_tubo.SetPosition(i + 2, m_traccia[i]);
+            s_punti.Clear();
+            s_punti.Add(m_mezzo.TransformPoint(m_bocca));
+            s_punti.Add(m_mezzo.TransformPoint(Naspo.Soglia));
+            s_punti.AddRange(m_traccia);
+            s_punti.Add(qui);
             Vector3 coda = m_lancia.position - m_lancia.forward * 0.12f;
-            m_tubo.SetPosition(n + 2, qui);
-            m_tubo.SetPosition(n + 3, Vector3.Lerp(qui, coda, 0.55f) - transform.forward * 0.22f);
-            m_tubo.SetPosition(n + 4, coda);
+            s_punti.Add(Vector3.Lerp(qui, coda, 0.55f) - transform.forward * 0.22f);
+            s_punti.Add(coda);
+            Disegna();
+        }
+
+        static readonly List<Vector3> s_punti = new List<Vector3>();
+        static Vector3[] s_linea = new Vector3[256];
+
+        /// <summary>Il tubo per i punti di s_punti: curvo ai due capi, che si vedono da vicino; il lungo tratto per terra è già fitto.</summary>
+        void Disegna()
+        {
+            const int capo = 5, parti = 6;
+            int n = s_punti.Count, k = 0, quanti = n + 2 * capo * parti + 8;
+            if (s_linea.Length < quanti) s_linea = new Vector3[quanti * 2];
+            for (int i = 0; i < n - 1; i++)
+            {
+                Vector3 b = s_punti[i], c = s_punti[i + 1];
+                s_linea[k++] = b;
+                if (i >= capo && i < n - 1 - capo) continue;
+                Vector3 a = s_punti[Mathf.Max(i - 1, 0)], d = s_punti[Mathf.Min(i + 2, n - 1)];
+                for (int j = 1; j < parti; j++)
+                {
+                    float u = (float)j / parti;
+                    Vector3 p = 0.5f * (2f * b + (c - a) * u + (2f * a - 5f * b + 4f * c - d) * (u * u) + (3f * b - a - 3f * c + d) * (u * u * u));
+                    p.y = Mathf.Max(p.y, Mathf.Min(b.y, c.y));       // mai sotto terra
+                    s_linea[k++] = p;
+                }
+            }
+            s_linea[k++] = s_punti[n - 1];
+            m_tubo.positionCount = k;
+            m_tubo.SetPositions(s_linea);
+            float metri = 0f;
+            for (int i = 1; i < k; i++) metri += Vector3.Distance(s_linea[i - 1], s_linea[i]);
+            Steso = metri;
+        }
+
+        // ------------------------------------------------------------------ presa e riposta (Core/PrendeLancia.cs)
+
+        /// <summary>Alla quota di chi tira: accanto al mezzo il terreno è lo stesso, anche su un ponte.</summary>
+        Vector3 Appoggia(Vector3 p) { p.y = Mathf.Min(p.y, transform.position.y + 0.035f); return p; }
+
+        internal void Mettila(Vector3 dove, Vector3 verso)
+        {
+            m_dir = verso;
+            m_lancia.SetPositionAndRotation(dove, Quaternion.LookRotation(verso));
+        }
+
+        // dove si posa il tubo, dai piedi di chi lo tira; il primo sta sotto la serranda, in metri sul mezzo
+        static readonly Vector3 s_sotto = new Vector3(-1.42f, 0.035f, -2.79f);
+        static readonly Vector3[] s_terra = { new Vector3(-0.40f, 0.035f, 0.10f), new Vector3(-0.05f, 0.035f, -0.50f), new Vector3(0.42f, 0.035f, -0.28f) };
+        static readonly float[] s_teso = { 0.15f, 0.45f, 0.75f }, s_pende = { 0.05f, 0.10f, 0.07f };
+
+        /// <summary>
+        /// Il tubo mentre lo si tira fuori (gli stessi punti di "tubo" in Tools/prende_lancia.py). mano, tira: dove lo tiene la sinistra, e quanto;
+        /// cala: quello già tirato si posa a terra dietro di lui; posa: anche il tratto fino al mezzo. raccoglie = torna sul rullo.
+        /// </summary>
+        internal void Stendi(Vector3 mano, float tira, float cala, float posa, bool raccoglie)
+        {
+            Vector3 a = m_mezzo.TransformPoint(m_bocca), coda = m_lancia.position - m_lancia.forward * 0.12f;
+            Vector3 h = Vector3.Lerp(Vector3.Lerp(a, coda, 0.5f) - Vector3.up * 0.10f, mano, tira);
+            Vector3 sotto = Appoggia(m_mezzo.TransformPoint(s_sotto)), soglia = m_mezzo.TransformPoint(Naspo.Soglia);
+            Vector3 primo = Vector3.Lerp(a, h, 0.33f);
+            primo.y = Mathf.Max(primo.y, soglia.y);
+            s_punti.Clear();
+            s_punti.Add(a);
+            s_punti.Add(Vector3.Lerp(Vector3.Lerp(a, h, 0.2f), soglia, posa));
+            s_punti.Add(Vector3.Lerp(primo, sotto, posa));
+            Vector3 lato = transform.TransformPoint(s_terra[0]);
+            s_punti.Add(Vector3.Lerp(h, Vector3.Lerp(sotto, lato, 0.5f), posa));
+            for (int i = 0; i < 3; i++)
+                s_punti.Add(Vector3.Lerp(Vector3.Lerp(h, coda, s_teso[i]) - Vector3.up * s_pende[i], transform.TransformPoint(s_terra[i]), cala));
+            if (raccoglie && posa > 0f)
+            {
+                // i giri fatti in strada rientrano: ogni punto va a mettersi sulla strada che il tubo fa da qui al rullo
+                int n = m_traccia.Count;
+                for (int i = 0; i < n; i++)
+                {
+                    float f = 2f + 4f * (i + 1f) / (n + 1f);
+                    int k = Mathf.Min((int)f, 5);
+                    m_traccia[i] = Vector3.Lerp(Vector3.Lerp(s_punti[k], s_punti[k + 1], f - k), m_traccia[i], posa);
+                }
+                s_punti.RemoveRange(2, 5);
+                s_punti.InsertRange(2, m_traccia);
+            }
+            else
+            {
+                // finita la mossa si riparte da questi: il tubo per terra resta dov'è
+                m_traccia.Clear();
+                for (int i = 2; i < 7; i++) m_traccia.Add(s_punti[i]);
+            }
+            Vector3 ultimo = s_punti[s_punti.Count - 1];
+            s_punti.Add(Vector3.Lerp(ultimo, coda, 0.55f) - Vector3.up * 0.02f - transform.forward * 0.12f);
+            s_punti.Add(coda);
+            Disegna();
         }
     }
 }

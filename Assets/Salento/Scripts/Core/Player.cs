@@ -155,6 +155,13 @@ namespace Salento.Core
             HandleWeaponSwitch();
 
             bool aiming = Comandi.Mira && !TelefonoAperto;
+            if (Salento.World.LanciaGiocatore.Occupato)     // la sta prendendo o riponendo: può solo guardarsi attorno
+            {
+                IsAiming = false;
+                m_ped.Heading = Vector3.zero;
+                m_ped.JumpRequested = m_ped.IsCrouching = false;
+                return;
+            }
             if (Salento.World.LanciaGiocatore.InMano)       // la lancia dell'autopompa prende il posto dell'arma
             {
                 if (!Input.GetMouseButton(0)) FollowCamera.SwallowClick = false;
