@@ -25,13 +25,15 @@ def punti(nome, mondo, negozi):
             while n < l and l >= 3:
                 x, z = a[0] + (b[0] - a[0]) * n / l, a[1] + (b[1] - a[1]) * n / l; n += 12
                 if k not in ("rail", "track") and not k.startswith(("trunk", "primary")):
-                    c = min(1, max(0, 1.1 - math.hypot(x, z) / max(100, t["radius"] * .7))); vie.append((x, z))
-                    righe.append(f"V|{x:.1f}|{z:.1f}|{k}|{int(w.get('piazza', 0) != 0)}|{int(w.get('ztl', 0) != 0)}|{c:.3f}")
+                    vie.append((x, z))
+                    righe.append(f"V|{x:.1f}|{z:.1f}|{k}|{int(w.get('piazza', 0) != 0)}|{int(w.get('ztl', 0) != 0)}")
         if k.replace("_link", "") in PR and not w.get("piazza"):
             righe += [f"A|{x:.1f}|{z:.1f}|{PR[k.replace('_link', '')]}|{int(w.get('ztl', 0) != 0)}" for x, z in q]
-    # centro, a metà e in periferia: sulla via più vicina
-    for et, r in (("centro", 0), ("a metà", .5), ("periferia", .9)):
-        g = min(vie, key=lambda v: abs(math.hypot(*v) - r * t["radius"]) + abs(v[1]) * .2); righe.append(f"L|{g[0]:.1f}|{g[1]:.1f}|{et}")
+    # il centro è dove i negozi sono più fitti (come in Affluenza.CercaCentro); poi la via più vicina, a metà strada e in fondo
+    N = [tuple(map(float, r.split("|")[1:3])) for r in righe if r[0] == "N"]
+    C = max(N, key=lambda c: sum(max(0, 1 - math.dist(c, q) / 150) for q in N)) if N else (0, 0)
+    for et, r in (("centro", 0), ("a metà", .45), ("periferia", .9)):
+        g = min((v for v in vie if r == 0 or math.hypot(*v) < t["radius"]), key=lambda v: abs(math.dist(v, C) - r * t["radius"])); righe.append(f"L|{g[0]:.1f}|{g[1]:.1f}|{et}")
     return righe
 
 

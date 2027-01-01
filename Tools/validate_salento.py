@@ -374,7 +374,7 @@ def main():
                 errors.append(f"affluenza.json: la curva '{k}' vuole 24 numeri fra 0 e 1")
             if aff["peso"][k] < 0:
                 errors.append(f"affluenza.json: il peso di '{k}' è negativo")
-        if len(aff["strade"]) != 4 or min(aff["raggio"], aff["pieno"], aff["esponente"], aff["contrasto"]) <= 0 or not (aff["parole"]["bar"] and aff["parole"]["tavole"]):
+        if len(aff["strade"]) != 4 or min(aff["raggio"], aff["raggioCentro"], aff["pieno"], aff["esponente"], aff["contrasto"]) <= 0 or not (aff["parole"]["bar"] and aff["parole"]["tavole"]):
             errors.append("affluenza.json: servono 4 strade, le parole di bar e tavole, e raggio, pieno, esponente e contrasto sopra zero")
     except (OSError, KeyError, TypeError, json.JSONDecodeError) as e:
         errors.append(f"affluenza.json non si legge ({e!r})")

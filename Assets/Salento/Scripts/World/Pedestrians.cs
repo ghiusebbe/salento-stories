@@ -82,7 +82,6 @@ namespace Salento.World
             s_somme.Clear();
             bool conta = !Gym.Attiva && Affluenza.Pronta(world);
             var adesso = conta ? Affluenza.Ora(ora) : default;
-            Vector3 centro = world.TownCenter(town);
             float somma = 0f, gente = 0f;
             for (int i = 0; i < net.sidewalks.Count; i++)
             {
@@ -92,8 +91,7 @@ namespace Salento.World
                 float peso = 1f;
                 if (conta)
                 {
-                    float qui = Affluenza.Gente(Affluenza.Attorno(new Vector2(sw.pos.x, sw.pos.z), sw.via.kind, sw.via.piazza != 0, sw.via.ztl != 0,
-                        Mathf.Clamp01(1.1f - Flat(sw.pos - centro) / Mathf.Max(100f, town.radius * 0.7f))), adesso);
+                    float qui = Affluenza.Gente(Affluenza.Attorno(new Vector2(sw.pos.x, sw.pos.z), sw.via.kind, sw.via.piazza != 0, sw.via.ztl != 0, town.id), adesso);
                     peso = Affluenza.Morbida(qui);
                     gente += peso * qui;
                 }
@@ -103,8 +101,6 @@ namespace Salento.World
             // la media di dove la gente sta davvero: una piazza piena conta più delle dieci vie vuote attorno
             s_media = !conta ? -1f : somma > 0f ? gente / somma : 0f;
         }
-
-        static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
 
         /// <summary>Un punto di marciapiede a caso qui attorno: più spesso dove a quest'ora c'è gente. -1 se non ce n'è.</summary>
         public static int Pesca(System.Random rng)

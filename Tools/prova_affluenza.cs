@@ -9,12 +9,16 @@ namespace Salento.World
             Affluenza.N = JsonSerializer.Deserialize<Affluenza.Numeri>(File.ReadAllText(a[0]), new JsonSerializerOptions { IncludeFields = true });
             float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
             var vie = new List<(Vector2 p, Affluenza.Posto posto)>(); var auto = new List<(Vector2 p, Affluenza.Posto posto, int pr, bool ztl)>(); var luoghi = new List<(string, Vector2)>();
-            foreach (var r in File.ReadAllLines(a[1]))
+            var righe = File.ReadAllLines(a[1]);
+            foreach (var r in righe)
+                if (r[0] == 'N') { var t = r.Split('|'); Affluenza.Segna(new Vector2(F(t[1]), F(t[2])), Affluenza.DiChe(t[3])); }
+            foreach (var r in righe)
+                if (r[0] == 'N') { var t = r.Split('|'); Affluenza.CercaCentro("qui", new Vector2(F(t[1]), F(t[2]))); }
+            foreach (var r in righe)
             {
                 var t = r.Split('|'); var p = new Vector2(F(t[1]), F(t[2]));
-                if (t[0] == "N") Affluenza.Segna(p, Affluenza.DiChe(t[3]));
-                if (t[0] == "V") vie.Add((p, Affluenza.Attorno(p, t[3], t[4] == "1", t[5] == "1", F(t[6]))));
-                if (t[0] == "A") auto.Add((p, Affluenza.Attorno(p, "", false, false, 0f), int.Parse(t[3]), t[4] == "1"));
+                if (t[0] == "V") vie.Add((p, Affluenza.Attorno(p, t[3], t[4] == "1", t[5] == "1", "qui")));
+                if (t[0] == "A") auto.Add((p, Affluenza.Attorno(p, "", false, false, null), int.Parse(t[3]), t[4] == "1"));
                 if (t[0] == "L") luoghi.Add((t[3], p));
             }
             using var o = new StreamWriter(a[2]);

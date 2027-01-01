@@ -910,7 +910,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Conto fuori da Unity, sulle vie e sulle case vere, a piedi: entro 40 m da 3,6 a 9,3 a Galatina, da 3,2 a 10,6 a Lecce, da 4,2 a 11,5 a Nardò, da 6,6 a 10,7 a Gallipoli. 
   - Nessuno compare più davanti agli occhi a meno di 60 m (prima 35): solo dietro a un muro o alle spalle. Arrivando in taxi o in treno la via si riempie a schermo nero.
   - **Gente e auto secondo il posto e l'ora** (1/1/2027, chiesto dall'utente, "senza esagerare"): prima il traffico cambiava solo con l'ora e i passanti mai. Ora conta che cosa c'è attorno (negozi, bar, locali, piazze, quanto si è in centro) e che via è; i numeri sono in `affluenza.json`. In un centro pieno sono 30 sul telefono e 34 sul PC.
-  - Conto coi dati veri, sul telefono, centro di Galatina: 26 passanti alle 10, 10 alle 15, 29 alle 19, 11 all'una, 3 alle 3 di notte; in periferia 11, 5, 12, 3 e 1.
+  - Il centro di ogni paese è dove i negozi sono più fitti, non il centro della mappa: a Maglie, Nardò, Galatone, Gallipoli, Castro, Leuca e altri sta a 200-600 m da lì.
+  - Conto coi dati veri per tutti i 32 paesi (`Tools/prova_affluenza.py`): in centro alle 10 da 16 passanti (Noha) a 30 (Otranto), alle 15 da 6 a 11, alle 19 da 20 a 30, alle 3 di notte 2 o 3; in periferia la metà, più o meno.
   - Le auto parcheggiate non cambiano ancora con l'ora.
   - Da guardare: in centro si incrocia gente; nessuno spunta dal niente; non si ammassano tutti attorno a Uccio fermo; fotogrammi al secondo, perché più gente vicina è più gente da disegnare. Il passaggio da un'ora all'altra e dal centro alla periferia non si deve notare. Se sono ancora pochi si alza `Cellulare.Passanti`.
 - [ ] **Uccio da fermo e i passanti che chiacchierano**: da fermi si stava tutti in guardia, a gambe larghe, e chi chiacchierava per strada parlava da solo

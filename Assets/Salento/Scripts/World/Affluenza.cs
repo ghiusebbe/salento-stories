@@ -19,6 +19,7 @@ namespace Salento.World
         public class Numeri
         {
             public float raggio = 60f;          // m: fin dove un negozio porta gente sulla via
+            public float raggioCentro = 150f;   // m: su quanto si guarda quanto sono fitti i negozi, per sapere dov'è il centro
             public float pieno = 1.7f;          // l'affluenza a cui ci sono tutti i passanti che il gioco può avere
             public float esponente = 0.65f;     // sotto 1: nei posti tranquilli qualcuno si vede lo stesso
             public float contrasto = 0.6f;      // 1 = la gente si ammassa dove c'è di più; 0 = sparsa uguale dappertutto
@@ -37,6 +38,8 @@ namespace Salento.World
         public static Numeri N;
 
         static readonly Dictionary<Vector2Int, List<(Vector2 p, Tipo tipo)>> s_celle = new Dictionary<Vector2Int, List<(Vector2, Tipo)>>();
+        static readonly Dictionary<string, float> s_fitto = new Dictionary<string, float>();     // per paese: dove i negozi sono più fitti, quanto
+        const float CentroVero = 6f;         // meno fitto di così è una frazione con due botteghe: il passeggio è a metà
         static object s_di;      // il mondo di cui sono segnati i negozi
 
         /// <summary>Legge i numeri e segna i negozi del mondo; la prima volta sola.</summary>
@@ -45,12 +48,19 @@ namespace Salento.World
             if (ReferenceEquals(s_di, world)) return N != null;
             s_di = world;
             s_celle.Clear();
+            s_fitto.Clear();
             var ta = Resources.Load<TextAsset>("Salento/affluenza");
             N = ta != null ? JsonUtility.FromJson<Numeri>(ta.text) : null;
             if (N == null) { Debug.LogWarning("[Salento] Manca affluenza.json: gente e traffico uguali dappertutto"); return false; }
+            var negozi = new List<(string paese, Vector2 p)>();
             foreach (var poi in world.Data.pois)
                 if (Conta(poi.landmark) && world.TryGetPoi(poi.id, out var p, out _))
-                    Segna(new Vector2(p.x, p.z), DiChe(string.IsNullOrEmpty(poi.signNome) ? poi.name : poi.signNome));
+                {
+                    var q = new Vector2(p.x, p.z);
+                    Segna(q, DiChe(string.IsNullOrEmpty(poi.signNome) ? poi.name : poi.signNome));
+                    if (!string.IsNullOrEmpty(poi.town)) negozi.Add((poi.town, q));
+                }
+            foreach (var (paese, q) in negozi) CercaCentro(paese, q);
             return true;
         }
 
@@ -63,7 +73,27 @@ namespace Salento.World
             l.Add((p, tipo));
         }
 
-        static Vector2Int Cella(Vector2 p) => new Vector2Int(Mathf.FloorToInt(p.x / N.raggio), Mathf.FloorToInt(p.y / N.raggio));
+        /// <summary>Un negozio del paese: se qui attorno sono più fitti che altrove, il centro è questo. Il centro della mappa di un paese
+        /// spesso è un altro (a Gallipoli, Maglie, Nardò, Galatone sta a 300-500 m dalla piazza). Da chiamare dopo averli segnati tutti.</summary>
+        public static void CercaCentro(string paese, Vector2 negozio)
+        {
+            float qui = Fitto(negozio);
+            if (!s_fitto.TryGetValue(paese, out float max) || qui > max) s_fitto[paese] = qui;
+        }
+
+        static float Fitto(Vector2 p)
+        {
+            float tot = 0f;
+            var c = Cella(p);
+            for (int i = -1; i <= 1; i++)
+            for (int j = -1; j <= 1; j++)
+                if (s_celle.TryGetValue(new Vector2Int(c.x + i, c.y + j), out var l))
+                    foreach (var (q, _) in l) tot += Mathf.Max(0f, 1f - (q - p).magnitude / N.raggioCentro);
+            return tot;
+        }
+
+        static float Lato => Mathf.Max(N.raggio, N.raggioCentro);
+        static Vector2Int Cella(Vector2 p) => new Vector2Int(Mathf.FloorToInt(p.x / Lato), Mathf.FloorToInt(p.y / Lato));
 
         /// <summary>Dalla prima parola del nome ("Bar Stazione", "Pizzeria"): "Barbiere" non è un bar.</summary>
         public static Tipo DiChe(string nome)
@@ -75,10 +105,10 @@ namespace Salento.World
         }
 
         /// <param name="genere">il tipo di via di OpenStreetMap ("residential", "pedestrian"...)</param>
-        /// <param name="centro">1 in mezzo al paese, 0 dove finisce</param>
-        public static Posto Attorno(Vector2 p, string genere, bool piazza, bool ztl, float centro)
+        /// <param name="paese">il paese, per sapere quanto si è in centro; null = non importa (le auto)</param>
+        public static Posto Attorno(Vector2 p, string genere, bool piazza, bool ztl, string paese)
         {
-            float negozi = 0f, bar = 0f, tavole = 0f;
+            float fitto = 0f, negozi = 0f, bar = 0f, tavole = 0f;
             var c = Cella(p);
             for (int i = -1; i <= 1; i++)
             for (int j = -1; j <= 1; j++)
@@ -86,7 +116,8 @@ namespace Salento.World
                 if (!s_celle.TryGetValue(new Vector2Int(c.x + i, c.y + j), out var l)) continue;
                 foreach (var (q, tipo) in l)
                 {
-                    float v = 1f - (q - p).magnitude / N.raggio;
+                    float d = (q - p).magnitude, v = 1f - d / N.raggio;
+                    fitto += Mathf.Max(0f, 1f - d / N.raggioCentro);
                     if (v <= 0f) continue;
                     if (tipo == Tipo.Negozi) negozi += v; else if (tipo == Tipo.Bar) bar += v; else tavole += v;
                 }
@@ -97,6 +128,7 @@ namespace Salento.World
             // si passeggia nelle piazze e nelle vie senza auto, verso il centro, e di più dove ci sono vetrine e tavolini
             float viva = Mathf.Max(r.negozi, Mathf.Max(r.bar, r.tavole));
             float apiedi = piazza || genere == "pedestrian" || genere == "living_street" ? 1f : ztl || genere == "footway" ? 0.6f : 0.35f;
+            float centro = paese != null && s_fitto.TryGetValue(paese, out float max) ? Mathf.Pow(Mathf.Clamp01(fitto / Mathf.Max(max, CentroVero)), 0.6f) : 0f;
             r.passeggio = apiedi * (0.25f + 0.75f * centro) * (0.3f + 0.7f * viva);
             return r;
         }

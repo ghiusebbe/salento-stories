@@ -1,6 +1,7 @@
 {
   "note": "Quanta gente e quante auto ci sono, dove e a che ora (World/Affluenza.cs). Le curve hanno 24 numeri, da mezzanotte alle 23, da 0 a 1: fra un'ora e l'altra si passa piano. I 'peso' dicono quanto conta ogni tipo di posto. Quante auto girano a ogni ora in tutto sta in World/Precedenze.cs.",
   "raggio": 60,
+  "raggioCentro": 150,
   "pieno": 1.7,
   "esponente": 0.5,
   "contrasto": 0.6,

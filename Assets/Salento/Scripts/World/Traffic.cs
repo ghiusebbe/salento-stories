@@ -37,7 +37,7 @@ namespace Salento.World
         float Peso(RoadNetwork.Node n)
         {
             if (!m_posti.TryGetValue(n.id, out var posto))
-                m_posti[n.id] = posto = n.inTown ? Affluenza.Attorno(new Vector2(n.pos.x, n.pos.z), "", false, false, 0f) : default;
+                m_posti[n.id] = posto = n.inTown ? Affluenza.Attorno(new Vector2(n.pos.x, n.pos.z), "", false, false, null) : default;
             float max = 0f;
             foreach (var e in n.edges)
                 if (!e.contromano && !e.cieca) max = Mathf.Max(max, Affluenza.Auto(posto, m_adesso, e.priority, e.ztl));
