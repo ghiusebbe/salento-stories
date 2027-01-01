@@ -414,6 +414,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - le più alte (1,7-1,8 m), che non coprano finestre e balconi: L'Approdo, Antichi Vapori, Gigi Poi, Terzano Club, Salentinissima, Cul Garden, Nicolino;
     - scritte direttamente sul muro: Baxder, Minimus, Landò e Scoglio di Pirro: che si leggano;
     - di notte: il fiammifero di Santa Scura, i tubi del Terzano Club, la lancetta di Speedy Pinsa e le finestre de Il Rione.
+  - Trentacinquesimo e trentaseiesimo giro, gennaio 2027: altre 55 (`Tools/insegne_vere_giro35.py`, `_giro36.py`): **finito Ugento**. **Non provate in gioco.** Da guardare:
+    - sui muri più bassi (meno di 4,6 m): Eventualmente, La Brigantessa, Le Malizie dell'Orto, Piazza Italica, Torniamo, Corto Circuito, La Putea Italiana, Biuti Dress;
+    - le più alte (1,7-1,8 m), che non coprano finestre e balconi: A Catinelle, Meri, Dante e Beatrice, C'era Due Volte, La Puccia Pazza, In Punta di Tacchi, Fermati, Barba e Baffi, L'Alfiere;
+    - scritte direttamente sul muro: In Punta di Tacchi e Pet Plutone: che si leggano.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
