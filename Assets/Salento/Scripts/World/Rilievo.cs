@@ -179,6 +179,49 @@ namespace Salento.World
         }
 
         static Terrapieno[] s_terrapieni = new Terrapieno[0];
+
+        // Quali strati ci sono attorno a un punto: riquadri da 100 m, ognuno con i numeri (in ordine) degli strati che lo toccano.
+        // La quota si chiede milioni di volte all'avvio e quasi sempre in aperta campagna: provarli tutti ogni volta (181 il
+        // 31/12/2026) era più di metà dell'attesa.
+        const float LatoZona = 100f;
+        static readonly int[] s_nessuno = new int[0];
+        static int[] s_tutti = s_nessuno;
+        static int[][] s_zone = new int[0][];
+        static int s_zoneX, s_zoneZ;
+
+        static void DividiInZone()
+        {
+            s_tutti = new int[s_terrapieni.Length];
+            for (int k = 0; k < s_tutti.Length; k++) s_tutti[k] = k;
+            s_zoneX = s_zoneZ = 0;
+            if (s_tutti.Length == 0) return;
+            int nx = Mathf.CeilToInt(s_nx * s_cella / LatoZona), nz = Mathf.CeilToInt(s_nz * s_cella / LatoZona);
+            var zone = new int[nx * nz][];
+            for (int i = 0; i < zone.Length; i++) zone[i] = s_nessuno;
+            for (int k = 0; k < s_terrapieni.Length; k++)
+            {
+                var r = s_terrapieni[k].riquadro;
+                int x0 = Mathf.Max(0, Mathf.FloorToInt((r.xMin - s_x0) / LatoZona)), x1 = Mathf.Min(nx - 1, Mathf.FloorToInt((r.xMax - s_x0) / LatoZona));
+                int z0 = Mathf.Max(0, Mathf.FloorToInt((r.yMin - s_z0) / LatoZona)), z1 = Mathf.Min(nz - 1, Mathf.FloorToInt((r.yMax - s_z0) / LatoZona));
+                for (int z = z0; z <= z1; z++)
+                    for (int x = x0; x <= x1; x++)
+                    {
+                        var prima = zone[z * nx + x];
+                        var dopo = new int[prima.Length + 1];
+                        prima.CopyTo(dopo, 0);
+                        dopo[prima.Length] = k;
+                        zone[z * nx + x] = dopo;
+                    }
+            }
+            s_zone = zone; s_zoneX = nx; s_zoneZ = nz;
+        }
+
+        /// <summary>Gli strati che possono contenere il punto (fuori dalla griglia: tutti).</summary>
+        static int[] Attorno(float x, float z)
+        {
+            float gx = (x - s_x0) / LatoZona, gz = (z - s_z0) / LatoZona;
+            return gx >= 0f && gz >= 0f && gx < s_zoneX && gz < s_zoneZ ? s_zone[(int)gz * s_zoneX + (int)gx] : s_tutti;
+        }
         public static IReadOnlyList<Terrapieno> Terrapieni => s_terrapieni;
 
         /// <summary>In coda alle quote: "TRP2", quanti, e per ognuno genere, giro, tipo dei lati, strati vicini e quote
@@ -186,6 +229,7 @@ namespace Salento.World
         static void LeggiTerrapieni(byte[] b, int o, ref float max)
         {
             s_terrapieni = new Terrapieno[0];
+            DividiInZone();
             if (b.Length < o + 8 || b[o] != 'T' || b[o + 1] != 'R' || b[o + 2] != 'P' || b[o + 3] != '2') return;
             var tutti = new Terrapieno[System.BitConverter.ToInt32(b, o + 4)];
             o += 8;
@@ -209,12 +253,13 @@ namespace Salento.World
                 tutti[k] = t;
             }
             s_terrapieni = tutti;
+            DividiInZone();
         }
 
         /// <summary>Lo strato di terreno in quel punto: 0 = terreno normale, k = dentro il giro di Terrapieni[k-1].</summary>
         public static int Strato(float x, float z)
         {
-            for (int k = 0; k < s_terrapieni.Length; k++) if (s_terrapieni[k].Dentro(x, z)) return k + 1;
+            foreach (int k in Attorno(x, z)) if (s_terrapieni[k].Dentro(x, z)) return k + 1;
             return 0;
         }
 
@@ -231,7 +276,7 @@ namespace Salento.World
         /// <summary>Quota di quello che passa sotto un ponte o un viadotto: il fondo dello scavo, se c'è, o il terreno.</summary>
         public static float QuotaSotto(float x, float z)
         {
-            foreach (var t in s_terrapieni) if (!t.ponte && t.Dentro(x, z)) return t.Quota(x, z);
+            foreach (int k in Attorno(x, z)) if (!s_terrapieni[k].ponte && s_terrapieni[k].Dentro(x, z)) return s_terrapieni[k].Quota(x, z);
             return QuotaBassa(x, z);
         }
 
@@ -266,7 +311,7 @@ namespace Salento.World
         public static float Quota(float x, float z)
         {
             if (s_h == null) return 0f;
-            for (int k = 0; k < s_terrapieni.Length; k++) if (s_terrapieni[k].Dentro(x, z)) return s_terrapieni[k].Quota(x, z);
+            foreach (int k in Attorno(x, z)) if (s_terrapieni[k].Dentro(x, z)) return s_terrapieni[k].Quota(x, z);
             return QuotaBassa(x, z);
         }
 
@@ -453,7 +498,19 @@ namespace Salento.World
         {
             float x0 = Mathf.Min(a.x, Mathf.Min(b.x, c.x)), x1 = Mathf.Max(a.x, Mathf.Max(b.x, c.x));
             float z0 = Mathf.Min(a.z, Mathf.Min(b.z, c.z)), z1 = Mathf.Max(a.z, Mathf.Max(b.z, c.z));
-            foreach (var t in s_terrapieni) if (t.SulGiro(x0, z0, x1, z1)) return true;
+            // quasi tutti i triangoli stanno in uno o due riquadri; quelli lunghi (o fuori dalla griglia) si provano con tutti
+            if (x1 - x0 < LatoZona && z1 - z0 < LatoZona)
+            {
+                var a1 = Attorno(x0, z0); var a2 = Attorno(x1, z0); var a3 = Attorno(x0, z1); var a4 = Attorno(x1, z1);
+                return Tocca(a1, x0, z0, x1, z1) || (a2 != a1 && Tocca(a2, x0, z0, x1, z1)) || (a3 != a1 && Tocca(a3, x0, z0, x1, z1))
+                    || (a4 != a2 && a4 != a3 && Tocca(a4, x0, z0, x1, z1));
+            }
+            return Tocca(s_tutti, x0, z0, x1, z1);
+        }
+
+        static bool Tocca(int[] quali, float x0, float z0, float x1, float z1)
+        {
+            foreach (int k in quali) if (s_terrapieni[k].SulGiro(x0, z0, x1, z1)) return true;
             return false;
         }
 

@@ -198,7 +198,17 @@ namespace Salento.World
             // griglia grossa: le celle tutte lontane dalla costa rispondono subito (la costa ha ~1300 punti)
             sbyte k = LandCellKind(Mathf.FloorToInt(p.x / LandCell), Mathf.FloorToInt(p.z / LandCell));
             if (k != 0) return k > 0;
-            return PolygonUtil.Contains(Coast2D, new Vector2(p.x, p.z));
+            return CostaAFasce().Contiene(new Vector2(p.x, p.z));
+        }
+
+        PolygonUtil.Fasce m_costaFasce;
+
+        /// <summary>La costa in scala per chiedere "terra o mare?" in fretta (la chiede anche la mappa grande, da un altro thread).</summary>
+        PolygonUtil.Fasce CostaAFasce()
+        {
+            var f = m_costaFasce;
+            if (f == null || f.Lati != Coast2D.Count) m_costaFasce = f = new PolygonUtil.Fasce(Coast2D);
+            return f;
         }
 
         /// <summary>C'è acqua in quel punto (mare o laghetto)? pelo = la sua quota.</summary>
@@ -280,6 +290,19 @@ namespace Salento.World
         readonly System.Collections.Concurrent.ConcurrentDictionary<long, sbyte> m_landCells = new System.Collections.Concurrent.ConcurrentDictionary<long, sbyte>();
         readonly Dictionary<long, bool> m_fullCells = new Dictionary<long, bool>();
 
+        /// <summary>La linea di costa passa a non più di r metri da qui?</summary>
+        bool CostaEntro(Vector2 c, float r)
+        {
+            for (int i = 0, j = Coast2D.Count - 1; i < Coast2D.Count; j = i++)
+            {
+                Vector2 a = Coast2D[j], b = Coast2D[i];
+                if ((a.x < c.x - r - 1f && b.x < c.x - r - 1f) || (a.x > c.x + r + 1f && b.x > c.x + r + 1f)
+                    || (a.y < c.y - r - 1f && b.y < c.y - r - 1f) || (a.y > c.y + r + 1f && b.y > c.y + r + 1f)) continue;
+                if ((PolygonUtil.ClosestPointOnSegment(a, b, c) - c).magnitude <= r) return true;
+            }
+            return false;
+        }
+
         /// <summary>Cella da 200 m rispetto alla costa in scala: 1 = tutta terra, -1 = tutta mare, 0 = a cavallo della costa.</summary>
         sbyte LandCellKind(int cx, int cz)
         {
@@ -287,8 +310,7 @@ namespace Salento.World
             if (!m_landCells.TryGetValue(key, out sbyte k))
             {
                 var c = new Vector2((cx + 0.5f) * LandCell, (cz + 0.5f) * LandCell);
-                float d = (PolygonUtil.ClosestPointOnPolygonEdge(Coast2D, c, out _) - c).magnitude;
-                k = d > LandCell * 0.75f ? (PolygonUtil.Contains(Coast2D, c) ? (sbyte)1 : (sbyte)-1) : (sbyte)0;
+                k = CostaEntro(c, LandCell * 0.75f) ? (sbyte)0 : CostaAFasce().Contiene(c) ? (sbyte)1 : (sbyte)-1;
                 m_landCells[key] = k;
             }
             return k;
@@ -1411,12 +1433,19 @@ namespace Salento.World
                     }
                     return nodo[k] - 1;
                 }
+                // le celle toccate da uno strato, segnate una volta: si chiede per ogni cella della mappa (un milione e mezzo)
+                var murate = new bool[nx * nz];
+                foreach (var p in Rilievo.Terrapieni)
+                    for (int iz = Mathf.Max(0, Mathf.FloorToInt((p.riquadro.yMin - Rilievo.Z0) / cella) - 1); iz < nz && Rilievo.Z0 + iz * cella < p.riquadro.yMax; iz++)
+                        for (int ix = Mathf.Max(0, Mathf.FloorToInt((p.riquadro.xMin - Rilievo.X0) / cella) - 1); ix < nx && Rilievo.X0 + ix * cella < p.riquadro.xMax; ix++)
+                            murate[iz * nx + ix] |= Mura.Tocca(p, ix, iz);
                 // piazze a più livelli dei paesi interni (Tuglie): le loro celle si tagliano al filo dei muri. In quelli sul mare lo fa BuildTownLandPatches
                 var tagliate = Mura.Celle(Rilievo.Terrapieni, (ix, iz) => !CellaPiena(ix, iz) || !Tagliata(ix, iz));
                 Rilievo.Posa(tagliate, true);
                 suolo.Unisci(tagliate, 0.05f);
                 bool Tagliata(int ix, int iz)
                 {
+                    if (ix >= 0 && iz >= 0 && ix < nx && iz < nz) return murate[iz * nx + ix];
                     foreach (var p in Rilievo.Terrapieni) if (Mura.Tocca(p, ix, iz)) return true;
                     return false;
                 }
@@ -1756,7 +1785,8 @@ namespace Salento.World
         // segmenti delle strade extraurbane in celle da 200 m: la distanza si cerca ad anelli attorno al punto
         // invece che su tutti i segmenti (era ~90 µs a chiamata, decine di migliaia di chiamate per gli uliveti)
         const float RoadCell = 200f;
-        Dictionary<Vector2Int, List<(Vector2 a, Vector2 b, RoadData road)>> m_roadGrid;
+        List<(Vector2 a, Vector2 b, RoadData road)>[] m_roadGrid;      // riga per riga da m_roadGridMin; null = niente strade nella cella
+        int m_roadGridLarga;
         int m_roadGridCount = -1;
         Vector2Int m_roadGridMin, m_roadGridMax;
         float m_roadMaxHalfWidth;
@@ -1765,7 +1795,6 @@ namespace Salento.World
 
         void BuildRoadGrid()
         {
-            m_roadGrid = new Dictionary<Vector2Int, List<(Vector2, Vector2, RoadData)>>();
             m_roadGridCount = Roads2D.Count;
             m_roadGridMin = new Vector2Int(int.MaxValue, int.MaxValue);
             m_roadGridMax = new Vector2Int(int.MinValue, int.MinValue);
@@ -1779,20 +1808,23 @@ namespace Salento.World
             foreach (var (road, line) in tutte)
             {
                 m_roadMaxHalfWidth = Mathf.Max(m_roadMaxHalfWidth, road.width * 0.5f);
+                if (line.Count < 2) continue;
+                foreach (var q in line)
+                {
+                    m_roadGridMin = Vector2Int.Min(m_roadGridMin, RoadCellOf(q));
+                    m_roadGridMax = Vector2Int.Max(m_roadGridMax, RoadCellOf(q));
+                }
+            }
+            m_roadGridLarga = Mathf.Max(0, m_roadGridMax.x - m_roadGridMin.x + 1);
+            m_roadGrid = new List<(Vector2, Vector2, RoadData)>[m_roadGridMax.x < m_roadGridMin.x ? 0 : m_roadGridLarga * (m_roadGridMax.y - m_roadGridMin.y + 1)];
+            foreach (var (road, line) in tutte)
                 for (int i = 0; i < line.Count - 1; i++)
                 {
                     Vector2Int c0 = RoadCellOf(Vector2.Min(line[i], line[i + 1])), c1 = RoadCellOf(Vector2.Max(line[i], line[i + 1]));
-                    m_roadGridMin = Vector2Int.Min(m_roadGridMin, c0);
-                    m_roadGridMax = Vector2Int.Max(m_roadGridMax, c1);
                     for (int x = c0.x; x <= c1.x; x++)
                         for (int y = c0.y; y <= c1.y; y++)
-                        {
-                            var k = new Vector2Int(x, y);
-                            if (!m_roadGrid.TryGetValue(k, out var l)) m_roadGrid[k] = l = new List<(Vector2, Vector2, RoadData)>();
-                            l.Add((line[i], line[i + 1], road));
-                        }
+                            (m_roadGrid[(y - m_roadGridMin.y) * m_roadGridLarga + x - m_roadGridMin.x] ??= new List<(Vector2, Vector2, RoadData)>()).Add((line[i], line[i + 1], road));
                 }
-            }
         }
 
         /// <summary>Le vie dei paesi che escono dal loro cerchio (le rotatorie al bordo, le corsie che raggiungono la strada fra i paesi): anche lì
@@ -1821,14 +1853,19 @@ namespace Salento.World
 
         public float DistanceToNearestRoad(Vector2 p, out RoadData road) => DistanceToNearestRoad(p, out road, out _);
 
+        /// <summary>C'è una carreggiata a meno di 'metri' da qui? Chi vuole sapere solo questo non aspetta che si cerchi la strada più
+        /// vicina in capo alla mappa.</summary>
+        public bool StradaEntro(Vector2 p, float metri) => DistanceToNearestRoad(p, out _, out _, metri) < metri;
+
         /// <param name="lungo">il tratto di strada più vicino, da un capo all'altro (la sua direzione)</param>
-        public float DistanceToNearestRoad(Vector2 p, out RoadData road, out Vector2 lungo)
+        /// <param name="entro">più in là di così non si cerca: la risposta è giusta solo se è più piccola</param>
+        public float DistanceToNearestRoad(Vector2 p, out RoadData road, out Vector2 lungo, float entro = float.MaxValue)
         {
             lungo = Vector2.zero;
             if (m_roadGrid == null || m_roadGridCount != Roads2D.Count) BuildRoadGrid();
             float best = float.MaxValue;
             road = null;
-            if (m_roadGrid.Count == 0) return best;
+            if (m_roadGrid.Length == 0) return best;
             var c = RoadCellOf(p);
             // anelli fino a coprire tutta la griglia
             int maxRing = Mathf.Max(Mathf.Max(Mathf.Abs(c.x - m_roadGridMin.x), Mathf.Abs(c.x - m_roadGridMax.x)),
@@ -1836,11 +1873,13 @@ namespace Salento.World
             for (int ring = 0; ring <= maxRing; ring++)
             {
                 // ogni cella dell'anello dista almeno (ring - 1) celle dal punto: oltre, niente può essere più vicino
-                if (best + m_roadMaxHalfWidth <= (ring - 1) * RoadCell) break;
-                for (int dx = -ring; dx <= ring; dx++)
+                if (Mathf.Min(best, entro) + m_roadMaxHalfWidth <= (ring - 1) * RoadCell) break;
+                for (int dx = Mathf.Max(-ring, m_roadGridMin.x - c.x); dx <= ring && c.x + dx <= m_roadGridMax.x; dx++)
                     for (int dy = -ring; dy <= ring; dy += (dx == -ring || dx == ring || ring == 0) ? 1 : 2 * ring)   // solo il bordo
                     {
-                        if (!m_roadGrid.TryGetValue(new Vector2Int(c.x + dx, c.y + dy), out var segs)) continue;
+                        if (c.y + dy < m_roadGridMin.y || c.y + dy > m_roadGridMax.y) continue;
+                        var segs = m_roadGrid[(c.y + dy - m_roadGridMin.y) * m_roadGridLarga + c.x + dx - m_roadGridMin.x];
+                        if (segs == null) continue;
                         foreach (var s in segs)
                         {
                             float d = (PolygonUtil.ClosestPointOnSegment(s.a, s.b, p) - p).magnitude - s.road.width * 0.5f;
@@ -1854,6 +1893,31 @@ namespace Salento.World
         List<(Vector2 pos, float radius)> m_clearAreas;
         List<List<Vector2>> m_clearPolys;
         List<(Vector2 min, Vector2 max)> m_clearRiquadri;
+
+        // gli stessi, divisi in riquadri da 200 m (i cerchi e le sagome che li toccano): la campagna li chiede per ogni albero
+        const float ClearCell = 200f;
+        class Liberi { public readonly List<(Vector2 pos, float radius)> aree = new List<(Vector2, float)>(); public readonly List<int> sagome = new List<int>(); }
+        Dictionary<long, Liberi> m_clearCelle;
+
+        static long ClearChiave(int x, int z) => ((long)x << 32) ^ (uint)z;
+        static int ClearDi(float v) => Mathf.FloorToInt(v / ClearCell);
+
+        void DividiSpaziLiberi()
+        {
+            var celle = new Dictionary<long, Liberi>();
+            void Metti(Vector2 min, Vector2 max, System.Action<Liberi> cosa)
+            {
+                for (int x = ClearDi(min.x - 0.1f); x <= ClearDi(max.x + 0.1f); x++)
+                    for (int z = ClearDi(min.y - 0.1f); z <= ClearDi(max.y + 0.1f); z++)
+                    {
+                        if (!celle.TryGetValue(ClearChiave(x, z), out var l)) celle[ClearChiave(x, z)] = l = new Liberi();
+                        cosa(l);
+                    }
+            }
+            foreach (var a in m_clearAreas) Metti(a.pos - Vector2.one * a.radius, a.pos + Vector2.one * a.radius, l => l.aree.Add(a));
+            for (int i = 0; i < m_clearRiquadri.Count; i++) { int k = i; Metti(m_clearRiquadri[i].min, m_clearRiquadri[i].max, l => l.sagome.Add(k)); }
+            m_clearCelle = celle;
+        }
 
         /// <summary>Carreggiate dei paesi OSM, paese per paese (le riempie OsmTownBuilder): per non mettere tavolini in strada.</summary>
         public readonly Dictionary<string, List<(Vector2 a, Vector2 b, float halfW)>> TownRoadSegs =
@@ -1956,13 +2020,19 @@ namespace Salento.World
                         m_clearRiquadri.Add((lo, hi));
                     }
                 }
+                DividiSpaziLiberi();
             }
-            foreach (var area in m_clearAreas)
-                if ((area.pos - p).magnitude < area.radius + margin)
-                    return true;
-            foreach (var poly in m_clearPolys)      // sagome (clearArea): il margine qui non conta
-                if (PolygonUtil.Contains(poly, p))
-                    return true;
+            float m = Mathf.Max(margin, 0f);
+            for (int x = ClearDi(p.x - m); x <= ClearDi(p.x + m); x++)
+                for (int z = ClearDi(p.y - m); z <= ClearDi(p.y + m); z++)
+                    if (m_clearCelle.TryGetValue(ClearChiave(x, z), out var vicini))
+                        foreach (var area in vicini.aree)
+                            if ((area.pos - p).magnitude < area.radius + margin)
+                                return true;
+            if (m_clearCelle.TryGetValue(ClearChiave(ClearDi(p.x), ClearDi(p.y)), out var qui))
+                foreach (int k in qui.sagome)           // sagome (clearArea): il margine qui non conta
+                    if (p.x >= m_clearRiquadri[k].min.x && p.x <= m_clearRiquadri[k].max.x && PolygonUtil.Contains(m_clearPolys[k], p))
+                        return true;
             return false;
         }
 
@@ -1971,8 +2041,14 @@ namespace Salento.World
         public bool LuogoVicino(Vector2 p, float r)
         {
             if (IsInsidePoiClearance(p, r)) return true;
-            foreach (var (min, max) in m_clearRiquadri)
-                if (p.x > min.x - r && p.x < max.x + r && p.y > min.y - r && p.y < max.y + r) return true;
+            for (int x = ClearDi(p.x - r); x <= ClearDi(p.x + r); x++)
+                for (int z = ClearDi(p.y - r); z <= ClearDi(p.y + r); z++)
+                    if (m_clearCelle.TryGetValue(ClearChiave(x, z), out var vicini))
+                        foreach (int k in vicini.sagome)
+                        {
+                            var (min, max) = m_clearRiquadri[k];
+                            if (p.x > min.x - r && p.x < max.x + r && p.y > min.y - r && p.y < max.y + r) return true;
+                        }
             return false;
         }
 

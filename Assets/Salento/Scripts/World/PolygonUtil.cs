@@ -25,6 +25,43 @@ namespace Salento.World
             return inside;
         }
 
+        /// <summary>Un poligono di tanti lati a cui si chiede spesso "è dentro?": i lati divisi in fasce orizzontali, così si guardano solo
+        /// quelli che stanno alla stessa altezza del punto. La risposta è la stessa di <see cref="Contains"/>.</summary>
+        public class Fasce
+        {
+            const float Alta = 50f;
+            public readonly int Lati;
+            readonly Vector2[] m_poly;
+            readonly List<int>[] m_fasce;
+            readonly float m_y0;
+
+            public Fasce(List<Vector2> poly)
+            {
+                Lati = poly.Count;
+                m_poly = poly.ToArray();
+                float y0 = float.MaxValue, y1 = float.MinValue;
+                foreach (var q in poly) { y0 = Mathf.Min(y0, q.y); y1 = Mathf.Max(y1, q.y); }
+                m_y0 = y0;
+                m_fasce = new List<int>[Lati == 0 ? 0 : Mathf.FloorToInt((y1 - y0) / Alta) + 1];
+                for (int i = 0, j = Lati - 1; i < Lati; j = i++)
+                    for (int k = Mathf.FloorToInt((Mathf.Min(poly[i].y, poly[j].y) - y0) / Alta); k <= Mathf.FloorToInt((Mathf.Max(poly[i].y, poly[j].y) - y0) / Alta); k++)
+                        (m_fasce[k] ??= new List<int>()).Add(i);
+            }
+
+            public bool Contiene(Vector2 p)
+            {
+                float f = (p.y - m_y0) / Alta;
+                if (!(f >= 0f) || f >= m_fasce.Length || m_fasce[(int)f] == null) return false;
+                bool dentro = false;
+                foreach (int i in m_fasce[(int)f])
+                {
+                    Vector2 a = m_poly[i], b = m_poly[i == 0 ? Lati - 1 : i - 1];
+                    if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) dentro = !dentro;
+                }
+                return dentro;
+            }
+        }
+
         public static Vector2 ClosestPointOnSegment(Vector2 a, Vector2 b, Vector2 p)
         {
             Vector2 ab = b - a;
