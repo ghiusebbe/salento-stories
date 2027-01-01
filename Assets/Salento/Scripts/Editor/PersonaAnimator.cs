@@ -398,6 +398,8 @@ namespace Salento.EditorTools
             Colpo("Esci", "Esci_Auto", move, 0.92f);
             Colpo("Esci_Destra", "Esci_Auto_Destra", move, 0.92f);   // dallo sportello di destra (Tools/sale_scende.py)
             Colpo("ScendeMoto", "Scende_Moto", move, 0.92f);
+            Colpo("PrendeLancia", "Prende_Lancia", move, 0.97f);      // dalla serranda dell'autopompa (Tools/prende_lancia.py)
+            Colpo("RiponeLancia", "Ripone_Lancia", move, 0.97f);
             Colpo("Entra", "Entra_Auto", drive, 0.95f);
             Colpo("Entra_Destra", "Entra_Auto_Destra", drive, 0.95f);
             Colpo("SaleMoto", "Sale_Moto", moto, 0.95f);

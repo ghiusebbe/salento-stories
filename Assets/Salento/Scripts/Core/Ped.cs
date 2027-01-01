@@ -971,6 +971,44 @@ namespace Salento.Core
             if (Raggiungibile(car) && Flat(car.transform.position - transform.position).sqrMagnitude < 7f * 7f) EnterVehicle(car);
         }
 
+        /// <summary>
+        /// Va da solo in un posto lì vicino e si gira (davanti alla serranda dell'autopompa). Arrivato resta occupato, senza comandi, finché non si
+        /// chiama <see cref="Lasciato"/>. Il posto si richiede a ogni fotogramma: il mezzo può muoversi. Se non ci arriva resta dov'è.
+        /// </summary>
+        public System.Collections.IEnumerator Accostati(System.Func<Vector3> posto, System.Func<Quaternion> verso, System.Func<bool> buono)
+        {
+            m_entering = true;
+            m_versoPorta = Vector3.zero;
+            for (float fino = Time.time + 2.5f; Time.time < fino && buono();)
+            {
+                Vector3 d = Flat(posto() - transform.position);
+                if (d.sqrMagnitude < 0.3f * 0.3f) break;
+                m_versoPorta = d.normalized * Mathf.Clamp(d.magnitude * 2f, 0.3f, 0.75f);
+                yield return null;
+            }
+            m_versoPorta = Vector3.zero;
+            Vector3 da = transform.position;
+            Quaternion qda = transform.rotation;
+            if (!buono() || Flat(posto() - da).sqrMagnitude > 1f) yield break;
+            float dura = 0.16f + Quaternion.Angle(qda, verso()) / 600f;       // l'ultimo passo, girandosi
+            for (float t = 0f; t < dura && buono(); t += Time.deltaTime)
+            {
+                float u = Mathf.SmoothStep(0f, 1f, t / dura);
+                Accosta(Vector3.Lerp(da, posto(), u), Quaternion.Slerp(qda, verso(), u));
+                yield return null;
+            }
+            if (buono()) Accosta(posto(), verso());
+        }
+
+        /// <summary>Ha finito quello per cui si era accostato: i comandi tornano a chi lo muove.</summary>
+        public void Lasciato() { m_entering = false; m_versoPorta = Vector3.zero; }
+
+        /// <summary>Lo sposta di tanto durante una mossa, fermandosi contro i muri.</summary>
+        public void Scosta(Vector3 d)
+        {
+            if (m_cc != null && m_cc.enabled) m_cc.Move(d); else transform.position += d;
+        }
+
         bool Raggiungibile(Car car) => car != null && !car.IsWrecked && !IsDead && !IsInCraft;
 
         void Accosta(Vector3 p, Quaternion q)
