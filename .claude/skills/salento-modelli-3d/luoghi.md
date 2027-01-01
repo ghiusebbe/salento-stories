@@ -31,6 +31,14 @@ Il gioco toglie il terreno a pezzi fino a 3 m oltre lo scavo: lì il pavimento, 
 terreno vero, quindi i loro punti vanno fuori da quella fascia. Una lastra nascosta sotto il cortile ripara le sale dal sole; di notte la luce la danno le `lanterna_muro`
 negli `arredi`, con la quota (quinto numero) negativa. Prova sempre con raggi dall'alto su tutta la fascia: nessun punto deve cadere nel vuoto.
 
+## Interni in cui si entra (negozi, sale, officine)
+
+- "È brutto" = pareti e mobili lisci, di un colore solo, e stanza mezza vuota → legno, intonaco, pietra e pavimento con una texture
+  vera; merce fitta con disegni leggibili; cornici e zoccoli; soffitto che dice dove siamo (volta, travi). Riferimento: `tabacchi_interno`.
+- Gli oggetti complicati (macchine, sgabelli, radio) si prendono CC0 o CC-BY con la funzione `arredo()`; scritte e marche si fanno a parte.
+- Mai scritte col carattere 3D di Blender: un foglio disegnato con Pillow (`Tools/modelli/negozio_texture.py`) e cartelli piatti.
+- La vetrina non resta grigia: dietro il vetro ci va la via (`Tools/modelli/tabacchi_strada.py`, una di giorno e una di notte).
+
 ## Senza Blender (sessione cloud): modello della libreria
 
 Se Blender manca, un edificio si può scrivere con uno script `python3` (numpy e pillow) che produce `Resources/Salento/Props/<nome>.json`

@@ -271,6 +271,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Idee per dopo: gli altri paesi di mare, il pizzo sugli abusivi della cronaca.
   - **Rapine ai negozi**, prima versione: 1/1/2027, scelta dall'utente. Fatta dal cloud, **da provare in Unity**: `Tabacchi.cs` (la stanza, la rapina, la nonna), `Rapine.cs` (regole e soldi), `Passamontagna.cs`, `rapine.json`, mani in alto in `Core/ManoAlzata.cs`. Si prova anche nella Gym, stanza *Menu e schermo*.
     - [ ] La porta: il cerchio viola sta davanti al tabacchi giusto, si entra e si esce senza finire in un muro.
+    - [ ] L'interno rifatto l'1/1/2027 (il primo all'utente non piaceva): le luci sono calde come nelle anteprime, la telecamera non entra nei mobili, dalla vetrina si vede la via di giorno o di notte secondo l'ora.
     - [ ] Za' Pippina sta dietro la cassa, si gira verso chi gioca e alza le mani senza strappi; il cassetto si apre e le mazzette compaiono sul bancone.
     - [ ] Puntare: basta mirarla, anche dal telefono. Abbassando l'arma smette dopo due secondi e mezzo.
     - [ ] Tempi: una cassa intera in 17-18 secondi, con il 40% di rischio; metà cassa in 9, col 6%. Numeri in `rapine.json`.

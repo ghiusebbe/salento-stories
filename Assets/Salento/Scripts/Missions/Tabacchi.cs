@@ -17,9 +17,9 @@ namespace Salento.Missions
         const float Sotto = 45f, Mirino = 14f;       // gradi fra il centro dello schermo e chi sta alla cassa
         const string Modello = "tabacchi_interno";
 
-        // ---- posizioni nella stanza (Unity: x di lato, z verso il fondo; sono quelle di Tools/modelli/tabacchi.py)
-        static readonly Vector3 Arrivo = new Vector3(0f, 0.05f, -2.2f), Porta = new Vector3(0f, 0f, -3f), PostoCassiera = new Vector3(1.15f, 0.05f, 2f), Cassa = new Vector3(1.15f, 1.05f, 1.2f);
-        const float Apertura = 0.27f;                 // metri di cassetto fuori
+        // ---- posizioni nella stanza (Unity: x di lato, z verso il fondo; sono quelle di Tools/modelli/tabacchi.py e negozio.py)
+        static readonly Vector3 Arrivo = new Vector3(0f, 0.05f, -2.4f), Porta = new Vector3(0f, 0f, -3.3f), PostoCassiera = new Vector3(0.72f, 0.05f, 2.25f), Cassa = new Vector3(0.72f, 1.02f, 1.36f);
+        const float Apertura = 0.26f;                 // metri di cassetto fuori
 
         enum Stato { Fuori, Entra, Dentro, Esce }
         enum Punto { Niente, Porta, Banco }
@@ -32,6 +32,7 @@ namespace Salento.Missions
         Rapine.Negozio m_negozio;
         Transform m_stanza, m_cassetto;
         Transform[] m_mazzette;
+        MeshRenderer m_vetrina;
         Punto m_vicino;
 
         // questa visita
@@ -109,7 +110,9 @@ namespace Salento.Missions
             var lib = OsmTownBuilder.Lib(SalentoWorld.Instance.Materials);
             if (lib == null || !lib.Has(Modello)) return false;
             m_stanza = new GameObject("Tabacchi (interno)").transform;
-            SalaSlotInterno.Accendi(lib.CreaOggetto(Modello, m_stanza).Value.oggetto);
+            var modello = lib.CreaOggetto(Modello, m_stanza).Value.oggetto;
+            SalaSlotInterno.Accendi(modello);
+            m_vetrina = modello.Find("prop_neon_strada")?.GetComponent<MeshRenderer>();
 
             void Muro(float x, float y, float z, float lx, float ly, float lz)
             {
@@ -117,29 +120,33 @@ namespace Salento.Missions
                 c.center = new Vector3(x, y, z);
                 c.size = new Vector3(lx, ly, lz);
             }
-            Muro(0f, -0.15f, 0f, 5.6f, 0.3f, 6.6f);
-            Muro(0f, 3.15f, 0f, 5.6f, 0.3f, 6.6f);
-            Muro(-2.65f, 1.5f, 0f, 0.3f, 3f, 6.6f);
-            Muro(2.65f, 1.5f, 0f, 0.3f, 3f, 6.6f);
-            Muro(0f, 1.5f, -3.15f, 5f, 3f, 0.3f);
-            Muro(0f, 1.5f, 3.15f, 5f, 3f, 0.3f);
-            Muro(0f, 0.525f, 1.15f, 5f, 1.05f, 0.6f);               // bancone, con lo sportello
-            Muro(0.95f, 0.44f, 2.8f, 3.1f, 0.88f, 0.4f);            // cassettiera sotto i pacchetti
-            Muro(-1.6f, 0.7f, 2.75f, 1.8f, 1.4f, 0.5f);             // mobile e macchina del caffè
-            Muro(-2.17f, 1f, -1.75f, 0.62f, 2f, 0.72f);             // frigo
-            Muro(-1.75f, 0.54f, -0.45f, 0.5f, 1.08f, 0.5f);         // tavolino alto
-            Muro(2.3f, 0.9f, -1.25f, 0.4f, 1.8f, 1.9f);             // riviste e patatine
+            Muro(0f, -0.15f, 0f, 6.2f, 0.3f, 7.2f);
+            Muro(0f, 3.15f, 0f, 6.2f, 0.3f, 7.2f);                  // la volta comincia qui: la telecamera resta sotto
+            Muro(-2.95f, 1.5f, 0f, 0.3f, 3f, 7.2f);
+            Muro(2.95f, 1.5f, 0f, 0.3f, 3f, 7.2f);
+            Muro(0f, 1.5f, -3.45f, 5.6f, 3f, 0.3f);
+            Muro(0f, 1.5f, 3.45f, 5.6f, 3f, 0.3f);
+            Muro(0f, 0.51f, 1.46f, 5.6f, 1.02f, 0.68f);             // bancone, da parete a parete
+            Muro(-0.72f, 0.49f, 3.05f, 4.16f, 0.98f, 0.52f);        // mobile del bar e cassettiera sotto i pacchetti
+            Muro(-2.55f, 1.05f, -1.26f, 0.52f, 2.1f, 2.98f);        // riviste
+            Muro(2.44f, 0.43f, -2.42f, 0.72f, 0.86f, 1.18f);        // gelati
+            Muro(2.48f, 1.02f, -1.3f, 0.64f, 2.04f, 0.64f);         // frigo
+            Muro(2.3f, 0.85f, -0.72f, 0.4f, 1.7f, 0.4f);            // cartoline
+            Muro(-2.15f, 0.38f, 0.72f, 0.36f, 0.76f, 0.36f);        // sgabelli
+            Muro(-1.45f, 0.38f, 0.66f, 0.36f, 0.76f, 0.36f);
+            Muro(-1.42f, 0.35f, -2.88f, 0.6f, 0.7f, 0.6f);          // palloni
+            Muro(0.95f, 0.25f, -2.98f, 0.32f, 0.5f, 0.32f);         // cestino
 
-            foreach (float z in new[] { -1.5f, 1.2f })
-                foreach (float x in new[] { -1.1f, 1.1f })
+            foreach (float z in new[] { -1.5f, 1f })                 // sotto le quattro lampade
+                foreach (float x in new[] { -1.35f, 1.35f })
                 {
                     var l = new GameObject("Luce").AddComponent<Light>();
                     l.transform.SetParent(m_stanza, false);
-                    l.transform.localPosition = new Vector3(x, 2.7f, z);
+                    l.transform.localPosition = new Vector3(x, 2.4f, z);
                     l.type = LightType.Point;
-                    l.color = new Color(1f, 0.97f, 0.9f);
+                    l.color = new Color(1f, 0.93f, 0.8f);
                     l.intensity = 1f;
-                    l.range = 5f;
+                    l.range = 5.5f;
                     l.shadows = LightShadows.None;
                 }
 
@@ -150,13 +157,13 @@ namespace Salento.Missions
             {
                 var m = lib.CreaOggetto("tabacchi_mazzetta", m_stanza)?.oggetto;
                 if (m == null) continue;
-                // quattro pile accanto alla cassa, un po' storte
-                m.localPosition = new Vector3(0.62f + 0.16f * (i % 2), 1.05f + 0.0145f * (i / 4), 0.98f + 0.1f * (i / 2 % 2));
+                // quattro pile davanti alla cassa, dalla parte del cliente, un po' storte
+                m.localPosition = new Vector3(0.64f + 0.16f * (i % 2), 1.02f + 0.0215f * (i / 4), 1.17f + 0.1f * (i / 2 % 2));
                 m.localRotation = Quaternion.Euler(0f, (i * 37 % 23) - 11f, 0f);
                 m.gameObject.SetActive(false);
                 m_mazzette[i] = m;
             }
-            SalentoAtmosphere.Interni.Add((m_stanza, new Bounds(new Vector3(0f, 1.5f, 0f), new Vector3(5f, 3.1f, 6f))));
+            SalentoAtmosphere.Interni.Add((m_stanza, new Bounds(new Vector3(0f, 1.9f, 0f), new Vector3(5.6f, 4f, 6.6f))));
             return true;
         }
 
@@ -211,11 +218,15 @@ namespace Salento.Missions
         bool NellaStanza(Vector3 p)
         {
             Vector3 q = m_stanza.InverseTransformPoint(p);
-            return Mathf.Abs(q.x) < 3f && Mathf.Abs(q.z) < 3.5f && q.y > -2f && q.y < 4f;
+            return Mathf.Abs(q.x) < 3.3f && Mathf.Abs(q.z) < 3.8f && q.y > -2f && q.y < 4f;
         }
 
         void Apre(Ped ped)
         {
+            // dalla vetrina si vede la via com'è a quest'ora
+            float ora = SalentoAtmosphere.Instance != null ? SalentoAtmosphere.Instance.Hours : 12f;
+            var via = Resources.Load<Texture2D>("Salento/Textures/props/" + (ora < 6f || ora >= 19.5f ? "tab_strada_notte" : "tab_strada"));
+            if (m_vetrina != null && via != null) m_vetrina.sharedMaterial.mainTexture = via;
             var c = m_negozio.cassiera;
             var ai = PedAI.Spawn(c.model, m_stanza.TransformPoint(PostoCassiera), Quaternion.LookRotation(-m_stanza.forward));
             ai.StartIdling();
@@ -281,7 +292,7 @@ namespace Salento.Missions
             if (PlayerController.UiOpen || PlayerController.TelefonoAperto || PlayerController.RuotaAperta) return;
             Vector3 q = m_stanza.InverseTransformPoint(ped.transform.position);
             if (new Vector2(q.x - Porta.x, q.z - Porta.z).sqrMagnitude < 1.2f * 1.2f) m_vicino = Punto.Porta;
-            else if (q.z > -0.1f && q.z < 0.9f && q.x > -0.5f && q.x < 2.3f && (m_sulBanco > 0 || (!m_rapina && !Passamontagna.Addosso))) m_vicino = Punto.Banco;
+            else if (q.z > 0f && q.z < 1.15f && (m_sulBanco > 0 ? Mathf.Abs(q.x - Cassa.x) < 1.3f : !m_rapina && !Passamontagna.Addosso && q.x > -2.6f && q.x < 2.2f)) m_vicino = Punto.Banco;
             if (m_vicino == Punto.Niente || !Comandi.Giu(KeyCode.E)) return;
             ped.TriggerInteract();
             if (m_vicino == Punto.Porta) { m_stato = Stato.Esce; SalentoAudio.PlayUi("hit"); }
