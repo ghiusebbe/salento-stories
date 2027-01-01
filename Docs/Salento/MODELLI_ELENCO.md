@@ -114,7 +114,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Paesi nuovi** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`: per ora ci sono Squinzano, Frigole e San Pancrazio)
 - ✅ Squinzano: Chiesa madre di San Nicola, Santuario della Santissima Annunziata
-- ❌ 20 per primi, 20 in più, 29 scelti nella seconda ricerca, 33 minori e 7 in più per San Pancrazio: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
+- ✅ Frigole: Chiesa di Santa Maria Goretti
+- ❌ 19 per primi, 20 in più, 29 scelti nella seconda ricerca, 33 minori e 7 in più per San Pancrazio: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
 
 **Uguali in tutti i paesi**
 - ✅ Stazione dei treni, treno e binari · Interno della sala slot e dell'officina · Barche e porti · Spiagge e bagnanti · Campi, ulivi, muretti a secco, pajare · Pezzi di case, chiese e condomini · Semafori, lampioni, panchine
@@ -137,7 +138,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 196 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (11), monumenti ai caduti, pochi altri luoghi e 109 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
+| Luoghi | 197 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (11), monumenti ai caduti, pochi altri luoghi e 108 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 598 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -159,7 +160,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Chiesa di Santa Maria Goretti, Frigole | `frigole_goretti` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
 
 ## Fatti
 
@@ -182,6 +182,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Casalabate | Torre Specchiolla | `torrespecchiolla_torre` | scritto, da provare in gioco | nuova, 31/12/2026, tre foto Wikimedia Commons risolte insieme (`camere.json`) e ortofoto: quadrata, 10,9 m al piede e 11,3 m di altezza, scarpa, tre caditoie ad arco per lato, cordone, parapetto consumato, casotto della scala, portone e finestra ad arco verso il mare; 47.784 triangoli (5.338 da lontano, collisioni 36); stimati la profondità dei vani, il terrazzo e le singole pietre; non fatti il muro sulla punta e le barche |
 | Torre Rinalda (Lecce) | Torre Rinalda (rudere) | `torrerinalda_torre` | scritto, da provare in gioco | rifatta il 31/12/2026 su un rilievo in scala (pianta, prospetti, sezioni) e foto da drone: quadrata, 10,35 m di lato, muri a scarpa rotti fra 4,1 e 9,4 m, sala scoperchiata con botola e impronta della volta, corridoio con scala dentro i muri e arco a conci, porta ad arco interna, feritoie, conci bruni al piede, ringhiera a elle; 43.924 triangoli (3.863 da lontano, collisioni 372); stimate le singole pietre; non fatte banchina e recinzione |
 | Torre Chianca (Lecce) | Torre Chianca (rudere) | `torrechianca_lecce_torre` | scritto, da provare in gioco | nuova, 31/12/2026, quattro foto Wikimedia Commons (`camere.json`) e ortofoto: tonda, 12,8 m al piede, muro a scarpa di pietrame spesso, cima rotta fra 3,9 e 8,5 m ricavata dai profili, zoccolo, liste di conci, macerie e cespugli, spaccature verticali e pietre più fitte (rifinita il 31/12/2026); 73.385 triangoli (9.954 da lontano, collisioni 240); stimati l'interno e le singole pietre |
+| Frigole (Lecce) | Chiesa di Santa Maria Goretti | `frigole_goretti` | scritto, da provare in gioco | nuova, 1/1/2027, quattro foto risolte (`misure.json`) e ortofoto 2006-2023: le due facciate gemelle gialle e arancio (sulla via a est e sul fianco a sud, a 87 gradi) con timpano, archetti pensili e portale ad arco, la bifora, il campanile bianco con orologio e campane, il pezzo di masseria dipinto uguale; 18.075 triangoli (12.717 da lontano, collisioni 264); stimati il retro, la finestra e gli ultimi 4 metri a ponente del fianco |
 | Frigole (Lecce) | Torre Veneri (rudere) | `torreveneri_torre` | scritto, da provare in gioco | nuova, 31/12/2026, una foto da terra risolta (`camere.json`), ortofoto e due foto da lontano: quadrata, 10,8 m al cordone, moncone a sud-ovest, paramento crollato in basso col nucleo di pietre a vista; 86.335 triangoli (17.741 da lontano, collisioni 24); stimati il lato mare, l'interno del terrazzo e le profondità |
 | Vernole | Torre Specchia Ruggeri | `specchiaruggeri_torre` | scritto, da provare in gioco | nuova, 31/12/2026, tre foto risolte insieme (`camere.json`) e ortofoto: torre quadrata a scarpa quasi intera, 8,1 x 8,6 m alta 9,7, con la casa a due piani addossata, il corpo basso, la torretta e la pedana di legno; conci uno per uno e resti d'intonaco in rilievo; 114.716 triangoli (5.789 da lontano, collisioni 84); stimati il lato nord-ovest e le terrazze |
 | Otranto | Torre Fiumicelli | `fiumicelli_torre` | scritto, da provare in gioco | nuova, 31/12/2026, tre foto risolte insieme (`camere.json`), relazione della Soprintendenza e ortofoto: rudere del 1582 **com'era nel 2016**, prima dei crolli del 2020 e del 2026: piano terra a scarpa di 10,5 m di lato con la breccia, la cisterna a botte e la duna addosso; pietre una per una; 52.259 triangoli (9.550 da lontano, collisioni 108); stimati l'interno e i due lati sepolti |
@@ -566,11 +567,10 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi". **Squi
   26/12/2026; 1 = almeno una, spesso è l'unica). "Da cercare" = nessuna categoria sua. Con una foto sola si cerca altro prima di cominciare, o si chiede all'utente.
 - Stazioni di Squinzano, San Pancrazio, Carmiano, Poggiardo, Taviano e Presicce: niente da modellare, usano quella uguale per tutti.
 
-**Per primi: 20**
+**Per primi: 19**
 
 | Paese | Luogo | Punto (lat, lon) | Foto | Note |
 |---|---|---|---|---|
-| Frigole (**in gioco**) | Chiesa di Santa Maria Goretti | 40.425402, 18.241424 | da cercare | 10 foto nella categoria della borgata |
 | San Pancrazio Salentino (**in gioco**) | Chiesa dei Santi Pancrazio e Francesco d'Assisi | 40.418832, 17.839296 | 1 | la chiesa madre (1869-72), in pietra del posto: sei lesene, timpano, cupola a tamburo dietro. Facciata intera e interno nelle [foto di Terra dei Messapi](https://www.terradeimessapi.it/en/?p=175) |
 | Calimera | Chiesa madre di San Brizio | 40.250962, 18.280508 | 1 | 17 foto nella categoria del paese |
 | Cellino San Marco | Palazzo Baronale | 40.471291, 17.966242 | 1 | a 90 m dalla chiesa; 15 foto nella categoria del paese |
