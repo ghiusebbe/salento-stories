@@ -16,7 +16,7 @@ namespace Salento.World
         const float Strada = 6f;       // dal bordo dell'asfalto e dai binari
         const float Luogo = 75f;       // attorno ai luoghi fuori paese: lì si gioca (i punti delle missioni arrivano a 58 m), niente muri
 
-        class Pezzo { public Mesh mesh; public Material mat; public readonly List<Matrix4x4> m = new List<Matrix4x4>(); }
+        class Pezzo { public Mesh mesh; public Material mat; public float raggio; public readonly List<Matrix4x4> m = new List<Matrix4x4>(); }
         class Blocco : NucleiMuretti.IPietre
         {
             public GameObject go; public MeshBatcher nuclei; public Bounds bounds; public bool pieno;
@@ -51,7 +51,6 @@ namespace Salento.World
         readonly Dictionary<Vector2Int, Blocco> m_blocchi = new Dictionary<Vector2Int, Blocco>();
         readonly Dictionary<(string, int), Pezzo> m_pezzi = new Dictionary<(string, int), Pezzo>();
         readonly List<Vector2Int> m_via = new List<Vector2Int>();
-        readonly Plane[] m_piani = new Plane[6];
 
         static Vector2Int ZonaDi(Vector2 p) => new Vector2Int(Mathf.FloorToInt(p.x / Zona), Mathf.FloorToInt(p.y / Zona));
 
@@ -80,17 +79,25 @@ namespace Salento.World
             foreach (var k in m_via) { Butta(m_blocchi[k]); m_blocchi.Remove(k); }
 
             while (Crea(qui) && SalentoWorld.FattoUnPezzo()) { }
+        }
 
-            GeometryUtility.CalculateFrustumPlanes(cam, m_piani);
+        void OnEnable() => Inquadratura.Disegna(Disegna);
+        void OnDisable() => Inquadratura.Togli(Disegna);
+
+        void Disegna(Vector3 cp)
+        {
+            if (m_world == null || !m_world.IsBuilt) return;
             const float VistaSq = Muretto.Vista * Muretto.Vista;
             foreach (var p in m_pezzi.Values) p.m.Clear();
             foreach (var b in m_blocchi.Values)
             {
-                if (!b.pieno || b.bounds.SqrDistance(cp) > VistaSq || !GeometryUtility.TestPlanesAABB(m_piani, b.bounds)) continue;
+                if (!b.pieno || b.bounds.SqrDistance(cp) > VistaSq) continue;
+                var vista = Inquadratura.Zona(b.bounds);
+                if (vista == Inquadratura.Parte.Niente) continue;
                 foreach (var (pezzo, m) in b.pietre)
                 {
                     float dx = m.m03 - cp.x, dy = m.m13 - cp.y, dz = m.m23 - cp.z;
-                    if (dx * dx + dy * dy + dz * dz < VistaSq) pezzo.m.Add(m);
+                    if (dx * dx + dy * dy + dz * dz < VistaSq && (vista == Inquadratura.Parte.Tutta || Inquadratura.Vede(m, pezzo.raggio))) pezzo.m.Add(m);
                 }
             }
             foreach (var p in m_pezzi.Values)
@@ -214,6 +221,7 @@ namespace Salento.World
             }
             if (pezzo.mesh == null) return;
             m.m13 += Rilievo.Quota(m.m03, m.m23);
+            pezzo.raggio = Mathf.Max(pezzo.raggio, Inquadratura.Raggio(pezzo.mesh, m));
             b.pietre.Add((pezzo, m));
             var ingombro = new Bounds(m.GetColumn(3), new Vector3(3f, 4f, 3f));
             if (b.pieno) b.bounds.Encapsulate(ingombro); else { b.bounds = ingombro; b.pieno = true; }

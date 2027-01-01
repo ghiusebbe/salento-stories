@@ -107,6 +107,20 @@ namespace Salento.Missions
             if (r.width > 0f && Hud.Adesso) Bollo(r, new Segno { icona = m_iconaGruppo[g], colore = s_gruppi[g].colore }, 1f);
         }
 
+        // le missioni che si possono cominciare, prima le secondarie: cambiano di rado, si ricontrollano due volte al secondo
+        readonly List<MissionData> m_libere = new List<MissionData>();
+        float m_libereAlle = -1f;
+
+        void GuardaLibere(MissionManager mm)
+        {
+            if (Time.unscaledTime < m_libereAlle) return;
+            m_libereAlle = Time.unscaledTime + 0.5f;
+            m_libere.Clear();
+            for (int giro = 0; giro < 2; giro++)
+                for (int i = 0; i < mm.Missions.Count; i++)
+                    if (mm.Missions[i].IsSide == (giro == 0) && mm.IsAvailable(mm.Missions[i])) m_libere.Add(mm.Missions[i]);
+        }
+
         /// <summary>Le icone del momento, dalla meno alla più importante (l'ultima sta sopra).</summary>
         void Raccogli()
         {
@@ -142,14 +156,16 @@ namespace Salento.Missions
             }
 
             // inizio delle missioni disponibili (la posizione vera del cerchio a terra)
+            if (mm != null && mm.ActiveMission != null) m_libereAlle = -1f;      // finita questa, l'elenco è da rifare subito
             if (mm != null && mm.ActiveMission == null)
-                for (int giro = 0; giro < 2; giro++)
-                    foreach (var m in mm.Missions)
-                    {
-                        if (m.IsSide != (giro == 0) || !mm.IsAvailable(m)) continue;
-                        if (!mm.TryGetStartMarkerPosition(m.id, out var p) && !SalentoWorld.Instance.TryGetPoi(m.startPoi, out p, out _)) continue;
-                        Aggiungi(m.IsSide ? Gruppo.Secondarie : Gruppo.Missioni, m.title, m.giver, p, !m.IsSide);
-                    }
+            {
+                GuardaLibere(mm);
+                foreach (var m in m_libere)
+                {
+                    if (!mm.TryGetStartMarkerPosition(m.id, out var p) && !SalentoWorld.Instance.TryGetPoi(m.startPoi, out p, out _)) continue;
+                    Aggiungi(m.IsSide ? Gruppo.Secondarie : Gruppo.Missioni, m.title, m.giver, p, !m.IsSide);
+                }
+            }
 
             // in missione: i nemici, o se non ce ne sono la destinazione
             if (mm != null && mm.ActiveMission != null)

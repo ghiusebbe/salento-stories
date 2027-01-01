@@ -113,7 +113,7 @@ namespace Salento.World
 
         // ---- le forme
 
-        class Forma { public List<(Mesh mesh, Material mat)> pezzi; public List<float> scatole; public float distanza; public bool ombre; public readonly List<Matrix4x4> vicine = new List<Matrix4x4>(), lontane = new List<Matrix4x4>(); }
+        class Forma { public List<(Mesh mesh, Material mat)> pezzi; public List<float> scatole; public float distanza, raggio; public bool ombre; public readonly List<Matrix4x4> vicine = new List<Matrix4x4>(), lontane = new List<Matrix4x4>(); }
         readonly List<Forma> m_forme = new List<Forma>();
         readonly Dictionary<string, int> m_indice = new Dictionary<string, int>();
 
@@ -127,7 +127,6 @@ namespace Salento.World
         readonly Dictionary<Vector2Int, Cella> m_celle = new Dictionary<Vector2Int, Cella>();
         readonly Dictionary<Vector2Int, List<(Vector3 p, float giro, Vector3 dopo)>> m_pali = new Dictionary<Vector2Int, List<(Vector3, float, Vector3)>>();
         readonly List<Vector2Int> m_via = new List<Vector2Int>();
-        readonly Plane[] m_piani = new Plane[6];
         SalentoWorld m_world;
         Campi m_campi;
         Cella m_qui;
@@ -247,6 +246,8 @@ namespace Salento.World
             if (!m_indice.TryGetValue(nome, out int i)) return;
             if (!m_qui.cose.TryGetValue(i, out var l)) m_qui.cose[i] = l = new List<Matrix4x4>();
             l.Add(m);
+            var f = m_forme[i];
+            foreach (var (mesh, _) in f.pezzi) if (mesh != null) f.raggio = Mathf.Max(f.raggio, Inquadratura.Raggio(mesh, m));
             m_qui.bounds.Encapsulate(new Bounds(m.GetColumn(3), new Vector3(32f, 16f, 32f)));   // un campo sborda dalla sua zona
         }
 
@@ -584,19 +585,41 @@ namespace Salento.World
         {
             var cam = Camera.main;
             if (cam == null || m_world == null || !m_world.IsBuilt) return;
-            Vector3 cp = cam.transform.position;
-            Aggiorna(cp);
-            GeometryUtility.CalculateFrustumPlanes(cam, m_piani);
-            float ombra = QualitySettings.shadowDistance + 10f;
+            Aggiorna(cam.transform.position);
+        }
+
+        void OnEnable() => Inquadratura.Disegna(Disegna);
+        void OnDisable() => Inquadratura.Togli(Disegna);
+
+        void Disegna(Vector3 cp)
+        {
+            if (m_world == null || !m_world.IsBuilt) return;
+            float ombra = QualitySettings.shadowDistance + 10f, ombraSq = (ombra + 20f) * (ombra + 20f);      // la copia, come in PropInstancer
             foreach (var c in m_celle.Values)
             {
                 if (c.cose.Count == 0) continue;
                 float d = Mathf.Sqrt(c.bounds.SqrDistance(cp));
-                if (d > 640f || !GeometryUtility.TestPlanesAABB(m_piani, c.bounds)) continue;
+                if (d > 640f) continue;
+                var vista = Inquadratura.Zona(c.bounds);
+                if (vista == Inquadratura.Parte.Niente) continue;
+                bool tutta = vista == Inquadratura.Parte.Tutta;
                 foreach (var kv in c.cose)
                 {
                     var f = m_forme[kv.Key];
-                    if (d <= f.distanza) (f.ombre && d < ombra ? f.vicine : f.lontane).AddRange(kv.Value);
+                    if (d > f.distanza) continue;
+                    if (!f.ombre || d >= ombra)
+                    {
+                        if (tutta) f.lontane.AddRange(kv.Value); else Inquadratura.Scegli(kv.Value, f.lontane, f.raggio);
+                        continue;
+                    }
+                    // la zona in cui si sta: fa ombra solo chi è vicino, e quello resta anche fuori vista (l'ombra può entrare)
+                    for (int i = 0; i < kv.Value.Count; i++)
+                    {
+                        var m = kv.Value[i];
+                        float dx = m.m03 - cp.x, dz = m.m23 - cp.z;
+                        if (dx * dx + dz * dz < ombraSq) f.vicine.Add(m);
+                        else if (tutta || Inquadratura.Vede(m, f.raggio)) f.lontane.Add(m);
+                    }
                 }
             }
             foreach (var f in m_forme) { Disegna(f, f.vicine, cp, true); Disegna(f, f.lontane, cp, false); }
