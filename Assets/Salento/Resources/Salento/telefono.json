@@ -1,5 +1,5 @@
 {
-  "note": "Il telefono: chi c'è in rubrica e che cosa risponde. Regole in Docs/Salento/TELEFONO.md, codice in Missions/Telefono.cs. 'fa' = consiglio, auto, taxi, ripara. da / sparisce / torna / gratisDa = id di missioni compiute. Nelle battute: {io} è chi gioca, {chi} chi lo cerca, {dove} il paese scelto per il taxi. 'lista' = la missione dopo cui c'è anche la lista delle auto da portargli (auto_commissione.json); 'cheLista' = che cosa c'è scritto allora in rubrica (per Gino: quando in garage c'è almeno un'auto); 'mia', 'mia_qui', 'mia_strada' sono per l'auto del garage, 'mia_ecco' Gino la dice di persona quando scende; 'consegna', 'rovinata' e 'lista_finita' le dice di persona, in officina.",
+  "note": "Il telefono: chi c'è in rubrica e che cosa risponde. Regole in Docs/Salento/TELEFONO.md, codice in Missions/Telefono.cs. 'fa' = consiglio, auto, taxi, ripara. da / sparisce / torna / gratisDa = id di missioni compiute. 'sempre' = c'è a qualunque punto della storia, e da / sparisce / torna non contano: la commissaria ce l'ha solo finché si sistema la storia, a gioco finito si toglie. Nelle battute: {io} è chi gioca, {chi} chi lo cerca, {dove} il paese scelto per il taxi. 'lista' = la missione dopo cui c'è anche la lista delle auto da portargli (auto_commissione.json); 'cheLista' = che cosa c'è scritto allora in rubrica (per Gino: quando in garage c'è almeno un'auto); 'mia', 'mia_qui', 'mia_strada' sono per l'auto del garage, 'mia_ecco' Gino la dice di persona quando scende; 'consegna', 'rovinata' e 'lista_finita' le dice di persona, in officina.",
   "facce": [
     { "chi": "Nonna Tetta", "faccia": "nonna_tetta" },
     { "chi": "Gino", "faccia": "gino" },
@@ -245,6 +245,7 @@
       "minuti": 5,
       "fa": "copre",
       "soloUccio": true,
+      "sempre": true,
       "da": "c2_08_la_legalita",
       "sparisce": "c3_02_lassatu_pe_muertu",
       "torna": "c4_03_lu_portavalori",
