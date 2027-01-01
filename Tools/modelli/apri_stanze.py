@@ -28,6 +28,7 @@ STANZE = {
     "officina_interno": {"porta": [("off_rollershutter_door", (-9, 9, -1, 9, -9, 9))], "fora": [("off_t_parete", (-1.8, 1.8, 2.45))], "chiaro": (("off_t_parete", 1, 4.45, 2.5), ("off_t_terra", 2, -5.3, 2.2)),
                          "giu": (0.8, [("off_ferro", (-2.2, 2.2, 3.2, 3.7, -6.6, -6)), ("off_t_cartelli", (-1.2, 1.2, 3.2, 3.7, -6.6, -6)), ("off_nero", (2, 2.6, 3.2, 3.7, -6.6, -6))])},
 }
+STANZE["ferramenta_interno"] = STANZE["tabacchi_interno"]      # stesso guscio, stessa porta
 
 
 def limiti(p):

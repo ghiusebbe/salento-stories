@@ -124,6 +124,15 @@ def anta_tabacchi(M):
         pezzo(l - 0.17, l - 0.035, min(s * 0.055, s * 0.075), max(s * 0.055, s * 0.075), 1.03, 1.06, M["ottone"])
 
 
+def ingresso_ferramenta(M):
+    """La stessa vetrina del tabacchi, di legno verde."""
+    ingresso_tabacchi({**M, "noce": M["salvia"]})
+
+
+def anta_ferramenta(M):
+    anta_tabacchi({**M, "noce": M["salvia"]})
+
+
 def ingresso_casa(M):
     """Il vano in strada va da -3,35 a -2,05; la stanza, più in là per via del cortile, comincia a -2,99: in mezzo una spalla di conci con la buca delle lettere."""
     a, b = -2.99, -1.985
@@ -257,7 +266,7 @@ def anta_cappella(M):
     riquadri(M, 0.665, 2.588, "turchese", ((0.10, 0.42), (0.52, 1.32), (1.40, 1.70), (1.80, 2.48)))
 
 
-FATTI = [ingresso_sala, anta_sala, ingresso_tabacchi, anta_tabacchi, ingresso_casa, anta_casa, ingresso_officina, anta_vetrina, anta_portone, anta_masseria, anta_cantina, anta_studio, anta_avvocato, anta_cartapesta, anta_bottega, anta_fornace, anta_cappella]
+FATTI = [ingresso_ferramenta, anta_ferramenta, ingresso_sala, anta_sala, ingresso_tabacchi, anta_tabacchi, ingresso_casa, anta_casa, ingresso_officina, anta_vetrina, anta_portone, anta_masseria, anta_cantina, anta_studio, anta_avvocato, anta_cartapesta, anta_bottega, anta_fornace, anta_cappella]
 
 if __name__ == "__main__":
     voglio = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []                  # "-- anta_vetrina ...": solo quelli

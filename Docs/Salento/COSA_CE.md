@@ -371,7 +371,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Attività
 
 - Si aprono nei marcatori viola (**E**).
-- **Si entra a piedi dalla porta**, senza schermo nero e senza caricamenti: sale slot, tabacchi, casa di Via Quarto, officine, Bar Sport, Pasticceria De Paolis, casa di nonna Tetta, Masseria Li Ragni, studio Carrozzo e Bottega della cartapesta a Lecce, Fornace di Cutrofiano, Cappella di San Paolo. Uccio spinge la porta con le mani mentre cammina, entrando e uscendo, e dietro di lui si richiude; da fuori si vede già la stanza.
+- **Si entra a piedi dalla porta**, senza schermo nero e senza caricamenti: sale slot, tabacchi, [ferramenta](modelli/ferramenta_interno_1.png), casa di Via Quarto, officine, Bar Sport, Pasticceria De Paolis, casa di nonna Tetta, Masseria Li Ragni, studio Carrozzo e Bottega della cartapesta a Lecce, Fornace di Cutrofiano, Cappella di San Paolo. Uccio spinge la porta con le mani mentre cammina, entrando e uscendo, e dietro di lui si richiude; da fuori si vede già la stanza.
 - **Sala slot e "virtualini"**: nella sala si entra a piedi, come un centro scommesse: [parete di schermi, banconi e totem](modelli/sala_slot_interno_1.png), la cassa, il salottino e [l'angolo delle slot](modelli/sala_slot_interno_6.png) con la luce rossa.
   - Le slot [La Taranta d'Oro](hud/slot.jpg) si giocano senza pannello: ci si siede sullo sgabello, si sceglie la puntata e si tira la leva. I rulli girano davvero (limone, campana, pasticciotto, tamburello, taranta e sette) e si fermano uno alla volta; soldi, puntata e vincita sono sui display della macchina, i premi scritti sul vetro. Alle altre macchine giocano i clienti.
   - Sul televisore accanto c'è la [corsa dei cavalli](hud/cavalli.jpg): sei cavalli coi loro fantini, che escono dalle gabbie, si superano e arrivano sotto la tribuna, con gli ultimi metri al rallentatore. Va avanti da sola; davanti allo schermo si sceglie il cavallo e la puntata, e quote, classifica e vincita sono nella diretta.
@@ -385,7 +385,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - Poco dopo il fischio finale i risultati escono sul televisore e una freccia ti dice dove guardarli, poi ti porta alla cassa a riscuotere.
 - **Pasticceria e bar**: il caffè leccese fa correre di più.
 - **Ristorante Malechiaro** a Gallipoli, sull'acqua: ricci, gambero viola e linguine allo scoglio per recuperare vita.
-- **Ferramenta/armeria**, **officina e garage**, **taglie**.
+- **Ferramenta Mesciu Cosimo** a Galatina: si entra a piedi e si compra al bancone, davanti a Mesciu Cosimo. Dietro di lui [il muro dei cassettini](modelli/ferramenta_interno_4.png) con viti e dadi, le chiavi e la rastrelliera dei fucili; attorno gli attrezzi appesi, le vernici, le corde, la scala. Nelle due missioni in cui esce per strada, dentro non c'è.
+- **Officina e garage**, **taglie**.
 - **Treno**, nelle stazioni: si sceglie il paese, si paga il biglietto (4 € più 70 centesimi al chilometro) e si arriva, con l'orologio avanti del tempo del viaggio.
 - A piedi, alla scrivania, l'officina ripara e noleggia; le modifiche si fanno entrando con l'auto (dentro c'è [un'officina vera](modelli/officina_interno_1.png): ponte a due colonne, attrezzi appesi al muro, scaffale dei ricambi, gomme, la scrivania col tariffario, il calendario del ricambista e in fondo l'insegna dell'officina).
 - **Il tuo garage** (a destra della stazione di Galatina): tre posti con le serrande che si alzano quando arrivi. L'auto che ci lasci diventa tua e il gioco ricorda i suoi colori, i suoi disegni e i suoi pezzi. Pezzi e verniciature restano solo sull'auto su cui li monti.
