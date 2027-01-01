@@ -126,9 +126,9 @@ def f():
     pannello(m([(0, 0), (.070, .026), (.070, -.026)]), pittura("nero", 0), .030, z + .016, smusso=.008)
     pannello(m([(.060, .022), (.220, .076), (.220, -.076), (.060, -.022)]), vero("oak_veneer_01", .3, tinge=(.88, .68, .44)), .080, z + .006, smusso=.018)
     for j, (a, b, c) in enumerate(((.076, .026, "ocra"), (.026, -.026, "giallo"), (-.026, -.076, "ocra"))):
-        pannello(m([(.215, a), (1.240, a), (1.240, b), (.215, b)]), pittura(c, .02, lucido=.8), .080, z + .006 + .002 * (j == 1), smusso=.014)
-    pannello(m([(1.235, .078), (1.330, .078), (1.330, -.078), (1.235, -.078)]), metallo("acciaio", .1), .084, z + .006, smusso=.016)
-    for k, (u, v) in enumerate(((.360, -.300), (.180, -.560), (-.240, -.640), (-.560, -.460))):
+        pannello(m([(.215, a), (.880, a), (.880, b), (.215, b)]), pittura(c, .02, lucido=.8), .080, z + .006 + .002 * (j == 1), smusso=.014)
+    pannello(m([(.875, .078), (.970, .078), (.970, -.078), (.875, -.078)]), metallo("acciaio", .1), .084, z + .006, smusso=.016)
+    for k, (u, v) in enumerate(((.360, -.300), (.180, -.560), (-.140, -.700), (-.420, -.560))):
         pannello(gi([(x + u + q * math.cos(math.radians(g)), v + q * math.sin(math.radians(g))) for q, g in [(.110, 30 + 24 * i) for i in range(11)] + [(.050, 270 - 24 * i) for i in range(11)]]), vero("oak_veneer_01", .3, tinge=(.90, .70, .46)), .030, .020 + .002 * k, smusso=.010)
     targa(.700, -.400, 1.440, .860, "blu", "crema", (("Molea", LILITA, .110, 1.120, .290, "crema"), ("cartoleria · scuola", LILITA, -.215, 1.200, .125, "giallo")), z=.030)
 
@@ -204,8 +204,8 @@ def f():
         pannello(gi([(u + .160 * q * math.cos(math.radians(g)), y + (.720 + .140 * math.sin(math.radians(g))) * q) for g in range(0, 181, 10)]), pittura(("marrone", "arancio", "nero")[j], 0), .110, .026, smusso=.030 * q)
         occhi(u, y + .680 * q, .052 * q, .028 * q, zt, (0, 0))
     omino(-.700, -.840, .700, "carminio", 0)
-    omino(-.300, -.840, 1.000, "verde", 1)
-    omino(.140, -.840, 1.400, "azzurro", 2)
+    omino(-.350, -.840, 1.000, "verde", 1)
+    omino(.040, -.840, 1.400, "azzurro", 2)
     targa(.940, .120, 1.000, 1.060, "verde", "crema", (("Zero", FREDOKA, .360, None, .170, "crema"), ("dodici", FREDOKA, .140, None, .190, "giallo"), ("of Benettone", FREDOKA, -.130, .840, .110, "crema"), ("moda donna · uomo", OSWALD, -.380, .840, .090, "crema")))
 
 
@@ -339,7 +339,7 @@ def f():
     pannello(ovale(.046, .038, 20), pittura("nero", 0, lucido=1.), .100, .090, x=1.430, y=Y + .200, smusso=.016)
     sagomato([poligono(22, .046)], .005, pittura("bianco", 0), z, .001, 1.110, Y + .300)
     sagomato([poligono(18, .024)], .004, pittura("nero", 0), z + .005, .001, 1.120, Y + .300)
-    targa(0, -.420, 2.840, .620, "petrolio", "crema", (("Low Design", AUDIO, .080, 1.900, .230, "crema"), ("moda donna · uomo", AUDIO, -.185, 1.400, .115, "giallo")))
+    targa(0, -.420, 2.840, .620, "petrolio", "crema", (("Low Design", AUDIO, .090, 1.900, .230, "crema"), ("moda donna · uomo", AUDIO, -.165, 1.400, .115, "giallo")))
 
 
 @insegna("maglie_indimo_maglie")
@@ -743,7 +743,9 @@ def f():
             tubo([(a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0, .120), (a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1, .120)], .008, pittura("crema", 0), morbido=False)
     g = math.degrees(math.atan2(.62, .44))
     pannello(gi(spostata([(-.060, .180), (.220, 0), (-.060, -.180)], .260, .590, g)), pittura("carminio", 0, lucido=.6), .070, .062, smusso=.028)
-    tubo([(.560, .860, .040), (.940, .420, .040)], .016, metallo("acciaio", .05, .1, .08), morbido=False)
+    m = lambda p: gi(spostata(p, .900, .480, -52))
+    sagomato([m([(-.380, .030), (-.340, .046), (-.200, .046), (.420, .000), (-.200, -.046), (-.340, -.046), (-.380, -.030)]), spostata(spostata(rett(.110, .034, .015), -.270, 0), .900, .480, -52)[::-1]], .040, metallo("acciaio", .05, .1, .08), .030, .012)
+    tubo([(.420, .760, .070), (.560, .840, .080), (.734, .693, .085), (.860, .760, .060), (1.060, .700, .050), (1.240, .780, .040)], .010, pittura("carminio", 0))
     targa(.560, -.400, 1.720, .840, "nero", "carminio", (("Trendy", SHRIK, .110, 1.300, .270, "crema"), ("moda donna · uomo", OSWALD, -.215, 1.240, .130, "giallo")), z=.080)
 
 
@@ -808,7 +810,7 @@ def f():
     strada((3.2, 1.9))
     le = vero("lacquered_cherry_wood", .8, tinge=(.60, .30, .14), lucido=.6)
     X = -1.000
-    pannello(gi(riga(curva([(X + .200, -.620), (X + .700, -.560), (X + 1.060, -.240), (X + 1.400, -.080)], False, 12), .130)), pittura("nero", .0, lucido=.9), .090, .020, smusso=.040)
+    pannello(gi(riga(curva([(X + .200, -.620), (X + .700, -.560), (X + 1.060, -.420), (X + 1.480, -.330)], False, 12), .130)), pittura("nero", .0, lucido=.9), .090, .020, smusso=.040)
     z = pannello(gi(curva([(X - .360, .200), (X + .360, .200), (X + .400, -.200), (X + .340, -.620), (X + .100, -.800), (X - .140, -.800), (X - .340, -.620), (X - .400, -.200)])), le, .140, .030, smusso=.056)
     pannello(gi([(X - .480, .160), (X + .480, .160), (X + .200, .500), (X - .200, .500)]), pittura("mattone", .04), .160, .030, smusso=.030)
     pannello(rett(.140, .240, .01), pittura("terracotta", .05), .120, .024, x=X + .200, y=.500, smusso=.024)
@@ -921,7 +923,7 @@ def f():
         for k in range(3):
             pannello(ovale(.034, .060, 16), pittura("arancio", 0), .060, .040 + .001 * k, x=x + s * .160 - .060 + .060 * k, y=-.780, smusso=.018)
     pannello(gi([(x - .060, .180), (x + .060, .180), (x, .040)]), pittura("arancio", 0, lucido=.6), .060, z, smusso=.020)
-    targa(.720, -.040, 1.400, .900, "notte", "giallo", (("Visione Ottica", JOSEFINO, .250, 1.200, .140, "crema"), ("Cillu", JOSEFINO, -.010, None, .230, "giallo"), ("occhiali · lenti", JOSEFINO, -.310, 1.060, .125, "crema")))
+    targa(.720, -.040, 1.400, .900, "notte", "giallo", (("Visione Ottica", JOSEFINO, .250, 1.200, .140, "crema"), ("Cillu", JOSEFINO, .010, None, .230, "giallo"), ("occhiali · lenti", JOSEFINO, -.270, 1.060, .125, "crema")))
 
 
 @insegna("maglie_focacceria_capudo")
