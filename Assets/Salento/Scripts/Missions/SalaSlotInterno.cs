@@ -70,6 +70,14 @@ namespace Salento.Missions
         public static Texture TvCalcio => s_sala != null && s_sala.m_tvCalcio != null ? s_sala.m_tvCalcio.Immagine : null;
         /// <summary>Vero se il filmato in onda sul televisore della partita va visto specchiato (vedi RegiaCalcio).</summary>
         public static bool TvSpecchio => s_sala != null && s_sala.m_tvCalcio != null && s_sala.m_tvCalcio.Specchio;
+        /// <summary>Vero se sul televisore della partita c'è un replay.</summary>
+        public static bool TvReplay => s_sala != null && s_sala.m_tvCalcio != null && s_sala.m_tvCalcio.Replay;
+        /// <summary>I colori delle maglie che si vedono nel filmato. Falso se in onda non c'è un filmato.</summary>
+        public static bool TvMaglia(bool casa, out Color32 maglia, out Color32 bordo)
+        {
+            maglia = bordo = default;
+            return s_sala != null && s_sala.m_tvCalcio != null && s_sala.m_tvCalcio.Maglia(casa, out maglia, out bordo);
+        }
 
         /// <summary>Il giocatore è nella sala (o ci sta entrando/uscendo): niente missioni né marcatori di fuori.</summary>
         public static bool Dentro => s_sala != null && s_sala.m_stato != Stato.Fuori;
@@ -400,6 +408,7 @@ namespace Salento.Missions
         void AggiornaTv()
         {
             if (m_cavalli != null) m_cavalli.Disegna();
+            m_tvCalcio.Vesti();
             if (Time.time < m_tvProssimo) return;
             m_tvProssimo = Time.time + 0.1f;   // 10 immagini al secondo: da sala giochi, e costa niente
             m_tvCalcio.Disegna();
@@ -432,8 +441,18 @@ namespace Salento.Missions
 
             public Texture Immagine => m_inVideo ? m_regia.Immagine : m_tex;
             public bool Specchio => m_inVideo && m_regia.Specchio;
+            public bool Replay => m_inVideo && m_regia.Replay;
+            public bool Maglia(bool casa, out Color32 maglia, out Color32 bordo)
+            {
+                maglia = bordo = default;
+                if (!m_inVideo) return false;
+                m_regia.Maglia(casa, out maglia, out bordo);
+                return true;
+            }
 
             public void Ferma() { m_regia?.Ferma(); InVideo(false); }
+            /// <summary>Le divise del filmato in onda: a ogni fotogramma del gioco, non dieci volte al secondo come il resto.</summary>
+            public void Vesti() { if (m_inVideo) m_regia.Vesti(); }
 
             public Tv(Transform stanza, Vector3 centro, Tipo tipo)
             {
@@ -587,7 +606,7 @@ namespace Salento.Missions
                     giu = $"SI GIOCA TRA {s / 60}:{s % 60:00}";
                 }
                 else if (fase == SalaBet.Fase.Risultati) giu = "FINALE";
-                else giu = t < m_golFino ? "GOOOL!" : $"{Mathf.Clamp(Mathf.FloorToInt(prog * 90f), 1, 90)}'";
+                else giu = t < m_golFino ? "GOOOL!" : Replay ? "REPLAY" : $"{Mathf.Clamp(Mathf.FloorToInt(prog * 90f), 1, 90)}'";
                 Scrivi(fase == SalaBet.Fase.Scommesse ? $"{casa}  -  {ospite}" : $"{casa}  {gc} - {go}  {ospite}", giu);
             }
 
