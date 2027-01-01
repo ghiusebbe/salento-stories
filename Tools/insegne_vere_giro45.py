@@ -132,7 +132,7 @@ def f():
     x = -.920
     tu = granuloso((.88, .78, .56), (.76, .64, .42), 22, .004, .9)
     fo = gi([(x - .400, -.640), (x + .400, -.640)] + [(x + .400 * math.cos(math.radians(g)), .300 + .400 * math.sin(math.radians(g))) for g in range(0, 181, 9)])
-    pannello(fo, pittura("notte", 0, lucido=.1), .010, .012, smusso=.002)
+    pannello(fo, pittura("viola", 0, lucido=.1), .010, .012, smusso=.002)
     for s in (-1, 1):
         for k in range(4):
             pannello(rett(.160, .220, .012), tu, .100, .014, x=x + s * .480, y=-.520 + .232 * k, smusso=.016)
@@ -252,8 +252,12 @@ def f():
         l = math.hypot(v1 - y0, u1 - u0)
         q = spostata([(l / 2, 0)], x + u0, y0, g)[0]
         pannello(spostata(rett(l + .060, .130, .064), q[0], q[1], g), pe, .090, .030 + d, smusso=.046)
-    pannello(spostata(rett(.640, .150, .074), x - .060, .300, 76), pe, .090, .084, smusso=.050)
-    pannello(spostata(ovale(.064, .046, 22), x + .004, .560, 76), un, .012, .172, smusso=.004)
+    pannello(spostata(rett(.460, .150, .074), x - .050, .170, 74), pe, .090, .084, smusso=.050)
+    pannello(spostata(ovale(.064, .046, 22), x - .004, .330, 74), un, .012, .172, smusso=.004)
+    for u0, u1, v1 in ((-.130, -.040, .700), (.0, .002, .760), (.130, .044, .700)):
+        tubo([(x + u0, .120, .150), (x + (u0 + u1) / 2, .420, .150), (x + u1, v1, .146)], .010, pittura("terracotta", 0))
+    for u, v in ((-.066, .640), (-.022, .745), (.026, .725), (.072, .640)):
+        pannello(ovale(.024, .036, 16), un, .010, .146, x=x + u, y=v, smusso=.003)
     for s in (-1, 1):
         for q in (.360, .450):
             tubo([(x + s * q, .060, .030), (x + s * (q + .050), .200, .030), (x + s * (q + .010), .340, .030)], .014, pittura("carminio", 0))
@@ -599,8 +603,13 @@ def f():
     strada((3.2, 1.9))
     x = -.980
     ro = pittura("carminio", .02, lucido=.6)
-    z = pannello(gi(curva([(x - .240, .820), (x - .080, .760), (x + .080, .760), (x + .240, .820), (x + .250, .560), (x + .150, .260), (x + .190, -.060), (x + .120, -.360), (x - .120, -.360), (x - .190, -.060), (x - .150, .260), (x - .250, .560)], True, 6)), ro, .110, .014, smusso=.044)
+    z = pannello(gi(curva([(x - .230, .640), (x - .100, .560), (x, .480), (x + .100, .560), (x + .230, .640), (x + .250, .480), (x + .150, .260), (x + .190, -.060), (x + .120, -.360), (x - .120, -.360), (x - .190, -.060), (x - .150, .260), (x - .250, .480)], True, 6)), ro, .110, .014, smusso=.044)
     pannello(rett(.330, .060, .02), pittura("nero", 0, lucido=.6), .020, z - .008, x=x, y=.260, smusso=.008)
+    ac = metallo("acciaio", .05, .1, .08)
+    tubo([(x - .300, .590, .050), (x, .740, .050), (x + .300, .590, .050)], .016, ac, morbido=False)
+    tubo([(x, .740, .050), (x + .010, .790, .050), (x + .060, .830, .050), (x + .020, .880, .050), (x - .040, .860, .050)], .013, ac)
+    for s in (-1, 1):
+        tubo([(x + s * .190, .610, .090), (x + s * .200, .650, .070), (x + s * .200, .620, .040)], .018, ro)
     zb = pannello(poligono(50, .210), ro, .100, .014, x=x, y=-.620, smusso=.036)
     sagomato([spostata(poligono(50, .160), x, -.620), spostata(poligono(50, .140), x, -.620)[::-1]], .006, pittura("bordeaux", 0), zb, .002)
     for a in (-1, 1):
@@ -637,20 +646,20 @@ def f():
 def f():
     """Macelleria: la frasca appesa fuori: in mezzo alle foglie è maturata la salsiccia."""
     strada((3.2, 1.75))
-    tubo([(-1.420, .620, .050), (-.700, .700, .060), (0, .660, .060), (.700, .720, .060), (1.400, .640, .050)], .030, vero("wood_table_worn", .5, tinge=(.48, .30, .18), luce=1.2))
+    tubo([(-1.360, .580, .050), (-.700, .640, .060), (0, .610, .060), (.700, .650, .060), (1.340, .600, .050)], .030, vero("wood_table_worn", .5, tinge=(.48, .30, .18), luce=1.2))
     r = random.Random(12)
     for k in range(34):
-        u = -1.360 + 2.720 * k / 33
-        y = .655 + .030 * math.sin(u * 3)
+        u = -1.250 + 2.500 * k / 33
+        y = .610 + .030 * math.sin(u * 3)
         g = (60 if k % 2 else -65) + r.uniform(-22, 22)
         pannello(gi(spostata(curva([(.010, 0), (.090, .050), (.220, 0), (.090, -.050)]), u, y, g)), pittura(("bosco", "oliva", "verde")[k % 3], .03, lucido=.6), .020, .040 + .0016 * ((k * 7) % 34), smusso=.008)
     sa = pittura("mattone", .05, lucido=.8)
-    for X, n in ((-1.000, 3), (.980, 3)):
+    for X, n in ((-.900, 3), (.900, 3)):
         for k in range(n):
             pannello(spostata(rett(.300, .110, .054), X - .330 + .330 * k, .300 - .060 * (1 - abs(k - 1)), (-18, 0, 18)[k]), sa, .090, .050 + .002 * k, smusso=.042)
         for s in (-1, 1):
-            tubo([(X + s * .470, .360, .080), (X + s * .440, .640, .070)], .008, corda_(), morbido=False)
-    tubo([(0, .660, .080), (0, .480, .080)], .010, corda_(), morbido=False)
+            tubo([(X + s * .470, .360, .080), (X + s * .440, .600, .070)], .008, corda_(), morbido=False)
+    tubo([(0, .610, .080), (0, .480, .080)], .010, corda_(), morbido=False)
     a = gi(curva([(-.330, .320), (-.160, .480), (.120, .460), (.340, .300), (.240, .130), (-.040, .100), (-.260, .160)]))
     pannello(a, pittura("panna", .04, lucido=.4), .080, .050, smusso=.034)
     zc = pannello(largo_(a, -.040), granuloso((.66, .17, .12), (.52, .11, .08), 16, .004, .5), .010, .126, smusso=.004)
@@ -702,10 +711,10 @@ def f():
 def f():
     """Tabacchi: l'accendino col coperchio aperto: si dà le arie, ma è solo una fiammella."""
     strada((3.2, 1.9))
-    x = -.960
+    x = -.820
     ac = metallo("ottone", .15, .1, .1)
     z = pannello(rett(.560, .760, .05), ac, .140, .014, x=x, y=-.440, smusso=.044)
-    pannello(spostata(rett(.560, .420, .06), x - .500, .160, 78), ac, .140, .016, smusso=.044)
+    pannello(spostata(rett(.560, .420, .06), x - .440, .160, 78), ac, .140, .016, smusso=.044)
     pannello(rett(.400, .240, .02), metallo("acciaio", .15, .1, .1), .100, .030, x=x + .040, y=.050, smusso=.026)
     for j in range(2):
         for k in range(4):
@@ -715,7 +724,7 @@ def f():
     LUCI.append(pannello(goccia(0, 0, .300, .130, 90), acceso((1., .84, .36), 1.1), .014, .090, x=x, y=.380, smusso=.005))
     occhi(x, -.340, .120, .052, z, (0, .012))
     segno([(x - .090, -.560), (x + .010, -.590), (x + .110, -.540)], .026, pittura("nero", 0), z)
-    targa(.600, -.060, 1.600, .880, "carminio", "ocra", (("Bomo", CHANGO, .110, 1.180, .300, "crema"), ("sali e tabacchi", OSWALD, -.235, 1.120, .140, "giallo")))
+    targa(.680, -.060, 1.480, .880, "carminio", "ocra", (("Bomo", CHANGO, .110, 1.180, .300, "crema"), ("sali e tabacchi", OSWALD, -.235, 1.120, .140, "giallo")))
 
 
 @insegna("gallipoli_avandgarde_raho")
@@ -849,7 +858,7 @@ def f():
     for s in (-1, 1):
         sagomato([spostata(ovale(.170, .180, 32), x + s * .400, .100), spostata(ovale(.100, .110, 32), x + s * .390, .100)[::-1]], .050, te, .040, .018)
     for k in range(7):
-        LUCI.append(pannello(goccia(0, 0, .300 + .100 * (k % 2), .150, 90), acceso((1., .40 + .05 * (k % 3), .07), 1.), .030, .020 + .001 * k, x=x - .420 + .140 * k, y=-.600, smusso=.012))
+        LUCI.append(pannello(goccia(0, 0, .220 + .080 * (k % 2), .120, 90), acceso((1., .40 + .05 * (k % 3), .07), 1.), .024, .182 + .001 * k, x=x - .360 + .120 * k, y=-.620, smusso=.012))
     z = pannello(gi(curva([(x - .260, .360), (x + .260, .360), (x + .300, .240), (x + .460, -.060), (x + .400, -.420), (x + .200, -.600), (x - .200, -.600), (x - .400, -.420), (x - .460, -.060), (x - .300, .240)])), te, .140, .040, smusso=.054)
     pannello(rett(.640, .080, .03), te, .160, .040, x=x, y=.380, smusso=.034)
     pannello(gi([(x - .280, .420), (x + .280, .420), (x + .120, .540), (x - .120, .540)]), te, .130, .050, smusso=.036)
