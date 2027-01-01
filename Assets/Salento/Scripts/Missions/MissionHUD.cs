@@ -144,7 +144,7 @@ namespace Salento.Missions
             GuardaEsito(MissionManager.Instance, !m_pannello && !eraPannello && !m_pausa);
 
             PlayerController.RuotaAperta = m_ruota || eraRuota;
-            PlayerController.UiOpen = m_pannello || m_pausa || FermoAFineMissione || eraPannello || eraPausa;
+            PlayerController.UiOpen = m_pannello || m_pausa || FermoAFineMissione || eraPannello || eraPausa || Casa.Dorme;
             IsShowingDialogue = m_line != null && Time.time < m_lineUntil;
 
             var world = SalentoWorld.Instance;
@@ -166,6 +166,7 @@ namespace Salento.Missions
                     var car = ped.CurrentVehicle;
                     m_vehicleExtra = car == null ? null : Unisci(car.TurboLevel > 0 ? "Motore " + car.TurboLevel : null,
                         car.HandlingLevel > 0 ? "Assetto sportivo" : null, car.ArmorLevel > 0 ? "Rinforzata" : null);
+                    if (car != null && car.Model == Pompieri.Autopompa) m_vehicleExtra = "La lancia è dietro, sul fianco sinistro";
                     m_vehicleUntil = m_vehicleName != null ? Time.time + 4f : 0f;
                 }
             }
@@ -454,8 +455,10 @@ namespace Salento.Missions
         /// <summary>Il mirino in mezzo allo schermo: a piedi con un'arma che si punta, in auto quando si mira dal finestrino.</summary>
         static void DisegnaMirino(Ped me, float W, float H, float u)
         {
-            if (me == null || me.IsDead || !Weapons.SiPunta(me.Weapon)) return;
-            bool finestrino = me.IsInVehicle && !me.CurrentVehicle.ShowsDriver && Comandi.MiraDalMezzo && !PlayerController.TelefonoAperto && Weapons.CanDriveBy(me.Weapon);      // tasto destro, o il pulsante dello sparo sullo schermo
+            if (me == null || me.IsDead) return;
+            bool lancia = LanciaGiocatore.InMano;
+            if (!lancia && !Weapons.SiPunta(me.Weapon)) return;
+            bool finestrino = !lancia && me.IsInVehicle && !me.CurrentVehicle.ShowsDriver && Comandi.MiraDalMezzo && !PlayerController.TelefonoAperto && Weapons.CanDriveBy(me.Weapon);      // tasto destro, o il pulsante dello sparo sullo schermo
             if (!finestrino && (me.IsInCraft || me.IsSwimming)) return;
             if (Hud.Adesso && Hud.Occupa(Hud.Posto.Mirino, new Rect(W * 0.5f - 32f * u, H * 0.5f - 32f * u, 64f * u, 64f * u)))
                 DrawCrosshair(W * 0.5f, H * 0.5f, finestrino || (Comandi.Mira && !PlayerController.TelefonoAperto));
@@ -486,6 +489,7 @@ namespace Salento.Missions
             int per = me.IsInPlane ? 0 : me.IsInBoat ? 1 : me.IsSwimming ? 2 : me.IsInVehicle ? 3 : 4;
             if (Comandi.UsaPad) per += 8;
             if (me.IsInPlane && !me.CurrentPlane.ATerra) per += 16;
+            if (LanciaGiocatore.InMano) per += 32;
             if (per != m_comandiPer)
             {
                 m_comandiPer = per;
@@ -531,9 +535,17 @@ namespace Salento.Missions
                 Tasto(KeyCode.Space, "Derapa");
                 Tasto(KeyCode.V, "Camera");
                 Tasto(KeyCode.C, "Retro");
-                Tasto(KeyCode.H, "Clacson");
+                Tasto(KeyCode.H, me.CurrentVehicle.GetComponent<CarabinieriLightbar>() != null ? "Sirena" : "Clacson");
                 Tasto(KeyCode.F, "Scendi");
                 Tasto(KeyCode.R, "Radio (tieni: tutte)");
+            }
+            else if (LanciaGiocatore.InMano)
+            {
+                Tasto(KeyCode.W, "Muovi");
+                Tasto(KeyCode.Mouse0, "Apri l'acqua");
+                Tasto(KeyCode.Mouse1, "Punta");
+                Tasto(KeyCode.E, "Riponi, o lascia");
+                Tasto(KeyCode.Q, "Lasciala per un'arma");
             }
             else
             {

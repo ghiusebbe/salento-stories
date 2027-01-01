@@ -409,7 +409,8 @@ def _parte_con_uv(bm, mi, ob=None):
     centro = Vector(ob["centro_chioma"]) if ob is not None and "centro_chioma" in ob else None
     raggi = Vector(ob["raggi_chioma"]) if centro is not None else None
     doppia = ob is not None and ob.get("doppia")
-    v, n, uv, t, indice = [], [], [], [], {}
+    luce = bm.loops.layers.float_color.get("luce")                   # la luce cotta nei vertici (luce_cotta.py)
+    v, n, uv, t, c, indice = [], [], [], [], [], {}
     bm.verts.index_update()
     bm.faces.index_update()
     for f in bm.faces:
@@ -421,8 +422,10 @@ def _parte_con_uv(bm, mi, ob=None):
                 no = (Vector((d.x / max(raggi.x, 0.1), d.y / max(raggi.y, 0.1), d.z / max(raggi.z, 0.1))).normalized()
                       + Vector((0, 0, 0.35))).normalized()
             u = loop[uv_layer].uv if uv_layer else (0.0, 0.0)
-            k = (loop.vert.index, round(u[0], 4), round(u[1], 4), "s" if f.smooth else f.index)
+            k = (loop.vert.index, round(u[0], 4), round(u[1], 4), "s" if f.smooth else tuple(round(q, 2) for q in no) if luce else f.index)
             if k not in indice:
+                if luce:
+                    c += [min(255, round(127.5 * max(q, 0) ** (1 / 2.2))) for q in loop[luce][:3]]
                 indice[k] = len(v) // 3
                 v += [round(co.x, 3), round(co.z, 3), round(co.y, 3)]
                 n += [round(no.x, 3), round(no.z, 3), round(no.y, 3)]
@@ -431,7 +434,69 @@ def _parte_con_uv(bm, mi, ob=None):
         t += [ids[0], ids[2], ids[1]]
         if doppia:
             t += [ids[0], ids[1], ids[2]]
-    return {"m": mi, "v": v, "n": n, "uv": uv, "t": t}
+    return {"m": mi, "v": v, "n": n, "uv": uv, "t": t, **({"c": c} if luce else {})}
+
+
+def stacca_piani(di=0.003, minima=2e-4, giri=5):
+    """Due pezzi con una faccia sullo stesso piano, rivolta dalla stessa parte, che si coprono: in gioco sfarfallano, nelle anteprime fanno
+    macchie nere. Sposta di 3 mm in fuori quella del pezzo più piccolo. Da chiamare prima di esporta_prop; salta gli arredi importati."""
+    def taglia(p, q):                                                 # il pezzo di p dentro q, tutti e due convessi e antiorari
+        for (ax, ay), (bx, by) in zip(q, q[1:] + q[:1]):
+            lato = [(bx - ax) * (y - ay) - (by - ay) * (x - ax) for x, y in p]
+            nuovo = []
+            for k in range(len(p)):
+                n = (k + 1) % len(p)
+                if lato[k] >= 0:
+                    nuovo.append(p[k])
+                if lato[k] * lato[n] < 0:
+                    t = lato[k] / (lato[k] - lato[n])
+                    nuovo.append((p[k][0] + (p[n][0] - p[k][0]) * t, p[k][1] + (p[n][1] - p[k][1]) * t))
+            p = nuovo
+            if len(p) < 3:
+                return 0.0
+        return area(p)
+
+    def area(p):
+        return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1])) / 2
+
+    spostati = 0
+    for _ in range(giri):
+        piani = {}
+        for o in bpy.context.scene.objects:
+            if o.type != "MESH" or len(o.data.polygons) > 400:
+                continue
+            o.data.calc_loop_triangles()
+            for t in o.data.loop_triangles:
+                if t.area < minima:
+                    continue
+                p = [o.matrix_world @ o.data.vertices[i].co for i in t.vertices]
+                n = (p[1] - p[0]).cross(p[2] - p[0]).normalized()
+                u = n.cross(Vector((0, 0, 1)) if abs(n.z) < 0.9 else Vector((1, 0, 0))).normalized()
+                w = n.cross(u)
+                piani.setdefault(tuple(round(c, 2) + 0.0 for c in n), []).append((n.dot(p[0]), o, n, [(q.dot(u), q.dot(w)) for q in p]))
+        mossi = set()
+        for facce in piani.values():
+            facce.sort(key=lambda f: f[0])
+            for i, (d, o, n, p) in enumerate(facce):
+                for e, o2, n2, q in facce[i + 1:]:
+                    if e - d > 0.0015:
+                        break
+                    if o2 is o or max(a[0] for a in p) <= min(a[0] for a in q) or max(a[0] for a in q) <= min(a[0] for a in p) \
+                            or max(a[1] for a in p) <= min(a[1] for a in q) or max(a[1] for a in q) <= min(a[1] for a in p):
+                        continue
+                    if {o.name, o2.name} & mossi or taglia(p, q) < minima:
+                        continue
+                    chi = min((o, o2), key=lambda x: (sum(f.area for f in x.data.polygons), x.name))
+                    giu = chi.matrix_world.inverted().to_3x3() @ n
+                    for v in chi.data.vertices:
+                        if abs(n.dot(chi.matrix_world @ v.co) - d) < 0.002:
+                            v.co += giu * di
+                    chi.data.update()
+                    mossi.add(chi.name)
+        spostati += len(mossi)
+        if not mossi:
+            break
+    return spostati
 
 
 def esporta_prop(nome, luci=()):
@@ -467,7 +532,7 @@ def esporta_prop(nome, luci=()):
             materiali[mi]["tex"] = tex
             if mat.get("cutout"):
                 materiali[mi]["cutout"] = True
-        if tex or ob.get("spigoli"):
+        if tex or ob.get("spigoli") or ob.get("luce"):
             # spigoli: normali per faccia (scatole del kit delle facciate), non smussate tra le facce
             parti.append(_parte_con_uv(bm, mi, ob))
             bm.free()

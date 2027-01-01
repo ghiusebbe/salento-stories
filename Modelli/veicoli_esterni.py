@@ -70,6 +70,9 @@ REGOLE = [
     (r"lightbar_lentesx", "LenteSx", None),          # le lenti a parte dei lampeggianti fatti in officina
     (r"lightbar_lentedx", "LenteDx", None),
     (r"lightbar|copstuff", "Mod_Lampeggiante", None),
+    (r"shutter_telo", "SerrandaTelo", None),         # la serranda che si apre e il rullo del tubo (autopompa, Core/Naspo.cs)
+    (r"shutter_fondo", "SerrandaFondo", None),
+    (r"hose_reel", "Naspo", None),
     (r"interior", "Interni", None),
     (r"numberplate", "Targhe", "targa"),
     (r"bottom|suspension|trim|engine|trunk_tray|void|hood_inner", "DettagliScocca", None),
@@ -1171,7 +1174,7 @@ def costruisci(voce):
             if gusci:
                 o = unisci([o] + gusci, nome)
         finali.append(o)
-        if nome.startswith("Ruota"):
+        if nome.startswith("Ruota") or nome == "Naspo":       # girano attorno al loro centro
             bpy.ops.object.select_all(action="DESELECT")
             o.select_set(True)
             bpy.context.view_layer.objects.active = o

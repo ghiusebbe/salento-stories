@@ -1,6 +1,6 @@
 """Bozza della disposizione dei comandi a tocco, con le stesse misure di Core/Tocco.cs su uno schermo 20:9 da 2400x1080.
 
-    python3 Tools/sorgenti/tocco/bozza.py Docs/Salento/hud/tocco      scrive tocco_a_piedi.jpg e tocco_in_auto.jpg
+    python3 Tools/sorgenti/tocco/bozza.py Docs/Salento/hud/tocco      scrive tocco_a_piedi.jpg, tocco_in_auto.jpg e tocco_lancia.jpg
 
 È un disegno sopra due foto del gioco, non il gioco: se cambi posti o misure in Tocco.Disponi, cambiali anche qui.
 """
@@ -12,7 +12,7 @@ MM = H / 68.0
 U = min(H * 1.25 / 1080, W / 1500)
 foglio = Image.open(R + 'Assets/Salento/Resources/Salento/Hud/tocco.png').convert('RGBA')
 ICONE = ['Disco', 'Anello', 'Pomello', 'Spara', 'Pugno', 'Mira', 'Salta', 'Corri', 'Giu', 'Sali', 'Scendi', 'Gas', 'Freno', 'FrenoAMano', 'Clacson',
-         'Visuale', 'Radio', 'Telefono', 'Pausa', 'Tocca', 'Avanti', 'Paracadute', 'Chiudi', 'Mappa']
+         'Visuale', 'Radio', 'Telefono', 'Pausa', 'Tocca', 'Avanti', 'Paracadute', 'Chiudi', 'Mappa', 'Acqua', 'Lancia', 'Riponi', 'Sirena']
 F = R + 'Assets/Salento/Resources/Salento/Hud/BarlowSemiCondensed-Bold.ttf'
 def font(px): return ImageFont.truetype(F, int(px))
 
@@ -91,6 +91,11 @@ def pannello(titolo, foto, modo):
         pulsante(im, 'Mira', *da_destra(14, 39), 12, scritta='mira')
         pulsante(im, 'Giu', *da_destra(51, 11), 10, scritta='giù')
         pulsante(im, 'Sali', *da_destra(50, 26), 11, scritta='sali')
+    elif modo == 'lancia':
+        pulsante(im, 'Acqua', *da_destra(17, 19), 15, acceso=True, scritta='acqua')
+        pulsante(im, 'Corri', *da_destra(36, 12), 12, scritta='corri')
+        pulsante(im, 'Mira', *da_destra(14, 39), 12, scritta='punta')
+        pulsante(im, 'Riponi', *da_destra(52, 12), 12, scritta='riponi / lascia')
     else:
         pulsante(im, 'Gas', *da_destra(17, 19), 15, scritta='gas')
         pulsante(im, 'Freno', *da_destra(37, 13), 13, scritta='freno / retro')
@@ -105,3 +110,4 @@ def pannello(titolo, foto, modo):
 
 pannello('A PIEDI', 'a_piedi.jpg', 'piedi').save(sys.argv[1] + '_a_piedi.jpg', quality=93)
 pannello('IN AUTO', 'in_auto.jpg', 'auto').save(sys.argv[1] + '_in_auto.jpg', quality=93)
+pannello('CON LA LANCIA DELL\'AUTOPOMPA', 'a_piedi.jpg', 'lancia').save(sys.argv[1] + '_lancia.jpg', quality=93)

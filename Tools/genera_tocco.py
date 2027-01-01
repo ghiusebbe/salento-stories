@@ -16,7 +16,7 @@ import genera_telefono as tel
 LATO, COLONNE = 128, 8
 ICONE = ["crosshair", "hand-fist", "target", "arrow-fat-line-up", "person-simple-run", "arrow-fat-line-down", "sign-in", "sign-out",
          "arrow-fat-up", "arrow-fat-down", "hand-palm", "megaphone-simple", "video-camera", "radio", "device-mobile", "pause",
-         "hand-tap", "fast-forward", "parachute", "x", "map-trifold"]
+         "hand-tap", "fast-forward", "parachute", "x", "map-trifold", "drop", "fire-extinguisher", "arrow-u-up-left", "siren"]
 
 
 def cerchio(raggio, spesso=None):

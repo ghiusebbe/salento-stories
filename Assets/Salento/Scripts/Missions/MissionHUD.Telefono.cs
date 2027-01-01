@@ -88,7 +88,7 @@ namespace Salento.Missions
         {
             bool era = m_tel;
             bool si = libero && m_giro == Giro.Niente && PausaPossibile(ped) && !PlayerController.CutsceneActive && FollowCamera.ShowroomTarget == null
-                && !ped.IsInPlane && !ped.IsSwimming && !ped.ATerra && !SalaSlotInterno.Dentro && !Tabacchi.Dentro;
+                && !ped.IsInPlane && !ped.IsSwimming && !ped.ATerra && !SalaSlotInterno.Dentro && !Tabacchi.Dentro && !Casa.DentroCasa;
             if (!m_tel)
             {
                 if (si && !m_telMissione && !IsShowingDialogue && Comandi.Giu(phoneKey)) ApriTelefono(ped);
@@ -455,7 +455,7 @@ namespace Salento.Missions
                 {
                     var a = mm.Save.garage[i];
                     if (!a.piena) continue;
-                    m_righeTel.Add(ConStemma(new RigaTel { nome = VehicleCatalog.GetName(a.modello), sotto = GarageMemoria.InGiro(i) ? "Lasciata in giro" : "Nel tuo garage",
+                    m_righeTel.Add(ConStemma(new RigaTel { nome = VehicleCatalog.GetName(a.modello), sotto = GarageMemoria.InGiro(i) ? "Lasciata in giro" : GarageMemoria.Dove(i),
                         destra = "Gratis", contatto = uno, posto = i, auto = new AutoCercata { model = a.modello } }));
                 }
                 m_righeTel.Add(new RigaTel { nome = "La Pandora", sotto = "Quella di Gino", destra = Telefono.Prezzo(uno, mm.Save), caro = !Telefono.Gratis(uno, mm.Save) && uno.costo > mm.Save.money,

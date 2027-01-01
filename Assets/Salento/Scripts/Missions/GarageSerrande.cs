@@ -22,6 +22,7 @@ namespace Salento.Missions
         }
 
         Porta[] m_porte;
+        Case.Scheda m_casa;      // il garage di una casa da comprare: finché non è di chi gioca resta chiuso
         readonly Collider[] m_sotto = new Collider[16];
 
         public static void Crea(SalentoWorld world, PoiData poi, Vector3 p, Quaternion r, SalentoMaterials mats)
@@ -30,6 +31,7 @@ namespace Salento.Missions
             go.transform.SetParent(world.BuildParent, false);
             go.transform.SetPositionAndRotation(Rilievo.A(p), r);
             var g = go.AddComponent<GarageSerrande>();
+            g.m_casa = Case.Tutte.Find(c => c.poi == poi.id);
             var lib = OsmTownBuilder.Lib(mats);
             string[] voci = poi.serrande.Split(';');
             g.m_porte = new Porta[voci.Length];
@@ -67,7 +69,7 @@ namespace Salento.Missions
                 g.m_porte[i] = porta;
                 serrande[i] = new Vector3(porta.x, 0f, porta.z);
             }
-            go.AddComponent<GarageMemoria>().Posti(serrande);
+            go.AddComponent<GarageMemoria>().Posti(serrande, g.m_casa);
         }
 
         void Update()
@@ -77,11 +79,12 @@ namespace Salento.Missions
             var car = ped.CurrentVehicle;
             // il giocatore visto dal garage: x lungo la facciata, z negativa in strada
             Vector3 q = transform.InverseTransformPoint(car != null ? car.transform.position : ped.transform.position);
+            bool chiuso = m_casa != null && (MissionManager.Instance == null || !Case.Mia(MissionManager.Instance.Save, m_casa));
             float fuori = car != null ? 9f : 3.5f;          // in auto la serranda parte prima
             for (int i = 0; i < m_porte.Length; i++)
             {
                 var porta = m_porte[i];
-                bool vicino = Mathf.Abs(q.x - porta.x) < porta.larga / 2f + 0.4f && q.z > porta.z - fuori && q.z < porta.z + 6f && Mathf.Abs(q.y) < 3f;
+                bool vicino = !chiuso && Mathf.Abs(q.x - porta.x) < porta.larga / 2f + 0.4f && q.z > porta.z - fuori && q.z < porta.z + 6f && Mathf.Abs(q.y) < 3f;
                 float verso = vicino ? 1f : 0f;
                 if (!vicino && porta.aperta > 0f && AutoSotto(porta)) verso = porta.aperta;   // non si chiude addosso a un'auto
                 porta.aperta = Mathf.MoveTowards(porta.aperta, verso, Time.deltaTime / 1.1f);

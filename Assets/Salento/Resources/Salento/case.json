@@ -1,0 +1,12 @@
+{
+  "_note": "Le case da comprare (Missions/Case.cs, Missions/Casa.cs). 'poi' = luogo in world.json; 'porta' e 'cartello' in metri dal luogo, nelle sue coordinate (x a destra guardando la facciata, z verso dentro); 'posto' = primo posto nel garage salvato: 0-2 sono quelli della stazione, una casa nuova prende i numeri dopo, e quelli già usati non si cambiano. 'sonno': dalle ore 'da' alle 'a' si dorme fino alla 'sveglia'.",
+  "case": [
+    { "id": "quarto", "poi": "galatina_casa_quarto", "nome": "Casa di Via Quarto", "paese": "Galatina", "prezzo": 25000, "porta": [-2.7, 0, -1.25], "cartello": [0, 5.1, -1.1], "posto": 3 }
+  ],
+  "sonno": [
+    { "da": 19, "a": 6, "sveglia": 7.5, "invito": "Dormi fino alle 7:30" },
+    { "da": 6, "a": 12.5, "sveglia": 13, "invito": "Dormi ancora, fino alle 13" },
+    { "da": 12.5, "a": 16, "sveglia": 17, "invito": "Fai la controra, fino alle 17" },
+    { "da": 16, "a": 19, "sveglia": 20, "invito": "Riposa fino alle 20" }
+  ]
+}

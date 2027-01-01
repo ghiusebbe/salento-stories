@@ -23,9 +23,9 @@ namespace Salento.EditorTools
             // RAM: le mappe dei paesi (2000 px, non potenza di due) restavano non compresse, 40 MB l'una;
             // insegne e cartelloni si guardano da lontano e in stile PS2 non servono più grandi di così
             if (assetPath.StartsWith(R + "Minimappa/paese_")) { tx.npotScale = TextureImporterNPOTScale.ToNearest; tx.textureCompression = TextureImporterCompression.Compressed; }
-            if (assetPath.StartsWith(R + "Insegne/") || assetPath.StartsWith(R + "Cartelli/")) tx.maxTextureSize = 512;
+            if (assetPath.StartsWith(R + "Insegne/") || assetPath.StartsWith(R + "Cartelli/")) tx.maxTextureSize = Salento.World.MisureInsegne.Lato;
             if (assetPath.StartsWith(R + "Pubblicita/")) tx.maxTextureSize = 1024;
-            // il gioco prende le proporzioni dell'insegna dalla texture: portata a potenza di due (320 righe → 256) usciva schiacciata
+            // sul PC l'insegna resta com'è disegnata; sul telefono ImmaginiCellulare la porta a potenza di due, per poterla comprimere
             if (assetPath.StartsWith(R + "Insegne/")) tx.npotScale = TextureImporterNPOTScale.None;
             // il colore dei bordi continua sotto il trasparente: senza, da lontano insegne e stemmi hanno un alone nero
             if (assetPath.StartsWith(R + "Insegne/") || assetPath.StartsWith(R + "Marche/")) tx.alphaIsTransparency = true;
