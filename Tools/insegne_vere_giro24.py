@@ -42,8 +42,9 @@ def f():
         pannello(rett(.480, .520, .03), pittura(c, .12), .003, z, x=x, y=.110, gradi=(-2, 1.5, -1)[k], smusso=.0005)
         piatta(t, ALFA, x, .110, z + .003, None, .360, pittura("panna", .05), gradi=(-2, 1.5, -1)[k])
         piatta(s, CAVEAT, x, -.290, z, None, .150, pittura("cacao", .02), gradi=(-2, 1.5, -1)[k])
-    sul_muro("moda", ALFA, 1.060, .110, .62, .170, pittura("carminio", .04))
-    sul_muro("donna · uomo", ALFA, 1.060, -.130, .74, .110, pittura("petrolio", .04))
+    sul_muro("moda", ALFA, 1.060, .130, .62, .170, pittura("carminio", .04))
+    sul_muro("donna", ALFA, 1.060, -.110, .62, .150, pittura("bordeaux", .04))
+    sul_muro("uomo", ALFA, 1.060, -.310, .62, .150, pittura("bordeaux", .04))
 
 
 @insegna("leuca_santa_marina")
@@ -342,9 +343,9 @@ def f():
         m = pittura(c, .10, lucido=.4)
         for k in range(n):
             t = 2 * math.pi * (k + d) / n
-            x, y = .98 * q * math.cos(t), .46 * q * math.sin(t)
+            x, y = .98 * q * math.cos(t), .44 * q * math.sin(t)
             g = math.degrees(math.atan2(math.sin(t) * 1.25, math.cos(t)))
-            sagomato([goccia(-.10, 0, .52 * (1.0 if k % 2 else .86) * (1 if abs(math.cos(t)) > .5 else .74), .230, g + 9 * (-1) ** k)], .012, m, .010 + .016 * j + .004 * (k % 3), .003, x, y)
+            sagomato([goccia(-.10, 0, .52 * (1.0 if k % 2 else .86) * (.46 + .54 * abs(math.cos(t)) ** .7), .210, g + 9 * (-1) ** k)], .012, m, .010 + .016 * j + .004 * (k % 3), .003, x, y)
     for s in (-1, 1):
         pannello(ovale(.120, .110, 30), pittura("ocra", .10), .030, .056, x=s * .720, y=.330, smusso=.008)
     z = pannello(ovale(.980, .400, 90, .86), pittura("ocra", .10, lucido=.3), .034, .066, smusso=.014)
@@ -363,10 +364,11 @@ def f():
     strada((3.2, 1.35))
     cor = corda_()
     tubo([(-1.46, .20, .030), (-1.10, .08, .040), (-.60, .12, .040), (.60, .12, .040), (1.10, .08, .040), (1.46, .20, .030)], .024, cor)
-    for x, c in ((-1.130, "carminio"), (1.130, "carminio")):
+    for x, c in ((-1.130, "arancio"), (1.130, "arancio")):
         b = curva([(-.130, .300), (.130, .300), (.270, .060), (.270, -.200), (.130, -.420), (-.130, -.420), (-.270, -.200), (-.270, .060)])
         zb = pannello(b, plastica(c, .15, .9), .090, .012, x=x, smusso=.044)
-        ritaglia([spostata(rett(1, .150), x, -.070)], spostata(b, x, 0), plastica("bianco", .15, .9), zb - .001, .0012, -.044)
+        for y, h in ((.090, .060), (-.060, .130), (-.210, .060)):
+            ritaglia([spostata(rett(1, h), x, y)], spostata(b, x, 0), plastica("bianco", .15, .9), zb - .001, .0012, -.036)
         pannello(rett(.130, .120, .03), plastica("nero", .2, .7), .070, .012, x=x, y=.350, smusso=.018)
         sagomato(sposta(anello(.060, .060, .018, 26), x, .440), .024, metallo("ferro"), .030, .006)
     z = pannello(rett(1.66, .720, .05), pittura("notte", .18, legno=True), .036, .070, filo=pittura("panna", .05), dentro=.028, spesso=.011, smusso=.008)
@@ -383,7 +385,7 @@ def f():
     cc = (("notte", "blu", "azzurro"), ("petrolio", "acqua", "menta"), ("blu", "azzurro", "celeste"), ("bosco", "petrolio", "acqua"))
     for k in range(4):
         w = .740 if k < 3 else .370
-        x = -1.065 + .770 * k if k < 3 else 1.060
+        x = -1.070 + .795 * k if k < 3 else 1.255
         a = spostata(rett(w, .740, .012), x, .170)
         z = pannello(a, liscio(col(cc[k][0]), .10, 1., .04), .040, .012, smusso=.007)
         for j in range(1, 3):

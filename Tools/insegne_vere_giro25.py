@@ -302,7 +302,7 @@ def f():
     tubo([(-.160, .060, .050), (0, .130, .060), (.160, .060, .050)], .034, mon)
     pu = [(-1.36, .30), (-1.43, -.10), (-1.10, -.48), (-.50, -.57), (0, -.50), (.50, -.57), (1.10, -.48), (1.43, -.10), (1.36, .30)]
     cc = ("ocra", "petrolio", "panna")
-    for k, (x, y) in enumerate(O.perle([curva(pu, False, 10)], .054)):
+    for k, (x, y, _) in enumerate(O.perle([curva(pu, False, 10)], .054)):
         sagomato([poligono(12, .019)], .028, plastica(cc[k % 3], .1, .9), .008, .010, x, y)
     piatta("Paol", LOBSTER, -.700, .060, z, .62, .220, pittura("bordeaux", .04))
     piatta("etta", LOBSTER, .700, .060, z, .56, .220, pittura("bordeaux", .04))
