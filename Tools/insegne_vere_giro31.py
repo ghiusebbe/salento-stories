@@ -75,7 +75,7 @@ def f():
     fatte = []
     for _ in range(900):
         x, y = r.uniform(-1.24, 1.24), r.uniform(-.42, .42)
-        if not O.nel_pieno(x, y, [largo_(b, -.085)]) or (abs(x) < .98 and -.300 < y < .285) or any((x - u) ** 2 + (y - v) ** 2 < .026 for u, v in fatte):
+        if not O.nel_pieno(x, y, [largo_(b, -.085)]) or (abs(x) < .98 and -.345 < y < .300) or any((x - u) ** 2 + (y - v) ** 2 < .026 for u, v in fatte):
             continue
         fatte.append((x, y))
         if len(fatte) % 3:
@@ -83,8 +83,8 @@ def f():
             sagomato([poligono(18, .044)], .0012, pittura((.86, .26, .16), .02, lucido=.8), z + .027, .0003, x, y)
         else:
             pannello(spostata(ovale(.090, .042, 24, .9), 0, 0, r.uniform(0, 180)), pittura("verde", .05, lucido=.4), .012, z - .001, x=x, y=y, smusso=.005)
-    piatta("Pinsa Cri", PAYTONE, 0, .060, z, 1.76, .290, pittura("carminio", .05))
-    piatta("cucina salentina", PAYTONE, 0, -.205, z, 1.24, .120, pittura("bosco", .03))
+    piatta("Pinsa Cri", PAYTONE, 0, .085, z, 1.72, .290, pittura("carminio", .05))
+    piatta("cucina salentina", PAYTONE, 0, -.170, z, 1.10, .115, pittura("bosco", .03))
 
 
 @insegna("santamaria_not_only_vino")
@@ -199,7 +199,7 @@ def f():
         y = .110 - .180 * j
         rosso_ = j == 3
         for x, t in ((-.943, a), (-.075, b), (.898, c)):
-            piatta(t, "CourierPrime.ttf", x, y, z + .0012, None, .078, pittura("rosso" if rosso_ else "notte", 0, lucido=0), peso=700)
+            piatta(t, "CourierPrime.ttf", x, y, z + .0012, None, {"mare": .058, "giovedì": .098}.get(t, .078), pittura("rosso" if rosso_ else "notte", 0, lucido=0), peso=700)
     piatta("colazioni · aperitivi", OSWALD, .030, -.610, z, 1.30, .095, ne, peso=700)
 
 
@@ -221,7 +221,7 @@ def f():
     piatta("tac", CAVEAT, x, -.560, .128, None, .110, pittura("crema", .0))
     sul_muro("Un Attimo", PLAYBALL, .470, .160, 1.80, .420, pittura("bordeaux", .05), grasso=.006)
     sul_muro("colazioni", LILITA, .470, -.250, None, .150, pittura("petrolio", .04))
-    sul_muro("centrifugati", LILITA, .470, -.480, None, .150, pittura("petrolio", .04))
+    sul_muro("centrifugati", LILITA, .470, -.490, None, .185, pittura("petrolio", .04))
 
 
 @insegna("santamaria_oltremonte")
@@ -256,10 +256,10 @@ def f():
         x = -1.175 + .470 * k
         dy = (.010, -.006, .014, .0, -.010, .006)[k]
         z = pannello(rett(.446, .700, .05), le, .070, .030, x=x, y=.190 + dy, smusso=.020, gradi=(1, -1.5, .6, 1.4, -.8, .5)[k])
-        piatta(t, ALFA, x - .010, .240 + dy, z, None, .320, pittura("notte", .03, lucido=.1))
+        piatta(t, ALFA, x - .010, .240 + dy, z, None, .270, pittura("notte", .03, lucido=.1))
         piatta(n, OSWALD, x + .150, -.060 + dy, z, None, .078, pittura("notte", .0, lucido=.1), peso=700)
     z = pannello(rett(2.90, .400, .03), sc, .130, .010, y=-.360, smusso=.026)
-    piatta("caffè · cornetti · pasticciotti", ALFA, 0, -.360, z, 2.30, .140, pittura("crema", .05))
+    piatta("caffè · cornetti · pasticciotti", ALFA, 0, -.360, z, 2.30, .140, pittura("bordeaux", .04))
 
 
 @insegna("santamaria_acqua_e_vite")
@@ -407,6 +407,7 @@ def f():
     x0, y0 = -.820, .050
     fe = metallo("acciaio", .2, .12, .1)
     pannello(gi(curva([(x0 - .36, -.760), (x0 - .30, -.680), (x0, -.620), (x0 + .30, -.680), (x0 + .36, -.760), (x0, -.775)])), pittura("petrolio", .10, lucido=.5), .080, .010, smusso=.026)
+    pannello(rett(.110, .160, .02), pittura("petrolio", .10, lucido=.5), .050, .008, x=x0, y=-.620, smusso=.016)
     pala = gi(curva([(.06, -.03), (.20, -.20), (.44, -.26), (.55, -.08), (.44, .10), (.22, .09), (.07, .05)]))
     for k in range(4):
         pannello(spostata(pala, x0, y0, 90 * k + 20), liscio(col("petrolio"), .15, .9, .03), .016, .024, smusso=.006)

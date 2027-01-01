@@ -72,8 +72,8 @@ def f():
     strada((3.2, 1.1))
     for k, c in enumerate(("rosa", "marrone", "crema", "menta")):
         x = -.930 + .620 * k
-        a = gi(curva([(x + (.330 + .018 * (j % 2)) * math.cos(2 * math.pi * j / 18), .170 + (.310 + .016 * (j % 2)) * math.sin(2 * math.pi * j / 18)) for j in range(18)]))
-        pannello(a, granuloso(tuple(min(1, u * 1.06) for u in col(c)), tuple(u * .84 for u in col(c)), 16, .005, .5), .080, .010 + .004 * (k % 2), smusso=.050)
+        a = spostata(ovale(.335, .315, 90), x, .170)
+        pannello(a, granuloso(tuple(min(1, u * 1.06) for u in col(c)), tuple(u * .84 for u in col(c)), 16, .005, .5), .080, .010 + .004 * (k % 2), smusso=.034)
     w = granuloso((.86, .60, .28), (.72, .44, .16), 14, .003, .7)
     b = gi(curva([(-1.43, .060), (-1.20, -.300), (-.80, -.480), (0, -.510), (.80, -.480), (1.20, -.300), (1.43, .060), (.80, -.010), (0, -.030), (-.80, -.010)]))
     z = pannello(b, w, .060, .060, smusso=.026)
@@ -160,7 +160,7 @@ def f():
 @insegna("santamaria_friggipescheria")
 def f():
     """Rosticceria: il frittino infilzato: tre pesci dorati sulla forchetta lunga."""
-    strada((3.2, 1.45))
+    strada((3.2, 1.62))
     ac = metallo("acciaio", .18, .1, .1)
     pannello(rett(1.30, .080, .03), ac, .040, .020, x=.780, y=.390, smusso=.016)
     pannello(rett(.420, .130, .06), plastica("carminio", .2, .8), .060, .012, x=1.220, y=.390, smusso=.026)
@@ -195,7 +195,7 @@ def f():
     piatta("Piccadilly", CINZEL, -.380, .185, zp, 1.60, .200, pittura("notte", .04), peso=900)
     piatta("caffè", CINZEL, .880, .255, zp, None, .095, pittura("carminio", .02), peso=900)
     piatta("aperitivi", CINZEL, .880, .110, zp, .62, .095, pittura("carminio", .02), peso=900)
-    scatola(2.70, .030, .0016, pittura("crema", .04), 0, -.420, z, 0)
+    scatola(2.30, .030, .0016, pittura("crema", .04), -.200, -.365, z, 0)
     for x in (-.880, .760):
         sagomato([gi([(x + .270 * math.cos(math.radians(g)), -.598 + .250 * math.sin(math.radians(g))) for g in range(0, 181, 6)])], .0022, pittura("nero", .0, lucido=0), z, .0003)
         pannello(poligono(50, .200), liscio((.035, .035, .038), .6, .2, .05), .080, .050, x=x, y=-.610, smusso=.026)
@@ -225,17 +225,17 @@ def f():
 @insegna("santamaria_al_ricciolo")
 def f():
     """Trattoria: i tentacoli che si arricciano da soli, uno di qua e uno di là."""
-    strada((3.2, 1.4))
+    strada((3.2, 1.45))
     vi = pittura((.52, .10, .22), .06, lucido=.7)
     z = pannello(rett(1.90, .860, .06), pittura("crema", .12, legno=True), .034, .010, y=.0, filo=pittura("bordeaux", .05), dentro=.032, spesso=.012, smusso=.008)
     for s in (-1, 1):
         p = []
         for k in range(48):
             t = k / 47
-            g = -1.9 + 7.6 * t
+            g = -.6 + 6.5 * t
             q = .330 * (1 - t) ** .9 + .030
-            p.append((s * (1.080 + q * math.cos(g)), .250 + q * math.sin(g) * 1.0, t))
-        base = [(s * .500, -.630), (s * .800, -.560), (s * .960, -.330)]
+            p.append((s * (1.040 + q * math.cos(g)), .250 + q * math.sin(g) * 1.0, t))
+        base = curva([(s * .420, -.560), (s * .800, -.560), (s * 1.140, -.380), (s * 1.300, -.080), p[0][:2]], False, 8)
         linea = [(x, y) for x, y in base] + [(x, y) for x, y, t in p]
         n = len(linea)
         su, giu = [], []
@@ -316,7 +316,7 @@ def f():
     piatta("Gusto", OLEO, 0, .250, z, None, .200, pittura("crema", .05))
     piatta("d'Aceto", OLEO, 0, -.005, z, None, .200, pittura("crema", .05))
     zb = pannello(rett(2.88, .270, .06), vero("smoked_walnut_veneer", 1., tinge=(.42, .22, .10), forza=.6, luce=1.2, lucido=.4), .110, .012, y=-.450, smusso=.022)
-    piatta("vini · taglieri", OLEO, 0, -.450, zb, 1.20, .125, pittura("crema", .04))
+    piatta("vini · taglieri", OLEO, 0, -.450, zb, 1.20, .130, pittura("bordeaux", .03))
 
 
 @insegna("santamaria_il_trulletto")
@@ -369,8 +369,8 @@ def f():
     sagomato([gi(riga(curva([(-1.20, -.370), (-1.06, -.390), (-.94, -.330)], False, 6), .018))], .003, pittura("cacao", 0), .0935, .0005)
     for x in (-.50, .20, .80):
         pannello(ovale(.110, .046, 24), mu, .040, .050, x=x, y=-.455, smusso=.014)
-    piatta("Lu Rizzu", CHANGO, .300, -.090, z, 1.30, .220, pittura("crema", .05))
-    piatta("cucina di mare", CHANGO, .300, -.300, z, 1.14, .100, pittura("giallo", .03))
+    piatta("Lu Rizzu", CHANGO, .390, -.090, z, 1.10, .200, pittura("crema", .05))
+    piatta("cucina di mare", CHANGO, .390, -.300, z, 1.14, .100, pittura("giallo", .03))
 
 
 @insegna("santamaria_lu_bagnu")
