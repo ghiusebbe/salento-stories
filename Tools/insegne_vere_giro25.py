@@ -29,6 +29,8 @@ def f():
         d, q = r.uniform(.20, .27), r.uniform(.030, .060)
         sc.append(spostata(poligono(16, q), 1.180 + .8 * d * math.cos(g), -.02 + d * math.sin(g) * 1.3))
     pannello(fusa(*sc, tondo=.020), liscio((.56, .035, .015), .07, 1., 0), .026, .008, smusso=.011)
+    for x, y, q in ((.985, .215, .034), (1.36, .300, .042), (1.06, -.330, .040), (1.40, -.300, .028), (1.20, .400, .024)):
+        pannello(poligono(20, q), liscio((.56, .035, .015), .07, 1., 0), .018, .008, x=x, y=y, smusso=.008)
     zt = pannello(rett(1.44, .460, .06), pittura("panna", .08), .004, z + .001, x=-.470, smusso=.001)
     piatta("Mecciccio's", BANGERS, -.470, .060, zt, 1.24, .230, pittura("rosso", .03))
     piatta("hamburger · panini", BANGERS, -.470, -.140, zt, 1.00, .100, pittura("nero", .02))
@@ -46,8 +48,6 @@ def f():
     for k, t in enumerate(("1. bellezza, ma detta bene.", "2. quella cosa che avevi entrando", "    e che uscendo hai di più.")):
         piatta(t, YESEVA, -1.270, -.010 - .140 * k, z, None, .100, ner, ancora="s")
     piatta("bellezza · benessere", YESEVA, 0, -.475, z, 1.30, .105, pittura("fucsia", .03, lucido=0))
-    scatola(.240, .090, .0009, pittura("fucsia", .0, lucido=0), 1.240, -.190, z, 0)
-    piatta("B", YESEVA, 1.240, -.190, z + .001, None, .070, pittura("panna", 0))
 
 
 @insegna("corsano_arte_regalata")
@@ -62,8 +62,8 @@ def f():
     for j, (c, y, f) in enumerate((("salvia", -.060, .2), ("oliva", -.170, 1.7), ("bosco", -.300, 3.1))):
         ritaglia([[(-1.3, -.6), (1.3, -.6)] + [(1.3 - .065 * k, y + .055 * math.sin(.24 * k + f)) for k in range(41)]], q, pittura(c, .12), z + .0010 * j, .0010, .002)
     ritaglia([spostata(poligono(30, .100), .860, .250)], q, pittura("giallo", .06), z + .0002, .0008)
-    piatta("Arte", PARISIENNE, -.520, .130, z + .003, .80, .330, pittura("bordeaux", .03), grasso=.007)
-    piatta("Regalata", PARISIENNE, .170, -.120, z + .003, 1.30, .330, pittura("panna", .03), grasso=.007)
+    piatta("Arte", PARISIENNE, -.680, .170, z + .003, .74, .330, pittura("bordeaux", .03), grasso=.007)
+    piatta("Regalata", PARISIENNE, .240, -.130, z + .003, 1.30, .330, pittura("panna", .03), grasso=.007)
     zc = pannello(etichetta(.720, .260, .10), pittura("panna", .08), .012, .090, x=.960, y=-.600, gradi=-7, smusso=.002)
     piatta("idee regalo", CAVEAT, 1.010, -.605, zc, .48, .120, pittura("carminio", .02), gradi=-7)
     tubo([(.640, -.560, .100), (.560, -.420, .096), (.620, -.330, .070)], .006, corda_())
@@ -115,8 +115,9 @@ def f():
     for k in range(17):
         x = -1.22 + .1525 * k
         g = -90 + 46 * x / 1.22 * 1.1
-        l = .330 - .060 * abs(x) + .04 * (k % 2)
-        sagomato([[(-.018, 0), (.018, 0), (.5 * l * .12 * (1 if x > 0 else -1) + .010, -l * .6), (.10 * (1 if x > 0 else -1) * l * 2, -l)][::-1]], .018, ner, .010, .004, x, f_(x), (g + 90) * .6)
+        l = .255 - .050 * abs(x) + .04 * (k % 2)
+        c = [(-.020, .010), (.020, .010), (.034, -l * .6), (.070, -l), (.004, -l * .6)]
+        sagomato([c[::-1] if x > 0 else [(-u, v) for u, v in c]], .018, ner, .010, .004, x, f_(x), (g + 90) * .6)
     a = [(x, f_(x)) for x in [-1.34 + .067 * k for k in range(41)]] + [(x, .250 + .330 * (1 - (x / 1.34) ** 2)) for x in [1.34 - .067 * k for k in range(41)]]
     a = [(-1.42, -.10)] + a[:41] + [(1.42, -.10)] + a[41:]
     z = pannello(largo_(raccorda(a + a[:1], .03), 0), pittura("cipria", .08, lucido=.3), .050, .024, smusso=.018)
@@ -160,7 +161,7 @@ def f():
         sagomato([ovale(w, h, 20)], .020, acceso((1., .20, .02), .9), .020, .006, x, y - .05)
     piatta("La", YESEVA, -1.100, .120, z + .001, None, .190, pittura("crema", .04))
     piatta("Pipa", YESEVA, -.770, -.140, z + .001, .74, .230, pittura("crema", .04))
-    sul_muro("tabacchi · giochi · ricariche", YESEVA, .480, -.380, 1.66, .115, pittura("bordeaux", .04))
+    sul_muro("tabacchi · giochi · ricariche", YESEVA, .640, -.430, 1.56, .115, pittura("bordeaux", .04))
 
 
 @insegna("corsano_oro_et_riposo")
@@ -276,10 +277,9 @@ def f():
     for k in range(7):
         s = 1 if k % 2 else -1
         x, y = -1.210 + .404 * k, .500 + .085 * s
-        o = fusa(ovale(.110, .058, 26), spostata(ovale(.055, .048, 20), -.150, -s * .008), spostata(rett(.12, .060, .01), -.07, 0), tondo=.016)
+        o = curva([(-.070, -.030), (.030, -.060), (.120, -.050), (.160, 0), (.120, .046), (.030, .046), (-.070, .030)])
         pannello(o, ter, .018, .010, x=x, y=y, gradi=s * 8, smusso=.005)
-        for j in range(5):
-            sagomato([poligono(14, .022 - .003 * j)], .014, ter, .010, .004, x + .140 - .012 * j * (1 if j > 1 else 0), y - s * (.046 - .026 * j))
+        pannello(curva([(-.105, -.034), (-.105, .034), (-.170, .034), (-.195, 0), (-.170, -.034)][::-1]), ter, .018, .010, x=x, y=y, gradi=s * 8, smusso=.005)
     z = pannello(largo_(freccia(2.88, .860, .34, .86), -.002), pittura("crema", .14), .034, .012, y=-.220, filo=pittura("mattone", .05), dentro=.030, spesso=.012, smusso=.008)
     piatta("Vallà", SHRIK, -.080, -.130, z, 1.26, .330, pittura("mattone", .06))
     piatta("antipasti · primi · dolci", SHRIK, -.080, -.425, z, 1.44, .105, pittura("bosco", .03))
@@ -318,16 +318,16 @@ def f():
         for k in range(n):
             x = (-1.16 + .03 * j) + (2.32 - .06 * j) * (k + q * .5) / (n - 1)
             hh = h * (1 - .34 * (x / 1.25) ** 2) * (1.0 if (k + j) % 2 else .78)
-            sagomato([goccia(-.05, 0, hh, .210, 90 + 9 * (-1) ** k)], .012, pittura(c, .08, lucido=.4), .010 + .015 * j + .004 * (k % 3), .003, x, -.120)
+            sagomato([goccia(-.05, 0, hh, .210, 90 + 9 * (-1) ** k)], .012, pittura(c, .08, lucido=.4), .010 + .015 * j + .004 * (k % 3), .003, x, -.050)
     cor = vero("wood_table_worn", .5, tinge=(.26, .15, .08), forza=.9, luce=1.1)
     tag = vero("oak_veneer_01", .4, tinge=(.80, .58, .34), forza=.5, luce=1.3)
-    for x, y, g in ((-.72, -.360, 4), (.72, -.360, -4)):
+    for x, y, g in ((-.72, -.410, 4), (.72, -.410, -4)):
         pannello(rett(1.40, .170, .05), cor, .080, .060, x=x, y=y, gradi=g, smusso=.034)
         s = -1 if x < 0 else 1
         pannello(ovale(.050, .085, 26), tag, .084, .060, x=x + s * .690, y=y + .048 * (-1), smusso=.006)
-    z = pannello(rett(2.04, .440, .05), pittura("nero", .16), .026, .090, y=-.130, filo=pittura("arancio", .05), dentro=.024, spesso=.010, smusso=.006)
-    piatta("Focu Nosciu", BERK, 0, -.075, z, 1.66, .220, pittura("giallo", .05), grasso=.002)
-    piatta("forno a legna", BERK, 0, -.265, z, .84, .088, pittura("arancio", .02))
+    z = pannello(rett(2.04, .440, .05), pittura("nero", .16), .026, .090, y=-.040, filo=pittura("arancio", .05), dentro=.024, spesso=.010, smusso=.006)
+    piatta("Focu Nosciu", BERK, 0, .030, z, 1.66, .220, pittura("giallo", .05), grasso=.002)
+    piatta("forno a legna", BERK, 0, -.155, z, .84, .088, pittura("arancio", .02))
 
 
 @insegna("corsano_romolo_e_sarti")

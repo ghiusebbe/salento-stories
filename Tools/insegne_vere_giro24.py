@@ -385,7 +385,7 @@ def f():
     cc = (("notte", "blu", "azzurro"), ("petrolio", "acqua", "menta"), ("blu", "azzurro", "celeste"), ("bosco", "petrolio", "acqua"))
     for k in range(4):
         w = .740 if k < 3 else .370
-        x = -1.070 + .795 * k if k < 3 else 1.255
+        x = -1.070 + .837 * k if k < 3 else 1.255
         a = spostata(rett(w, .740, .012), x, .170)
         z = pannello(a, liscio(col(cc[k][0]), .10, 1., .04), .040, .012, smusso=.007)
         for j in range(1, 3):

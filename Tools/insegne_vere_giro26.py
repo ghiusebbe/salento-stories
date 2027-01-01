@@ -32,7 +32,7 @@ def f():
             m = toni[r.choice((0, 0, 1, 1, 2, 2, 3, 4, 5))]
             scatola(xb - xa, h, .006, m, x0 + (xa + xb) / 2, y, .040 + .050 * math.cos(f) * math.cos((g0 + g1) / 2), .0015)
     tubo([(x0, q - .01, .040), (x0, .720, .040)], .010, metallo("acciaio"))
-    z = pannello(rett(1.82, .660, .06), pittura("notte", .12, lucido=.5), .030, .012, x=.500, smusso=.007)
+    z = pannello(rett(1.82, .660, .06), pittura("notte", .04, lucido=.5), .030, .012, x=.500, smusso=.007)
     piatta("Luc e Trend", AUDIO, .580, .070, z, 1.46, .200, pittura("panna", .03))
     piatta("taglio · piega", AUDIO, .580, -.160, z, .96, .100, pittura("fucsia", .02))
     for x, y, s in ((-.02, .46, .05), (.50, .52, .035), (1.20, .50, .05), (.30, -.50, .040), (1.00, -.52, .035), (-1.42, .50, .030)):
@@ -95,6 +95,8 @@ def f():
     sagomato([spostata([(0, -.014), (.480, .004), (0, .026)], .700, .400, 8)], .010, acc, z + .006, .002)
     sagomato([spostata([(0, -.026), (.480, -.004), (0, .014)], .700, .400, -8)], .010, acc, z + .018, .002)
     for s in (-1, 1):
+        b = riga([(.600, .400 + s * .070), (.680, .400 + s * .030), (.750, .400)], .036)
+        sagomato([b if area(b) > 0 else b[::-1]], .012, ros, z + .005 * (s + 1), .003)
         sagomato([spostata(ovale(.130, .085, 34), .520, .400 + s * .105, -s * 24), spostata(ovale(.088, .048, 28), .520, .400 + s * .105, -s * 24)[::-1]], .024, ros, z + .006 * (s + 1), .007)
     sagomato([poligono(16, .020)], .008, metallo("ottone"), z + .028, .003, .720, .400)
     piatta("Scontatissimo", BOWLBY, 0, .080, z, 2.30, .250, pittura("carminio", .04, lucido=0))
@@ -178,7 +180,7 @@ def f():
     gr = [granuloso(c, d, 20, .003, .8) for c, d in (((.84, .58, .18), (.74, .46, .10)), ((.90, .68, .28), (.80, .56, .18)))]
     r = random.Random(13)
     for k in range(21):
-        x, h, g = -1.360 + .136 * k, r.uniform(.30, .48), r.uniform(-11, 11)
+        x, h, g = -1.360 + .136 * k, r.uniform(.20, .37), r.uniform(-11, 11)
         x1 = x + math.sin(math.radians(-g)) * .5
         tubo([(x, -.20, .020), (x + (x1 - x) * .5, h * .4, .024), (x1, h - .05, .030)], .007, pittura("ocra", .05))
         for j in range(5):
@@ -223,14 +225,14 @@ def f():
     for k in range(34):
         x, y = r.uniform(-1.4, .1), r.uniform(-.5, .5)
         m = curva([(r.uniform(.07, .19) * 1.4 * math.cos(2 * math.pi * j / 8), r.uniform(.05, .13) * math.sin(2 * math.pi * j / 8)) for j in range(8)])
-        ritaglia([spostata(m, x, y)], sb, pittura(("bosco", "marrone", "sabbia")[k % 3], .10, lucido=.1), z + .00025 * k, .0003)
+        ritaglia([spostata(m, x, y)], sb, pittura(("bosco", "marrone", (.085, .10, .035))[k % 3], .10, lucido=.1), z + .00025 * k, .0003)
     for k, c in enumerate(("viola", "blu", "azzurro", "verde", "giallo", "arancio", "rosso")):
         y = .471 - .157 * k
         ritaglia([[(-.10 + (y - .079 + .6) / 6, y - .079), (1.5, y - .079), (1.5, y + .079), (-.10 + (y + .079 + .6) / 6, y + .079)]], a, pittura(c, .10, lucido=.3), z + .0090, .0006, -.004)
-    piatta("Guerra", ALFA, -.720, .090, z + .0098, 1.06, .260, pittura("nero", .06, lucido=0))
+    piatta("Guerra", ALFA, -.720, .090, z + .0098, 1.06, .260, pittura("crema", .06, lucido=0))
     piatta("e Pace", LOBSTER, .740, .090, z + .0098, .98, .290, pittura("panna", .04))
-    piatta("idee", ALFA, -.720, -.240, z + .0098, None, .140, pittura("nero", .04, lucido=0))
-    piatta("regalo", LOBSTER, .740, -.240, z + .0098, None, .160, pittura("panna", .02))
+    piatta("idee", ALFA, -.720, -.240, z + .0098, None, .140, pittura("crema", .04, lucido=0))
+    piatta("regalo", LOBSTER, .740, -.240, z + .0098, None, .170, pittura("notte", .02))
 
 
 @insegna("portocesareo_la_grattata")
@@ -358,7 +360,7 @@ def f():
 @insegna("portocesareo_sciabo")
 def f():
     """Ristorante: la paglietta. Sciapò, e ci si leva il cappello."""
-    strada((3.2, 1.2))
+    strada((3.2, 1.3))
     pag = vero("rough_linen", .14, tinge=(.84, .66, .34), forza=.7, luce=1.35)
     c = raccorda([(0, -.260), (.94, -.260), (.90, .440), (-.90, .440), (-.94, -.260), (0, -.260)], .06)
     z = pannello(c, pag, .070, .010, smusso=.030)
@@ -370,7 +372,7 @@ def f():
     for k in range(3):
         sagomato([riga([(-1.36 + .068 * j, -.385 + .045 * k) for j in range(41)], .006)], .001, liscio((.48, .32, .13), .8, .1, 0), .1135, .0002)
     piatta("Sciapò", SHRIK, 0, -.020, zn + .001, 1.34, .290, pittura("panna", .04, lucido=0))
-    sul_muro("cucina salentina", SHRIK, 0, -.525, 1.30, .115, pittura("carminio", .04))
+    sul_muro("cucina salentina", SHRIK, 0, -.555, 1.40, .130, pittura("notte", .04))
 
 
 @insegna("portocesareo_idee_sfiorite")
@@ -378,7 +380,7 @@ def f():
     """Fiori: il mazzo che si è ammosciato aspettando di essere regalato. Gli altri, dentro, sono freschi."""
     strada((3.2, 1.6))
     vd, r = pittura("oliva", .10), random.Random(27)
-    for k, (x0, dx, h, c) in enumerate(((-1.16, -.18, .44, "mattone"), (-.90, .20, .56, "viola"), (-.40, -.24, .50, "ocra"), (.10, .24, .58, "mattone"), (.55, -.20, .46, "viola"), (1.00, .24, .56, "ocra"))):
+    for k, (x0, dx, h, c) in enumerate(((-1.16, -.18, .44, "mattone"), (-.90, .20, .56, "viola"), (-.40, .24, .50, "ocra"), (.10, .24, .58, "mattone"), (.55, .20, .46, "viola"), (1.00, .24, .56, "ocra"))):
         tubo([(x0, -.10, .030), (x0 + dx * .1, h * .7, .036), (x0 + dx * .55, h + .06, .044), (x0 + dx, h - .06, .050), (x0 + dx * 1.12, h - .20, .054)], .013, vd)
         sagomato([goccia(0, 0, .220, .085, -60 if dx > 0 else 240)], .008, vd, .030, .002, x0 + dx * .1, h * .55)
         g0 = -90 + (12 if dx > 0 else -12)

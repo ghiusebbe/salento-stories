@@ -375,6 +375,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - il muro è basso (3,9-4,6 m) per Il Mozzo, Illillo, Dolce Vite, La Botteghina, Osteria del Brav'Uomo, Fior di Martedì, Acquolina e Trovabili: che non arrivino al tetto;
     - scritte direttamente sul muro: Mazzimi, Scaletta, Pausa Lunga e Trovabili: che si leggano;
     - di notte le lampadine della luminaria di Lucs: che non abbaglino;
+  - Dal ventiquattresimo al ventiseiesimo giro, gennaio 2027: altre 58 (`Tools/insegne_vere_giro24.py`, `_giro25.py`, `_giro26.py`): **finiti Leuca, Corsano e Porto Cesareo**. **Non provate in gioco.** Da guardare:
+    - le scritte poggiate sul muro, su intonaci di colore diverso: Gi Erre Esse, Leuca Dolce, Poca Baguette (Leuca), La Pipa (Corsano), M.A.G.I.C. e Sciapò (Porto Cesareo);
+    - le più alte, che non tocchino porte e balconi: Del Cortiletto e Da Leone (Leuca), Arte Regalata (Corsano), Parenti in Posa e Idee Sfiorite (Porto Cesareo);
+    - di notte: le finestre accese di Villa Malincanto (Porto Cesareo) e la brace de La Pipa (Corsano).
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
