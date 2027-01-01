@@ -57,6 +57,7 @@ namespace Salento.Core
         float m_cycleOffset;
         float m_vy, m_nextShot, m_airTime;
         NavMeshPath m_path;
+        Vector3[] m_angoli = System.Array.Empty<Vector3>();      // gli angoli di m_path: NavMeshPath.corners ne fa una copia nuova a ogni lettura
         Vector3 m_pathDest;
         float m_pathTime = -10f;
         int m_corner;
@@ -542,8 +543,9 @@ namespace Salento.Core
                     !NavMesh.SamplePosition(dest, out var b, 6f, NavMesh.AllAreas) ||
                     !NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, m_path))
                     m_path.ClearCorners();
+                m_angoli = m_path.corners;
             }
-            var corners = m_path.corners;
+            var corners = m_angoli;
             while (m_corner < corners.Length && Flat(corners[m_corner] - here).magnitude < 0.8f) m_corner++;
             Vector3 to = m_corner < corners.Length ? corners[m_corner] - here : dest - here;
             to.y = 0;

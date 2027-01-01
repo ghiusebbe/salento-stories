@@ -34,6 +34,10 @@ namespace Salento.Core
         int m_n;
         float m_prossimo;
         string m_testo = "";
+        // l'ultimo errore del gioco, sul telefono: il pacchetto non è "di sviluppo" e Unity da solo non scriverebbe niente
+        const float TieniErrore = 30f;
+        string m_ultimoErrore, m_errore;
+        float m_erroreFino = -1f;
         GUIStyle m_stile;
 
         // memoria: quella che il sistema conta al gioco (su telefono è il numero che decide se viene chiuso) e quella degli script
@@ -55,15 +59,36 @@ namespace Salento.Core
             m_usati = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Used Memory");
             m_grafica = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "Gfx Used Memory");
             m_audio = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "Audio Used Memory");
+            if (Application.isMobilePlatform && !Debug.isDebugBuild) Application.logMessageReceived += SuErrore;
         }
 
         void OnDisable()
         {
+            Application.logMessageReceived -= SuErrore;
             m_memoria.Dispose();
             m_script.Dispose();
             m_usati.Dispose();
             m_grafica.Dispose();
             m_audio.Dispose();
+        }
+
+        /// <summary>Che cosa non ha funzionato e in quale punto del codice: due righe da fotografare e mandare.</summary>
+        void SuErrore(string testo, string pila, LogType tipo)
+        {
+            if (tipo != LogType.Error && tipo != LogType.Exception) return;
+            m_erroreFino = Time.realtimeSinceStartup + TieniErrore;
+            if (testo == m_ultimoErrore) return;         // uno che si ripete a ogni fotogramma si prepara una volta sola
+            m_ultimoErrore = testo;
+            string dove = "";
+            foreach (var riga in (pila ?? "").Split('\n'))
+                if (riga.Contains("Salento.")) { dove = "\n" + Corta(riga); break; }
+            m_errore = "ERRORE  " + Corta(testo ?? "") + dove;
+        }
+
+        static string Corta(string s)
+        {
+            s = s.Replace('\n', ' ').Trim();
+            return s.Length > 100 ? s.Substring(0, 100) + "..." : s;
         }
 
         void Update()
@@ -97,6 +122,7 @@ namespace Salento.Core
             // e dopo un viaggio in taxi o in treno quanto ci ha messo il paese
             float arrivo = Salento.World.SalentoWorld.ArrivoFinitoA;
             if (arrivo >= 0f && Time.realtimeSinceStartup - arrivo < 20f) m_testo += "\n" + Salento.World.SalentoWorld.RiepilogoArrivo;
+            if (Time.realtimeSinceStartup < m_erroreFino) m_testo += "\n" + m_errore;
         }
 
         void OnGUI()

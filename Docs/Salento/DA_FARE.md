@@ -396,6 +396,24 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - le scritte poggiate sul muro, su intonaci di colore diverso: Gi Erre Esse, Leuca Dolce, Poca Baguette (Leuca), La Pipa (Corsano), M.A.G.I.C. e Sciapò (Porto Cesareo);
     - le più alte, che non tocchino porte e balconi: Del Cortiletto e Da Leone (Leuca), Arte Regalata (Corsano), Parenti in Posa e Idee Sfiorite (Porto Cesareo);
     - di notte: le finestre accese di Villa Malincanto (Porto Cesareo) e la brace de La Pipa (Corsano).
+  - Ventisettesimo e ventottesimo giro, gennaio 2027: altre 39 (`Tools/insegne_vere_giro27.py`, `_giro28.py`): **finito Castro**. **Non provate in gioco.** Da guardare:
+    - il muro è basso (3,9-4,3 m) per 366, Lo Scoglio del Sole, Lido La Sorgente, Da Pibbo e Ale, Mc Puccia, Scrive, Caffetterie Mardinucci e La Roccia: che non arrivino al tetto;
+    - scritte direttamente sul muro: Tee, Sottovento e Irios Cafè: che si leggano;
+    - di notte: le due lanterne, rossa e verde, di Portu Vecchiu e le lampade sotto i portici di Plaza Café.
+  - Ventinovesimo e trentesimo giro, gennaio 2027: altre 39 (`Tools/insegne_vere_giro29.py`, `_giro30.py`): **finito San Foca**. **Non provate in gioco.** Da guardare:
+    - le più alte (1,6-1,8 m), che non coprano finestre e balconi: Li Brigantini, Il Capriccio, Capitan Vongola, La Rosta, Da Romolo, Nord Pizza, Été Piccinna;
+    - scritte direttamente sul muro: Boreas, Mi Sciolgo, Good Ice e Été Piccinna: che si leggano;
+    - di notte: i lampioni di Del Viale, lo zero acceso di Bar Zero, la brace de La Grave Brace e la lunetta de La Rosta: che non abbaglino.
+  - Trentunesimo e trentaduesimo giro, gennaio 2027: altre 41 (`Tools/insegne_vere_giro31.py`, `_giro32.py`): **finito Santa Maria al Bagno**. **Non provate in gioco.** Da guardare:
+    - sui muri più bassi (meno di 4,5 m): A Bagnomarino, Le Quattro Palline, Lu Rizzu, Il Corallino, Gusto d'Aceto;
+    - le più alte (1,7-1,8 m), che non coprano finestre e balconi: Il Pergolato, Il Trulletto, Piccadilly, Scala Pinta, Enotrio, Di Mareggiata, Mercato Scoperto;
+    - scritte direttamente sul muro: Desideria, Un Attimo e Calura: che si leggano;
+    - di notte: le candele di Santa Feliciona e la porta accesa de Il Trulletto.
+  - Trentatreesimo e trentaquattresimo giro, gennaio 2027: altre 45 (`Tools/insegne_vere_giro33.py`, `_giro34.py`): **finito Torre San Giovanni**. **Non provate in gioco.** Da guardare:
+    - sui muri più bassi (meno di 4,5 m): Lu Pescatore, Friggitoria del Molo, I Salentelli, Il Rione, Azzurra, Focaccia & Olio, Blum Food & Bir, Luna Storta, Le Voglie del Gusto;
+    - le più alte (1,7-1,8 m), che non coprano finestre e balconi: L'Approdo, Antichi Vapori, Gigi Poi, Terzano Club, Salentinissima, Cul Garden, Nicolino;
+    - scritte direttamente sul muro: Baxder, Minimus, Landò e Scoglio di Pirro: che si leggano;
+    - di notte: il fiammifero di Santa Scura, i tubi del Terzano Club, la lancetta di Speedy Pinsa e le finestre de Il Rione.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
@@ -436,6 +454,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Alleggerimenti che non si vedono** (1/1/2027, chiesti dall'utente; sessione cloud, il C# **compila**, **niente provato né misurato**)
   - Scritte: Unity chiamava ogni script della HUD due volte per fotogramma, la prima solo per impaginare `GUILayout`, che qui non si usa. Tolta a 14 script (`useGUILayout = false`). La tengono quelli che cambiano `GUI.depth` (HUD, pannelli, mappa, dissolvenze, pulsanti a tocco), perché da lì prendono l'ordine: HUD, attività e mappa però escono subito se non c'è un menu aperto.
   - Fisica, solo col livello Cellulare: dopo uno scatto recupera al massimo 0,1 s (5 passi) invece di 0,33 (16) (`Cellulare.Recupero`). Sotto i 10 fotogrammi al secondo il gioco rallenta un attimo invece di saltare.
+  - Secondo giro, stesso giorno. Passanti: gli angoli del percorso si leggono quando cambia strada, non a ogni fotogramma (ogni lettura era memoria da buttare). Visi: si riscrivono solo le forme che si muovono. Urti: Unity riusa lo stesso oggetto (`m_ReuseCollisionCallbacks`).
+  - Traffico: ogni auto guarda la strada una volta per fotogramma e non a ogni passo di fisica (`VehicleAI.FixedUpdate`); inseguimenti, fughe e interventi come prima. Regole provate con `PASSO=0.0333`, `0.05` e `0.1 python3 Tools/prova_traffico.py galatina lecce --minuti 3`: nessun contatto, nessuna auto bloccata. Sensori e pedali veri restano da provare.
+  - Pacchetto Android del menu Salento: non è più "di sviluppo". Restano fotogrammi e memoria (manca la voce "grafica", che Unity dà solo in sviluppo) e gli errori li scrive `Core/Misure.cs`, per 30 secondi, sotto i fotogrammi.
+  - Da guardare, secondo giro: i passanti girano gli angoli senza impuntarsi; bocche, palpebre ed espressioni in scene e chiacchiere; le auto si fermano a rossi, precedenze e dietro alle altre, e non sbandano; fotogrammi con lo stesso percorso prima e dopo.
   - Da guardare: scritte, radar, inviti "premi", stelle, radio e frasi dei passanti ci sono come prima; pausa, diario, negozi, mappa grande e i tavoli da gioco si aprono, rispondono al dito e stanno sopra al resto; in auto, dopo uno scatto, niente salti strani.
 - [ ] **Memoria degli script**: 1,3 GB riservati dalla generazione del mondo e mai restituiti; su cellulare è il problema numero uno
 - [x] **Controllo partita a Unity appena aperto**: rifatto il 13 dicembre 2026, OK con 3483 MB (soglia 5500). I 5700 MB di prima erano l'editor aperto da molte partite
