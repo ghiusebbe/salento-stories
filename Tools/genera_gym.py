@@ -430,7 +430,7 @@ def guida():
 
 # i pannelli del gioco che si aprono da soli: i nomi che cominciano con ":" sono ActivityType (Missions/SalentoActivities.cs)
 TOTEM = ((":Betting", "SalentoBet"), ("slot", "Slot"), (":Food", "Bar"), (":Weapons", "Armi"), (":Garage", "Officina"), (":Train", "Treno"),
-         (":Bounty", "Taglie"), (":Tabacchi", "Tabacchi"), ("telefonata", "Telefonata"), ("dialogo", "Dialogo"), ("stelle", "Stelle"), ("fallita", "Fallita"), ("compiuta", "Compiuta"))
+         (":Bounty", "Taglie"), (":Tabacchi", "Tabacchi"), (":Casa", "Casa"), ("telefonata", "Telefonata"), ("dialogo", "Dialogo"), ("stelle", "Stelle"), ("fallita", "Fallita"), ("compiuta", "Compiuta"))
 
 
 def menu():

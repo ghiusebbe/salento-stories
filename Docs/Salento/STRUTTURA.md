@@ -36,6 +36,7 @@ Assets/Salento/
   Resources/Salento/cavallo_di_ritorno.json ← i padroni delle auto rubate: che cosa dicono, chi paga e chi no, chi si portano, quanto pagano, quante auto hanno il localizzatore, ore di quarantena
   Resources/Salento/tassista.json     ← il tassista abusivo: clienti (chi, a che ora, da dove, che cosa li spaventa, mancia, battute), posti di Lecce, tariffe, il tassista vero
   Resources/Salento/parcheggi.json    ← la guerra dei parcheggi: dove sono, chi li tiene e chi ci metti tu, prezzi, incassi, ogni quanto arrivano i guai, battute
+  Resources/Salento/case.json         ← le case da comprare: luogo, prezzo, porta, posto auto, e fino a che ora si dorme
   Resources/Salento/rapine.json       ← le rapine: i negozi, chi sta alla cassa e che cosa dice, quanti soldi e ogni quanto escono, l'allarme, il passamontagna, le telefonate della nonna
   Resources/Salento/segnali.json, stemmi_veicoli.json, pose_mare.json ← cartelli e scritte a terra (Tools/genera_segnali.py), dove va lo stemma su ogni veicolo (Tools/posa_stemmi.py), pose dei bagnanti (Tools/bagnanti.py): generati, non si toccano a mano
   Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2

@@ -41,7 +41,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Chiesa Madre della Neve · Fornace delle ceramiche (inventata)
 **Galatina**
 - ✅ Il garage del giocatore accanto alla stazione (inventato)
-- ✅ Il garage del giocatore accanto alla stazione (inventato)
+- ✅ Casa da comprare in Via Quarto, col garage (facciata inventata)
 - ✅ Santa Caterina · Chiesa Madre · Cappella di San Paolo · Piazza San Pietro · Chiesa del Carmine · Chiesa di San Biagio · Chiesa dei Battenti · Santa Maria della Grazia · Chiesa dell'Addolorata · Torre dell'Orologio · la Pupa · Monumento ai Caduti · Villetta (Piazza Cesari) · Stazione · Aeroporto militare · Bar Sport · Pasticceria · Casa di nonna Tetta
 - ❌ Chiese: Madonna della Luce, San Rocco, Anime · Teatro Tartaro
 
@@ -159,7 +159,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Casa da comprare in Via Quarto (Galatina): facciata con garage e interno | casa_quarto casa_quarto_interno | claude/relaxed-ride-ll0y9f | 1/1/2027 |
 
 ## Fatti
 
@@ -211,6 +210,8 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Campagna | Masseria Li Ragni (fittizia) | `masseria_li_ragni` | in gioco | spostata il 25/12/2026 fra Galatina e Noha, a ponente, su una sterrata sua (prima era a 450 m dal cementificio) |
 | Tutti (sale slot) | Sala Slot SalentoBet, interno (fittizia) | `sala_slot_interno` | in gioco | dic 2026; oggetto JSON in `Props/`, ci si entra a piedi; le slot sono oggetti a sé (`slot_taranta`), totem, banconi e cassa da Sketchfab (CC-BY), il resto Poly Haven (CC0); non ancora visto in gioco |
 | Galatina | Tabacchi, interno (fittizio) | `tabacchi_interno` | da provare in Unity | rifatto, 1/1/2027 (`Tools/modelli/tabacchi.py`; all'utente il primo non piaceva), da approvare: 5,6 × 6,6 m, volta a crociera di pietra leccese, cementine, bancone di noce e marmo, angolo bar, parete dei pacchetti, riviste, ricordini, frigo e gelati, la via dalla vetrina (di notte è accesa); pezzi da `negozio.py` (ramo `claude/vigilant-brown-6ofn38`, commit `5a620fe4`: lì c'è anche l'alimentari, a metà), quattro arredi CC-BY (`Tools/sorgenti/tabacchi_interno`); il cassetto della cassa (`tabacchi_cassetto`) e le mazzette (`tabacchi_mazzetta`) sono oggetti a sé. Marche inventate |
+| Galatina | Casa da comprare di Via Quarto, fuori (facciata inventata) | `casa_quarto`, `casa_vendesi` | da provare in Unity | nuova, 1/1/2027 (`Tools/modelli/casa_quarto.py`), da approvare: pianta e altezza della casa vera, due piani, portoncino ad arco, balcone a petto d'oca su mensole, garage cavo con la serranda, terrazza coi panni stesi; 13.000 triangoli. Il cartello VENDESI è a parte |
+| Galatina | Casa da comprare di Via Quarto, interno (inventato) | `casa_quarto_interno` | da provare in Unity | nuovo, 1/1/2027 (`Tools/modelli/casa_interno.py`), da approvare: 5,4 × 10 m, due volte a crociera con l'arco in mezzo, cementine, cucina con cappa e maioliche, letto di ferro, armadio con lo specchio; tre arredi da Sketchfab (CC-BY), gli altri Poly Haven (CC0) o nostri |
 | Uccio e Gino | Passamontagna | `passamontagna_uccio`, `passamontagna_gino` | da provare in Unity | nuovo, 1/1/2027 (`Tools/modelli/passamontagna.py`): cucito sulla testa vera, con tutti i vestiti di Uccio |
 | Tutte (officine) | Officina, interno (fittizia) | `officina_interno` | in gioco | rifatto dic 2026: ponte, banchi, gru, portagomme, carrelli, fusti da Sketchfab (CC-BY), il resto Poly Haven (CC0); cemento macchiato, pareti vissute e calendario generati, insegna montata dal gioco con il nome dell'officina; non ancora visto in gioco |
 | Soleto | Guglia di Raimondello | `soleto_guglia` | in gioco | rifatta dic 2026 con le misure da cinque foto: quote giuste, bifore con strombo a cordoni, archetti su mensole con mascherine, grifi, balaustra traforata, lanterna aperta, cupola a zig-zag; 159.903 triangoli (24.992 da lontano); nuova versione non ancora vista in gioco |

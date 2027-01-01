@@ -278,6 +278,14 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Il passamontagna sta bene in testa con ogni vestito, in auto e camminando; per strada la gente scappa ma non troppo spesso.
     - [ ] La nonna chiama dopo, quando è tutto tranquillo, e solo se ti hanno riconosciuto.
     - [ ] Idee per dopo: altri negozi e altri paesi, la maschera di cartapesta.
+  - **Case da comprare**, prima versione: 1/1/2027, scelta dall'utente. Fatta dal cloud, **da provare in Unity**: `Casa.cs` (la porta, la stanza, il letto), `Case.cs` e `case.json` (quali, prezzo, ore di sonno), `GarageMemoria.cs` e `GarageSerrande.cs` (ora i garage possono essere più di uno). L'interno si prova anche nella Gym, stanza *Menu e schermo*.
+    - [ ] La casa sta al posto suo in Via Quarto, attaccata a quella accanto; il cerchio viola è davanti al portoncino, si entra e si esce senza finire in un muro.
+    - [ ] Il cartello VENDESI è sul balcone e sparisce comprando; prima di comprare la serranda resta giù.
+    - [ ] Comprare: **E** al tavolo, e ancora **E** per confermare. Il prezzo (25.000 €) è giusto per quanto si guadagna?
+    - [ ] Dormire: l'orologio corre sullo schermo nero, al risveglio la vita è piena; chiudendo e riaprendo il gioco si riparte davanti a casa.
+    - [ ] Il garage: ci passano le auto larghe, l'auto resta, e si ritrova coi suoi colori. Portandoci una di quelle della stazione, trasloca. Il garage della stazione funziona come prima.
+    - [ ] La telecamera non entra nei mobili e sotto l'arco non salta; le luci sono calde come nelle anteprime.
+    - [ ] Idee per dopo: altre case (una masseria, una sul mare), arredi da comprare, qualcuno che viene a trovarti.
   - **Telefono**, prima parte: 24/12/2026, chiesto "mettilo nel gioco". Fatto dal cloud, **da provare in Unity**: `MissionHUD.Telefono.cs` (lo schermo), `SalentoActivities.Telefono.cs` (Pandora, taxi, riparazione), `Telefono.cs` e `telefono.json` (contatti e risposte), `Core/Telefonino.cs` (la mano). Fuori da Unity il codice vero è stato provato regola per regola e su circa 480 schermate a caso, senza sovrapposizioni; la mano è provata in Blender. Come funziona e che cosa viene dopo: [TELEFONO.md](TELEFONO.md).
     - [ ] La commissaria (31/12/2026, dal cloud, compila, **da provare in Unity**): per ora è sempre in rubrica; con 1-3 stelle le toglie a 200 € l'una e le Gazzelle se ne vanno; con 4-5 dice di no; senza stelle copre per 5 minuti (colpire un passante non dà stelle), poi torna tutto normale. Guardare se 200 € e 5 minuti sono giusti.
     - [ ] **A gioco finito**: togliere `"sempre": true` dalla commissaria in `telefono.json`. L'utente l'ha voluta sempre in rubrica (1/1/2027) solo finché sistema la storia; poi torna a comparire dopo *La legalità*, e deve esserci a fine gioco.

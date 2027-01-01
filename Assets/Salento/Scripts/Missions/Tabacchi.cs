@@ -304,11 +304,17 @@ namespace Salento.Missions
         {
             if (!Save.TrySpend(m_negozio.caffe)) { Avvisa("Non hai abbastanza soldi", 3f); return; }
             m_lei.TriggerInteract();
-            m_chi.speedBoostUntil = Time.time + 30f;
+            Avvisa(Caffeina(m_chi), 4f);
+        }
+
+        /// <summary>Che cosa fa un caffè, qui e a casa: trenta secondi di corsa, e la sbornia che cala. Restituisce che cosa dire.</summary>
+        internal static string Caffeina(PlayerController chi)
+        {
+            if (chi != null) chi.speedBoostUntil = Time.time + 30f;
             bool girava = Sbornia.Livello > 0.35f;
             Sbornia.Livello = Mathf.Max(0f, Sbornia.Livello - 0.5f);
             SalentoAudio.PlayUi("ui_ok");
-            Avvisa(girava ? "Ti si schiariscono le idee, e corri più forte" : "Buono: per 30 secondi corri più forte", 4f);
+            return girava ? "Ti si schiariscono le idee, e corri più forte" : "Buono: per 30 secondi corri più forte";
         }
 
         void Prendi()

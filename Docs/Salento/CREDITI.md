@@ -53,6 +53,7 @@ Da [Sketchfab](https://sketchfab.com), licenza [CC-BY 4.0](http://creativecommon
 - ★ Corsa dei cavalli (`Tools/corsa_cavalli.py`): il cavallo è ["Title Midnight - Rigged & Animated Western Horse"](https://sketchfab.com/3d-models/3802d005903c4a4d8d0d689367f77b15) di [Hoodbooger420](https://sketchfab.com/Hoodbooger420), licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), senza sella, in sei mantelli e col collo disteso; fantini, ippodromo e tribuna sono nostri.
 - ★ Officina (interno): ponte sollevatore, banchi, gru per motori, portagomme, carrelli, sgabello, cric, pannello forato e fusti da [Sketchfab](https://sketchfab.com), licenza CC-BY 4.0 (autori e link in `Tools/sorgenti/officina_interno/LEGGIMI.md`).
 - ★ Bar tabacchi (interno): macchina del caffè e macinacaffè di Lanzaman, "Old Radio asset" di Whostea, "Bar Stool" di CommonSpence da [Sketchfab](https://sketchfab.com), licenza CC-BY 4.0 (link in `Tools/sorgenti/tabacchi_interno/LEGGIMI.md`); legno e intonaco partono da texture di Poly Haven (CC0).
+- ★ Casa da comprare (interno): "Provence Style Bed" di Ren Viro Store, "Old Gas Stove and Oven" di Glowbox 3D, "Damaged retro refrigerator low poly" di V.Wios, "Old Radio asset" di Whostea da [Sketchfab](https://sketchfab.com), licenza CC-BY 4.0 (link in `Tools/sorgenti/casa_quarto/LEGGIMI.md`); mobili dipinti, divano, televisore, specchio, valigie e pianta da [Poly Haven](https://polyhaven.com), CC0.
 
 ## Schermo, icone e video
 

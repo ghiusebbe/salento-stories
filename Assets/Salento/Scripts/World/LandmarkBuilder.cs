@@ -206,6 +206,7 @@ namespace Salento.World
                 Arredi(poi.arredi, p, r, solid, deco, m, paese: poi.town);
                 CambiLuogo.Crea(poi, p, r, world.BuildParent, m);
                 Muretti(poi, p, r, solid, m);
+                if (Application.isPlaying && !string.IsNullOrEmpty(poi.serrande)) Salento.Missions.GarageSerrande.Crea(world, poi, p, r, m);
                 Cascata.Crea(p, r, world.BuildParent, poi.cascata, m);
                 return;
             }
