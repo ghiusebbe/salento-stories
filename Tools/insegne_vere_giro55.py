@@ -102,8 +102,10 @@ def f():
     for y in (.455, -.455):
         for k in range(21):
             onda_.append(spostata(poligono(4, .046, 0), -1.25 + .125 * k, y))
-    mosaico(2.90, 1.16, 0, .034, [(bordo(.0, .038), ner), (bordo(.056, .022), ros), (onda_, oc), (sposta_("ANTICA", CINZEL, 1.50, .290, .215), ros),
-                                  (sposta_("OTRANTO", CINZEL, 2.16, .330, -.170), ner)], cal, .0165, 5)
+    mosaico(2.90, 1.16, 0, .034, [(bordo(.0, .038), ner), (bordo(.056, .022), ros), (onda_, oc), (sposta_("ANTICA", CINZEL, 1.50, .250, .265), ros),
+                                  (sposta_("OTRANTO", CINZEL, 2.16, .290, -.035), ner)], cal, .0165, 5)
+    z = pannello(rett(1.50, .170, .004), marmo(), .014, .036, y=-.310, smusso=.002)
+    piatta("cucina salentina", CINZEL, 0, -.310, z, 1.22, .105, pittura("carminio", .05), peso=900)
 
 
 @insegna("otranto_milamare")
