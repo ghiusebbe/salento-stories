@@ -120,7 +120,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
   - Manca: guidare qualche tappa e tarare il tempo; avversari; pesca; raccolta delle olive.
-  - **Le prossime, scelte dall'utente il 26/12/2026**: auto su commissione, tassista abusivo e guerra dei parcheggi (fatti, qui sotto), rapine ai negozi con la maschera o senza. Come si
+  - **Le prossime, scelte dall'utente il 26/12/2026**: auto su commissione, tassista abusivo e guerra dei parcheggi e rapine ai negozi con la maschera o senza (fatti, qui sotto). Come si
     giocano, che cosa c'è già e che cosa manca: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md#scelte-dallutente-26122026), voci 16-19.
   - Idee in ordine, coi posti sulla mappa e il confronto con GTA 6: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md).
 - [ ] **Treni**: stazioni e binari nei paesi, col treno si va da un paese all'altro pagando
@@ -268,6 +268,14 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Il telefono sale, squilla e torna giù; il tempo per arrivare basta. Il proprio uomo si batte e poi torna al lavoro.
     - [ ] Soldi: a giornata piena 134, 177 e 224 €, cioè tre o quattro giorni di gioco per rifarsi della spesa. Quanto spesso arrivano i guai si sente solo giocando. Numeri in `parcheggi.json`.
     - [ ] Idee per dopo: gli altri paesi di mare, il pizzo sugli abusivi della cronaca.
+  - **Rapine ai negozi**, prima versione: 1/1/2027, scelta dall'utente. Fatta dal cloud, **da provare in Unity**: `Tabacchi.cs` (la stanza, la rapina, la nonna), `Rapine.cs` (regole e soldi), `Passamontagna.cs`, `rapine.json`, mani in alto in `Core/ManoAlzata.cs`. Si prova anche nella Gym, stanza *Menu e schermo*.
+    - [ ] La porta: il cerchio viola sta davanti al tabacchi giusto, si entra e si esce senza finire in un muro.
+    - [ ] Za' Pippina sta dietro la cassa, si gira verso chi gioca e alza le mani senza strappi; il cassetto si apre e le mazzette compaiono sul bancone.
+    - [ ] Puntare: basta mirarla, anche dal telefono. Abbassando l'arma smette dopo due secondi e mezzo.
+    - [ ] Tempi: una cassa intera in 17-18 secondi, con il 40% di rischio; metà cassa in 9, col 6%. Numeri in `rapine.json`.
+    - [ ] Il passamontagna sta bene in testa con ogni vestito, in auto e camminando; per strada la gente scappa ma non troppo spesso.
+    - [ ] La nonna chiama dopo, quando è tutto tranquillo, e solo se ti hanno riconosciuto.
+    - [ ] Idee per dopo: altri negozi e altri paesi, la maschera di cartapesta.
   - **Telefono**, prima parte: 24/12/2026, chiesto "mettilo nel gioco". Fatto dal cloud, **da provare in Unity**: `MissionHUD.Telefono.cs` (lo schermo), `SalentoActivities.Telefono.cs` (Pandora, taxi, riparazione), `Telefono.cs` e `telefono.json` (contatti e risposte), `Core/Telefonino.cs` (la mano). Fuori da Unity il codice vero è stato provato regola per regola e su circa 480 schermate a caso, senza sovrapposizioni; la mano è provata in Blender. Come funziona e che cosa viene dopo: [TELEFONO.md](TELEFONO.md).
     - [ ] La commissaria (31/12/2026, dal cloud, compila, **da provare in Unity**): compare dopo *La legalità*; con 1-3 stelle le toglie a 200 € l'una e le Gazzelle se ne vanno; con 4-5 dice di no; senza stelle copre per 5 minuti (colpire un passante non dà stelle), poi torna tutto normale. Guardare se 200 € e 5 minuti sono giusti.
     - [ ] Aprirlo da fermo e camminando: il braccio sale piano, il telefono sta nella mano e la testa guarda in giù; l'arma sparisce e poi torna.

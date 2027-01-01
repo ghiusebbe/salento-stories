@@ -1,0 +1,474 @@
+using System.Collections;
+using System.Collections.Generic;
+using Salento.Core;
+using Salento.World;
+using UnityEngine;
+
+namespace Salento.Missions
+{
+    /// <summary>
+    /// Il tabacchi: ci si entra a piedi dalla porta (stanza "tabacchi_interno", Tools/modelli/tabacchi.py, 45 m sotto come la sala slot).
+    /// Al banco un caffè; puntando un'arma a chi sta alla cassa si alzano le mani e la cassa si apre, una mazzetta per volta sul bancone:
+    /// più si resta e più si porta via, ma più è facile che qualcuno chiami i carabinieri. A viso scoperto ti riconoscono: per qualche
+    /// giorno lì non entri più, e poi telefona la nonna. Col passamontagna no. Regole e testi: Rapine.cs.
+    /// </summary>
+    public class Tabacchi : MonoBehaviour
+    {
+        const float Sotto = 45f, Mirino = 14f;       // gradi fra il centro dello schermo e chi sta alla cassa
+        const string Modello = "tabacchi_interno";
+
+        // ---- posizioni nella stanza (Unity: x di lato, z verso il fondo; sono quelle di Tools/modelli/tabacchi.py)
+        static readonly Vector3 Arrivo = new Vector3(0f, 0.05f, -2.2f), Porta = new Vector3(0f, 0f, -3f), PostoCassiera = new Vector3(1.15f, 0.05f, 2f), Cassa = new Vector3(1.15f, 1.05f, 1.2f);
+        const float Apertura = 0.27f;                 // metri di cassetto fuori
+
+        enum Stato { Fuori, Entra, Dentro, Esce }
+        enum Punto { Niente, Porta, Banco }
+
+        static Tabacchi s_io;
+        readonly System.Random m_caso = new System.Random();
+        Stato m_stato;
+        float m_nero;
+        SalentoActivities.ActivitySpot m_spot;
+        Rapine.Negozio m_negozio;
+        Transform m_stanza, m_cassetto;
+        Transform[] m_mazzette;
+        Punto m_vicino;
+
+        // questa visita
+        Ped m_lei;
+        ManoAlzata m_mani;
+        PlayerController m_chi;
+        Coroutine m_scena;
+        bool m_rapina, m_visto, m_allarme, m_ferita;
+        int m_cassa, m_uscite, m_sulBanco, m_presi;
+        float m_da, m_tiroFino, m_prossima, m_aperto;
+        string m_prendi;
+
+        float m_ora = -1f, m_prossimaOra, m_nonna;
+        Coroutine m_chiamata;
+
+        /// <summary>Il giocatore è dentro (o ci sta entrando o uscendo).</summary>
+        public static bool Dentro => s_io != null && s_io.m_stato != Stato.Fuori;
+        /// <summary>Lo schermo è nero, o quasi.</summary>
+        public static bool Buio => s_io != null && s_io.m_nero > 0f;
+        /// <summary>C'è già un invito sullo schermo.</summary>
+        public static bool Invita => s_io != null && s_io.m_stato == Stato.Dentro && s_io.m_vicino != Punto.Niente;
+
+        static SalentoSave Save => MissionManager.Instance.Save;
+        static void Avvisa(string s, float secondi = 5f) => AutoSuCommissione.Instance?.Avvisa(s, secondi);
+
+        void Awake() => s_io = this;
+        void OnDestroy() { if (s_io == this) s_io = null; }
+
+        // ------------------------------------------------------------------ alla porta
+
+        static readonly KeyCode[] s_tasti = new KeyCode[2];
+        static readonly string[] s_azioni = new string[2];
+
+        /// <summary>L'invito davanti alla porta: entrare, e mettersi o togliersi il passamontagna.</summary>
+        public static void InvitoPorta(SalentoActivities.ActivitySpot spot, KeyCode usa)
+        {
+            var n = Rapine.Di(spot.poi);
+            if (n == null || !Hud.Adesso) return;
+            var s = Rapine.Di(Save, n);
+            bool aperto = s.ferita <= 0f && Orario(n), offesa = s.offesa > 0f && !Passamontagna.Addosso;
+            int righe = 0;
+            if (aperto) { s_tasti[0] = usa; s_azioni[0] = offesa ? "Bussa" : "Entra"; righe = 1; }
+            if (Passamontagna.SiPuo) { s_tasti[righe] = Passamontagna.Tasto; s_azioni[righe++] = Passamontagna.Azione; }
+            string sotto = s.ferita > 0f ? "Chiuso: riapre fra qualche giorno" : !aperto ? "Chiuso a quest'ora" : offesa ? "Ti hanno riconosciuto: per qualche giorno non ti vogliono vedere"
+                : Passamontagna.Addosso ? "Col passamontagna non ti riconoscono" : "Un caffè al banco. E una cassa";
+            Hud.InvitoLuogo(spot.title, Hud.Tufo, sotto, s_tasti, s_azioni, righe);
+        }
+
+        static bool Orario(Rapine.Negozio n) => Gym.Attiva || SalentoAtmosphere.Instance == null || n.Aperto(SalentoAtmosphere.Instance.Hours);
+
+        /// <summary>Il tasto davanti alla porta.</summary>
+        public static void Usa(SalentoActivities.ActivitySpot spot, Ped ped)
+        {
+            var n = Rapine.Di(spot.poi);
+            if (s_io == null || n == null || s_io.m_stato != Stato.Fuori) return;
+            var s = Rapine.Di(Save, n);
+            if (s.ferita > 0f || !Orario(n)) return;
+            ped.TriggerInteract();
+            SalentoAudio.PlayUi("hit");
+            if (s.offesa > 0f && !Passamontagna.Addosso)
+            {
+                foreach (var l in Rapine.Una(n.cassiera.chiuso, n.cassiera.nome, s_io.m_caso)) MissionManager.Instance.ShowSubtitle(l);
+                return;
+            }
+            if (s_io.m_stanza == null && !s_io.Costruisci()) return;
+            s_io.m_spot = spot;
+            s_io.m_negozio = n;
+            s_io.m_stato = Stato.Entra;
+        }
+
+        // ------------------------------------------------------------------ costruzione (una volta)
+
+        bool Costruisci()
+        {
+            var lib = OsmTownBuilder.Lib(SalentoWorld.Instance.Materials);
+            if (lib == null || !lib.Has(Modello)) return false;
+            m_stanza = new GameObject("Tabacchi (interno)").transform;
+            SalaSlotInterno.Accendi(lib.CreaOggetto(Modello, m_stanza).Value.oggetto);
+
+            void Muro(float x, float y, float z, float lx, float ly, float lz)
+            {
+                var c = m_stanza.gameObject.AddComponent<BoxCollider>();
+                c.center = new Vector3(x, y, z);
+                c.size = new Vector3(lx, ly, lz);
+            }
+            Muro(0f, -0.15f, 0f, 5.6f, 0.3f, 6.6f);
+            Muro(0f, 3.15f, 0f, 5.6f, 0.3f, 6.6f);
+            Muro(-2.65f, 1.5f, 0f, 0.3f, 3f, 6.6f);
+            Muro(2.65f, 1.5f, 0f, 0.3f, 3f, 6.6f);
+            Muro(0f, 1.5f, -3.15f, 5f, 3f, 0.3f);
+            Muro(0f, 1.5f, 3.15f, 5f, 3f, 0.3f);
+            Muro(0f, 0.525f, 1.15f, 5f, 1.05f, 0.6f);               // bancone, con lo sportello
+            Muro(0.95f, 0.44f, 2.8f, 3.1f, 0.88f, 0.4f);            // cassettiera sotto i pacchetti
+            Muro(-1.6f, 0.7f, 2.75f, 1.8f, 1.4f, 0.5f);             // mobile e macchina del caffè
+            Muro(-2.17f, 1f, -1.75f, 0.62f, 2f, 0.72f);             // frigo
+            Muro(-1.75f, 0.54f, -0.45f, 0.5f, 1.08f, 0.5f);         // tavolino alto
+            Muro(2.3f, 0.9f, -1.25f, 0.4f, 1.8f, 1.9f);             // riviste e patatine
+
+            foreach (float z in new[] { -1.5f, 1.2f })
+                foreach (float x in new[] { -1.1f, 1.1f })
+                {
+                    var l = new GameObject("Luce").AddComponent<Light>();
+                    l.transform.SetParent(m_stanza, false);
+                    l.transform.localPosition = new Vector3(x, 2.7f, z);
+                    l.type = LightType.Point;
+                    l.color = new Color(1f, 0.97f, 0.9f);
+                    l.intensity = 1f;
+                    l.range = 5f;
+                    l.shadows = LightShadows.None;
+                }
+
+            m_cassetto = lib.CreaOggetto("tabacchi_cassetto", m_stanza)?.oggetto;
+            if (m_cassetto != null) m_cassetto.localPosition = Cassa;
+            m_mazzette = new Transform[Rapine.R.mazzette];
+            for (int i = 0; i < m_mazzette.Length; i++)
+            {
+                var m = lib.CreaOggetto("tabacchi_mazzetta", m_stanza)?.oggetto;
+                if (m == null) continue;
+                // quattro pile accanto alla cassa, un po' storte
+                m.localPosition = new Vector3(0.62f + 0.16f * (i % 2), 1.05f + 0.0145f * (i / 4), 0.98f + 0.1f * (i / 2 % 2));
+                m.localRotation = Quaternion.Euler(0f, (i * 37 % 23) - 11f, 0f);
+                m.gameObject.SetActive(false);
+                m_mazzette[i] = m;
+            }
+            SalentoAtmosphere.Interni.Add((m_stanza, new Bounds(new Vector3(0f, 1.5f, 0f), new Vector3(5f, 3.1f, 6f))));
+            return true;
+        }
+
+        // ------------------------------------------------------------------ entrare, stare, uscire
+
+        void Update()
+        {
+            var ped = Ped.Instance;
+            var mm = MissionManager.Instance;
+            if (ped == null || mm == null) return;
+            float dt = Time.unscaledDeltaTime;
+            if (Time.time >= m_prossimaOra)
+            {
+                m_prossimaOra = Time.time + 0.5f;
+                Ore();
+                if (m_stato == Stato.Fuori) Nonna(ped, mm);
+            }
+            switch (m_stato)
+            {
+                case Stato.Fuori:
+                    m_nero = Mathf.MoveTowards(m_nero, 0f, dt * 3f);
+                    return;
+
+                case Stato.Entra:
+                    m_nero = Mathf.MoveTowards(m_nero, 1f, dt * 3.5f);
+                    if (m_nero < 1f) return;
+                    if (ped.IsDead || ped.IsInCraft) { m_stato = Stato.Fuori; return; }
+                    m_stanza.SetPositionAndRotation(m_spot.worldPos + Vector3.down * Sotto, Quaternion.identity);
+                    Physics.SyncTransforms();
+                    SalaSlotInterno.Metti(ped, m_stanza.TransformPoint(Arrivo), m_stanza.forward);
+                    Apre(ped);
+                    m_stato = Stato.Dentro;
+                    return;
+
+                case Stato.Dentro:
+                    m_nero = Mathf.MoveTowards(m_nero, 0f, dt * 3f);
+                    // morto, arrestato o portato via da altro: la stanza si svuota
+                    if (ped.IsDead || !NellaStanza(ped.transform.position)) { Chiude(false); m_stato = Stato.Fuori; return; }
+                    Vivi(ped);
+                    return;
+
+                case Stato.Esce:
+                    m_nero = Mathf.MoveTowards(m_nero, 1f, dt * 3.5f);
+                    if (m_nero < 1f) return;
+                    Chiude(!ped.IsDead);
+                    if (!ped.IsDead) SalaSlotInterno.InStrada(ped, m_spot);
+                    m_stato = Stato.Fuori;
+                    return;
+            }
+        }
+
+        bool NellaStanza(Vector3 p)
+        {
+            Vector3 q = m_stanza.InverseTransformPoint(p);
+            return Mathf.Abs(q.x) < 3f && Mathf.Abs(q.z) < 3.5f && q.y > -2f && q.y < 4f;
+        }
+
+        void Apre(Ped ped)
+        {
+            var c = m_negozio.cassiera;
+            var ai = PedAI.Spawn(c.model, m_stanza.TransformPoint(PostoCassiera), Quaternion.LookRotation(-m_stanza.forward));
+            ai.StartIdling();
+            m_lei = ai.MyPed;
+            m_mani = m_lei.gameObject.AddComponent<ManoAlzata>();
+            m_chi = ped.GetComponent<PlayerController>();
+            m_rapina = m_visto = m_allarme = m_ferita = false;
+            m_cassa = Rapine.Di(Save, m_negozio).vuota > 0f ? 0 : Rapine.Cassa(m_caso);
+            m_uscite = m_sulBanco = m_presi = 0;
+            m_da = m_tiroFino = m_aperto = 0f;
+            m_prossima = Rapine.R.primo;
+            if (!Passamontagna.Addosso) m_scena = StartCoroutine(Saluta(ped));
+            if (Save.rapine == 0) Avvisa("Punta un'arma da fuoco contro chi sta alla cassa, e la cassa si apre", 7f);
+        }
+
+        /// <summary>Finisce la visita: i conti con chi sta alla cassa, e la stanza torna vuota.</summary>
+        /// <param name="uscito">È uscito dalla porta, con le sue gambe.</param>
+        void Chiude(bool uscito)
+        {
+            if (m_scena != null) StopCoroutine(m_scena);
+            m_scena = null;
+            m_vicino = Punto.Niente;
+            if (Ped.Instance != null) Ped.Instance.IsTalking = false;
+            if (m_lei != null) Destroy(m_lei.gameObject);
+            m_lei = null;
+            foreach (var m in m_mazzette) if (m != null) m.gameObject.SetActive(false);
+            if (!m_rapina) return;
+            m_rapina = false;
+            var r = Rapine.R;
+            var s = Rapine.Di(Save, m_negozio);
+            if (m_uscite > 0) s.vuota = r.ore.vuota;
+            if (m_ferita) s.ferita = r.ore.ferita;
+            else if (m_visto)
+            {
+                s.offesa = r.ore.offesa;
+                Save.rapineRiconosciute++;
+                if (m_presi > 0 && ConNonna)
+                {
+                    Save.nonnaSa = m_presi;
+                    m_nonna = 0f;
+                }
+            }
+            if (m_presi > 0)
+            {
+                Save.rapine++;
+                Save.rapineSoldi += m_presi;
+                if (uscito) MissionManager.Instance.ShowBigMessage(m_negozio.nome, "+" + Hud.Euro(m_presi));
+            }
+            Save.Store();
+        }
+
+        void Vivi(Ped ped)
+        {
+            if (!Passamontagna.Addosso) m_visto = true;
+            if (m_lei != null && !m_lei.IsDead)
+            {
+                Vector3 verso = ped.transform.position - m_lei.transform.position; verso.y = 0f;
+                m_lei.Heading = verso.normalized;
+            }
+            Rapina(ped);
+
+            m_vicino = Punto.Niente;
+            if (PlayerController.UiOpen || PlayerController.TelefonoAperto || PlayerController.RuotaAperta) return;
+            Vector3 q = m_stanza.InverseTransformPoint(ped.transform.position);
+            if (new Vector2(q.x - Porta.x, q.z - Porta.z).sqrMagnitude < 1.2f * 1.2f) m_vicino = Punto.Porta;
+            else if (q.z > -0.1f && q.z < 0.9f && q.x > -0.5f && q.x < 2.3f && (m_sulBanco > 0 || (!m_rapina && !Passamontagna.Addosso))) m_vicino = Punto.Banco;
+            if (m_vicino == Punto.Niente || !Comandi.Giu(KeyCode.E)) return;
+            ped.TriggerInteract();
+            if (m_vicino == Punto.Porta) { m_stato = Stato.Esce; SalentoAudio.PlayUi("hit"); }
+            else if (m_sulBanco > 0) Prendi();
+            else Caffe();
+        }
+
+        void Caffe()
+        {
+            if (!Save.TrySpend(m_negozio.caffe)) { Avvisa("Non hai abbastanza soldi", 3f); return; }
+            m_lei.TriggerInteract();
+            m_chi.speedBoostUntil = Time.time + 30f;
+            bool girava = Sbornia.Livello > 0.35f;
+            Sbornia.Livello = Mathf.Max(0f, Sbornia.Livello - 0.5f);
+            SalentoAudio.PlayUi("ui_ok");
+            Avvisa(girava ? "Ti si schiariscono le idee, e corri più forte" : "Buono: per 30 secondi corri più forte", 4f);
+        }
+
+        void Prendi()
+        {
+            m_presi += m_sulBanco;
+            Save.AddMoney(m_sulBanco);
+            m_sulBanco = 0;
+            foreach (var m in m_mazzette) if (m != null) m.gameObject.SetActive(false);
+            SalentoAudio.PlayUi("monete");
+        }
+
+        // ------------------------------------------------------------------ la rapina
+
+        /// <summary>Le punta contro un'arma da fuoco: mira, e chi sta alla cassa è vicino al centro dello schermo.</summary>
+        bool Puntata(Ped ped)
+        {
+            var cam = Camera.main;
+            if (cam == null || m_chi == null || !m_chi.IsAiming || !Weapons.IsFirearm(ped.Weapon)) return false;
+            return Vector3.Angle(cam.transform.forward, m_lei.transform.position + Vector3.up * 1.2f - cam.transform.position) < Mirino;
+        }
+
+        void Rapina(Ped ped)
+        {
+            if (m_lei == null) return;
+            if (m_lei.IsDead || m_lei.Health < m_lei.MaxHealth) Ferita(ped);
+            bool puntata = !m_lei.IsDead && Puntata(ped);
+            if (puntata) m_tiroFino = Time.time + 2.5f;      // non si rimette tranquilla appena si abbassa il braccio
+            if (!m_rapina)
+            {
+                if (!puntata) return;
+                m_rapina = true;
+                if (m_scena != null) StopCoroutine(m_scena);
+                m_scena = StartCoroutine(Battute(ped));
+            }
+            bool sottoTiro = Time.time < m_tiroFino, svuota = sottoTiro && !m_ferita && m_cassa > 0 && m_uscite < m_mazzette.Length;
+            m_da += Time.deltaTime;
+            if (svuota)
+            {
+                m_prossima -= Time.deltaTime;
+                if (m_prossima <= 0f) Mazzetta();
+            }
+            m_mani.Arresa = (sottoTiro || m_ferita) && (!svuota || m_da < Rapine.R.primo * 0.6f);
+            m_aperto = Mathf.MoveTowards(m_aperto, m_uscite > 0 || (svuota && m_da > Rapine.R.primo * 0.6f) ? 1f : 0f, Time.deltaTime * 4f);
+            if (m_cassetto != null) m_cassetto.localPosition = Cassa + Vector3.forward * (Apertura * m_aperto);
+            if (!m_allarme && m_caso.NextDouble() < Rapine.Rischio(m_da, sottoTiro) * Time.deltaTime) Allarme();
+        }
+
+        void Mazzetta()
+        {
+            int quanto = Rapine.Mazzetta(m_cassa, m_uscite);
+            if (m_mazzette[m_uscite] != null) m_mazzette[m_uscite].gameObject.SetActive(true);
+            m_uscite++;
+            m_sulBanco += quanto;
+            m_prendi = "Prendi i soldi: " + Hud.Euro(m_sulBanco);
+            m_prossima = Rapine.R.passo;
+            m_lei.TriggerInteract();
+            SalentoAudio.PlayUi("monete");
+        }
+
+        void Allarme()
+        {
+            m_allarme = true;
+            WantedSystem.ReportCrime(Rapine.R.allarme.stelle);
+            Avvisa("Qualcuno ha chiamato i carabinieri: esci", 5f);
+        }
+
+        /// <summary>Si è fatta male: niente più soldi e niente più parole.</summary>
+        void Ferita(Ped ped)
+        {
+            if (m_ferita) return;
+            m_ferita = m_rapina = true;
+            if (m_scena != null) StopCoroutine(m_scena);
+            m_scena = null;
+            ped.IsTalking = m_lei.IsTalking = false;
+            if (!m_allarme) Allarme();
+        }
+
+        // ------------------------------------------------------------------ che cosa si dicono
+
+        IEnumerator Dicono(List<DialogueLine> righe, Ped io)
+        {
+            var lei = m_lei;
+            return CavalloDiRitorno.Dicono(righe, m_negozio.cassiera.nome, lei, io, () => m_stato == Stato.Dentro && io != null && !io.IsDead && lei != null && !lei.IsDead && !m_ferita);
+        }
+
+        IEnumerator Saluta(Ped io)
+        {
+            yield return new WaitForSeconds(0.8f);
+            var c = m_negozio.cassiera;
+            yield return Dicono(Rapine.Una(ConNonna ? c.saluta : c.salutaSenza, c.nome, m_caso), io);
+            m_scena = null;
+        }
+
+        IEnumerator Battute(Ped io)
+        {
+            var c = m_negozio.cassiera;
+            yield return Dicono(Rapine.Una(c.mani, c.nome, m_caso), io);
+            // col passamontagna nessuna battuta su chi gioca: solo la rapina. A metterselo dentro il negozio è tardi
+            bool visto = m_visto;
+            if (visto && Passamontagna.Addosso) yield return Dicono(Rapine.Una(c.tardi, c.nome, m_caso), io);
+            else if (visto) yield return Dicono(Rapine.Righe(Rapine.Volta(ConNonna ? c.riconosce : c.riconosceSenza, Save.rapineRiconosciute), c.nome), io);
+            if (m_cassa > 0)
+            {
+                if (m_uscite < m_mazzette.Length) yield return Dicono(Rapine.Una(visto ? c.svuota : c.svuotaMuto, c.nome, m_caso), io);
+                while (m_uscite < m_mazzette.Length) yield return null;
+                yield return new WaitForSeconds(0.6f);
+            }
+            yield return Dicono(Rapine.Una(c.vuota, c.nome, m_caso), io);
+            m_scena = null;
+        }
+
+        // ------------------------------------------------------------------ il tempo che passa, e la nonna
+
+        /// <summary>Le ore passano anche dormendo o in taxi; l'orologio messo indietro da una missione non conta.</summary>
+        void Ore()
+        {
+            var cielo = SalentoAtmosphere.Instance;
+            if (cielo == null) return;
+            float passate = m_ora < 0f ? 0f : Mathf.Repeat(cielo.Hours - m_ora, 24f);
+            m_ora = cielo.Hours;
+            if (passate > 0f && passate < 12f) Rapine.Passano(Save, passate);
+        }
+
+        static Telefono.Contatto s_nonna;
+        /// <summary>La nonna c'entra: si gioca con Uccio, e lei lo sa vivo e risponde al telefono.</summary>
+        static bool ConNonna
+        {
+            get
+            {
+                if (Telefono.SonoGino) return false;
+                if (s_nonna == null) foreach (var c in Telefono.Contatti) if (c.nome == Rapine.R.nonna.nome) s_nonna = c;
+                return s_nonna != null && Telefono.InRubrica(s_nonna, Save, false);
+            }
+        }
+
+        void Nonna(Ped me, MissionManager mm)
+        {
+            if (Save.nonnaSa <= 0 || m_chiamata != null) return;
+            var n = Rapine.R.nonna;
+            if (m_nonna <= 0f) m_nonna = Time.time + n.dopo[0] + (n.dopo[1] - n.dopo[0]) * (float)m_caso.NextDouble();
+            if (Time.time < m_nonna || mm.ActiveMission != null || me.IsDead || SalentoGame.InArresto || !ConNonna || !GuerraParcheggi.Tranquillo(me)) return;
+            m_chiamata = StartCoroutine(Chiama(mm));
+        }
+
+        IEnumerator Chiama(MissionManager mm)
+        {
+            var n = Rapine.R.nonna;
+            var righe = Rapine.Righe(Rapine.Volta(n.chiamate, Save.nonnaChiamate), n.nome, Save.nonnaSa, true);
+            Save.nonnaSa = 0;
+            Save.nonnaChiamate++;
+            Save.Store();
+            mm.Squilla(n.nome + " (al telefono)");
+            for (float fino = Time.time + 1.4f; Time.time < fino;) yield return null;
+            foreach (var l in righe)
+            {
+                if (mm.ActiveMission != null) break;
+                mm.ShowSubtitle(l);
+                for (float fino = Time.time + l.Durata + 0.1f; Time.time < fino && mm.ActiveMission == null;) yield return null;
+            }
+            mm.Riaggancia();
+            m_chiamata = null;
+        }
+
+        // ------------------------------------------------------------------ scritte a schermo
+
+        void OnGUI()
+        {
+            SalaSlotInterno.Velo(m_nero);
+            if (!Invita || PlayerController.UiOpen || PlayerController.CutsceneActive) return;
+            if (m_vicino == Punto.Porta) Hud.Invito(KeyCode.E, "Esci");
+            else Hud.Invito(KeyCode.E, m_sulBanco > 0 ? m_prendi : "Prendi un caffè");
+        }
+    }
+}

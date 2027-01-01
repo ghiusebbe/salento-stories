@@ -1,0 +1,76 @@
+{
+  "note": "Le rapine ai negozi (Missions/Rapine.cs, Missions/Tabacchi.cs, Missions/Passamontagna.cs). Soldi in euro, tempi in secondi veri, 'ore' in ore di gioco. Le battute: {io} chi gioca, {lui} chi sta alla cassa, {soldi} quanto si è preso. Come si cambia: Docs/Salento/MODDING.md.",
+  "maschera": { "prezzo": 40, "spaventa": 9, "passanti": 4, "dopo": 3 },
+  "cassa": [260, 480],
+  "mazzette": 10,
+  "primo": 2.2,
+  "passo": 1.7,
+  "allarme": { "dopo": 6, "parte": 0.01, "cresce": 0.006, "distratto": 2, "stelle": 2 },
+  "ore": { "vuota": 24, "offesa": 48, "ferita": 72 },
+  "nonna": {
+    "nome": "Nonna Tetta",
+    "dopo": [25, 60],
+    "chiamate": [
+      { "righe": [
+        { "speaker": "{lui}", "text": "M'à chiamatu la Pippina.", "it": "Mi ha chiamato Pippina." },
+        { "speaker": "{io}", "text": "Nonna, nu su' statu iu.", "it": "Nonna, non sono stato io." },
+        { "speaker": "{lui}", "text": "Scornu.", "it": "Che vergogna." },
+        { "speaker": "{lui}", "text": "Quantu nc'era intra la cassa?", "it": "Quanto c'era nella cassa?" },
+        { "speaker": "{io}", "text": "{soldi} euru.", "it": "{soldi} euro." },
+        { "speaker": "{lui}", "text": "Sulu? ...Ài mangiatu?", "it": "Solo? ...Hai mangiato?" }
+      ] },
+      { "righe": [
+        { "speaker": "{lui}", "text": "Ntorna la Pippina?", "it": "Di nuovo Pippina?" },
+        { "speaker": "{io}", "text": "Ma comu m'à canusciutu?", "it": "Ma come mi ha riconosciuto?" },
+        { "speaker": "{lui}", "text": "De la facce, Uccio. Quiddhra tieni.", "it": "Dalla faccia, Uccio. Quella hai." },
+        { "speaker": "{lui}", "text": "A la ferramenta tènenu lu passamuntagna.", "it": "In ferramenta hanno il passamontagna." }
+      ] },
+      { "righe": [
+        { "speaker": "{lui}", "text": "La Pippina dice ca stai siccu.", "it": "Pippina dice che sei dimagrito." },
+        { "speaker": "{io}", "text": "Nonna, l'aggiu puntatu la pistola!", "it": "Nonna, le ho puntato la pistola!" },
+        { "speaker": "{lui}", "text": "E nu t'à datu mancu nu cafè? Veni a mangiare.", "it": "E non ti ha dato neanche un caffè? Vieni a mangiare." }
+      ] }
+    ]
+  },
+  "negozi": [
+    {
+      "id": "ginnastica", "poi": "real_ginnastica", "nome": "Caffè Tabacchi Ginnastica", "paese": "Galatina", "offset": [-1.25, 3.8],
+      "apre": 7.5, "chiude": 20.5, "caffe": 1,
+      "cassiera": {
+        "nome": "Za' Pippina", "model": 949,
+        "saluta": [
+          { "speaker": "{lui}", "text": "Trasi, trasi. La Tetta comu stae?", "it": "Entra, entra. Tetta come sta?" },
+          { "speaker": "{lui}", "text": "Uccio! Nu cafè, comu sempre?", "it": "Uccio! Un caffè, come sempre?" }
+        ],
+        "salutaSenza": [ { "speaker": "{lui}", "text": "Trasi, trasi. Nu cafè?", "it": "Entra, entra. Un caffè?" } ],
+        "mani": [
+          { "speaker": "{lui}", "text": "Nu sparare! La cassa ete quista.", "it": "Non sparare! La cassa è questa." },
+          { "speaker": "{lui}", "text": "Chianu, chianu. Te dau tuttu.", "it": "Piano, piano. Ti do tutto." }
+        ],
+        "riconosce": [
+          { "righe": [
+            { "speaker": "{lui}", "text": "Uccio! E la Tetta lu sape?", "it": "Uccio! E Tetta lo sa?" },
+            { "speaker": "{io}", "text": "Za' Pippina, iu nu su' Uccio.", "it": "Zia Pippina, io non sono Uccio." },
+            { "speaker": "{lui}", "text": "E ci si', lu postinu? Moi la chiamu.", "it": "E chi sei, il postino? Adesso la chiamo." }
+          ] },
+          { "righe": [
+            { "speaker": "{lui}", "text": "Ntorna tie? Quistu nu ete nu bancomat.", "it": "Di nuovo tu? Questo non è un bancomat." },
+            { "speaker": "{io}", "text": "L'urtima fiata, Za' Pippina.", "it": "L'ultima volta, zia Pippina." },
+            { "speaker": "{lui}", "text": "Cusì dicisti puru l'addhra fiata.", "it": "Così hai detto pure l'altra volta." }
+          ] }
+        ],
+        "riconosceSenza": [
+          { "righe": [ { "speaker": "{lui}", "text": "{io}! Ma ci te pare ca nu te canuscu?", "it": "{io}! Ma ti pare che non ti conosco?" } ] }
+        ],
+        "tardi": [ { "speaker": "{lui}", "text": "E moi te lu minti? T'aggiu vistu trasire!", "it": "E adesso te lo metti? Ti ho visto entrare!" } ],
+        "svuota": [
+          { "speaker": "{lui}", "text": "Li spicci puru?", "it": "Anche gli spiccioli?" },
+          { "speaker": "{lui}", "text": "Lu scontrinu nu te lu fazzu.", "it": "Lo scontrino non te lo faccio." }
+        ],
+        "svuotaMuto": [ { "speaker": "{lui}", "text": "Sta fazzu, sta fazzu.", "it": "Sto facendo, sto facendo." } ],
+        "vuota": [ { "speaker": "{lui}", "text": "Ete spicciata. Nu nc'è cchiùi nienti.", "it": "È finita. Non c'è più niente." } ],
+        "chiuso": [ { "speaker": "{lui}", "text": "Pe' tie stamu chiusi. Puru lu cafè.", "it": "Per te siamo chiusi. Anche il caffè." } ]
+      }
+    }
+  ]
+}

@@ -14,7 +14,7 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i ta
 | **Spazio** | Salta; salta la battuta di dialogo. A nuoto, vicino a uno scoglio o a un molo: ti tiri su. Dopo il seggiolino del jet: apre il paracadute (da solo a 80 m dal suolo) | Freno a mano / derapata |
 | **C** | Accovacciati | Guarda indietro (tenuto) |
 | **V** | | Cambia telecamera |
-| **H** | Accanto a un parcheggiatore abusivo: caccialo | Clacson |
+| **H** | Accanto a un parcheggiatore abusivo: caccialo. Altrove, se ce l'hai: metti o togli il passamontagna | Clacson |
 | **F** | Sali in auto o in barca (anche se c'è qualcuno dentro) | Scendi |
 | **E** | Attività (marcatori viola). Accanto a un parcheggiatore: paga la sosta; tenuto premuto, compra il parcheggio; se è già tuo, ritira i soldi | |
 | **R** | | Stazione radio dopo. Tenuto: ruota della radio |
@@ -79,6 +79,7 @@ Sul telefono non si vedono il tachimetro, il nome del paese e del mezzo e le rig
 - **Mappa grande**: un dito la sposta, due dita ingrandiscono, un tocco mette il segnaposto e un tocco sullo spillo lo toglie. In basso: *- Zoom +*, *Torna da te*, *Chiudi*. Le righe dell'elenco a destra portano al posto più vicino di quel tipo.
 - **Ai tavoli, alla slot e ai cavalli**: le righe in basso a destra sono pulsanti (*Ti alzi* compreso). Una carta: il primo tocco la alza, il secondo la cala.
 - **Lavori**: per smettere le consegne, una corsa o il turno da tassista fermati: compare la scritta da toccare.
+- **Passamontagna**: si mette dalla scritta davanti alla porta del negozio; quando ce l'hai in faccia compare la scritta per toglierlo.
 - **Officina**: un dito trascinato sull'auto gira la telecamera. **Stazione del treno**: il primo tocco su un paese lo mostra, il secondo parte.
 
 ## Gamepad
@@ -101,7 +102,7 @@ Tutto è in `Scripts/Core/Comandi.cs`.
 | **Croce su** | Azione vicina: missione, attività, parcheggiatore (tenuta: compra il parcheggio) | Lavoro: consegne con l'Apetta, corsa a tempo da fermo; tenuta, a Lecce, tassista abusivo |
 | **Croce destra** | | Stazione radio dopo. Tenuta: ruota della radio |
 | **Croce sinistra** | Telefono: vedi [sotto](#il-telefono) | Lo stesso |
-| **Croce giù** | Accanto a un parcheggiatore: caccialo | Clacson |
+| **Croce giù** | Accanto a un parcheggiatore: caccialo. Altrove: passamontagna | Clacson |
 | **Start** | Pausa. Da lì si apre anche il diario | Pausa |
 | **Back** | Mappa grande (**LB** / **RB** zoom, **A** mette o toglie il segnaposto al centro, **croce giù** cambia voce dell'elenco, **croce destra** va alla più vicina) | Mappa grande |
 

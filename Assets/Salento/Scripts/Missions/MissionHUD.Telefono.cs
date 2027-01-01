@@ -88,7 +88,7 @@ namespace Salento.Missions
         {
             bool era = m_tel;
             bool si = libero && m_giro == Giro.Niente && PausaPossibile(ped) && !PlayerController.CutsceneActive && FollowCamera.ShowroomTarget == null
-                && !ped.IsInPlane && !ped.IsSwimming && !ped.ATerra && !SalaSlotInterno.Dentro;
+                && !ped.IsInPlane && !ped.IsSwimming && !ped.ATerra && !SalaSlotInterno.Dentro && !Tabacchi.Dentro;
             if (!m_tel)
             {
                 if (si && !m_telMissione && !IsShowingDialogue && Comandi.Giu(phoneKey)) ApriTelefono(ped);

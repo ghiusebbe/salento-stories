@@ -230,18 +230,7 @@ namespace Salento.Missions
                     m_nero = Mathf.MoveTowards(m_nero, 1f, dt * 3.5f);
                     if (m_nero < 1f) break;
                     Svuota();
-                    if (ped != null)
-                    {
-                        // fuori dalla porta, con le spalle alla sala
-                        Vector3 fuori = Vector3.back;
-                        var world = SalentoWorld.Instance;
-                        if (world != null && world.TryGetPoi(m_spot.poi, out var p, out _))
-                        {
-                            Vector3 d = m_spot.worldPos - p; d.y = 0f;
-                            if (d.sqrMagnitude > 0.01f) fuori = d.normalized;
-                        }
-                        Metti(ped, Rilievo.A(m_spot.worldPos + fuori * 0.6f) + Vector3.up * 0.05f, fuori);
-                    }
+                    if (ped != null) InStrada(ped, m_spot);
                     m_stato = Stato.Fuori;
                     break;
             }
@@ -266,7 +255,21 @@ namespace Salento.Missions
             return Punto.Niente;
         }
 
-        static void Metti(Ped ped, Vector3 dove, Vector3 verso)
+        /// <summary>Fuori dalla porta da cui si era entrati, con le spalle al negozio.</summary>
+        internal static void InStrada(Ped ped, SalentoActivities.ActivitySpot spot)
+        {
+            Vector3 fuori = Vector3.back;
+            var world = SalentoWorld.Instance;
+            if (world != null && world.TryGetPoi(spot.poi, out var p, out _))
+            {
+                Vector3 d = spot.worldPos - p; d.y = 0f;
+                if (d.sqrMagnitude > 0.01f) fuori = d.normalized;
+            }
+            Metti(ped, Rilievo.A(spot.worldPos + fuori * 0.6f) + Vector3.up * 0.05f, fuori);
+        }
+
+        /// <summary>Sposta chi gioca, e gira la visuale con lui.</summary>
+        internal static void Metti(Ped ped, Vector3 dove, Vector3 verso)
         {
             var cc = ped.GetComponent<CharacterController>();
             if (cc != null) cc.enabled = false;
@@ -565,16 +568,20 @@ namespace Salento.Missions
 
         // ------------------------------------------------------------------ scritte a schermo
 
+        /// <summary>Lo schermo che si fa nero, da 0 a 1: si chiama da OnGUI.</summary>
+        internal static void Velo(float nero)
+        {
+            if (nero <= 0f) return;
+            if (s_px == null) { s_px = new Texture2D(1, 1); s_px.SetPixel(0, 0, Color.white); s_px.Apply(); }
+            GUI.depth = -1000;
+            GUI.color = new Color(0f, 0f, 0f, nero);
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), s_px);
+            GUI.color = Color.white;
+        }
+
         void OnGUI()
         {
-            if (m_nero > 0f)
-            {
-                if (s_px == null) { s_px = new Texture2D(1, 1); s_px.SetPixel(0, 0, Color.white); s_px.Apply(); }
-                GUI.depth = -1000;
-                GUI.color = new Color(0f, 0f, 0f, m_nero);
-                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), s_px);
-                GUI.color = Color.white;
-            }
+            Velo(m_nero);
             if (m_stato != Stato.Dentro || m_vicino == Punto.Niente || PlayerController.UiOpen || PlayerController.CutsceneActive) return;
             string cosa = m_vicino switch
             {

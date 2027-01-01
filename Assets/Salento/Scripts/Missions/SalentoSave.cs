@@ -49,6 +49,11 @@ namespace Salento.Missions
         public List<Parcheggi.Stato> parcheggi = new List<Parcheggi.Stato>();
         public int parcheggiIncasso;
         public bool parcheggiTutti;
+        // rapine ai negozi: il passamontagna, com'è messo ogni negozio, quante e per quanti soldi, quante a viso scoperto;
+        // nonnaSa: i soldi dell'ultima, finché la nonna non ha telefonato (0 = non ha niente da dire)
+        public bool passamontagna;
+        public List<Rapine.Stato> negoziRapinati = new List<Rapine.Stato>();
+        public int rapine, rapineSoldi, rapineRiconosciute, nonnaSa, nonnaChiamate;
         public string uccioOutfit = "uccio";
         /// <summary>Con chi si gioca fuori dalle missioni: 0 = Uccio, 7 = Gino (dopo il finale).</summary>
         public int playerModel;
@@ -205,6 +210,7 @@ namespace Salento.Missions
                 if (s.garage == null) s.garage = new List<AutoInGarage>();
                 if (s.visitedPlaces == null) s.visitedPlaces = new List<string>();
                 if (s.listaAuto == null) s.listaAuto = new List<AutoCercata>();
+                if (s.negoziRapinati == null) s.negoziRapinati = new List<Rapine.Stato>();
                 if (s.parcheggi == null) s.parcheggi = new List<Parcheggi.Stato>();
                 return s;
             }

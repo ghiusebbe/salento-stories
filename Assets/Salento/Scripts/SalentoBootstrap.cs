@@ -58,6 +58,8 @@ namespace Salento
             Aggiungi<CavalloDiRitorno>(go);
             Aggiungi<TassistaAbusivo>(go);
             Aggiungi<GuerraParcheggi>(go);
+            Aggiungi<Tabacchi>(go);
+            Aggiungi<Passamontagna>(go);
             Aggiungi<SalentoRadio>(go);
             Aggiungi<SalentoAudio>(go);
             Aggiungi<SalentoChatter>(go);
@@ -88,6 +90,8 @@ namespace Salento
             Aggiungi<MissionHUD>(go);
             Aggiungi<SalentoActivities>(go);
             Aggiungi<Sbornia>(go);
+            Aggiungi<Tabacchi>(go);
+            Aggiungi<Passamontagna>(go);
             Aggiungi<SalentoRadio>(go);
             Aggiungi<SalentoAudio>(go);
             Aggiungi<SalentoChatter>(go);

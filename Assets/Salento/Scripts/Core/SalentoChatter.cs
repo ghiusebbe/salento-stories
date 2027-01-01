@@ -19,6 +19,8 @@ namespace Salento.Core
         public List<string> ricercato = new List<string>();
         public List<string> autoLusso = new List<string>();
         public List<string> spiaggia = new List<string>();
+        /// <summary>Chi vede il giocatore col passamontagna.</summary>
+        public List<string> mascherato = new List<string>();
     }
 
     /// <summary>
@@ -136,6 +138,8 @@ namespace Salento.Core
         {
             if (Instance != null && ped != null && !ped.IsDead) Instance.Say(ped.transform, ped, frase, 3f, true);
         }
+
+        public static void DiceMascherato(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.mascherato)); }
 
         void Update()
         {

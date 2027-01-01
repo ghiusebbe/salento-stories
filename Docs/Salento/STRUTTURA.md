@@ -35,6 +35,7 @@ Assets/Salento/
   Resources/Salento/cavallo_di_ritorno.json ← i padroni delle auto rubate: che cosa dicono, chi paga e chi no, chi si portano, quanto pagano, quante auto hanno il localizzatore, ore di quarantena
   Resources/Salento/tassista.json     ← il tassista abusivo: clienti (chi, a che ora, da dove, che cosa li spaventa, mancia, battute), posti di Lecce, tariffe, il tassista vero
   Resources/Salento/parcheggi.json    ← la guerra dei parcheggi: dove sono, chi li tiene e chi ci metti tu, prezzi, incassi, ogni quanto arrivano i guai, battute
+  Resources/Salento/rapine.json       ← le rapine: i negozi, chi sta alla cassa e che cosa dice, quanti soldi e ogni quanto escono, l'allarme, il passamontagna, le telefonate della nonna
   Resources/Salento/segnali.json, stemmi_veicoli.json, pose_mare.json ← cartelli e scritte a terra (Tools/genera_segnali.py), dove va lo stemma su ogni veicolo (Tools/posa_stemmi.py), pose dei bagnanti (Tools/bagnanti.py): generati, non si toccano a mano
   Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
   Resources/Salento/Hud/              ← icone delle armi e dei tasti, figure della missione fallita e compiuta, caratteri, radar e quadranti della HUD, cornice dei menu, ruote delle armi e della radio, telefono con facce e sfondi, logo e dipinti d'avvio (crediti in LEGGIMI.md)
@@ -74,7 +75,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_segnali.py     disegna i cartelli stradali, le scritte a terra, le lettere delle targhe e i cartelli d'inizio e fine paese
   forme_terra.py        divide in triangoli frecce e scritte a terra (dal foglio segnali_terra.png), lo chiama genera_segnali.py
   validate_salento.py   controlla mappa, missioni, veicoli, personaggi e i dati delle attività
-  controlla_dialetto.py controlla il dialetto delle battute: missioni, telefono, passanti e attività (tavoli di carte, tassista, parcheggi, cavallo di ritorno)
+  controlla_dialetto.py controlla il dialetto delle battute: missioni, telefono, passanti e attività (tavoli di carte, tassista, parcheggi, rapine, cavallo di ritorno)
   controlla_dialoghi.py segnala le battute da rileggere (skill salento-dialoghi); controlla_storia.py mette in fila la storia (skill salento-storia)
   genera_copione.py     rifà il copione di doppiaggio (Docs/Salento/COPIONE_DOPPIAGGIO.md) dalle missioni e dai file delle attività
   compila_csharp.py     compila il C# del gioco senza aprire Unity e dice gli errori, come la Console (sessioni cloud e GitHub); prima librerie_unity.sh
