@@ -115,18 +115,7 @@ def portone():
         tube("ferro", (DX + 0.14 * math.cos(a), DZ + 0.03 + 0.14 * math.sin(a), -0.24), (DX + 0.68 * math.cos(a), DZ + 0.68 * math.sin(a), -0.24), 0.010, seg=5)
     arch_band("ferro", DX, DZ + 0.03, 0.15, 0.15, 0.02, -0.25, -0.23, n=8)
     arch_band("ferro", DX, DZ, 0.42, 0.42, 0.018, -0.25, -0.23, n=10)
-    for s in (-1, 1):                                                  # le due ante aperte verso dentro
-        with qui(DX + s * (DW - 0.01), FI + 0.05, s * 86):
-            w = DW - 0.03
-            q = lambda a, b, s=s: sorted((-s * a, -s * b))
-            box(m, *q(0.0, w), PAV + 0.012, DZ - 0.055, -0.03, 0.03)
-            for z0, z1 in ((0.34, 0.92), (1.02, 1.52), (1.62, 2.10)):
-                for v in ((0.029, 0.045), (-0.045, -0.029)):
-                    prism(m, rett(*q(0.10, w - 0.10), z0, z1), *v)
-                    prism(m, rett(*q(0.16, w - 0.16), z0 + 0.06, z1 - 0.06), *((v[0] + 0.015, v[1] + 0.012) if v[0] > 0 else (v[0] - 0.012, v[1] - 0.015)))
-            if s > 0:
-                tube(L("ottone"), (-w + 0.06, 1.30, -0.07), (-w + 0.06, 1.12, -0.09), 0.012, 0.022, 6)      # il battente
-                ball(L("ottone"), -w + 0.06, 1.32, -0.055, 0.030, 8)
+    # le due ante le mette il gioco, che le apre (World/StanzeVere.cs, PortaVera; Tools/modelli/ingressi.py, anta_portone)
     box("statua", DX - 0.28, DX + 0.28, 3.56, 3.84, 0.0, 0.06)
     kit.inscription("14", DX - 0.20, DX + 0.20, 3.70, 0.18, 0.075, "lettere")
 
@@ -960,8 +949,7 @@ def urti():
     b(DX - 1.52, DX + 1.52, P1, 5.32, 0.88, 0.96)
     for s in (-1, 1):
         b(*l(DX + s * 1.52, DX + s * 1.44), P1, 5.32, 0.0, 0.92)
-        b(*l(DX + s * (DW - 0.05), DX + s * (DW + 0.02)), PAV, 2.2, FI - 0.70, FI)      # ante del portone e del balcone
-        b(*l(DX + s * 0.52, DX + s * 0.58), P1, 6.5, FI - 0.52, FI)
+        b(*l(DX + s * 0.52, DX + s * 0.58), P1, 6.5, FI - 0.52, FI)                     # ante del balcone
     b(XL, XR, -0.3, PAV, DI, FI)
     b(XL, VX - VW, PAV, SOF, M0, M1)
     b(VX + VW, PX0, PAV, SOF, M0, M1)

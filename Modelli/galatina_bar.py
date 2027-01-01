@@ -85,8 +85,7 @@ def facciata(muro, tenda, scritta, intonaco):
     box("legno", -PT, PT, 2.24, 2.31, -0.33, -0.23)
     box("legno", -PT, PT, PZ - 0.05, PZ, -0.33, -0.23)
     box("legno", -0.02, 0.02, 2.31, PZ - 0.05, -0.31, -0.25)
-    for s in (-1, 1):
-        interni.anta_vetri(s * (PT - 0.055), FI + 0.03, 0.86, PAV + 0.012, 2.235, s * 83, -s, "legno")
+    # le due ante le mette il gioco, che le apre (World/StanzeVere.cs, PortaVera; Tools/modelli/ingressi.py, anta_vetrina)
 
     box("insegna", -3.4, 3.4, 3.2, 3.85, 0.0, 0.1)
     for z in (3.2, 3.82):
@@ -585,7 +584,6 @@ def urti():
         b(*q(PT, W + 0.05), -0.3, FZ0, FI, 0.06)                       # facciata: sotto le vetrine, e il resto fino al primo piano (i vetri fermano)
         b(*q(PT, W + 0.05), FZ0, SOF, FI, 0.02)
         b(*q(XI, W), -0.3, SOF, -D, FI)
-        b(*q(PT - 0.10, PT + 0.02), PAV, 2.24, FI - 0.86, FI)          # le ante aperte
     b(-PT, PT, PZ, SOF, FI, 0.0)
     b(-W, W, -0.3, SOF, -D, DI)
     b(-W, W, SOF, H, -D, 0.0)

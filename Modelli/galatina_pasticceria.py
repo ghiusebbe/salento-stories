@@ -799,7 +799,6 @@ def urti():
         b(*q(PT, W + 0.05), -0.3, FZ0, FI, 0.06)
         b(*q(PT, W + 0.05), FZ0, SOF, FI, 0.02)
         b(*q(XI, W), -0.3, SOF, -D, FI)
-        b(*q(PT - 0.10, PT + 0.02), PAV, 2.24, FI - 0.86, FI)          # le ante aperte
         b(*q(2.13, 5.10), PAV, 1.13, FI - 0.61, FI)                    # pedane delle vetrine
         b(*q(W, W - 0.25), H, H + 0.85, -D, 0.0)
     b(-PT, PT, PZ, SOF, FI, 0.0)

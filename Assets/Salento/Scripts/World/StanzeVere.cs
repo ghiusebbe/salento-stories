@@ -25,6 +25,8 @@ namespace Salento.World
             public float porta0, porta1, portaAlta;
             public int ante;
             public string ingresso, anta;
+            /// <summary>Di quanto girano le ante.</summary>
+            public float gradi = 95f;
             /// <summary>La casa è più piccola della stanza: dove sporge, da fuori si vede un muro.</summary>
             public bool guscio;
 
@@ -42,6 +44,18 @@ namespace Salento.World
                         porta0 = -2.99f, porta1 = -1.985f, portaAlta = 2.2f, ante = 2, ingresso = "ingresso_casa", anta = "anta_casa" },
             new Forma { nome = "officina", mezzaX = 5.5f, mezzaZ = 6.5f, alta = 4.4f, varchi = new[] { new Vector4(-1.8f, 1.8f, 0f, 2.45f) } },
         };
+
+        /// <summary>I luoghi con la stanza già nel loro modello ("interno" in world.json): qui c'è solo la porta. Misure dagli script in Modelli/
+        /// (bar e pasticceria: PT, PAV, FI; casa di nonna Tetta: DX, DW, PAV), con z = -d - 0,5; soglia = pavimento del modello.</summary>
+        static readonly Forma[] s_modelli =
+        {
+            new Forma { nome = "galatina_bar", soglia = 0.12f, filo = -0.14f, porta0 = -0.895f, porta1 = 0.895f, portaAlta = 2.115f, ante = 2, anta = "anta_vetrina", gradi = 84f },
+            new Forma { nome = "galatina_pasticceria", soglia = 0.12f, filo = -0.14f, porta0 = -0.895f, porta1 = 0.895f, portaAlta = 2.115f, ante = 2, anta = "anta_vetrina", gradi = 84f },
+            new Forma { nome = "galatina_casa_nonna", soglia = 0.18f, filo = -0.16f, porta0 = -3.51f, porta1 = -2.09f, portaAlta = 2.015f, ante = 2, anta = "anta_portone", gradi = 86f },
+        };
+
+        /// <summary>La porta di un luogo che ha la stanza nel modello; null se non ne ha una che si apre.</summary>
+        public static Forma NelModello(string poi) => System.Array.Find(s_modelli, f => f.nome == poi);
 
         static string Nome(PoiData poi) =>
             !string.IsNullOrEmpty(poi.stanza) ? poi.stanza : poi.garage ? "officina"
@@ -97,7 +111,7 @@ namespace Salento.World
     public class PortaVera : MonoBehaviour
     {
         const float Stanza = 110f;              // metri: da qui la stanza è al suo posto; prima, dietro la porta c'è buio
-        const float DuraApre = 0.45f, Gradi = 95f;
+        const float DuraApre = 0.45f;
 
         public StanzeVere.Forma Forma { get; private set; }
         public string Poi { get; private set; }
@@ -121,12 +135,23 @@ namespace Salento.World
             go.AddComponent<PortaVera>().Costruisci(poi, f, mats);
         }
 
+        /// <summary>La porta di un luogo col modello suo, accanto al modello e girata come lui.</summary>
+        public static void Crea(Transform modello, PoiData poi, SalentoMaterials mats)
+        {
+            var f = StanzeVere.NelModello(poi.id);
+            if (!Application.isPlaying || f == null || !OsmTownBuilder.Lib(mats).Has(f.anta)) return;
+            var go = new GameObject("Ingresso " + poi.name);
+            go.transform.SetParent(modello.parent, false);
+            go.transform.SetPositionAndRotation(modello.position + Vector3.up * f.soglia, modello.rotation);
+            go.AddComponent<PortaVera>().Costruisci(poi, f, mats);
+        }
+
         void Costruisci(PoiData poi, StanzeVere.Forma f, SalentoMaterials mats)
         {
             Forma = f;
             Poi = poi.id;
             var lib = OsmTownBuilder.Lib(mats);
-            lib.CreaOggetto(f.ingresso, transform);
+            if (f.ingresso != null) lib.CreaOggetto(f.ingresso, transform);
             for (int i = 0; i < f.ante; i++)
             {
                 var a = new GameObject("Anta").transform;
@@ -141,6 +166,8 @@ namespace Salento.World
                 m_ferme[i] = c;
             }
             Gira();
+            m_prossimo = Time.time + Random.value * 0.3f;
+            if (f.ingresso == null) return;             // la stanza è già nel modello: niente da nascondere
 
             // finché la stanza non c'è, dalla porta e dai vetri si vede buio e non l'altro lato della strada
             m_buio = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -154,7 +181,6 @@ namespace Salento.World
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             if (f.guscio) Guscio(mats);
-            m_prossimo = Time.time + Random.value * 0.3f;
         }
 
         /// <summary>Muri e tetto della stanza visti da fuori: quasi tutto resta nascosto nella casa.</summary>
@@ -212,18 +238,36 @@ namespace Salento.World
             {
                 m_prossimo = Time.time + 0.3f;
                 Lontano = new Vector2(q.x, q.z).magnitude;
-                m_buio.SetActive(Lontano > Stanza || !Qui());
+                if (m_buio != null) m_buio.SetActive(Lontano > Stanza || !Qui());
+                m_altri = Lontano < 30f && Altri(io);
             }
             if (Lontano > 30f && Aperta <= 0f) return;
 
             bool dentro = q.z > Forma.filo - 0.1f;
-            bool vicino = q.z > -2.3f && q.z < Forma.filo + 2f && q.x > Forma.porta0 - 1.1f && q.x < Forma.porta1 + 1.1f && Mathf.Abs(q.y) < 2f;
-            bool apri = vicino && !io.IsInCraft && !io.IsDead && (dentro || !Chiuso) && !m_buio.activeSelf;
+            bool apri = m_altri || Vicino(q) && !io.IsInCraft && !io.IsDead && (dentro || !Chiuso) && (m_buio == null || !m_buio.activeSelf);
             float prima = Aperta;
             Aperta = Mathf.MoveTowards(Aperta, apri ? 1f : 0f, Time.deltaTime / DuraApre);
             if (Aperta == prima) return;
+            if (prima == 0f || Aperta == 0f) SalentoAudio.PlayAnta(transform.TransformPoint(new Vector3((Forma.porta0 + Forma.porta1) / 2f, 1.1f, Forma.filo)), prima == 0f);
             Gira();
         }
+
+        bool Vicino(Vector3 q) => q.z > Forma.filo - 2.6f && q.z < Forma.filo + 2f && q.x > Forma.porta0 - 1.1f && q.x < Forma.porta1 + 1.1f && Mathf.Abs(q.y) < 2f;
+
+        /// <summary>Nelle stanze fatte col modello ci vive gente, e ci passano quelli delle missioni: la porta si apre anche a loro, se no li ferma.</summary>
+        bool Altri(Ped io)
+        {
+            if (m_buio != null) return false;
+            foreach (var p in Ped.All)
+            {
+                if (p == null || p == io || p.IsDead || p.IsInCraft) continue;
+                // da vicino: chi passa sul marciapiede non deve farla sbattere
+                Vector3 q = transform.InverseTransformPoint(p.transform.position);
+                if (Mathf.Abs(q.z - Forma.filo) < 1f && q.x > Forma.porta0 - 0.2f && q.x < Forma.porta1 + 0.2f && Mathf.Abs(q.y) < 2f) return true;
+            }
+            return false;
+        }
+        bool m_altri;
 
         bool Qui() => Forma.nome switch
         {
@@ -235,7 +279,7 @@ namespace Salento.World
 
         void Gira()
         {
-            float g = Gradi * Mathf.SmoothStep(0f, 1f, Aperta);
+            float g = Forma.gradi * Mathf.SmoothStep(0f, 1f, Aperta);
             for (int i = 0; i < m_ante.Length; i++)
             {
                 if (m_ante[i] == null) continue;

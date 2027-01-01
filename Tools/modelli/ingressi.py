@@ -4,7 +4,8 @@ Le porte vere dei posti in cui si entra a piedi dalla strada (Scripts/World/Stan
     ingresso_<tipo>   quello che sta fermo: facciata, vetri, spallette del muro, soglia
     anta_<tipo>       una sola anta, coi cardini nell'origine e larga verso +X: il gioco la gira (e la ripete specchiata se sono due)
 
-    tipi: sala (sale SalentoBet), tabacchi, casa (Via Quarto); dell'officina solo le spallette, la serranda è serranda_1
+    tipi: sala (sale SalentoBet), tabacchi, casa (Via Quarto); vetrina (Bar Sport e Pasticceria De Paolis) e portone (nonna Tetta), solo le ante:
+           il resto è nel modello del luogo; dell'officina solo le spallette, la serranda è serranda_1
 
 Convenzioni: facciata a y = 0, strada a -Y, stanza a +Y, x a destra guardando la facciata, pavimento della stanza a z = 0. Le misure sono quelle
 di StanzeVere.cs (vano, cardini, filo): si cambiano insieme. Le stanze dietro si aprono con apri_stanze.py.
@@ -29,7 +30,7 @@ def tavolozza():
     c = {"antracite": (52, 53, 60), "nero": (26, 26, 30), "rosso": (196, 30, 40), "acciaio": (146, 148, 154), "cromo": (164, 168, 176), "fumo": (44, 50, 58), "verde": (38, 74, 58), "verde_scuro": (28, 56, 44),
          "ottone": (196, 152, 72), "bianco": (238, 236, 228)}
     M = {k: materiale("ing_" + k, srgb(*v)) for k, v in c.items()}
-    for k, t in (("cartelli", "sala_cartelli"), ("noce", "tab_noce"), ("conci", "tab_conci"), ("marmo", "tab_marmo"), ("intonaco", "tab_intonaco")):
+    for k, t in (("cartelli", "sala_cartelli"), ("noce", "tab_noce"), ("conci", "tab_conci"), ("marmo", "tab_marmo"), ("intonaco", "tab_intonaco"), ("legno", "ing_legno")):
         M[k] = N.tex("ing_t_" + k, t)
     M["vetro"] = materiale("vetro_chiaro", srgb(205, 225, 232), 0.1)
     return M
@@ -152,10 +153,39 @@ def ingresso_officina(M):
     spallette(M, -1.8, 1.8, 2.45, 0.0, 0.31, M["intonaco"], soglia=None)
 
 
-FATTI = [ingresso_sala, anta_sala, ingresso_tabacchi, anta_tabacchi, ingresso_casa, anta_casa, ingresso_officina]
+def anta_vetrina(M):
+    """Porta a vetri di legno del Bar Sport e della pasticceria: le misure di interni.anta_vetri."""
+    l, h, m = 0.885, 2.115, M["legno"]
+    for x0, x1, z0, z1, y in ((0, 0.085, 0.012, h, 0.022), (l - 0.085, l, 0.012, h, 0.022), (0.085, l - 0.085, 0.012, 0.13, 0.02), (0.085, l - 0.085, 0.63, 0.72, 0.02),
+                              (0.085, l - 0.085, 1.44, 1.48, 0.02), (0.085, l - 0.085, h - 0.1, h, 0.02), (0.085, l - 0.085, 0.13, 0.63, 0.01)):
+        pezzo(x0, x1, -y, y, z0, z1, m)
+    N.quadro("vetro", (l / 2, -0.002, 1.37), l - 0.16, 1.3, M["vetro"], "-y")
+    N.quadro("vetro", (l / 2, 0.002, 1.37), l - 0.16, 1.3, M["vetro"], "+y")
+    for s in (-1, 1):
+        pezzo(0.15, l - 0.15, *sorted((s * 0.01, s * 0.02)), 0.18, 0.57, m)
+        cilindro("maniglione", (l - 0.045, s * 0.06, 0.79), 0.012, 0.3, M["ottone"], lati=8)
+        for z in (0.81, 1.06):
+            pezzo(l - 0.053, l - 0.037, *sorted((0.0, s * 0.06)), z, z + 0.016, M["ottone"])
+
+
+def anta_portone(M):
+    """Il portone di legno di casa di nonna Tetta: tre specchiature per anta, pomello di ottone."""
+    l, h, m = 0.705, 2.015, M["legno"]
+    pezzo(0.0, l, -0.03, 0.03, 0.012, h, m)
+    for s in (-1, 1):
+        for z0, z1 in ((0.16, 0.74), (0.84, 1.34), (1.44, 1.92)):
+            pezzo(0.1, l - 0.1, *sorted((s * 0.03, s * 0.045)), z0, z1, m)
+            pezzo(0.16, l - 0.16, *sorted((s * 0.045, s * 0.056)), z0 + 0.06, z1 - 0.06, m)
+        N.palla("pomello", (l - 0.05, s * 0.07, 1.09), 0.032, M["ottone"], 1, 10, 6)
+
+
+FATTI = [ingresso_sala, anta_sala, ingresso_tabacchi, anta_tabacchi, ingresso_casa, anta_casa, ingresso_officina, anta_vetrina, anta_portone]
 
 if __name__ == "__main__":
+    voglio = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []                  # "-- anta_vetrina ...": solo quelli
     for f in FATTI:
+        if voglio and f.__name__ not in voglio:
+            continue
         nuova_scena()
         _comune._materiali.clear()
         f(tavolozza())
