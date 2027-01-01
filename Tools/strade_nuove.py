@@ -19,6 +19,7 @@ Stradine (o strade nuove qualsiasi): al posto delle tappe, "towns": [] e
   "passa":   [lat, lon, ...] dei paesini veri attraversati.
   "riva":    a quanti metri dal mare si può arrivare lungo i punti di "passa" (altrove 45): per una sterrata su una fascia bassa e stretta.
   "luogo":   id di un luogo a cui ci si accosta, a meno di 20 m: lì ci sono le missioni (che contano arrivati entro 20-30 m).
+             Senza "a", se l'ultimo punto di "passa" è a meno di 60 m di gioco dal luogo ci si ferma lì (il lato giusto da cui si arriva).
   Al posto di "da" e "a" anche "rotatoria:<id>" (sorgenti/rotatorie.json): si parte dal centro di quella rotatoria, che sta già su una strada,
   con un braccio di traverso agli altri; l'anello lo fa poi rotatorie.py.
 Queste scelgono anche le salite più dolci (rilievo.bytes). L'ordine conta: una stradina si stacca solo da strade scritte prima.
@@ -347,6 +348,8 @@ def stradina(mappa, m, r, tutte, capi):
 
     inizio = capo(r["da"], primo, primo)
     if not r.get("a"):                                           # finisce lì: il punto libero più vicino
+        if luogo and passa and math.dist(passa[-1], luogo) < 60:    # l'ultimo punto dice da che lato del luogo ci si ferma
+            ultimo = passa[-1]
         x, z = ultimo
         g = min(((x + i * PX, z + j * PX) for i in range(-30, 31) for j in range(-30, 31) if not mappa.bloccato((x + i * PX, z + j * PX))),
                 key=lambda p: math.dist(p, ultimo))
