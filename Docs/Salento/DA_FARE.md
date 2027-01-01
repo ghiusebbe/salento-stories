@@ -400,6 +400,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - le più alte (1,7-1,8 m), che non coprano finestre e balconi: Il Pergolato, Il Trulletto, Piccadilly, Scala Pinta, Enotrio, Di Mareggiata, Mercato Scoperto;
     - scritte direttamente sul muro: Desideria, Un Attimo e Calura: che si leggano;
     - di notte: le candele di Santa Feliciona e la porta accesa de Il Trulletto.
+  - Trentatreesimo e trentaquattresimo giro, gennaio 2027: altre 45 (`Tools/insegne_vere_giro33.py`, `_giro34.py`): **finito Torre San Giovanni**. **Non provate in gioco.** Da guardare:
+    - sui muri più bassi (meno di 4,5 m): Lu Pescatore, Friggitoria del Molo, I Salentelli, Il Rione, Azzurra, Focaccia & Olio, Blum Food & Bir, Luna Storta, Le Voglie del Gusto;
+    - le più alte (1,7-1,8 m), che non coprano finestre e balconi: L'Approdo, Antichi Vapori, Gigi Poi, Terzano Club, Salentinissima, Cul Garden, Nicolino;
+    - scritte direttamente sul muro: Baxder, Minimus, Landò e Scoglio di Pirro: che si leggano;
+    - di notte: il fiammifero di Santa Scura, i tubi del Terzano Club, la lancetta di Speedy Pinsa e le finestre de Il Rione.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
