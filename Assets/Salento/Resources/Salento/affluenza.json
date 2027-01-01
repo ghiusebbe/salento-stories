@@ -1,0 +1,22 @@
+{
+  "note": "Quanta gente e quante auto ci sono, dove e a che ora (World/Affluenza.cs). Le curve hanno 24 numeri, da mezzanotte alle 23, da 0 a 1: fra un'ora e l'altra si passa piano. I 'peso' dicono quanto conta ogni tipo di posto. Quante auto girano a ogni ora in tutto sta in World/Precedenze.cs.",
+  "raggio": 60,
+  "raggioCentro": 150,
+  "pieno": 1.7,
+  "esponente": 0.5,
+  "contrasto": 0.6,
+  "curve": {
+    "casa":     [0.04, 0.02, 0.01, 0.01, 0.02, 0.06, 0.18, 0.40, 0.55, 0.55, 0.55, 0.50, 0.45, 0.32, 0.12, 0.08, 0.18, 0.40, 0.58, 0.65, 0.58, 0.42, 0.25, 0.10],
+    "negozi":   [0.00, 0.00, 0.00, 0.00, 0.00, 0.02, 0.05, 0.15, 0.55, 0.90, 1.00, 1.00, 0.85, 0.35, 0.06, 0.06, 0.30, 0.80, 1.00, 1.00, 0.70, 0.30, 0.12, 0.03],
+    "bar":      [0.40, 0.18, 0.04, 0.00, 0.04, 0.20, 0.50, 0.90, 1.00, 0.85, 0.80, 0.80, 0.75, 0.55, 0.30, 0.22, 0.35, 0.60, 0.85, 1.00, 0.90, 0.90, 0.85, 0.65],
+    "tavole":   [0.55, 0.28, 0.08, 0.00, 0.00, 0.00, 0.00, 0.00, 0.02, 0.03, 0.05, 0.10, 0.50, 0.70, 0.30, 0.05, 0.03, 0.05, 0.20, 0.55, 0.90, 1.00, 1.00, 0.85],
+    "passeggio":[0.50, 0.22, 0.06, 0.02, 0.02, 0.04, 0.10, 0.25, 0.42, 0.55, 0.65, 0.65, 0.50, 0.28, 0.08, 0.06, 0.18, 0.45, 0.78, 0.95, 1.00, 1.00, 0.95, 0.75]
+  },
+  "peso": { "casa": 0.35, "negozi": 0.8, "bar": 0.5, "tavole": 0.8, "passeggio": 1.0 },
+  "parole": {
+    "bar": ["bar", "caffè", "caffé", "café", "cafè", "caffetteria", "pasticceria", "panificio", "panetteria", "forno", "tabacchi", "tabaccheria", "edicola", "chiosco"],
+    "tavole": ["ristorante", "restaurant", "trattoria", "osteria", "pizzeria", "bistrot", "braceria", "enoteca", "cantina", "cantine", "gelateria", "cremeria", "rosticceria", "focacceria", "friggitoria", "paninoteca", "kebab", "pub", "birreria", "birrificio", "cocktail"]
+  },
+  "strade": [0.20, 0.45, 0.85, 1.00],
+  "ztl": 0.4
+}

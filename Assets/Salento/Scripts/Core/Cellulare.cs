@@ -36,6 +36,9 @@ namespace Salento.Core
         /// <summary>Lampioni che fanno luce vera attorno a chi gioca (gli altri restano accesi ma non illuminano).</summary>
         public static int Lampioni => Attivo ? 3 : 6;
 
+        /// <summary>Passanti attorno a chi gioca quando un centro è pieno (World/Affluenza.cs dice quando).</summary>
+        public static int Passanti => Attivo ? 30 : 34;
+
         static int s_livelloDiPrima = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]

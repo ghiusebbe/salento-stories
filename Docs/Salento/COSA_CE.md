@@ -211,7 +211,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Sulla mappa ci sono icone per missioni, attività, tamburelli, stazioni e monumenti, con un elenco cliccabile che ti porta alla più vicina.
 - **Traffico** con auto guidate dall'IA sulle strade vere e **pedoni** che passeggiano sui marciapiedi dei paesi.
 - Le auto rispettano le precedenze come nel Codice: via principale, destra, chi gira a sinistra aspetta, chi è in rotatoria passa. Rallentano prima delle curve, mettono la freccia, si fermano alle strisce se qualcuno attraversa, suonano a chi si pianta in mezzo alla strada e in superstrada sorpassano i lenti.
-- Il traffico cambia con l'ora: pieno la mattina e la sera, poco nella controra, quasi niente di notte.
+- Gente e traffico cambiano con l'ora e col posto: la mattina negozi e bar, poco nella controra, la sera il passeggio in centro e i locali, quasi niente di notte. Le auto stanno più sui viali che nei vicoli; i quartieri di case sono più tranquilli.
 - Ogni tanto passano l'**ambulanza**, l'auto dei **Vigili del Fuoco** e l'**autopompa**, coi lampeggianti accesi. La sirena la mettono solo quando corrono.
 - Quando un'auto prende fuoco arrivano i **pompieri**: l'autopompa corre a sirene spiegate passando col rosso, si ferma a una quindicina di metri, scendono in due (elmo nero il vigile, rosso il caposquadra), stendono la manichetta e spengono con un getto d'acqua. Il fuoco diventa vapore bianco e loro risalgono e ripartono. Vengono anche a spegnere le braci nell'uliveto di nonna, a fine missione.
 - I passanti commentano in dialetto quello che succede (il tempo, la sera, la tua macchina) e protestano se li sfiori o li urti con l'auto.
