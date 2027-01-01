@@ -123,6 +123,7 @@ Lavoro grosso:
 - Proposte all'utente il 26/12/2026 insieme alle quattro scelte, né scelte né scartate: la controra (paese chiuso nel primo pomeriggio), scirocco e tramontana che decidono su quale costa
   si sta bene, «a ci appartieni?» (la fama paese per paese), i muretti a secco da riparare, l'uliveto della nonna da ripiantare, la frisa da bagnare, l'impero (le attività di Scrascia
   che rendono soldi), i fuochi d'artificio come arma.
+- **23 posti** nelle strade vuote fra un paese e l'altro, da storie vere e buffe, con inseguimenti e disastri ma senza sparatorie: [POSTI_VUOTI.md](POSTI_VUOTI.md). Hanno numeri loro, dal 16 al 38: il 16-19 di quella pagina non è il 16-19 di questa.
 - Bocce e calcio balilla nei bar, al posto di golf, droni e basket di GTA 6, che col Salento c'entrano poco.
 - Una missione secondaria in ognuno dei sette paesi vuoti (Tuglie e Casarano ce l'hanno dal 24/12/2026).
 
