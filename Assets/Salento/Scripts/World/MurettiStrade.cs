@@ -3,6 +3,9 @@ using UnityEngine;
 
 namespace Salento.World
 {
+    using Pezzo = MurettiCampi.Pezzo;
+    using Blocco = MurettiCampi.Blocco;
+
     /// <summary>
     /// I muretti a secco lungo le strade (SalentoWorld.Muretti): in tutta la mappa sono centinaia di chilometri, quindi
     /// esistono solo attorno alla camera, fin dove arriva la nebbia. All'avvio CountrysideGenerator prende nota di ogni
@@ -19,12 +22,6 @@ namespace Salento.World
         struct Tratto
         {
             public Vector3 a, b; public Muretto.Stile stile; public char giuntoA, fine; public bool testaA, testaB; public int seme;
-        }
-        class Pezzo { public Mesh mesh; public Material mat; public float raggio; public readonly List<Matrix4x4> m = new List<Matrix4x4>(); }
-        class Blocco
-        {
-            public GameObject go; public MeshBatcher nuclei; public Bounds bounds; public bool pieno;
-            public readonly List<(Pezzo pezzo, Matrix4x4 m)> pietre = new List<(Pezzo, Matrix4x4)>();
         }
 
         SalentoWorld m_world;
@@ -67,7 +64,7 @@ namespace Salento.World
             m_via.Clear();
             foreach (var k in m_blocchi.Keys)
                 if (Mathf.Abs(k.x - qui.x) > raggio + 1 || Mathf.Abs(k.y - qui.y) > raggio + 1) m_via.Add(k);
-            foreach (var k in m_via) { Butta(m_blocchi[k]); m_blocchi.Remove(k); }
+            foreach (var k in m_via) { m_blocchi[k].Butta(); m_blocchi.Remove(k); }
 
             while (Crea(qui, raggio) && SalentoWorld.FattoUnPezzo()) { }
         }
@@ -121,17 +118,10 @@ namespace Salento.World
             return false;
         }
 
-        static void Butta(Blocco b)
-        {
-            if (b.nuclei != null) foreach (var mesh in b.nuclei.Meshes) SalentoWorld.SafeDestroy(mesh);
-            if (b.go != null) SalentoWorld.SafeDestroy(b.go);
-        }
-
         Blocco Riempi(Vector2Int k, List<Tratto> tratti)
         {
-            var b = new Blocco { go = new GameObject($"Muretti delle strade {k.x} {k.y}") };
-            b.go.transform.SetParent(transform, false);
-            b.nuclei = new MeshBatcher(b.go.transform, "Muretto", true) { Subito = true };
+            var b = new Blocco();
+            b.Nuclei($"Muretti delle strade {k.x} {k.y}", transform);
             foreach (var t in tratti)
             {
                 var stile = t.stile.Da(t.giuntoA);

@@ -16,8 +16,10 @@ namespace Salento.World
         const float Strada = 6f;       // dal bordo dell'asfalto e dai binari
         const float Luogo = 75f;       // attorno ai luoghi fuori paese: lì si gioca (i punti delle missioni arrivano a 58 m), niente muri
 
-        class Pezzo { public Mesh mesh; public Material mat; public float raggio; public readonly List<Matrix4x4> m = new List<Matrix4x4>(); }
-        class Blocco : NucleiMuretti.IPietre
+        /// <summary>Una forma di pietre con la sua tinta, e le copie da disegnare in questo fotogramma.</summary>
+        internal class Pezzo { public Mesh mesh; public Material mat; public float raggio; public readonly List<Matrix4x4> m = new List<Matrix4x4>(); }
+        /// <summary>I muretti di una zona, nei campi e lungo le strade (MurettiStrade): i nuclei, e le pietre che CrolloMuretti si prende quando crollano.</summary>
+        internal class Blocco : NucleiMuretti.IPietre
         {
             public GameObject go; public MeshBatcher nuclei; public Bounds bounds; public bool pieno;
             public readonly List<(Pezzo pezzo, Matrix4x4 m)> pietre = new List<(Pezzo, Matrix4x4)>();
@@ -38,6 +40,27 @@ namespace Salento.World
             public void Rimetti(List<Abbattibili.Presa> prese)
             {
                 foreach (var p in prese) if (m_tolti.TryGetValue((p.mesh, p.mat), out var pezzo)) pietre.Add((pezzo, p.m));
+            }
+
+            /// <summary>I nuclei, ancora vuoti. Le pietre le disegna chi ha il blocco e non PropInstancer: se CrolloMuretti non lo sa,
+            /// il muro non ferma più l'auto ma le pietre restano in piedi.</summary>
+            public void Nuclei(string nome, Transform padre)
+            {
+                go = new GameObject(nome);
+                go.transform.SetParent(padre, false);
+                nuclei = new MeshBatcher(go.transform, "Muretto", true) { Subito = true };
+                nuclei.Muri.pietre = this;
+                nuclei.Muri.owner = 0;       // non sono del paese che magari si sta costruendo adesso
+            }
+
+            public void Butta()
+            {
+                if (nuclei != null)
+                {
+                    CrolloMuretti.Dimentica(nuclei.Muri);
+                    foreach (var mesh in nuclei.Meshes) SalentoWorld.SafeDestroy(mesh);
+                }
+                if (go != null) SalentoWorld.SafeDestroy(go);
             }
         }
 
@@ -76,7 +99,7 @@ namespace Salento.World
             m_via.Clear();
             foreach (var k in m_blocchi.Keys)
                 if (Mathf.Abs(k.x - qui.x) > Raggio + 1 || Mathf.Abs(k.y - qui.y) > Raggio + 1) m_via.Add(k);
-            foreach (var k in m_via) { Butta(m_blocchi[k]); m_blocchi.Remove(k); }
+            foreach (var k in m_via) { m_blocchi[k].Butta(); m_blocchi.Remove(k); }
 
             while (Crea(qui) && SalentoWorld.FattoUnPezzo()) { }
         }
@@ -130,13 +153,6 @@ namespace Salento.World
             return false;
         }
 
-        static void Butta(Blocco b)
-        {
-            if (b.nuclei != null) CrolloMuretti.Dimentica(b.nuclei.Muri);
-            if (b.nuclei != null) foreach (var mesh in b.nuclei.Meshes) SalentoWorld.SafeDestroy(mesh);
-            if (b.go != null) SalentoWorld.SafeDestroy(b.go);
-        }
-
         Blocco Riempi(Vector2Int k)
         {
             var b = new Blocco();
@@ -158,11 +174,7 @@ namespace Salento.World
             }
             if (!m_muri.TryGetValue(k, out var muri)) return b;
 
-            b.go = new GameObject($"Muretti dei campi {k.x} {k.y}");
-            b.go.transform.SetParent(transform, false);
-            b.nuclei = new MeshBatcher(b.go.transform, "Muretto", true) { Subito = true };
-            b.nuclei.Muri.pietre = b;
-            b.nuclei.Muri.owner = 0;       // non sono del paese che magari si sta costruendo adesso
+            b.Nuclei($"Muretti dei campi {k.x} {k.y}", transform);
             foreach (var muro in muri) Posa(b, muro);
             b.nuclei.Flush();
             return b;
