@@ -103,17 +103,17 @@ namespace Salento.Missions
             gruppo = g, nome = nome, sotto = sotto, p = new Vector2(dove.x, dove.z), icona = m_iconaGruppo[(int)g], colore = s_gruppi[(int)g].colore, bordo = bordo,
         });
 
-        static Gruppo GruppoDi(SalentoActivities.ActivityType tipo) => tipo switch
+        static Gruppo GruppoDi(SalentoActivities.ActivitySpot s) => s.type switch
         {
             SalentoActivities.ActivityType.Betting => Gruppo.Scommesse, SalentoActivities.ActivityType.Food => Gruppo.Mangiare,
             SalentoActivities.ActivityType.Weapons => Gruppo.Ferramenta, SalentoActivities.ActivityType.Garage => Gruppo.Officine,
-            SalentoActivities.ActivityType.Bounty => Gruppo.Bacheche, SalentoActivities.ActivityType.Tabacchi => Gruppo.Tabacchi, SalentoActivities.ActivityType.Casa => Gruppo.Case, _ => Gruppo.Treni,
+            SalentoActivities.ActivityType.Bounty => Gruppo.Bacheche, SalentoActivities.ActivityType.Tabacchi => Rapine.Di(s.poi).stanza == "putea" ? Gruppo.Mangiare : Gruppo.Tabacchi, SalentoActivities.ActivityType.Casa => Gruppo.Case, _ => Gruppo.Treni,
         };
 
         /// <summary>L'icona di un'attività, per il diario: la stessa che ha sulla mappa.</summary>
-        public void Icona(Rect r, SalentoActivities.ActivityType tipo)
+        public void Icona(Rect r, SalentoActivities.ActivitySpot spot)
         {
-            int g = (int)GruppoDi(tipo);
+            int g = (int)GruppoDi(spot);
             if (r.width > 0f && Hud.Adesso) Bollo(r, new Segno { icona = m_iconaGruppo[g], colore = s_gruppi[g].colore }, 1f);
         }
 
@@ -151,7 +151,7 @@ namespace Salento.Missions
                 for (int i = 0; i < acts.Spots.Count; i++)
                 {
                     var s = acts.Spots[i];
-                    Aggiungi(GruppoDi(s.type), s.title, s.town, s.worldPos, false);
+                    Aggiungi(GruppoDi(s), s.title, s.town, s.worldPos, false);
                 }
             }
 

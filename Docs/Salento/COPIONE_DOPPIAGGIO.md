@@ -8,9 +8,9 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 - **Parte 2:** missioni secondarie (483 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (246 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
-- **Parte 8:** attività e telefono (447 battute), dai loro file di dati
+- **Parte 8:** attività e telefono (476 battute), dai loro file di dati
 
-**Totale:** **1615 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **1644 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -2155,7 +2155,7 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 | `att_parcheggi_084` | Lui | Suntu pe' lu cafè. | Sono per il caffè. | prende |
 | `att_parcheggi_085` | Il vigile | Offre lei. Sequestrati. | — | prende |
 
-### Rapine ai negozi (Galatina) (`rapine.json`, 31 battute)
+### Rapine ai negozi (Galatina, Nardò) (`rapine.json`, 60 battute)
 
 | ID file | Personaggio | Battuta | Traduzione (`it`) | Quando |
 |---|---|---|---|---|
@@ -2190,6 +2190,35 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 | `att_rapine_029` | Za' Pippina | Sta fazzu, sta fazzu. | Sto facendo, sto facendo. | Za' Pippina · svuotaMuto |
 | `att_rapine_030` | Za' Pippina | Ete spicciata. Nu nc'è cchiùi nienti. | È finita. Non c'è più niente. | Za' Pippina · vuota |
 | `att_rapine_031` | Za' Pippina | Pe' tie stamu chiusi. Puru lu cafè. | Per te siamo chiusi. Anche il caffè. | Za' Pippina · chiuso |
+| `att_rapine_032` | Nonna Tetta | M'à chiamatu Pantaleu, de Nardò. | Mi ha chiamato Pantaleo, da Nardò. | Nonna Tetta |
+| `att_rapine_033` | Uccio | Nonna, aggiu pijatu sulu {soldi} euru. | Nonna, ho preso solo {soldi} euro. | Nonna Tetta |
+| `att_rapine_034` | Nonna Tetta | E la mortadella? | E la mortadella? | Nonna Tetta |
+| `att_rapine_035` | Uccio | No, nonna. | No, nonna. | Nonna Tetta |
+| `att_rapine_036` | Nonna Tetta | Fessa. Quiddhra ete bona. | Scemo. Quella è buona. | Nonna Tetta |
+| `att_rapine_037` | Nonna Tetta | Pantaleu dice ca nu l'ài salutatu. | Pantaleo dice che non l'hai salutato. | Nonna Tetta |
+| `att_rapine_038` | Uccio | Nonna, era na rapina! | Nonna, era una rapina! | Nonna Tetta |
+| `att_rapine_039` | Nonna Tetta | E ce ole dire? Se saluta sempre. | E che vuol dire? Si saluta sempre. | Nonna Tetta |
+| `att_rapine_040` | Nonna Tetta | Pantaleu dice ca li sordi te li mpresta iddhru. | Pantaleo dice che i soldi te li presta lui. | Nonna Tetta |
+| `att_rapine_041` | Uccio | E nu me lu putìa dire? | E non me lo poteva dire? | Nonna Tetta |
+| `att_rapine_042` | Nonna Tetta | Te l'à dittu. Tie cuntavi li sordi. | Te l'ha detto. Tu contavi i soldi. | Nonna Tetta |
+| `att_rapine_043` | Mesciu Pantaleu | Trasi, Uccio. Nu picca de mortadella? | Entra, Uccio. Un po' di mortadella? | Mesciu Pantaleu · saluta |
+| `att_rapine_044` | Mesciu Pantaleu | Nu paninu, Uccio? Sanu o menzu? | Un panino, Uccio? Intero o mezzo? | Mesciu Pantaleu · saluta |
+| `att_rapine_045` | Mesciu Pantaleu | Trasi, trasi. Nu paninu? | Entra, entra. Un panino? | Mesciu Pantaleu · salutaSenza |
+| `att_rapine_046` | Mesciu Pantaleu | Nu sparare, ca me scasci la vetrina! | Non sparare, che mi rompi la vetrina! | Mesciu Pantaleu · mani |
+| `att_rapine_047` | Mesciu Pantaleu | Chianu, chianu. Moi apru la cassa. | Piano, piano. Adesso apro la cassa. | Mesciu Pantaleu · mani |
+| `att_rapine_048` | Mesciu Pantaleu | Uccio! Me ne su' sciutu de Galatina cu nu vìsciu cchiùi ste cose. | Uccio! Me ne sono andato da Galatina per non vedere più queste cose. | Mesciu Pantaleu |
+| `att_rapine_049` | Uccio | Fazzu subbitu, Mesciu Pantaleu. | Faccio subito, mastro Pantaleo. | Mesciu Pantaleu |
+| `att_rapine_050` | Mesciu Pantaleu | Iu puru. Moi chiamu la Tetta. | Anch'io. Adesso chiamo Tetta. | Mesciu Pantaleu |
+| `att_rapine_051` | Mesciu Pantaleu | Ntorna tie? Quantu ne taju osci? | Di nuovo tu? Quanto ne taglio oggi? | Mesciu Pantaleu |
+| `att_rapine_052` | Uccio | Tutta la cassa. | Tutta la cassa. | Mesciu Pantaleu |
+| `att_rapine_053` | Mesciu Pantaleu | Sana, o a feddhre? | Intera, o a fette? | Mesciu Pantaleu |
+| `att_rapine_054` | Mesciu Pantaleu | {io}! Puru a Nardò vieni a rrubbare? | {io}! Anche a Nardò vieni a rubare? | Mesciu Pantaleu |
+| `att_rapine_055` | Mesciu Pantaleu | E moi t'accucci la facce? Ete tardu. | E adesso ti copri la faccia? È tardi. | Mesciu Pantaleu · tardi |
+| `att_rapine_056` | Mesciu Pantaleu | Ete nu picca de cchiùi. Lassu? | È un po' di più. Lascio? | Mesciu Pantaleu · svuota |
+| `att_rapine_057` | Mesciu Pantaleu | Li sordi te li ncartu? | I soldi te li incarto? | Mesciu Pantaleu · svuota |
+| `att_rapine_058` | Mesciu Pantaleu | Sta fazzu. Nu tuccare lu presuttu. | Sto facendo. Non toccare il prosciutto. | Mesciu Pantaleu · svuotaMuto |
+| `att_rapine_059` | Mesciu Pantaleu | Ete spicciata. M'è rimasta sulu la mortadella. | È finita. Mi è rimasta solo la mortadella. | Mesciu Pantaleu · vuota |
+| `att_rapine_060` | Mesciu Pantaleu | Pe' tie nu tegnu nienti. Mancu lu pane. | Per te non ho niente. Neanche il pane. | Mesciu Pantaleu · chiuso |
 
 ### Cavallo di ritorno: i padroni delle auto (`cavallo_di_ritorno.json`, 80 battute)
 

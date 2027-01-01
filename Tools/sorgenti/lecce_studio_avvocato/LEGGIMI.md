@@ -34,3 +34,5 @@ Gli `offset` non girano con `heading`: se si sposta lo studio vanno rifatti.
 ## Controllato
 - Si entra dal portone, si va nelle due stanze e in cima alla scala senza incastrarsi; punti delle missioni liberi; nessun buco nei muri; foto aerea.
 - **Non provato in gioco.**
+
+- **Porte** (1/1/2027): nel modello non ci sono più le ante. Le mette il gioco, che le apre (`anta_avvocato` in `Tools/modelli/ingressi.py`, misure in `World/StanzeVere.cs`). Luci e persone: campo `interno` in `world.json`.

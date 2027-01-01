@@ -191,9 +191,9 @@ def main():
 
     if os.path.exists(RAPINE):
         d = json.load(open(RAPINE, encoding="utf-8"))
-        for i, c in enumerate(d["nonna"]["chiamate"], 1):
-            battute(f"rapine:nonna:{i}", c["righe"], "galatina")
-        for n in d["negozi"]:       # il primo è a Galatina; un negozio altrove vorrà la sua zona
+        for n in d["negozi"]:       # chi sta alla cassa è di Galatina anche a Nardò (Mesciu Pantaleu ci si è trasferito); uno del posto vorrà la sua zona
+            for i, c in enumerate(n["chiamate"], 1):
+                battute(f"rapine:{n['id']}:nonna:{i}", c["righe"], "galatina")
             for quando, righe in n["cassiera"].items():
                 if isinstance(righe, list):
                     battute(f"rapine:{n['id']}:{quando}", [l for r in righe for l in r.get("righe", [r])], "galatina")

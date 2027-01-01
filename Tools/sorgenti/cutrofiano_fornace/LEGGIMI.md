@@ -33,3 +33,5 @@ furgone delle pignate (-11,7, -7,9), tutti col muso verso il cancello. Gli `offs
 - Con le collisioni del modello: camion largo 3 m dal cortile alla via, giro del cortile in auto, bottega, laboratorio, essiccatoio, portico, sei arcate,
   scala del forno su e giù, camera dei vasi, legnaia, vasche; punti delle missioni liberi; nessuna fessura nelle stanze; foto aerea; terreno in piano.
 - **Non provato in gioco.**
+
+- **Porte** (1/1/2027): nel modello non ci sono più le ante. Le mette il gioco, che le apre (`anta_fornace` in `Tools/modelli/ingressi.py`, misure in `World/StanzeVere.cs`). Luci e persone: campo `interno` in `world.json`.

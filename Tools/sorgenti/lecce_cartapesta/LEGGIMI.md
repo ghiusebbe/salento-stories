@@ -35,3 +35,5 @@ e labbra sono macchie posate sopra (`tratti`). Nessuna persona vera.
 ## Controllato
 - Si entra dal portone, si gira dentro e si esce dalla porta piccola senza incastrarsi; punti delle missioni liberi; nessun buco nei muri; foto aerea.
 - **Non provata in gioco.**
+
+- **Porte** (1/1/2027): nel modello non ci sono più le ante. Le mette il gioco, che le apre (`anta_cartapesta`, `anta_bottega` in `Tools/modelli/ingressi.py`, misure in `World/StanzeVere.cs`). Luci e persone: campo `interno` in `world.json`.

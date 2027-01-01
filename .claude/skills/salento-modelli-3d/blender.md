@@ -33,3 +33,7 @@ Leggilo quando scrivi o correggi uno script `bpy`, o quando uno script funziona 
 - Nel confronto i modelli vecchi presi da Git LFS hanno le texture con i percorsi del PC: lo script li mostra senza
   texture e lo dice. Per loro il confronto vale per scala e dettaglio, non per i colori. Non rilanciare il loro
   script solo per questo.
+- **Stanze in cui si entra (`Props/*_interno.json`)**: le anteprime dello script non fanno vedere né le facce al contrario (nel gioco sono invisibili: il
+  pannello degli attrezzi di officina e ferramenta) né i pezzi nascosti alla resa che però vengono esportati (la sfera `Icosphere` che l'importatore glTF lascia
+  nell'origine). Prima di consegnare guarda il JSON esportato, da vicino e parete per parete: `"$B" -b --python Tools/guarda_interno.py -- <nome> <immagine.png> <da> <verso> [lente]`.
+- `negozio.tornito` chiude sempre capo e fondo con un tondo: un anello (setaccio, ghiera) esce tappato. Profilo dall'esterno verso l'interno, e via le facce coi molti lati (`ferramenta.anello`).
