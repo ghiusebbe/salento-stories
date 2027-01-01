@@ -260,12 +260,14 @@ def bottega():
     for k in (-19, -25):
         piatto(PX + 1.3 * k, PZ + 2.6, 0.0, 0.50)
     fianchi()
-    # infissi: porta aperta dentro, telai delle vetrine
+    # infissi: il sopraluce a raggi della porta (le ante le mette il gioco, che le apre (World/StanzeVere.cs, Tools/modelli/ingressi.py)), telai delle vetrine
+    box(IF, XP - 0.90, XP + 0.90, 2.13, 2.20, -0.285, -0.215)
+    kit.arch_band(IF, XP, 2.15, 0.84, 0.84, 0.06, -0.28, -0.22, 14)
+    kit.arch_band(IF, XP, 2.15, 0.20, 0.20, 0.04, -0.27, -0.23, 8)
+    for k in range(1, 6):
+        a = math.pi * k / 6
+        tube(IF, (XP + 0.22 * math.cos(a), 2.15 + 0.22 * math.sin(a), -0.25), (XP + 0.86 * math.cos(a), 2.15 + 0.86 * math.sin(a), -0.25), 0.016, seg=5)
     for s in (-1, 1):
-        with qui(XP + s * 0.90, -t, 90):
-            box(IF, 0.02, 0.90, 0.07, 2.15, -0.03, 0.03)
-            for a, b in ((0.22, 0.95), (1.12, 1.98)):
-                box(IF, 0.14, 0.78, a, b, -0.045, 0.045)
         x = XP + s * 3.9
         box(IF, x - 0.03, x + 0.03, 0.72, 3.08, -0.28, -0.22)
         box(IF, x - 1.05, x + 1.05, 2.02, 2.08, -0.28, -0.22)
@@ -314,7 +316,16 @@ def arco_basso(mat, xc, zs, a, b, x0, x1, zt, d0, d1, n=14):
         prism(mat, [(xa, za), (xb, zb), (xb, zt), (xa, zt)], d0, d1)
 
 
+def lampada(x, z, d, alto):
+    """piatto di ferro smaltato appeso a un filo, come quelli delle officine."""
+    tube(BU, (x, z + 0.16, d), (x, alto, d), 0.008, seg=4)
+    lathe(SV, x, d, z, [(0.0, 0.25), (0.015, 0.24), (0.07, 0.15), (0.13, 0.05), (0.17, 0.03)], seg=14)
+    lathe(FM, x, d, z - 0.05, [(0, 0.02), (0.02, 0.045), (0.05, 0.05), (0.09, 0.03)], seg=8)
+
+
 def dentro_bottega():
+    lampada(-22.0, 3.00, -4.7, 4.85)
+    lampada(-15.95, 2.90, -4.7, 4.85)
     smalti, d0 = (SM, SV, SC, T1), DB + 0.42
     # le due vetrine: palchetti coi pezzi belli
     for s in (-1, 1):
@@ -448,6 +459,8 @@ def tornio(x, d, az, pezzo, h=1.0):
 
 def dentro_laboratorio():
     x0 = XB0 + 0.45
+    for d in (-12.9, -19.2, -28.0):
+        lampada(-22.1, 2.95, d, falda(-22.1) - 0.15)
     # i torni in fila sotto le finestre
     for k, (d, p, h) in enumerate(((-11.4, "cutrubbu", 1.0), (-14.0, "capasa", 0.8), (-16.6, "limba", 0.9), (-19.2, "pignata", 1.15))):
         tornio(x0 + 1.05, d, 90, p, h)

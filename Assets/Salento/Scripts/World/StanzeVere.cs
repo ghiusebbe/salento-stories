@@ -62,6 +62,12 @@ namespace Salento.World
             new Forma { nome = "masseria_li_ragni", postoX = 5.2f, postoZ = 11.5f, soglia = 0.06f, filo = 0.26f, porta0 = -1.22f, porta1 = 1.22f, portaAlta = 2.26f, ante = 2, anta = "anta_masseria", gradi = 86f, fuori = 86f, mano = 1.05f, spessa = 0.03f },
             new Forma { nome = "masseria_li_ragni", postoX = 7.2f, postoZ = 5.4f, giro = 90f, soglia = 0.06f, filo = 0.24f, porta0 = -1.5f, porta1 = 1.5f, portaAlta = 2.27f, ante = 2, anta = "anta_cantina", gradi = 86f, fuori = 86f, mano = 1.33f, spessa = 0.03f },
             new Forma { nome = "masseria_li_ragni", postoX = -8.8f, postoZ = 11.5f, soglia = 4.3f, filo = 0.29f, porta0 = -0.62f, porta1 = 0.62f, portaAlta = 2.24f, ante = 2, anta = "anta_studio", gradi = 84f, fuori = 84f, mano = 0.45f },
+            // z = -d anche qui; la cappella ha z = 1 - d
+            new Forma { nome = "lecce_studio_avvocato", postoZ = -0.4f, soglia = 0.15f, filo = 0.62f, porta0 = -1.13f, porta1 = 1.13f, portaAlta = 2.38f, ante = 2, anta = "anta_avvocato", gradi = 84f, fuori = 84f, mano = 0.95f, spessa = 0.035f },
+            new Forma { nome = "lecce_cartapesta", postoX = -4.5f, postoZ = -0.4f, soglia = 0.12f, filo = 0.61f, porta0 = -1.13f, porta1 = 1.13f, portaAlta = 1.99f, ante = 2, anta = "anta_cartapesta", gradi = 82f, fuori = 82f, mano = 0.95f, spessa = 0.022f },
+            new Forma { nome = "lecce_cartapesta", postoX = 2.75f, postoZ = -0.4f, soglia = 0.12f, filo = 0.61f, porta0 = -0.53f, porta1 = 0.53f, portaAlta = 2.26f, ante = 1, anta = "anta_bottega", gradi = 86f, fuori = 84f, mano = 0.84f, spessa = 0.022f },
+            new Forma { nome = "cutrofiano_fornace", postoX = -19.9f, soglia = 0.055f, filo = 0.29f, porta0 = -0.89f, porta1 = 0.89f, portaAlta = 2.07f, ante = 2, anta = "anta_fornace", gradi = 86f, fuori = 84f, mano = 0.72f, spessa = 0.022f },
+            new Forma { nome = "galatina_cappella", postoZ = 1f, soglia = 0.1f, filo = 0.38f, porta0 = -0.67f, porta1 = 0.67f, portaAlta = 2.58f, ante = 2, anta = "anta_cappella", gradi = 86f, fuori = 80f, mano = 0.52f, spessa = 0.022f },
         };
 
         /// <summary>Le porte di un luogo che ha la stanza nel modello; nessuna se non ne ha che si aprono.</summary>
