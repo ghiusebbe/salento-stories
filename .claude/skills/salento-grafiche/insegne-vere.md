@@ -1,7 +1,7 @@
 # Insegne che sembrano vere (il metodo, da dicembre 2026)
 
 È il metodo per ogni insegna. Attrezzi in `Tools/insegne_officina.py` (materiali, lettere, luci) e `Tools/insegne_sagome.py` (sagome e montaggi già pronti: con questi una funzione sta in 6-12 righe).
-Una funzione per insegna in `Tools/insegne_vere.py`, `insegne_vere_giro9.py`, `_giro10`, `_giro11`, `_giro12`, `_giro13`, `_giro14`, `_giro15`, `_giro16`, `_giro17`, `_giro18`, `_giro19`, `_giro20`, `_giro21`, `_giro22`, `_giro23`, `_giro24`, `_giro25`, `_giro26`, `_giro27`, `_giro28`, `_giro29`, `_giro30`, `_giro31`, `_giro32` (le nuove vanno nell'ultimo, o in un file `insegne_vere_giro<n>.py` se sono tante) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 998 da guardare e da cui copiare i pezzi.
+Una funzione per insegna in `Tools/insegne_vere.py`, `insegne_vere_giro9.py`, `_giro10`, `_giro11`, `_giro12`, `_giro13`, `_giro14`, `_giro15`, `_giro16`, `_giro17`, `_giro18`, `_giro19`, `_giro20`, `_giro21`, `_giro22`, `_giro23`, `_giro24`, `_giro25`, `_giro26`, `_giro27`, `_giro28`, `_giro29`, `_giro30`, `_giro31`, `_giro32`, `_giro33`, `_giro34` (le nuove vanno nell'ultimo, o in un file `insegne_vere_giro<n>.py` se sono tante) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 1043 da guardare e da cui copiare i pezzi.
 Nomi, misure, muri e catene restano quelli di `insegne-varieta.md`.
 
 ## Che cosa vuole l'utente (dalle sue correzioni, in ordine)

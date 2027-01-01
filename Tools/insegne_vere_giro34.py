@@ -46,7 +46,7 @@ def f():
     b = largo_(a, -.070)
     sagomato([b, largo_(a, -.082)[::-1]], .0016, metallo("oro", .2, .1, .1), z - .0005, .0003)
     ot = metallo("ottone", .15, .12, .1)
-    tornio_x([(.88, 0), (.88, .110), (.94, .130), (1.00, .100), (1.06, .070), (1.14, .066), (1.20, .090), (1.30, .096), (1.38, .070), (1.42, .020), (1.42, 0)], ot, 0, 0, .060, .8)
+    tornio_x([(0, .88), (.110, .88), (.130, .94), (.100, 1.00), (.070, 1.06), (.066, 1.14), (.090, 1.20), (.096, 1.30), (.070, 1.38), (.020, 1.42), (0, 1.42)], ot, 0, 0, .060, .8)
     piatta("Diràn", YESEVA, -.560, .070, z + .0006, 1.00, .270, pittura("crema", .05))
     piatta("1889", YESEVA, .240, .060, z + .0006, None, .150, pittura("ocra", .03))
     piatta("scarpe · sandali", YESEVA, -.560, -.205, z + .0006, .94, .110, pittura("crema", .03))
@@ -89,7 +89,7 @@ def f():
     fatti = []
     for _ in range(700):
         x, y = r.uniform(-1.28, 1.28), r.uniform(-.43, .43)
-        if (abs(x) < 1.10 and -.330 < y < .290) or any((x - u) ** 2 + (y - v) ** 2 < .024 for u, v in fatti):
+        if (abs(x) < 1.17 and -.330 < y < .290) or any((x - u) ** 2 + (y - v) ** 2 < .024 for u, v in fatti):
             continue
         fatti.append((x, y))
         sagomato([poligono(24, .046), poligono(24, .034)[::-1]], .008, fo, z - .003, .003, x, y)
@@ -236,9 +236,9 @@ def f():
     piatta("Estrò 3.0", AUDIO, 0, .190, z, 1.90, .270, pittura("bordeaux", .04))
     pannello(rett(2.50, .210, .004), pittura("nero", 0, lucido=0), .003, z, y=-.140, smusso=.0005)
     pannello(rett(2.47, .180, .002), pittura("bianco", 0, lucido=.1), .004, z, y=-.140, smusso=.0005)
-    for k in range(19):
+    for k in range(18):
         scatola(.104, .140, .0030, pittura("verde", 0), -1.155 + .1215 * k, -.140, z + .004, .0004)
-    piatta("99%", PIXEL, 1.140, -.140, z + .004, None, .064, pittura("nero", 0))
+    piatta("99%", PIXEL, 1.100, -.140, z + .004, None, .064, pittura("nero", 0))
     zb = pannello(rett(1.60, .220, .01), gr, .016, z, y=-.440, smusso=.008)
     piatta("cucina di casa", PIXEL, 0, -.440, zb, 1.30, .090, pittura("notte", 0))
 
@@ -275,7 +275,7 @@ def f():
     for j in range(8):
         for k in range(12):
             x, y = -1.10 + .200 * k + (.100 if j % 2 else 0), .360 - .135 * j
-            if O.nel_pieno(x, y, [b]) and not (abs(x) < .90 and -.370 < y < .330):
+            if O.nel_pieno(x, y, [b]) and not (abs(x) < .90 and -.460 < y < .330):
                 sagomato([spostata(goccia(0, 0, .060, .034, 90), x, y)], .006, se, z - .001, .002)
     fo = pittura("bosco", .07, lucido=.4)
     for k, (x, g) in enumerate(((-.560, 200), (-.300, 222), (.300, 318), (.560, 340), (0, 270), (-.160, 130), (.160, 50))):
@@ -515,8 +515,8 @@ def f():
             a0, a1 = -1.0 + .4 * k, -.6 + .4 * k
             p = [(a0 * math.cos(math.radians(g)), .700 * math.sin(math.radians(g)) - .100) for g in range(0, 90, 6)] + [(0, .600)] + [(a1 * math.cos(math.radians(g)), .700 * math.sin(math.radians(g)) - .100) for g in range(84, -1, -6)]
             ritaglia([gi(p)], c, stoffa(t), z, .0016, -.040)
-    for x, y in ((-.620, .090), (-.360, .330), (.0, .120), (.0, .400), (.620, .090), (.360, .330)):
-        sagomato([poligono(24, .062)], .0030, pittura("mattone" if abs(x) < .5 and x else "carminio", .03, lucido=.5), z + .0016, .0008, x, y)
+    for x, y in ((-.390, .100), (-.300, .370), (.0, .120), (.0, .400), (.390, .100), (.300, .370)):
+        sagomato([poligono(24, .062)], .0030, pittura("carminio", .03, lucido=.5), z + .0016, .0008, x, y)
     ac = metallo("acciaio", .15, .1, .1)
     tubo([(0, .590, .050), (0, .710, .050)], .018, ac, morbido=False)
     for s in (-1, 1):

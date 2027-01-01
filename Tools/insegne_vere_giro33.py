@@ -45,10 +45,10 @@ def f():
     for k in range(7):
         x = -1.140 + .380 * k
         q = .270 if k % 2 else .290
-        tubo([(x + q * .76 * math.cos(2 * math.pi * j / 40) * (1 + .03 * math.sin(3 * j + k)), (.170 if k % 2 else .110) + q * .76 * math.sin(2 * math.pi * j / 40), .070 + .030 * (k % 2)) for j in range(40)], .062, fr[k % 2], chiuso=True)
+        tubo([(x + q * .76 * math.cos(2 * math.pi * j / 40) * (1 + .03 * math.sin(3 * j + k)), (.215 if k % 2 else .170) + q * .76 * math.sin(2 * math.pi * j / 40), .070 + .030 * (k % 2)) for j in range(40)], .062, fr[k % 2], chiuso=True)
     z = pannello(rett(2.86, .560, .05), pittura("carminio", .15, lucido=.3), .050, .100, y=-.220, filo=pittura("giallo", .05), dentro=.028, spesso=.012, smusso=.010)
-    piatta("Friggitoria del Molo", LILITA, 0, -.150, z, 2.44, .220, pittura("panna", .05))
-    piatta("cucina salentina", LILITA, 0, -.390, z, 1.10, .105, pittura("giallo", .03))
+    piatta("Friggitoria del Molo", LILITA, 0, -.190, z, 2.40, .205, pittura("panna", .05))
+    piatta("cucina salentina", LILITA, 0, -.400, z, 1.06, .095, pittura("giallo", .03))
 
 
 @insegna("torresangiovanni_branchia")
@@ -70,7 +70,7 @@ def f():
     for k, (x, l, g) in enumerate(((-.78, .30, 62), (-.70, .36, 54), (-.60, .38, 46), (-.50, .36, 38), (-.42, .28, 32))):
         pannello(gi(spostata(curva([(0, -.050), (l * .6, -.040), (l, .060), (l * .5, .070), (0, .060)]), x, .370 + .01 * k, 180 - g)), ca, .036, .050 + .006 * k, smusso=.014)
     piatta("Branchia", PAYTONE, .140, .100, z + .0016, 1.06, .210, pittura("panna", .05))
-    piatta("taglio · colore · piega", PAYTONE, .020, -.215, z + .0004, 1.10, .095, pittura("carminio", .02))
+    piatta("taglio · colore · piega", PAYTONE, -.060, -.215, z + .0004, .96, .095, pittura("carminio", .02))
 
 
 @insegna("torresangiovanni_jomio")
@@ -94,7 +94,7 @@ def f():
         x = -.480 + .160 * k
         pannello(ovale(.060, .085, 26), pi, .026, .084, x=x, y=.500, smusso=.014)
     piatta("Jonio", CINZEL, 0, .270, .090, .98, .220, pittura("blu", .05), peso=900)
-    z = pannello(gi([(-1.00, .060), (1.00, .060), (1.00, -.740), (-1.00, -.740)]), pi, .060, .008, smusso=.016)
+    z = pannello(gi([(-1.00, .160), (1.00, .160), (1.00, -.740), (-1.00, -.740)]), pi, .060, .008, smusso=.016)
     for k in range(9):
         scatola(.018, .300, .0016, pittura("marrone", 0, lucido=0), -.88 + .22 * k, -.580, z, 0)
     piatta("caffè · cornetti", CINZEL, 0, -.190, z, 1.50, .125, pittura("bordeaux", .03), peso=900)
@@ -117,7 +117,7 @@ def f():
     m = [(.170 * (1 + r.uniform(-.10, .14)) * math.cos(2 * math.pi * k / 16), .170 * (1 + r.uniform(-.10, .14)) * math.sin(2 * math.pi * k / 16)) for k in range(16)]
     zs = pannello(gi(curva([(1.00 + x, -.360 + y) for x, y in m])), liscio(col("carminio"), .2, .9, .03), .026, z, smusso=.012)
     tubo([(1.00 + .105 * math.cos(2 * math.pi * k / 30), -.360 + .105 * math.sin(2 * math.pi * k / 30), zs) for k in range(30)], .007, liscio(col("carminio"), .2, .9, .03), chiuso=True)
-    figura_("wheat", 1.00, -.360, zs, .110, pittura("bordeaux", 0), d=.006)
+    piatta("P", BERK, 1.00, -.360, zs, None, .110, pittura("bordeaux", 0))
     for x, y, q in ((1.24, -.240, .024), (1.20, -.500, .034), (.77, -.500, .020)):
         pannello(poligono(20, q), liscio(col("carminio"), .2, .9, .03), .010, z, x=x, y=y, smusso=.004)
 
@@ -125,7 +125,7 @@ def f():
 @insegna("torresangiovanni_gigi_poi")
 def f():
     """Abbigliamento: la camicia piegata, ancora col cartone sotto al colletto. Poi la stiriamo."""
-    strada((3.2, 1.6))
+    strada((3.2, 1.72))
     st, sc = stoffa("celeste"), stoffa("azzurro")
     pannello(rett(2.60, 1.30, .05), st, .060, .010, y=-.080, smusso=.022)
     q = rett(2.60, 1.30, .05)
@@ -309,10 +309,10 @@ def f():
 @insegna("torresangiovanni_l_applodo")
 def f():
     """Ristorante: la zattera di tronchi, che dopo tanto mare ha trovato dove fermarsi."""
-    strada((3.2, 1.75))
+    strada((3.2, 1.80))
     r = random.Random(17)
     co = corda_()
-    tubo([(0, -.20, .030), (0, .830, .030)], .024, vero("wood_table_worn", 1., tinge=(.42, .26, .14)), morbido=False)
+    tubo([(0, -.20, .024), (0, .820, .024)], .022, vero("wood_table_worn", 1., tinge=(.42, .26, .14)), morbido=False)
     tubo([(-.62, .700, .050), (.62, .700, .050)], .016, vero("wood_table_worn", 1., tinge=(.42, .26, .14)), morbido=False)
     v = gi([(-.58, .690), (.58, .690), (.74, .0), (.40, -.050), (0, -.060), (-.40, -.050), (-.74, .0)])
     z = pannello(v, stoffa("panna"), .020, .040, smusso=.006)
@@ -322,7 +322,7 @@ def f():
         y = -.210 - .150 * j
         le = vero("wood_table_worn", 1., tinge=((.56, .38, .22), (.48, .31, .17))[j % 2], forza=.7, luce=1.3)
         l = r.uniform(1.30, 1.42)
-        tornio_x([(-l, 0), (-l, .066), (-l + .02, .074), (l - .02, .072), (l, .064), (l, 0)], le, 0, y, .060, .8)
+        tornio_x([(0, -l), (.066, -l), (.074, -l + .02), (.072, l - .02), (.064, l), (0, l)], le, 0, y, .060, .8)
     for x in (-1.06, 1.06):
         for d in (-.030, .030):
             tubo([(x + d, -.120, .060), (x + d, -.180, .128), (x + d, -.700, .128), (x + d, -.750, .060)], .014, co, morbido=False)
@@ -399,8 +399,8 @@ def f():
     figura_("elephant", -.760, .340, .014, .860, pittura("ardesia", .06, lucido=.4), d=.050)
     a = gi(raccorda([(0, -.760), (1.43, -.760), (1.40, -.420), (1.16, -.200), (.60, -.150), (.20, -.060), (-.30, -.090), (-1.20, -.060), (-1.34, -.280), (-1.43, -.560), (-1.40, -.760), (0, -.760)], .05))
     z = pannello(a, pi, .100, .012, smusso=.030)
-    sul_muro("Pirro", CINZEL, .700, .300, 1.20, .360, pittura("bordeaux", .05), peso=900)
-    piatta("Scoglio di Pirro", CINZEL, 0, -.370, z, 2.20, .210, pittura("bordeaux", .05), peso=900)
+    sul_muro("Scoglio", CINZEL, .560, .290, 1.66, .330, pittura("bordeaux", .05), peso=900)
+    piatta("di Pirro", CINZEL, 0, -.345, z, 1.60, .270, pittura("bordeaux", .05), peso=900)
     piatta("cucina salentina", CINZEL, 0, -.620, z, 1.40, .115, pittura("notte", .03), peso=900)
 
 
@@ -478,9 +478,9 @@ def f():
         sagomato([gi(riga([(1.30 * q * math.cos(g), .97 * q * math.sin(g) - .300), (1.30 * .96 * math.cos(g), .97 * .96 * math.sin(g) - .300)], .020 if k % 4 == 0 else .011))], .0012, pittura(c, 0), z, .0002)
         if k % 4 == 0:
             piatta(str(k * 5), OSWALD, 1.30 * .74 * math.cos(g), .97 * .76 * math.sin(g) - .300, z, None, .090, pittura(c, 0), peso=700)
-    LUCI.append(sagomato([gi([(.05, -.26), (1.00, .245), (.03, -.18)])], .012, acceso((1., .20, .05), .9), z + .004, .002))
+    LUCI.append(sagomato([gi([(.02, -.265), (1.036, .012), (-.02, -.175)])], .012, acceso((1., .20, .05), .9), z + .004, .002))
     pannello(poligono(40, .100), pittura("rosso", .05, lucido=.6), .030, z + .004, y=-.220, smusso=.010)
-    piatta("Speedy Pinsa", BANGERS, -.060, .210, z + .0005, 1.02, .190, pittura("giallo", .04))
+    piatta("Speedy Pinsa", BANGERS, 0, .140, z + .0005, 1.00, .190, pittura("giallo", .04))
     zp = pannello(rett(2.86, .480, .05), pittura("carminio", .14, lucido=.5), .100, .012, y=-.510, smusso=.016)
     piatta("da Gino", BANGERS, -.860, -.510, zp, None, .250, pittura("panna", .05))
     piatta("pizze · rustici · panzerotti", BANGERS, .480, -.510, zp, 1.56, .140, pittura("giallo", .03))
