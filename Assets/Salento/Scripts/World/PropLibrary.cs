@@ -194,7 +194,7 @@ namespace Salento.World
             return (root, b);
         }
 
-        static bool Albero(string name) => name.StartsWith("ulivo_") || name.StartsWith("leccio_") || name.StartsWith("pino_") || name.StartsWith("palma_");
+        static bool Albero(string name) => name.StartsWith("ulivo_") || name.StartsWith("leccio_") || name.StartsWith("pino_") || name.StartsWith("palma_") || name.StartsWith("arancio_") || name.StartsWith("cipresso_");
 
         const float TroncoSottile = 0.22f;
 

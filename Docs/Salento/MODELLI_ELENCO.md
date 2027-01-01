@@ -116,7 +116,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Squinzano: Chiesa madre di San Nicola, Santuario della Santissima Annunziata
 - ✅ Frigole: Chiesa di Santa Maria Goretti
 - ✅ San Pancrazio Salentino: Chiesa madre
-- ❌ 18 per primi, 20 in più, 29 scelti nella seconda ricerca, 33 minori e 7 in più per San Pancrazio: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
+- ✅ Fra Squinzano e Casalabate: Abbazia di Santa Maria di Cerrate
+- ❌ 18 per primi, 19 in più, 29 scelti nella seconda ricerca, 33 minori e 7 in più per San Pancrazio: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana
 
 **Uguali in tutti i paesi**
 - ✅ Stazione dei treni, treno e binari · Interno della sala slot e dell'officina · Barche e porti · Spiagge e bagnanti · Campi, ulivi, muretti a secco, pajare · Pezzi di case, chiese e condomini · Semafori, lampioni, panchine
@@ -139,7 +140,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 198 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (11), monumenti ai caduti, pochi altri luoghi e 107 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
+| Luoghi | 199 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (11), monumenti ai caduti, pochi altri luoghi e 106 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 598 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -161,7 +162,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Abbazia di Santa Maria di Cerrate, fra Squinzano e Casalabate (ripresa da `abbazia-cerrate`, fermo dal 27/12: deciso dall'utente) | `cerrate_abbazia` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
 
 ## Fatti
 
@@ -388,6 +388,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Litoranea di San Foca | Torre di Roca Vecchia (di Maradico), del 1568, sul suo isolotto | `roca_torre` | in gioco | nuova, 24/12/2026, insieme alla Grotta: torre mezza crollata con la stanza a volta aperta e la finestrella, vasche della cava, casamatta; ci si arriva a nuoto e si sale dalla lingua bassa a nord-est. 22 mila triangoli, 11 mila da lontano, 3.253 di collisioni; non ancora vista in gioco; stimati altezza e crolli |
 | Torre dell'Orso, litoranea | Faraglioni delle Due Sorelle | `due_sorelle` | in gioco | nuovi, 24/12/2026, scolpiti sulle sagome di tre foto con la fotocamera ricostruita e sui contorni della Carta Tecnica: i due scogli alti circa 11 m con la torretta, gli sbalzi e i cespugli in cima, il masso incastrato in mezzo e il terzo scoglio com'è rimasto dopo il crollo; al loro posto vero, in mare davanti alla scogliera. 22 mila triangoli, 11 mila da lontano, 2.416 di collisioni; prefab scritto senza Unity, non ancora visti in gioco; stimati il lato verso il largo e il terzo scoglio (vedi `Tools/sorgenti/due_sorelle/LEGGIMI.md`) |
 | San Pancrazio Salentino | Chiesa madre dei Santi Pancrazio e Francesco d'Assisi | `sanpancrazio_chiesa_madre` | scritto, da provare in gioco | nuova, 1/1/2027, cinque foto risolte insieme (`misure.json`) e ortofoto 2006-2023: facciata neoclassica con sei lesene ioniche, timpano coi dentelli, attico a gradoni e portale verde; gradinata con rampe e vasche; navata, transetto con gli arconi ciechi, tamburo ottagono e cupola bianca e nera a losanghe; dietro le sagrestie di carparo e il campanile a quattro piani con campane, cupolino di maiolica e statua del santo; 33.495 triangoli (17.489 da lontano, collisioni 500); rilievi non trovati; stimati il fianco a levante, le finestre della navata e i lati corti delle sagrestie |
+| Fra Squinzano e Casalabate | Abbazia di Santa Maria di Cerrate, sec. XII | `cerrate_abbazia` | scritto, da provare in gioco | nuova, 1/1/2027, dal rilievo pubblicato (pianta e prospetti) e da sedici foto risolte insieme (`misure.json`): chiesa romanica con portale scolpito, rosoncino, archetti e tre absidi; portico con le colonne e i capitelli, dove si entra a piedi; pozzo del Cinquecento con le sirene; casa monastica con l'androne da cui si passa, la loggia e la scala che si sale; museo, scuderie, cappella, terrazza e frutteto coi muri attorno. Aranci, cipresso e pini sono `arredi`. Ci si arriva con una stradina nuova (`st_cerrate`). 86.902 triangoli (24.999 da lontano, collisioni 1.549); interno della chiesa non fatto; stimati i lati esterni della casa, i retri di museo e scuderie, i singoli capitelli (vedi `Tools/sorgenti/cerrate_abbazia/LEGGIMI.md`) |
 | Vicino a San Pancrazio | La vecchia pista dei bombardieri, 1943-45 | `sanpancrazio_pista` | in gioco | nuova, 26/12/2026, non è un modello: la disegna `World/PistaGuerra.cs` da `pista_guerra.json`, scritto da `Tools/pista_guerra.py` leggendo le ortofoto 2023 della Regione lastra per lastra. 1.300 metri per 50, tutta intera e in piano: 5.288 lastre di cemento da 3,66 m (12 piedi), buone, con le erbacce, spaccate o rattoppate d'asfalto come dall'alto, il raccordo a sud-est, ciuffi d'erba e lentischi nei giunti; larghezza delle lastre e disegno delle crepe stimati; non ancora vista in gioco |
 | Vicino a San Pancrazio | I due bunker della pista | `sanpancrazio_bunker` | in gioco | nuovi, 26/12/2026: casematte di cemento da pochi soldati, a 20 m l'una dall'altra come sono davvero, una stretta con l'ingresso a gomito e una con gli angoli smussati; feritoie a gradini, segni delle assi, soletta rotta coi ferri fuori; si entra in tutte e due. Pianta e verso dalle ortofoto, altezza (2,3 m), feritoie e porte stimate: foto da terra non se ne trovano. Spostati di 220 m sulla mappa accorciata, accanto alla stradina della pista. 2.798 triangoli, 1.206 di collisioni; prefab scritto senza Unity, non ancora visti in gioco |
 | Fra Taviano e Racale | Castelforte, il castello sulla collina | `taviano_castelforte` | in gioco | nuovo, 26/12/2026, misurato su quattro foto risolte insieme, ortofoto, Carta Tecnica e DBT: torre merlata di 15 m dal giardino e 18 dalla valle, con la torretta traforata in cima, loggia ad arcate verso la valle, balconi su mensole, garitte tonde, ala bassa con la terrazza e nove monofore, scala esterna, giardino coi muri e il padiglioncino; il pendio attorno è quello vero, ci si arriva da una stradina di 450 m. 20.094 triangoli, 11.886 da lontano. Non si entra. Stimati i lati che nelle foto sono coperti dagli alberi e le stanze (vedi `Tools/sorgenti/taviano_castelforte/LEGGIMI.md`). Non ancora visto in gioco |
@@ -442,7 +443,7 @@ lanterne, semaforo e aeroporto sono già nella tabella qui sopra; qui ci sono gl
 | Tavolo del patrunu: tavolo d'osteria con quattro sedie, rsulu dipinto, bicchiere col vino che scende (25/12/2026) | `tavolo_patrunu`, `rsulu`, `bicchiere_mieru` | 3 | `tavolo_patrunu.py` |
 | Slot "La Taranta d'Oro" con la leva che si tira; i rulli li fa il gioco (25/12/2026) | `slot_taranta`, `slot_taranta_leva` | 2 | `slot_taranta.py` (prima `Tools/genera_slot.py`) |
 | Vasi, tavolino del bar, lavagnetta | `vaso_*`, `tavolino_bar`, `lavagnetta` | 4 | `props_citta.py` |
-| Alberi dei paesi: pini, lecci, palme | `pino_*`, `leccio_*`, `palma_*` | 10 | `alberi_citta.py`, `palma_cc0.py`, `pini_aleppo.py` (pini d'Aleppo storti `pino_3` e `pino_4`, 25/12/2026: escono in tutte le pinete insieme a quelli a ombrello), `palme_ventaglio.py` (washingtonia alta `palma_3` e palma bassa a ventaglio `palma_4`, 25/12/2026: per ora solo sul sagrato del Carmine a Galatina) |
+| Alberi dei paesi: pini, lecci, palme, aranci, cipresso | `pino_*`, `leccio_*`, `palma_*`, `arancio_*`, `cipresso_1` | 13 | `alberi_citta.py`, `palma_cc0.py`, `pini_aleppo.py` (pini d'Aleppo storti `pino_3` e `pino_4`, 25/12/2026: escono in tutte le pinete insieme a quelli a ombrello), `palme_ventaglio.py` (washingtonia alta `palma_3` e palma bassa a ventaglio `palma_4`, 25/12/2026: per ora solo sul sagrato del Carmine a Galatina), `agrumi_cipresso.py` (aranci coi frutti `arancio_1` e `arancio_2`, cipresso `cipresso_1`, 1/1/2027: per ora solo all'Abbazia di Cerrate) |
 | Ulivi sani (4) e secchi (2), pajare (2) | `ulivo_*`, `pajara_*` | 8 | `props_campagna.py` |
 | Muretti a secco: 16 moduli e 2 testate | `muretto_*` | 18 | `muretto_secco.py` |
 
@@ -553,7 +554,7 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 Finiti il 24/12/2026: sono tutti nella tabella dei luoghi, l'ultimo è Santo Stefano a Soleto.
 
 Scartati per ora, senza una categoria di foto trovata: Porta Alfonsina a Otranto (c'è già nelle mura), Chiesa dei Diavoli a Tricase.
-L'Abbazia di Cerrate era qui, ma le foto ci sono (72): è in "Monumenti dei paesi nuovi".
+L'Abbazia di Cerrate era qui, ma le foto c'erano: è fatta (`cerrate_abbazia`).
 Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
 
 ### Edifici importanti ancora generici negli altri paesi
@@ -595,11 +596,10 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi". **Squi
 | Avetrana | Castello col torrione | 40.349941, 17.724318 | 9 |  |
 | Avetrana | Porta San Biagio | 40.350872, 17.726000 | da cercare | 17 foto nella categoria del paese |
 
-**In più, se c'è voglia: 20**
+**In più, se c'è voglia: 19**
 
 | Paese | Luogo | Punto (lat, lon) | Foto | Note |
 |---|---|---|---|---|
-| Fra Squinzano e Casalabate | **Abbazia di Santa Maria di Cerrate** | 40.458588, 18.115593 | 72 | la più bella di tutte: chiesa romanica col portico, pozzo, masseria. **Non è in un paese**: si può fare già adesso |
 | Fra Cellino e San Pancrazio | Tempietto di San Miserino | 40.480027, 17.860723 | 1 | piccolo, ottagonale, in campagna. **Non è in un paese**: si può fare già adesso |
 | Sopra Torre Santa Susanna | Chiesetta di San Pietro a Crepacore | 40.500408, 17.763352 | 2 | bizantina, in campagna. **Non è in un paese**: si può fare già adesso |
 | Squinzano (**in gioco**) | Chiesa di Mater Domini | 40.433960, 18.049670 | 1 |  |
