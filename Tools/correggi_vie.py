@@ -137,11 +137,11 @@ def main():
             if "strada" in v:
                 print(f"{paese} strada {v['strada']}: {accorcia(paese, dati, v['strada'], v['capo'])}")
                 continue
-            if "nuova" in v:                               # nel verso dei punti si va a senso unico
+            if "nuova" in v:                               # nel verso dei punti si va a senso unico ("senso": 0 = doppio senso)
                 p = [n for q in v["nuova"] for n in q]
                 c = any(w["points"] == p for w in dati["ways"])
                 if not c:
-                    dati["ways"].append({"kind": v["kind"], "width": v["largo"], "name": v.get("nome", ""), "points": p, "senso": 1, "fondo": 1})
+                    dati["ways"].append({"kind": v["kind"], "width": v["largo"], "name": v.get("nome", ""), "points": p, "senso": v.get("senso", 1), "fondo": 1})
                 print(f"{paese} via nuova da {v['nuova'][0]}: {'già a posto' if c else 'aggiunta'}")
                 continue
             if "allunga" in v:                             # dal capo di una via (dove non arriva nient'altro) fino alla strada fra i paesi

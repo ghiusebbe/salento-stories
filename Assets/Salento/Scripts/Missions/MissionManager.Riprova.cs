@@ -157,9 +157,12 @@ namespace Salento.Missions
         {
             for (m_nero = 0f; m_nero < 1f; m_nero += Time.unscaledDeltaTime * 4f) yield return null;
             m_nero = 1f;
-            yield return null;      // lo schermo nero si vede prima che il gioco si fermi a costruire il paese
+            yield return null;
 
+            // il paese prima di tutto: il tempo è ancora fermo dalla schermata di fine missione
             var world = SalentoWorld.Instance;
+            world.PreparaArrivo(i.p);
+            for (float basta = Time.realtimeSinceStartup + SalentoActivities.AttesaPaese; !world.ArrivoPronto && Time.realtimeSinceStartup < basta;) yield return null;
             Finita = null;         // da qui il tempo riparte
             foreach (var go in m_avanzi) if (go != null) Destroy(go);
             m_avanzi.Clear();
@@ -180,7 +183,10 @@ namespace Salento.Missions
             var ped = Ped.Instance;
             if (ped != null && i.aBordo && i.mezzo != null) ped.EnterVehicle(i.mezzo);
             FollowCamera.Gira((i.aBordo ? i.mezzoR : i.r).eulerAngles.y);
+            world.Arrivato();
             yield return new WaitForSecondsRealtime(0.9f);      // il tempo che attorno si riempia
+            for (float basta = Time.realtimeSinceStartup + SalentoActivities.AttesaAttorno; !world.TuttoPronto && Time.realtimeSinceStartup < basta;) yield return null;
+            world.FineBuio();
 
             StartMission(i.missione);
             Riprovo = false;

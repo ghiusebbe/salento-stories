@@ -1,6 +1,7 @@
 {
-  "_note": "Punti di vie da spostare: OSM li dà storti di un paio di metri e un'auto finirebbe contro un muro vero. 'da' = punto come sta nel file del paese (metri dal centro), 'a' = punto giusto. 'senzaVernice' = [x, y, raggio]: lì niente righe e frecce a terra. 'cartelli' = punto dei cartelli da portare in 'a'. 'larghezza' = un punto di una via (che non si sposta), con in 'a' quanto è larga davvero. 'marciapiede' = nome di una via, con in 'a' i metri giusti per lato. 'nuova' = punti di una via che manca, nel verso di marcia (anelli e imbocchi di rotatorie). 'strada' = strada fra i paesi da far finire al suo vertice 'capo'. 'allunga' = capo di una via tagliata al bordo del paese, 'fino' = i punti che mancano fino alla strada fra i paesi (l'ultimo è un suo vertice), 'largo' = se il pezzo è largo in modo diverso. 'varco' = [xa, ya, xb, yb]: apre il muro di cinta fra quei due punti (senza, il gioco toglierebbe un lato intero del muro o ne lascerebbe uno davanti alla porta). Lo applica Tools/correggi_vie.py.",
+  "_note": "Punti di vie da spostare: OSM li dà storti di un paio di metri e un'auto finirebbe contro un muro vero. 'da' = punto come sta nel file del paese (metri dal centro), 'a' = punto giusto. 'senzaVernice' = [x, y, raggio]: lì niente righe e frecce a terra. 'cartelli' = punto dei cartelli da portare in 'a'. 'larghezza' = un punto di una via (che non si sposta), con in 'a' quanto è larga davvero. 'marciapiede' = nome di una via, con in 'a' i metri giusti per lato. 'nuova' = punti di una via che manca, nel verso di marcia (anelli e imbocchi di rotatorie; con 'senso' 0 è a doppio senso). 'strada' = strada fra i paesi da far finire al suo vertice 'capo'. 'allunga' = capo di una via tagliata al bordo del paese, 'fino' = i punti che mancano fino alla strada fra i paesi (l'ultimo è un suo vertice) o fino a un luogo vero appena fuori dal ritaglio, 'largo' = se il pezzo è largo in modo diverso. 'varco' = [xa, ya, xb, yb]: apre il muro di cinta fra quei due punti (senza, il gioco toglierebbe un lato intero del muro o ne lascerebbe uno davanti alla porta). Lo applica Tools/correggi_vie.py.",
   "tricase": [
+    {"allunga": [450.6, -315.4], "fino": [[467, -309], [497, -298.5], [527, -288], [555, -277]], "perche": "la via vera continua fino alla caserma (Compagnia dei Carabinieri): era tagliata al bordo del paese"},
     {"da": [525.6, -161.9], "a": [526.6, -158.6], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
     {"da": [-546.6, 60.7], "a": [-546.2, 64.8], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"},
     {"da": [495.1, 123.3], "a": [496.0, 125.3], "perche": "Porta Terra: l'arco sta accanto alla chiesa, la strada di OSM passava nel pilone verso Palazzo Gallone"},
@@ -13,6 +14,7 @@
     {"allunga": [160.5, 526.1], "fino": [[166.3, 527.2], [170.1, 523.1]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
   ],
   "lecce": [
+    {"allunga": [1059.1, 364.3], "fino": [[1070, 368], [1095, 378], [1105, 381]], "largo": 10, "perche": "la via vera continua fino alla caserma (Comando Provinciale dei Carabinieri): era tagliata al bordo del paese"},
     {"da": [991.6, 443.9], "a": [991.2, 444.6], "perche": "sopra il sottopasso di Viale Japigia: quattro corsie larghe uguali"},
     {"da": [990.1, 442.7], "a": [989.8, 443.6], "perche": "sopra il sottopasso di Viale Japigia: quattro corsie larghe uguali"},
     {"da": [980.7, 439.1], "a": [980.4, 439.9], "perche": "sopra il sottopasso di Viale Japigia: quattro corsie larghe uguali"},
@@ -75,6 +77,7 @@
     {"da": [-16.2, -32.9], "a": [-16.5, -32.9], "perche": "come sopra: si passa in mezzo fra la cappella e l'acqua"}
   ],
   "casarano": [
+    {"allunga": [-399.8, 916.6], "fino": [[-431, 921], [-461, 925.5], [-487, 929]], "perche": "la via vera continua fino alla caserma (Compagnia dei Carabinieri): era tagliata al bordo del paese"},
     {"da": [107.0, 20.1], "a": [109.9, 17.9], "perche": "Annunziata: via Bonifacio IX passava sugli ultimi gradini della scalinata, si passa in mezzo fra i gradini e la casa di fronte"},
     {"da": [118.6, 10.4], "a": [115.9, 10.7], "perche": "come sopra, spigolo di mezzogiorno della facciata"},
     {"strada": "sp_cutrofiano_casarano", "capo": [-7.73, 1058.73], "perche": "passava in mezzo alla rotatoria"},
@@ -137,5 +140,15 @@
   ],
   "tuglie": [
     {"allunga": [-460.0, 1.8], "fino": [[-487.28, -0.91]], "perche": "la carreggiata si fermava a pochi passi dalla strada fra i paesi: il traffico non poteva uscire (o entrare)"}
+  ],
+  "galatina": [
+    {"allunga": [-689.6, -24.9], "fino": [[-752, -22.2]], "perche": "la via vera continua verso ovest: qui fino alla caserma (Compagnia dei Carabinieri), era tagliata al bordo del paese"},
+    {"allunga": [-646.4, -241.3], "fino": [[-690, -259], [-722, -269.2]], "perche": "la via vera continua verso ovest: qui fino alla caserma (Commissariato di Polizia), era tagliata al bordo del paese"}
+  ],
+  "aradeo": [
+    {"allunga": [165.1, -472.0], "fino": [[169, -486], [174, -501], [183, -516], [194, -528], [208, -537], [226, -544], [241, -549]], "perche": "la via vera continua fino alla caserma (Stazione dei Carabinieri): era tagliata al bordo del paese"}
+  ],
+  "maglie": [
+    {"allunga": [-313.3, 822.3], "fino": [[-343, 874], [-379, 937], [-384, 946]], "perche": "la via vera per Melpignano continua dritta verso nord: qui fino alla caserma (Vigili del Fuoco), era tagliata al bordo del paese"}
   ]
 }

@@ -453,6 +453,7 @@ namespace Salento.Missions
         string m_viaggio, m_partenza;      // le due scritte sullo schermo nero (dove si va, da dove); null = non c'è
         string m_battuta;                  // e una riga sotto, per chi si risveglia
         float m_nero;
+        internal const float AttesaPaese = 120f, AttesaAttorno = 15f;      // se qualcosa non finisce mai, dopo tanti secondi si riaccende lo stesso
 
         static float Km(ActivitySpot a, ActivitySpot b)
         {
@@ -476,7 +477,7 @@ namespace Salento.Missions
         }, a.worldPos));
 
         /// <summary>Lo schermo diventa nero, il tempo passa, e si torna a giocare: il treno, il taxi, un'auto riparata per strada.</summary>
-        /// <param name="carica">Il paese da costruire mentre non si vede niente.</param>
+        /// <param name="carica">Dove si arriva: il paese e quello che ha attorno si costruiscono mentre non si vede niente, e si riaccende a cose fatte.</param>
         /// <param name="battuta">Una riga in più, sotto: lo schermo è già nero e ci resta il tempo di leggerla.</param>
         System.Collections.IEnumerator Nero(string sopra, string titolo, int minuti, Action nelBuio, Vector3? carica = null, string battuta = null)
         {
@@ -489,18 +490,40 @@ namespace Salento.Missions
                 for (m_nero = 0f; m_nero < 1f; m_nero += Time.unscaledDeltaTime * 2f) yield return null;
             }
             m_nero = 1f;
-            yield return null;      // lo schermo nero si vede prima che il gioco si fermi a costruire il paese
-            if (carica.HasValue) SalentoWorld.Instance.LoadTownsAround(carica.Value, 50f);
-            yield return new WaitForSecondsRealtime(battuta == null ? 1.2f : 3.5f);
+            yield return null;
+            float fino = Time.realtimeSinceStartup + (battuta == null ? 1.2f : 3.5f);      // le scritte si devono poter leggere
+            var mondo = SalentoWorld.Instance;
+            if (carica.HasValue)
+            {
+                mondo.PreparaArrivo(carica.Value);
+                if (!mondo.ArrivoPronto)
+                {
+                    Time.timeScale = 0f;      // intanto, dov'era prima, a chi gioca non deve succedere niente
+                    for (float basta = Time.realtimeSinceStartup + AttesaPaese; !mondo.ArrivoPronto && Time.realtimeSinceStartup < basta;) yield return null;
+                    Time.timeScale = 1f;
+                }
+            }
             if (Ped.Instance != null && !Ped.Instance.IsDead)
             {
-                nelBuio();
+                try { nelBuio(); }
+                catch (Exception e) { Debug.LogException(e); }      // se no resterebbe lo schermo nero per sempre
                 if (SalentoAtmosphere.Instance != null)
                 {
                     int ora = Mathf.RoundToInt(SalentoAtmosphere.Instance.Hours * 60f) + minuti;
                     SalentoGame.SetHour(ora / 60 % 24, ora % 60);
                 }
             }
+            if (carica.HasValue)
+            {
+                // muretti, campi, auto ferme e gente si fanno attorno alla camera: arrivano adesso, e si aspettano qui
+                mondo.Arrivato();
+                fino = Mathf.Max(fino, Time.realtimeSinceStartup + 0.8f);
+                yield return null;
+                if (TryGetComponent(out ParkedVehicles ferme)) ferme.Arrivato();
+                for (float basta = Time.realtimeSinceStartup + AttesaAttorno; !mondo.TuttoPronto && Time.realtimeSinceStartup < basta;) yield return null;
+            }
+            while (Time.realtimeSinceStartup < fino) yield return null;
+            if (carica.HasValue) { mondo.FineBuio(); yield return null; }
             for (; m_nero > 0f; m_nero -= Time.unscaledDeltaTime * 2f) yield return null;
             m_viaggio = null;
         }
@@ -535,6 +558,7 @@ namespace Salento.Missions
             ped.transform.SetPositionAndRotation(p + Vector3.up * 0.4f, verso);
             if (cc != null) cc.enabled = true;
             Physics.SyncTransforms();
+            FollowCamera.Gira(verso.eulerAngles.y);
         }
 
         // ------------------------------------------------------------------ logica Sala Slot & Virtualini

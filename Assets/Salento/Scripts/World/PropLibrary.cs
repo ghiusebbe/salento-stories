@@ -27,6 +27,7 @@ namespace Salento.World
             public int[] t;
             public int[] pietre;     // solo i muretti: quanti triangoli ha ogni pietra
             public Mesh mesh;        // per l'instancing, creata al primo uso
+            public Bounds? ingombro; // calcolato una volta: lo chiede ogni albero, e sono mezzo milione
         }
 
         readonly Dictionary<string, List<Part>> m_props = new Dictionary<string, List<Part>>();
@@ -36,8 +37,10 @@ namespace Salento.World
 
         static Bounds PartBounds(Part p)
         {
+            if (p.ingombro is Bounds pronto) return pronto;
             var b = new Bounds(p.v[0], Vector3.zero);
             foreach (var v in p.v) b.Encapsulate(v);
+            p.ingombro = b;
             return b;
         }
 

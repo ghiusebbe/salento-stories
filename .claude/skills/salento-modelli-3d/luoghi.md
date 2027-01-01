@@ -51,6 +51,7 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"
 - `<id>` è l'id del luogo in `Assets/Salento/Resources/Salento/world.json` (es. `galatina_bar`).
 - Senza Unity il prefab lo scrive `"$B" -b Modelli/<id>.blend --python Tools/scrivi_prefab.py` (con i `.meta`); non tocca quelli che ci sono già.
 - `esporta` unisce tutto in una mesh e crea `<id>_LOD0`, `<id>_LOD1` (senza pezzi < 1 m, metà triangoli, mai più di 25.000) e `<id>_collider`.
+- **Scritta che nel render c'è e in gioco no** (insegna vuota) → `kit.inscription` fa un foglio piatto: col materiale di altri pezzi il ricalcolo delle normali può girarlo verso il muro, e dal LOD1 sparisce perché è sotto 1 m. Rimedio: un colore solo per le lettere, aggiunto a `kit.FLAT_SHEETS`, staccate 2 cm; se si devono leggere da lontano, `lod1_via` + collezione "Lontano" (esempio: `galatina_stazione`). Il render va fatto col retro delle facce nascosto (`use_backface_culling`).
 
 ## Dove scrivere
 

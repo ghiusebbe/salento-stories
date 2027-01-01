@@ -73,7 +73,7 @@ namespace Salento.World
             giro = Direzione(c.u) + 90f * Mathf.Floor(c.Caso(8) * 4f);
             var p2 = new Vector2(p.x, p.z);
             if (!world.IsOnLand(p) || world.IsInsideAnyTown(p2, 30f + raggio) || world.IsInsidePoiClearance(p2, 12f + raggio) || world.PoiVicino(p2, 20f)) return false;
-            if (world.DistanceToNearestRoad(p2, out _) < raggio + 10f) return false;         // a 9 m dalla strada ci sono i cartelloni
+            if (world.StradaEntro(p2, raggio + 10f)) return false;         // a 9 m dalla strada ci sono i cartelloni
             for (int i = 0; i < 4; i++)
             {
                 var a = new Vector3(p.x + (i % 2 * 2 - 1) * (raggio + 2f), 0f, p.z + (i / 2 * 2 - 1) * (raggio + 2f));
@@ -299,7 +299,7 @@ namespace Salento.World
         /// <summary>Controlli costosi una volta per tutto quello che sta entro r da c: punto per punto solo dove servono.</summary>
         void Vicinanze(Vector2 c, float r)
         {
-            m_vicinoStrada = m_world.DistanceToNearestRoad(c, out _) < r + 10f;
+            m_vicinoStrada = m_world.StradaEntro(c, r + 10f);
             m_vicinoPaese = m_world.IsInsideAnyTown(c, 31f + r);
             m_vicinoLuogo = m_world.LuogoVicino(c, 9f + r);
             m_sgombri.Clear();
@@ -617,7 +617,7 @@ namespace Salento.World
             l.Clear();
         }
 
-        /// <summary>Butta le zone lontane e ne crea al massimo una per fotogramma, dalla più vicina.</summary>
+        /// <summary>Butta le zone lontane e ne crea al massimo una per fotogramma (di più allo schermo nero), dalla più vicina.</summary>
         void Aggiorna(Vector3 cp)
         {
             var qui = CellaDi(cp);
@@ -629,7 +629,11 @@ namespace Salento.World
                 else if (kv.Value.solido != null && Mathf.Sqrt(kv.Value.bounds.SqrDistance(cp)) > DistanzaUrto + 40f) ViaSolido(kv.Value);
             }
             foreach (var k in m_via) { ViaSolido(m_celle[k]); m_celle.Remove(k); }
+            while (Crea(qui, cp) && SalentoWorld.FattoUnPezzo()) { }
+        }
 
+        bool Crea(Vector2Int qui, Vector3 cp)
+        {
             for (int r = 0; r <= RaggioGrandi; r++)
                 for (int dz = -r; dz <= r; dz++)
                     for (int dx = -r; dx <= r; dx++)
@@ -641,17 +645,18 @@ namespace Salento.World
                             float q = Rilievo.Quota((k.x + 0.5f) * Zona, (k.y + 0.5f) * Zona);
                             m_celle[k] = m_qui = c = new Cella { bounds = new Bounds(new Vector3((k.x + 0.5f) * Zona, q + 4f, (k.y + 0.5f) * Zona), new Vector3(Zona, 20f, Zona)) };
                             Grandi(k);
-                            return;
+                            return true;
                         }
                         if (r <= RaggioPiccoli && !c.piccoli)
                         {
                             c.piccoli = true;
                             m_qui = c;
                             Piccoli(k);
-                            return;
+                            return true;
                         }
-                        if (r <= RaggioPiccoli && c.solido == null && Mathf.Sqrt(c.bounds.SqrDistance(cp)) < DistanzaUrto) { Solidi(k, c); return; }
+                        if (r <= RaggioPiccoli && c.solido == null && Mathf.Sqrt(c.bounds.SqrDistance(cp)) < DistanzaUrto) { Solidi(k, c); return true; }
                     }
+            return false;
         }
     }
 }

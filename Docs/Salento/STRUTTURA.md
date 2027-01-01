@@ -30,6 +30,7 @@ Assets/Salento/
   Resources/Salento/cavalli.json      ← la corsa dei cavalli: nomi, quote, colori delle casacche, puntate (le figure le fa Tools/corsa_cavalli.py)
   Resources/Salento/radio.json        ← le stazioni radio: nome, genere, logo (Hud/<logo>.png, se manca la ruota scrive il nome), cartella dei brani in Radio/, chi parla. Da 3 a 7: "spenta" la aggiunge il gioco
   Resources/Salento/telefono.json     ← il telefono: chi c'è in rubrica e da quando, prezzi, che cosa risponde, facce di chi chiama
+  Resources/Salento/messaggi.json     ← i messaggi sul telefono: testi provvisori, seguono la storia; nessun codice li legge ancora
   Resources/Salento/auto_commissione.json ← le auto che cerca Don Mimmo: fra che prezzi, in quanti paesi, premi (quanto vale ogni mezzo: "valore" in veicoli.json)
   Resources/Salento/cavallo_di_ritorno.json ← i padroni delle auto rubate: che cosa dicono, chi paga e chi no, chi si portano, quanto pagano, quante auto hanno il localizzatore, ore di quarantena
   Resources/Salento/tassista.json     ← il tassista abusivo: clienti (chi, a che ora, da dove, che cosa li spaventa, mancia, battute), posti di Lecce, tariffe, il tassista vero
@@ -140,6 +141,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   modelli/fontane.py    (con Blender) le 43 fontane vere e la fontanina dell'Acquedotto: modelli in Props/ e acqua in fontane.json (le posa World/Fontana.Paesi.cs); statue in modelli/statue_fontana.py
   genera_texture_fontane.py  pietre, tessere, mosaici, foglie d'acanto, alghe, bronzo e ringhiere delle fontane
   modelli/arbusti.py    oleandri, lentischi e palme nane leggeri per aiuole e giardini, senza Blender
+  modelli/caserme.py    caserme dei Carabinieri, commissariati e Vigili del Fuoco, senza Blender: modelli in Props/caserma_*.json e i loro luoghi in world.json, da sorgenti/caserme.json (--disegni rifà anche insegne e facciate, con caserme_disegni.py); dopo: stacca_case.py, bordi_strade.py --solo-varchi, segnali_strade.py --solo-attacchi
   modelli/confine.py    cantiere eterno, recinzioni e cartelli del confine della mappa, senza Blender (li posa World/Confine.cs lungo la linea `confine` di world.json)
   fbx_modello.py        rifà forme e colori di un modello dentro il suo FBX, senza Blender: nomi e prefab restano gli stessi
   togli_pezzo_fbx.py    toglie o accorcia un pezzo dentro un FBX, senza Blender

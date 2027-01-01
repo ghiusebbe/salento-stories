@@ -21,7 +21,7 @@ namespace Salento.World
             var cs = new ChunkedBatcher(world.transform, "Campagna", true);
             var cd = new ChunkedBatcher(world.transform, "Campagna_foglie", false);
             // modelli da Tools/modelli/props_campagna.py (se ci sono)
-            var props = PropLibrary.Load(m);
+            var props = OsmTownBuilder.Lib(m);      // la stessa dei paesi: leggerla due volte costava tempo e una seconda copia di ogni modello
             var healthy = props.Variants("ulivo_").FindAll(n => !n.Contains("secco"));
             var deadOnes = props.Variants("ulivo_secco_");
             var pajare = props.Variants("pajara_");
@@ -151,7 +151,7 @@ namespace Salento.World
             var lecci = props.Variants("leccio_");
             avanzamento?.Invoke("Campagna: tracciatura dei campi", 0.14f);
             yield return null;
-            var campi = new Campi(bounds, p => world.DistanceToNearestRoad(p, out _, out var lungo) < 700f ? lungo : Vector2.zero);
+            var campi = new Campi(bounds, p => world.DistanceToNearestRoad(p, out _, out var lungo, 700f) < 700f ? lungo : Vector2.zero);
             int n = 0, righe = campi.Righe;
             for (int riga = 0; riga < righe; riga++)
             {
@@ -167,14 +167,14 @@ namespace Salento.World
                 bool pieno = campo.seminativo && Colture.UsoDi(campo) <= Colture.Uso.Fieno;
                 // controlli costosi una volta per campo: albero per albero solo dove servono davvero
                 bool vicinoPaese = world.IsInsideAnyTown(c2, 30f + giro), vicinoLuogo = world.LuogoVicino(c2, 4f + giro);
-                bool vicinoStrada = world.DistanceToNearestRoad(c2, out _) < 35f + giro;
+                bool vicinoStrada = world.StradaEntro(c2, 35f + giro);
 
                 // una pajara ogni tanto, nell'angolo di un uliveto
                 Vector2 pajara = campo.Punto(campo.mezzoU - 8f, campo.mezzoV - 8f);
                 Vector3 pp = new Vector3(pajara.x, 0, pajara.y);
                 bool conPajara = !punto && !campo.seminativo && R() < 0.015f && pajare.Count > 0 && campo.mezzoU > 25f && campo.mezzoV > 20f
                     && bordoContrada(pajara) > 9f && Suolo.Classe(pp.x, pp.z) == Suolo.Coltura && world.IsOnLand(pp)
-                    && !world.IsInsideAnyTown(pajara, 30f) && !world.IsInsidePoiClearance(pajara, 8f) && !Confine.Occupato(pajara, 8f) && world.DistanceToNearestRoad(pajara, out _) > 12f;
+                    && !world.IsInsideAnyTown(pajara, 30f) && !world.IsInsidePoiClearance(pajara, 8f) && !Confine.Occupato(pajara, 8f) && !world.StradaEntro(pajara, 12f);
                 if (conPajara) props.Add(pajare[n % pajare.Count], cs.At(pp), cd.At(pp), pp, R() * 360f, 1f);
 
                 // le file seguono il campo e lo riempiono da un confine all'altro
@@ -229,7 +229,7 @@ namespace Salento.World
                         if (sbieco && bordoContrada(tp2) < Orlo + 1f) continue;
                         Vector3 tp = new Vector3(tp2.x, 0, tp2.y);
                         if (!world.IsOnLand(tp) || (vicinoPaese && world.IsInsideAnyTown(tp2, 30f)) || (vicinoLuogo && world.IsInsidePoiClearance(tp2, 4f))) continue;
-                        float strada = vicinoStrada ? world.DistanceToNearestRoad(tp2, out _) : 999f;
+                        float strada = vicinoStrada ? world.DistanceToNearestRoad(tp2, out _, out _, 35f) : 999f;    // qui sotto conta solo se è meno di 6 o di 35
                         if (strada < 6f || Spiagge.Asciutta(tp2.x, tp2.y) || Confine.Occupato(tp2, 3f)) continue;
                         string nome = scelta[(n + copia) % scelta.Count];
                         // da lontano (e via dalla strada) uno su tre: il campo resta leggibile senza disegnare tutti gli alberi
