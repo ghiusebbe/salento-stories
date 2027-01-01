@@ -137,6 +137,7 @@ strumenti che qui non ci sono (Unity CLI, Cinemachine, AudioMixer, Input System,
   `BoxCollider`. Mai collider sulla mesh dettagliata di una chiesa.
 - **Texture**: ≤ 256 px per i materiali generati, mipmap attive. Personaggi: 512 per volti e vestiti di chi parla, 256 per folla,
   rilievi e riflessi (lo impone `PersonaAnimator.LatoTexture` all'importazione, i PNG restano grandi).
+- **Copie nascoste**: `NavMeshPath.corners`, `Mesh.vertices`, `Renderer.materials` e simili danno un array nuovo a ogni lettura: si legge una volta e si tiene.
 - **OnGUI**: uno script nuovo che disegna scritte mette `useGUILayout = false` in `Awake` ed esce subito se non è `Hud.Adesso`. Non farlo
   in chi cambia `GUI.depth`: l'ordine si decide nel passaggio Layout. Mai `GUILayout`.
 - **Allocazioni**: niente `new` di liste o stringhe ogni frame in `Update`/`LateUpdate`; niente LINQ nei percorsi caldi.

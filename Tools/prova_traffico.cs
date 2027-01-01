@@ -80,6 +80,8 @@ namespace Salento.World
 
     static class Banco
     {
+        /// <summary>Ogni quanti secondi le auto guardano e decidono: PASSO=0.1 è un telefono in affanno (VehicleAI decide una volta per fotogramma).</summary>
+        static readonly float Passo = float.Parse(Environment.GetEnvironmentVariable("PASSO") ?? "0.05", CultureInfo.InvariantCulture);
         static readonly bool Dettagli = Environment.GetEnvironmentVariable("DETTAGLI") != null;
 
         static void Main(string[] a)
@@ -120,7 +122,7 @@ namespace Salento.World
 
         static Esito Zona(RoadNetwork net, string nome, Vector3 centro, float raggio, float minuti, int quante, int seme)
         {
-            const float dt = 0.05f;
+            float dt = Passo;
             var rng = new System.Random(seme);
             var auto = new List<Auto>(); var urti = new Dictionary<(int, int), Vector3>(); var bloccate = new List<Vector3>();
             var linee = net.linee.Where(l => (l.p - centro).magnitude < raggio + 100f).ToList();

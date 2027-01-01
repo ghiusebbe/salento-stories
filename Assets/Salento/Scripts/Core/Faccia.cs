@@ -77,6 +77,7 @@ namespace Salento.Core
                 }
                 m_w = new float[m_forme];
                 m_target = new float[m_forme];
+                for (int i = 0; i < m_forme; i++) r.SetBlendShapeWeight(i, 0f);      // da qui in poi si scrive solo quello che cambia
                 break;
             }
             m_ped = GetComponent<Ped>();
@@ -171,13 +172,17 @@ namespace Salento.Core
             if (chiusi > 0f) { Set("AK_09", chiusi); Set("AK_10", chiusi); }
 
             // morbido: la bocca segue in fretta, l'espressione con calma
-            float dt = Time.deltaTime;
+            // una forma arrivata a posto non si riscrive: un viso fermo non costa niente, e a zero spaccato Unity la salta
+            float dt = Time.deltaTime, bocca = 1f - Mathf.Exp(-22f * dt), calma = 1f - Mathf.Exp(-6f * dt), scatto = 1f - Mathf.Exp(-30f * dt);
+            bool sbatte = Time.time < m_blinkUntil;
             for (int i = 0; i < m_w.Length; i++)
             {
-                float speed = i <= 14 ? 22f : 6f;
-                if (Time.time < m_blinkUntil || m_target[i] == 0f && m_w[i] > 0.9f) speed = 30f;
-                m_w[i] = Mathf.Lerp(m_w[i], m_target[i], 1f - Mathf.Exp(-speed * dt));
-                m_smr.SetBlendShapeWeight(i, m_w[i] * 100f);
+                float prima = m_w[i], meta = m_target[i];
+                if (prima == meta) continue;
+                float w = Mathf.Lerp(prima, meta, sbatte || meta == 0f && prima > 0.9f ? scatto : i <= 14 ? bocca : calma);
+                if (Mathf.Abs(w - meta) < 0.002f) w = meta;
+                m_w[i] = w;
+                m_smr.SetBlendShapeWeight(i, w * 100f);
             }
         }
 

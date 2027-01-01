@@ -71,6 +71,8 @@ namespace Salento.Core
         float m_laneShift;       // offset laterale per aggirare auto ferme/ostacoli
         float m_laneShiftTarget;
         float m_steerSmoothed;
+        int m_deciso = -1;       // il fotogramma in cui ha guardato la strada l'ultima volta
+        float m_daAllora, m_passo;   // secondi di fisica passati da allora, e fra le ultime due decisioni
         bool m_rosso;            // in attesa a un semaforo o a un incrocio: niente sorpassi né manovre
         float m_guardaAlle;
         bool m_estraneo;         // sta attraversando qualcuno che non è del traffico
@@ -297,6 +299,13 @@ namespace Salento.Core
         void FixedUpdate()
         {
             if (Vehicle == null) return;
+            // Nel traffico si guarda la strada e si decide una volta per fotogramma: se la fisica fa due passi (telefono a 30) o ne recupera
+            // cinque, in mezzo restano i pedali e lo sterzo di prima. Sul PC, con un passo per fotogramma, non cambia niente.
+            m_daAllora += Time.fixedDeltaTime;
+            if (m_mode == Mode.Traffic && !m_corsa && Time.frameCount == m_deciso) return;
+            m_deciso = Time.frameCount;
+            m_passo = m_daAllora;
+            m_daAllora = 0f;
             // nel traffico normale i pali li sfiora; in fuga, all'inseguimento o appena tamponata li butta giù (Abbattibili)
             Vehicle.calma = m_mode == Mode.Traffic && m_driver != null && Vehicle.Driver == m_driver && !m_driver.IsDead && Time.time - Vehicle.LastCrash > 4f;
 
@@ -382,7 +391,7 @@ namespace Salento.Core
             float angle = Vector3.SignedAngle(fwd, toTarget, Vector3.up);
             float steerGain = Mathf.Lerp(26f, 44f, Mathf.Clamp01(Mathf.Abs(speed) / 22f));
             float rawSteer = Mathf.Clamp(angle / steerGain, -1f, 1f);
-            m_steerSmoothed = Mathf.MoveTowards(m_steerSmoothed, rawSteer, Time.fixedDeltaTime * 4.5f);
+            m_steerSmoothed = Mathf.MoveTowards(m_steerSmoothed, rawSteer, m_passo * 4.5f);
 
             // Rallenta in curva stretta (nel traffico la velocità in curva la dà già l'itinerario: qui solo se è finita di traverso)
             float absAngle = Mathf.Abs(angle);
@@ -473,7 +482,7 @@ namespace Salento.Core
                 Freccia = m_sorpassa ? (m_laneShiftTarget < 0f ? -1 : 1) : m_via.Freccia(18f + speed * 2f);
             }
 
-            m_laneShift = Mathf.MoveTowards(m_laneShift, m_laneShiftTarget, Time.fixedDeltaTime * 2.4f);
+            m_laneShift = Mathf.MoveTowards(m_laneShift, m_laneShiftTarget, m_passo * 2.4f);
             if (m_sorpassa && m_laneShiftTarget == 0f && m_laneShift == 0f) m_sorpassa = false;
             Vector3 p = m_via.Punto(pos, m_via.Sguardo(speed), m_laneShift, Vehicle.HalfWidth);
             p.y = pos.y;
