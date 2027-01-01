@@ -152,6 +152,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   modelli/confine.py    cantiere eterno, recinzioni e cartelli del confine della mappa, senza Blender (li posa World/Confine.cs lungo la linea `confine` di world.json)
   fbx_modello.py        rifà forme e colori di un modello dentro il suo FBX, senza Blender: nomi e prefab restano gli stessi
   togli_pezzo_fbx.py    toglie o accorcia un pezzo dentro un FBX, senza Blender
+  modelli/ingressi.py   (con Blender) porte, ante e cornici dei posti in cui si entra dalla strada (le monta World/StanzeVere.cs)
+  modelli/apri_stanze.py  toglie la parete della porta agli interni (Props/*_interno.json), senza Blender; lo richiamano gli script degli interni
   modelli/palazzi.py    facciate, insegne e pezzi dei condomini (balconi, tende, panni, condizionatori...), senza Blender: li monta World/OsmTownBuilder.Palazzi.cs
   andature_100style.py  i modi di camminare e di stare fermi dal dataset 100STYLE, senza Blender: li scarica, sceglie il giro migliore, li porta sul nostro scheletro e scrive clip e andature.json
   gesti_rocketbox.py    i gesti dei dialoghi e il modo di stare fermi dalle animazioni di Microsoft Rocketbox, senza Blender: sceglie il pezzo più calmo, scrive clip, gesti.json e gli stati di Personaggio.controller

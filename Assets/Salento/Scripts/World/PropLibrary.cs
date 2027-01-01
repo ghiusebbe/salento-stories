@@ -96,6 +96,7 @@ namespace Salento.World
                         Material mat;
                         if (nome.StartsWith("pietra_a_secco")) mat = mats.PietraSeccaTinta(nome, color);
                         else if (nome.StartsWith("lanterna")) mat = mats.Lanterna;
+                        else if (nome.StartsWith("vetro_chiaro")) mat = mats.Get("vetro_chiaro", new Color(0.8f, 0.9f, 0.95f), 0.95f, null, 0.16f);      // ci si guarda attraverso
                         else if (nome.StartsWith("vetro")) mat = mats.Vetro;
                         else if (!string.IsNullOrEmpty(pm.tex))
                             mat = mats.Get("prop_" + nome, color, 0.1f, Resources.Load<Texture2D>("Salento/Textures/" + pm.tex), cutout: pm.cutout);

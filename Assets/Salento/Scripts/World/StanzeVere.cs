@@ -1,0 +1,248 @@
+using System.Collections.Generic;
+using Salento.Core;
+using Salento.Geo;
+using UnityEngine;
+
+namespace Salento.World
+{
+    /// <summary>
+    /// Le stanze in cui si entra a piedi dalla strada, senza schermo nero: la stanza sta dietro la facciata, nella casa vera, e nel muro
+    /// c'è il varco (Varchi). Quale stanza: il campo "stanza" del luogo in world.json, oppure chi è una casa da comprare (case.json), un
+    /// negozio da rapinare (rapine.json) o un'officina ("garage"). Misure uguali a quelle dei modelli (Tools/modelli/ingressi.py).
+    /// </summary>
+    public static class StanzeVere
+    {
+        public class Forma
+        {
+            public string nome;
+            /// <summary>Metà della stanza di lato e in profondità, soffitto, e quanto il modello si stringe di lato per starci.</summary>
+            public float mezzaX, mezzaZ, alta, stringi = 1f;
+            /// <summary>Il centro della stanza di lato rispetto al luogo; metri fra la facciata e la parete d'ingresso vista da dentro; pavimento sopra il terreno.</summary>
+            public float x, filo = 0.3f, soglia = 0.04f;
+            /// <summary>I buchi nella facciata: da x a x, da y a y, nelle coordinate del luogo (y dal pavimento).</summary>
+            public Vector4[] varchi;
+            /// <summary>La porta: cardini a sinistra e a destra, altezza; un'anta sola sta a sinistra.</summary>
+            public float porta0, porta1, portaAlta;
+            public int ante;
+            public string ingresso, anta;
+            /// <summary>La casa è più piccola della stanza: dove sporge, da fuori si vede un muro.</summary>
+            public bool guscio;
+
+            public float FineZ => filo + mezzaZ * 2f;
+            public float Larga => mezzaX * stringi;
+        }
+
+        static readonly Forma[] s_forme =
+        {
+            new Forma { nome = "sala_slot", mezzaX = 4.5f, mezzaZ = 6f, alta = 3.4f, varchi = new[] { new Vector4(-1f, 1f, 0f, 2.45f) },
+                        porta0 = -0.98f, porta1 = 0.98f, portaAlta = 2.42f, ante = 2, ingresso = "ingresso_sala", anta = "anta_sala", guscio = true },
+            new Forma { nome = "tabacchi", mezzaX = 2.8f, mezzaZ = 3.3f, alta = 3.95f, varchi = new[] { new Vector4(-0.5f, 0.5f, 0f, 2.3f), new Vector4(-2.4f, -0.56f, 0.6f, 2.3f), new Vector4(0.56f, 2.4f, 0.6f, 2.3f) },
+                        porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_tabacchi", anta = "anta_tabacchi" },
+            new Forma { nome = "casa", mezzaX = 2.7f, mezzaZ = 5f, alta = 3.95f, stringi = 0.92f, x = -1.936f, filo = 0.35f, soglia = 0.12f, varchi = new[] { new Vector4(-3.35f, -2.05f, 0f, 2.23f) },
+                        porta0 = -2.99f, porta1 = -1.985f, portaAlta = 2.2f, ante = 2, ingresso = "ingresso_casa", anta = "anta_casa" },
+            new Forma { nome = "officina", mezzaX = 5.5f, mezzaZ = 6.5f, alta = 4.4f, varchi = new[] { new Vector4(-1.8f, 1.8f, 0f, 2.45f) } },
+        };
+
+        static string Nome(PoiData poi) =>
+            !string.IsNullOrEmpty(poi.stanza) ? poi.stanza : poi.garage ? "officina"
+            : Missions.Case.Tutte.Exists(c => c.poi == poi.id) ? "casa"
+            : Missions.Rapine.R.negozi.Exists(n => n.poi == poi.id) ? "tabacchi" : null;
+
+        static readonly Dictionary<string, Forma> s_di = new Dictionary<string, Forma>();
+
+        /// <summary>La stanza dietro la porta di quel luogo; null se non ce n'è una vera.</summary>
+        public static Forma Di(string poi) => s_di.TryGetValue(poi, out var f) ? f : null;
+
+        /// <summary>Prima di costruire i paesi: quali luoghi hanno una stanza, e dove vanno aperti i muri.</summary>
+        public static void Prepara(SalentoWorld world)
+        {
+            s_di.Clear();
+            Varchi.Azzera();
+            if (!Application.isPlaying || Gym.Attiva) return;
+            var lib = OsmTownBuilder.Lib(world.Materials);
+            foreach (var poi in world.Data.pois)
+            {
+                string nome = Nome(poi);
+                var f = nome == null ? null : System.Array.Find(s_forme, x => x.nome == nome);
+                if (f == null || !world.TryGetPoi(poi.id, out var p, out var r)) continue;
+                if (poi.landmark == "negozio" && world.NegozioSuMonumento(p)) continue;
+                if (f.ingresso != null && !(lib.Has(f.ingresso) && lib.Has(f.anta))) continue;
+                s_di[poi.id] = f;
+                float suolo = Pavimento(f, p, r);
+                void Buco(float x0, float x1, float y0, float y1, float z0, float z1) =>
+                    Varchi.Aggiungi(new Vector3(p.x, suolo, p.z) + r * new Vector3((x0 + x1) / 2f, (y0 + y1) / 2f, (z0 + z1) / 2f), new Vector3(x1 - x0, y1 - y0, z1 - z0) / 2f, r);
+                foreach (var v in f.varchi) Buco(v.x, v.y, v.z + 0.01f, v.w, -0.19f, f.filo + 0.05f);
+                Buco(f.x - f.Larga - 0.02f, f.x + f.Larga + 0.02f, 0.01f, f.alta, f.filo - 0.02f, f.FineZ + 0.02f);
+            }
+        }
+
+        /// <summary>La quota del pavimento: sopra il punto più alto del terreno che la stanza copre, così non spunta da nessuna parte.</summary>
+        public static float Pavimento(Forma f, Vector3 p, Quaternion r)
+        {
+            float q = float.MinValue;
+            for (int i = 0; i <= 6; i++)
+                for (int k = 0; k <= 8; k++)
+                {
+                    Vector3 v = p + r * new Vector3(f.x + f.Larga * (i / 3f - 1f), 0f, f.FineZ * k / 8f);
+                    q = Mathf.Max(q, Rilievo.Quota(v.x, v.z));
+                }
+            return q + f.soglia;
+        }
+    }
+
+    /// <summary>
+    /// Una porta vera su una facciata: il vano, le ante che si aprono da sole quando chi gioca si avvicina a piedi, e il richiamo a chi tiene la
+    /// stanza dietro (SalaSlotInterno, Tabacchi, Casa). Sta nel luogo, a quota pavimento: x di lato, z verso dentro.
+    /// </summary>
+    public class PortaVera : MonoBehaviour
+    {
+        const float Stanza = 110f;              // metri: da qui la stanza è al suo posto; prima, dietro la porta c'è buio
+        const float DuraApre = 0.45f, Gradi = 95f;
+
+        public StanzeVere.Forma Forma { get; private set; }
+        public string Poi { get; private set; }
+        /// <summary>Chiusa a chiave (l'orario, chi non ti vuole vedere): lo decide la stanza. Chi è già dentro esce sempre.</summary>
+        public bool Chiuso;
+        /// <summary>Da 0 (chiusa) a 1 (spalancata).</summary>
+        public float Aperta { get; private set; }
+        /// <summary>Metri da chi gioca.</summary>
+        public float Lontano { get; private set; } = float.MaxValue;
+
+        readonly Transform[] m_ante = new Transform[2];
+        readonly BoxCollider[] m_ferme = new BoxCollider[2];
+        GameObject m_buio;
+        float m_prossimo;
+
+        public static void Crea(SalentoWorld world, PoiData poi, StanzeVere.Forma f, Vector3 p, Quaternion r, SalentoMaterials mats)
+        {
+            var go = new GameObject("Ingresso " + poi.name);
+            go.transform.SetParent(world.BuildParent, false);
+            go.transform.SetPositionAndRotation(new Vector3(p.x, StanzeVere.Pavimento(f, p, r), p.z), r);
+            go.AddComponent<PortaVera>().Costruisci(poi, f, mats);
+        }
+
+        void Costruisci(PoiData poi, StanzeVere.Forma f, SalentoMaterials mats)
+        {
+            Forma = f;
+            Poi = poi.id;
+            var lib = OsmTownBuilder.Lib(mats);
+            lib.CreaOggetto(f.ingresso, transform);
+            for (int i = 0; i < f.ante; i++)
+            {
+                var a = new GameObject("Anta").transform;
+                a.SetParent(transform, false);
+                a.localPosition = new Vector3(i == 0 ? f.porta0 : f.porta1, 0f, f.filo - 0.04f);
+                lib.CreaOggetto(f.anta, a);
+                float larga = (f.porta1 - f.porta0) / f.ante;
+                var c = a.gameObject.AddComponent<BoxCollider>();
+                c.center = new Vector3(larga / 2f, f.portaAlta / 2f, 0f);
+                c.size = new Vector3(larga, f.portaAlta, 0.08f);
+                m_ante[i] = a;
+                m_ferme[i] = c;
+            }
+            Gira();
+
+            // finché la stanza non c'è, dalla porta e dai vetri si vede buio e non l'altro lato della strada
+            m_buio = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            SalentoWorld.SafeDestroy(m_buio.GetComponent<Collider>());
+            m_buio.name = "Buio";
+            m_buio.transform.SetParent(transform, false);
+            m_buio.transform.localPosition = new Vector3(f.x, 1.25f, f.filo + 0.06f);
+            m_buio.transform.localScale = new Vector3(f.Larga * 2f, 2.5f, 1f);
+            var mr = m_buio.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = mats.Get("buio_stanza", new Color(0.05f, 0.05f, 0.055f));
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            if (f.guscio) Guscio(mats);
+            m_prossimo = Time.time + Random.value * 0.3f;
+        }
+
+        /// <summary>Muri e tetto della stanza visti da fuori: quasi tutto resta nascosto nella casa.</summary>
+        void Guscio(SalentoMaterials mats)
+        {
+            float x0 = Forma.x - Forma.Larga - 0.15f, x1 = Forma.x + Forma.Larga + 0.15f, z0 = Forma.filo, z1 = Forma.FineZ + 0.15f, y0 = -1f, y1 = Forma.alta + 0.25f;
+            var b = new MeshBuilder();
+            Vector3 P(float x, float y, float z) => new Vector3(x, y, z);
+            b.AddQuad(P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1));
+            b.AddQuad(P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1), P(x0, y0, z1));
+            b.AddQuad(P(x0, y0, z1), P(x0, y1, z1), P(x0, y1, z0), P(x0, y0, z0));
+            b.AddQuad(P(x0, y1, z0), P(x0, y1, z1), P(x1, y1, z1), P(x1, y1, z0));
+            var go = new GameObject("Guscio");
+            go.transform.SetParent(transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = m_guscio = b.ToMesh("guscio");
+            go.AddComponent<MeshRenderer>().sharedMaterial = mats.Calce;
+        }
+        Mesh m_guscio;
+
+        void OnDestroy() { if (m_guscio != null) Destroy(m_guscio); }
+
+        /// <summary>Dove sta il centro della stanza, a quota pavimento.</summary>
+        public Vector3 Centro => transform.TransformPoint(new Vector3(Forma.x, 0f, Forma.filo + Forma.mezzaZ));
+        /// <summary>Sulla strada, a tanti metri dalla porta.</summary>
+        public static Vector3 Davanti(StanzeVere.Forma f, Vector3 p, Quaternion r, float metri) => Rilievo.A(p + r * new Vector3((f.porta0 + f.porta1) / 2f, 0f, -metri));
+
+        /// <summary>Mette la stanza dietro questa porta.</summary>
+        public void Posa(Transform stanza)
+        {
+            stanza.SetPositionAndRotation(Centro, transform.rotation);
+            stanza.localScale = new Vector3(Forma.stringi, 1f, 1f);
+            Physics.SyncTransforms();
+        }
+
+        /// <summary>I muri della stanza verso la strada: due spalle e l'architrave, col vano della porta in mezzo. x e z sono quelle della stanza.</summary>
+        public static void Parete(GameObject stanza, float mezzaX, float z, float alta, float porta0, float porta1, float portaAlta)
+        {
+            void Muro(float x0, float x1, float y0, float y1)
+            {
+                var c = stanza.AddComponent<BoxCollider>();
+                c.center = new Vector3((x0 + x1) / 2f, (y0 + y1) / 2f, z - 0.15f);
+                c.size = new Vector3(x1 - x0, y1 - y0, 0.3f);
+            }
+            Muro(-mezzaX, porta0, 0f, alta);
+            Muro(porta1, mezzaX, 0f, alta);
+            Muro(porta0, porta1, portaAlta, alta);
+        }
+
+        void Update()
+        {
+            var io = Ped.Instance;
+            if (io == null) return;
+            Vector3 q = transform.InverseTransformPoint(io.transform.position);
+            if (Time.time >= m_prossimo)
+            {
+                m_prossimo = Time.time + 0.3f;
+                Lontano = new Vector2(q.x, q.z).magnitude;
+                m_buio.SetActive(Lontano > Stanza || !Qui());
+            }
+            if (Lontano > 30f && Aperta <= 0f) return;
+
+            bool dentro = q.z > Forma.filo - 0.1f;
+            bool vicino = q.z > -2.3f && q.z < Forma.filo + 2f && q.x > Forma.porta0 - 1.1f && q.x < Forma.porta1 + 1.1f && Mathf.Abs(q.y) < 2f;
+            bool apri = vicino && !io.IsInCraft && !io.IsDead && (dentro || !Chiuso) && !m_buio.activeSelf;
+            float prima = Aperta;
+            Aperta = Mathf.MoveTowards(Aperta, apri ? 1f : 0f, Time.deltaTime / DuraApre);
+            if (Aperta == prima) return;
+            Gira();
+        }
+
+        bool Qui() => Forma.nome switch
+        {
+            "sala_slot" => Missions.SalaSlotInterno.Dietro(this),
+            "tabacchi" => Missions.Tabacchi.Dietro(this),
+            "casa" => Missions.Casa.Dietro(this),
+            _ => true,
+        };
+
+        void Gira()
+        {
+            float g = Gradi * Mathf.SmoothStep(0f, 1f, Aperta);
+            for (int i = 0; i < m_ante.Length; i++)
+            {
+                if (m_ante[i] == null) continue;
+                m_ante[i].localRotation = Quaternion.Euler(0f, i == 0 ? -g : 180f + g, 0f);
+                // appena si muove non ferma più nessuno: se no spingerebbe chi ci passa
+                m_ferme[i].enabled = Aperta < 0.15f;
+            }
+        }
+    }
+}

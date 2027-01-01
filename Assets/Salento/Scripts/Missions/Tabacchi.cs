@@ -7,7 +7,8 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// Il tabacchi: ci si entra a piedi dalla porta (stanza "tabacchi_interno", Tools/modelli/tabacchi.py, 45 m sotto come la sala slot).
+    /// Il tabacchi: ci si entra a piedi dalla porta, che si apre da sola (stanza "tabacchi_interno", Tools/modelli/tabacchi.py, dietro la
+    /// facciata vera: World/StanzeVere.cs). Solo nella Gym si entra col tasto e la stanza sta 45 m sotto.
     /// Al banco un caffè; puntando un'arma a chi sta alla cassa si alzano le mani e la cassa si apre, una mazzetta per volta sul bancone:
     /// più si resta e più si porta via, ma più è facile che qualcuno chiami i carabinieri. A viso scoperto ti riconoscono: per qualche
     /// giorno lì non entri più, e poi telefona la nonna. Col passamontagna no. Regole e testi: Rapine.cs.
@@ -34,6 +35,13 @@ namespace Salento.Missions
         Transform[] m_mazzette;
         MeshRenderer m_vetrina;
         Punto m_vicino;
+
+        // ---- la porta vera (nella Gym non c'è)
+        const float Arriva = 30f, VaVia = 55f;       // metri dalla porta: chi sta alla cassa compare e sparisce
+        PortaVera m_porta;
+        BoxCollider m_tappo;                         // il vano chiuso, dove la porta è finta
+        bool m_visita, m_accesa = true;
+        readonly List<Light> m_luci = new List<Light>();
 
         // questa visita
         Ped m_lei;
@@ -70,11 +78,13 @@ namespace Salento.Missions
         public static void InvitoPorta(SalentoActivities.ActivitySpot spot, KeyCode usa)
         {
             var n = Rapine.Di(spot.poi);
-            if (n == null || !Hud.Adesso) return;
+            if (n == null || !Hud.Adesso || Dentro) return;
             var s = Rapine.Di(Save, n);
             bool aperto = s.ferita <= 0f && Orario(n), offesa = s.offesa > 0f && !Passamontagna.Addosso;
+            bool vera = s_io != null && s_io.m_porta != null;
+            if (vera && aperto && !offesa && !Passamontagna.SiPuo) return;      // si entra e basta
             int righe = 0;
-            if (aperto) { s_tasti[0] = usa; s_azioni[0] = offesa ? "Bussa" : "Entra"; righe = 1; }
+            if (aperto && (offesa || !vera)) { s_tasti[0] = usa; s_azioni[0] = offesa ? "Bussa" : "Entra"; righe = 1; }
             if (Passamontagna.SiPuo) { s_tasti[righe] = Passamontagna.Tasto; s_azioni[righe++] = Passamontagna.Azione; }
             string sotto = s.ferita > 0f ? "Chiuso: riapre fra qualche giorno" : !aperto ? "Chiuso a quest'ora" : offesa ? "Ti hanno riconosciuto: per qualche giorno non ti vogliono vedere"
                 : Passamontagna.Addosso ? "Col passamontagna non ti riconoscono" : "Un caffè al banco. E una cassa";
@@ -90,6 +100,7 @@ namespace Salento.Missions
             if (s_io == null || n == null || s_io.m_stato != Stato.Fuori) return;
             var s = Rapine.Di(Save, n);
             if (s.ferita > 0f || !Orario(n)) return;
+            if (s_io.m_porta != null && (s.offesa <= 0f || Passamontagna.Addosso)) return;      // la porta è aperta: ci pensano i piedi
             ped.TriggerInteract();
             SalentoAudio.PlayUi("hit");
             if (s.offesa > 0f && !Passamontagna.Addosso)
@@ -103,6 +114,22 @@ namespace Salento.Missions
             s_io.m_stato = Stato.Entra;
         }
 
+        /// <summary>La stanza va dietro questa porta. La chiede PortaVera quando chi gioca è in zona; vero quando c'è.</summary>
+        public static bool Dietro(PortaVera porta)
+        {
+            if (s_io == null) return false;
+            if (s_io.m_porta == porta) return true;
+            var n = Rapine.Di(porta.Poi);
+            if (n == null || MissionManager.Instance == null || (s_io.m_stanza == null && !s_io.Costruisci())) return false;
+            s_io.Finisce(false);
+            s_io.Via();
+            s_io.m_negozio = n;
+            s_io.m_porta = porta;
+            s_io.m_tappo.enabled = false;
+            porta.Posa(s_io.m_stanza);
+            return true;
+        }
+
         // ------------------------------------------------------------------ costruzione (una volta)
 
         bool Costruisci()
@@ -112,19 +139,26 @@ namespace Salento.Missions
             m_stanza = new GameObject("Tabacchi (interno)").transform;
             var modello = lib.CreaOggetto(Modello, m_stanza).Value.oggetto;
             SalaSlotInterno.Accendi(modello);
-            m_vetrina = modello.Find("prop_neon_strada")?.GetComponent<MeshRenderer>();
+            var chiusa = Gym.Attiva ? lib.CreaOggetto(Modello + "_porta", m_stanza)?.oggetto : null;      // la porta ferma e la via disegnata dietro i vetri
+            if (chiusa != null)
+            {
+                SalaSlotInterno.Accendi(chiusa);
+                m_vetrina = chiusa.Find("prop_neon_strada")?.GetComponent<MeshRenderer>();
+            }
 
-            void Muro(float x, float y, float z, float lx, float ly, float lz)
+            BoxCollider Muro(float x, float y, float z, float lx, float ly, float lz)
             {
                 var c = m_stanza.gameObject.AddComponent<BoxCollider>();
                 c.center = new Vector3(x, y, z);
                 c.size = new Vector3(lx, ly, lz);
+                return c;
             }
             Muro(0f, -0.15f, 0f, 6.2f, 0.3f, 7.2f);
             Muro(0f, 3.15f, 0f, 6.2f, 0.3f, 7.2f);                  // la volta comincia qui: la telecamera resta sotto
             Muro(-2.95f, 1.5f, 0f, 0.3f, 3f, 7.2f);
             Muro(2.95f, 1.5f, 0f, 0.3f, 3f, 7.2f);
-            Muro(0f, 1.5f, -3.45f, 5.6f, 3f, 0.3f);
+            PortaVera.Parete(m_stanza.gameObject, 2.8f, -3.3f, 3f, -0.5f, 0.5f, 2.3f);
+            m_tappo = Muro(0f, 1.15f, -3.45f, 1f, 2.3f, 0.3f);
             Muro(0f, 1.5f, 3.45f, 5.6f, 3f, 0.3f);
             Muro(0f, 0.51f, 1.46f, 5.6f, 1.02f, 0.68f);             // bancone, da parete a parete
             Muro(-0.72f, 0.49f, 3.05f, 4.16f, 0.98f, 0.52f);        // mobile del bar e cassettiera sotto i pacchetti
@@ -148,6 +182,7 @@ namespace Salento.Missions
                     l.intensity = 1f;
                     l.range = 5.5f;
                     l.shadows = LightShadows.None;
+                    m_luci.Add(l);
                 }
 
             m_cassetto = lib.CreaOggetto("tabacchi_cassetto", m_stanza)?.oggetto;
@@ -181,6 +216,7 @@ namespace Salento.Missions
                 Ore();
                 if (m_stato == Stato.Fuori) Nonna(ped, mm);
             }
+            if (!Gym.Attiva) { DallaStrada(ped, mm); return; }
             switch (m_stato)
             {
                 case Stato.Fuori:
@@ -215,9 +251,44 @@ namespace Salento.Missions
             }
         }
 
+        /// <summary>Il negozio dietro la porta vera: la visita comincia quando si è dentro e finisce quando si è fuori, senza passaggi.</summary>
+        void DallaStrada(Ped ped, MissionManager mm)
+        {
+            m_nero = 0f;
+            if (m_porta == null)        // il paese è lontano, e la sua porta con lui
+            {
+                if (m_visita) Finisce(false);
+                if (m_lei != null) Via();
+                m_stato = Stato.Fuori;
+                return;
+            }
+            var s = Rapine.Di(Save, m_negozio);
+            bool aperto = s.ferita <= 0f && Orario(m_negozio);
+            bool dentro = !ped.IsDead && NellaStanza(ped.transform.position);
+            m_porta.Chiuso = !aperto || (s.offesa > 0f && !Passamontagna.Addosso);
+
+            if (m_lei == null) { if (aperto && (dentro || m_porta.Lontano < Arriva)) Cassiera(); }
+            else if (!dentro && !m_visita && (m_porta.Lontano > VaVia || (!aperto && !m_lei.IsDead && m_lei.Health >= m_lei.MaxHealth && m_porta.Aperta <= 0f))) Via();
+            else if (!m_visita && s.ferita <= 0f && (m_lei.IsDead || m_lei.Health < m_lei.MaxHealth))
+            {
+                // colpita dalla porta, o durante una missione: il negozio chiude lo stesso
+                s.ferita = Rapine.R.ore.ferita;
+                Save.Store();
+            }
+
+            bool vede = dentro || m_porta.Lontano < Arriva;        // dalle vetrine si guarda dentro
+            if (vede != m_accesa) { m_accesa = vede; foreach (var l in m_luci) l.enabled = vede; }
+
+            m_stato = dentro ? Stato.Dentro : Stato.Fuori;
+            if (!dentro) { if (m_visita) Finisce(!ped.IsDead); m_vicino = Punto.Niente; return; }
+            if (!m_visita && m_lei != null && mm.ActiveMission == null) Comincia(ped);      // durante una missione si entra e basta
+            if (m_visita) Vivi(ped);
+        }
+
         bool NellaStanza(Vector3 p)
         {
             Vector3 q = m_stanza.InverseTransformPoint(p);
+            if (m_porta != null) return Mathf.Abs(q.x) < 2.9f && Mathf.Abs(q.z) < 3.35f && q.y > -0.5f && q.y < 3f;
             return Mathf.Abs(q.x) < 3.3f && Mathf.Abs(q.z) < 3.8f && q.y > -2f && q.y < 4f;
         }
 
@@ -227,17 +298,29 @@ namespace Salento.Missions
             float ora = SalentoAtmosphere.Instance != null ? SalentoAtmosphere.Instance.Hours : 12f;
             var via = Resources.Load<Texture2D>("Salento/Textures/props/" + (ora < 6f || ora >= 19.5f ? "tab_strada_notte" : "tab_strada"));
             if (m_vetrina != null && via != null) m_vetrina.sharedMaterial.mainTexture = via;
-            var c = m_negozio.cassiera;
-            var ai = PedAI.Spawn(c.model, m_stanza.TransformPoint(PostoCassiera), Quaternion.LookRotation(-m_stanza.forward));
+            Cassiera();
+            Comincia(ped);
+        }
+
+        void Cassiera()
+        {
+            var ai = PedAI.Spawn(m_negozio.cassiera.model, m_stanza.TransformPoint(PostoCassiera), Quaternion.LookRotation(-m_stanza.forward));
             ai.StartIdling();
             m_lei = ai.MyPed;
             m_mani = m_lei.gameObject.AddComponent<ManoAlzata>();
+        }
+
+        /// <summary>Comincia una visita, con la cassa piena o vuota secondo quanto è passato dall'ultima rapina.</summary>
+        void Comincia(Ped ped)
+        {
+            m_visita = true;
             m_chi = ped.GetComponent<PlayerController>();
             m_rapina = m_visto = m_allarme = m_ferita = false;
             m_cassa = Rapine.Di(Save, m_negozio).vuota > 0f ? 0 : Rapine.Cassa(m_caso);
             m_uscite = m_sulBanco = m_presi = 0;
             m_da = m_tiroFino = m_aperto = 0f;
             m_prossima = Rapine.R.primo;
+            if (m_cassetto != null) m_cassetto.localPosition = Cassa;
             if (!Passamontagna.Addosso) m_scena = StartCoroutine(Saluta(ped));
             if (Save.rapine == 0) Avvisa("Punta un'arma da fuoco contro chi sta alla cassa, e la cassa si apre", 7f);
         }
@@ -246,13 +329,26 @@ namespace Salento.Missions
         /// <param name="uscito">È uscito dalla porta, con le sue gambe.</param>
         void Chiude(bool uscito)
         {
+            Finisce(uscito);
+            Via();
+        }
+
+        void Via()
+        {
+            if (m_lei != null) Destroy(m_lei.gameObject);
+            m_lei = null;
+        }
+
+        void Finisce(bool uscito)
+        {
+            m_visita = false;
             if (m_scena != null) StopCoroutine(m_scena);
             m_scena = null;
             m_vicino = Punto.Niente;
             if (Ped.Instance != null) Ped.Instance.IsTalking = false;
-            if (m_lei != null) Destroy(m_lei.gameObject);
-            m_lei = null;
-            foreach (var m in m_mazzette) if (m != null) m.gameObject.SetActive(false);
+            if (m_lei != null) m_lei.IsTalking = false;
+            if (m_mani != null) m_mani.Arresa = false;
+            if (m_mazzette != null) foreach (var m in m_mazzette) if (m != null) m.gameObject.SetActive(false);
             if (!m_rapina) return;
             m_rapina = false;
             var r = Rapine.R;
@@ -291,7 +387,7 @@ namespace Salento.Missions
             m_vicino = Punto.Niente;
             if (PlayerController.UiOpen || PlayerController.TelefonoAperto || PlayerController.RuotaAperta) return;
             Vector3 q = m_stanza.InverseTransformPoint(ped.transform.position);
-            if (new Vector2(q.x - Porta.x, q.z - Porta.z).sqrMagnitude < 1.2f * 1.2f) m_vicino = Punto.Porta;
+            if (new Vector2(q.x - Porta.x, q.z - Porta.z).sqrMagnitude < 1.2f * 1.2f) m_vicino = m_porta != null ? Punto.Niente : Punto.Porta;
             else if (q.z > 0f && q.z < 1.15f && (m_sulBanco > 0 ? Mathf.Abs(q.x - Cassa.x) < 1.3f : !m_rapina && !Passamontagna.Addosso && q.x > -2.6f && q.x < 2.2f)) m_vicino = Punto.Banco;
             if (m_vicino == Punto.Niente || !Comandi.Giu(KeyCode.E)) return;
             ped.TriggerInteract();

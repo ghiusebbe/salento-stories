@@ -135,6 +135,9 @@ namespace Salento.Geo
         // Insegna composta dal gioco (locali generati da Tools/genera_negozi.py senza immagine PNG)
         /// <summary>Negozio in cui si entra con l'auto dalla serranda (officine): vedi OfficinaGarage.</summary>
         public bool garage;
+        /// <summary>La stanza dietro la porta, in cui si entra a piedi dalla strada ("sala_slot"): vedi World/StanzeVere.cs. Officine, case da
+        /// comprare e negozi da rapinare non ne hanno bisogno: si capisce da "garage", case.json e rapine.json.</summary>
+        public string stanza;
         /// <summary>Serrande del garage del giocatore, "x,z,larga,alta;...": vedi GarageSerrande.</summary>
         public string serrande;
         public string signNome;

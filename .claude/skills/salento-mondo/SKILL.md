@@ -293,6 +293,8 @@ Alla fine `luoghi_mossi.py` confronta la parte vecchia anche se la griglia è cr
    piedi 33 cm davanti alla sedia. Più stanze, anche a quote diverse (masseria): altre sei misure dopo `;` in `stanza`, si accendono le quattro lampade più vicine;
    `"vuoto": "id,id"` = missioni in cui dentro non c'è nessuno. **Cortili dove le missioni fanno comparire qualcuno**: nelle collisioni il lastricato sta 5 cm *sotto*
    il terreno, se no `FindFreeSpot` lo prende per un edificio e sposta la gente fuori (è successo alla masseria). Prima di consegnare guarda gli scatti con `interno` in fondo: la gente nel posto sbagliato si vede subito.
+    **Stanza dietro una vetrina qualsiasi** (sala slot): `"stanza": "sala_slot"` su un luogo `negozio` (`World/StanzeVere.cs`). Tabacchi, case da comprare e officine l'hanno da sole. Il punto va sul filo del muro
+    e la stanza deve stare dentro la casa vera (sala 9 × 12 m, officina 11 × 13 m), con la via davanti libera: se no si sposta il luogo e si compensano gli `offset` delle missioni.
 11. Lancia il validatore (sotto).
 
 ## Caserme, commissariati, Vigili del Fuoco

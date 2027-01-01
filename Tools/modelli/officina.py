@@ -33,6 +33,7 @@ import luce_cotta as LC  # noqa: E402
 import negozio as N  # noqa: E402
 import sala_slot as SL  # noqa: E402
 import tabacchi as TB  # noqa: E402
+import apri_stanze  # noqa: E402
 from _comune import RADICE, _collega, box, cilindro, esporta_prop, materiale, nuova_scena, srgb, tubo, uv_cubo  # noqa: E402
 from negozio import T, quadro, tornito  # noqa: E402
 from officina_texture import CARTELLI, STANZA  # noqa: E402
@@ -537,6 +538,7 @@ if __name__ == "__main__":
     LC.cuoci(LUCI, 32 if "--piccole" in args else 160, forza_luci=1.9)
     print("TRIANGOLI", N.dividi())
     esporta_prop("officina_interno")
+    apri_stanze.apri("officina_interno")                # la porta vera la mette il gioco: World/StanzeVere.cs
     if "--senza-anteprima" not in args:
         LC.anteprima()
         if "--insegna" in args:
