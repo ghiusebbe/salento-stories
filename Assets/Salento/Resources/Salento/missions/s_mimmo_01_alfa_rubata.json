@@ -6,8 +6,8 @@
   "giver": "Don Mimmo",
   "startPoi": "galatina_officina",
   "startOffset": {
-    "x": -3,
-    "y": 4
+    "x": -6.89,
+    "y": 12.49
   },
   "requires": [
     "c1_02_pasticciotti"
@@ -23,8 +23,8 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -1,
-        "y": 3
+        "x": -4.89,
+        "y": 11.49
       },
       "heading": 180,
       "mustSurvive": false
@@ -123,8 +123,8 @@
       "poi": "galatina_officina",
       "radius": 8,
       "offset": {
-        "x": -3,
-        "y": 6
+        "x": -6.89,
+        "y": 14.49
       },
       "vehicleTag": "alfa_mimmo"
     },

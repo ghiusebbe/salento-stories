@@ -1,6 +1,6 @@
 {
   "tavoli": [
-    { "bar": "act_food_bar", "x": 2.6, "z": 1.4, "gira": 20, "rivale": "gino", "riserva": "ntoni" },
+    { "bar": "act_food_bar", "x": 2.6, "z": 1.4, "gira": 20, "rivale": "ntoni", "riserva": "gino" },
     { "bar": "act_food_pasticceria", "x": -2.6, "z": 1.0, "gira": -15, "rivale": "ntoni", "riserva": "gino" },
     { "bar": "act_food_lecce", "x": 2.8, "z": -1.2, "gira": 35, "rivale": "gino", "riserva": "ntoni" }
   ],
