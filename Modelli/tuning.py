@@ -74,7 +74,7 @@ class Auto:
         self.pezzi = {o.name: o for o in bpy.data.objects if o.type == "MESH"}
         nomi = ("Scocca", "Porta0", "Porta1") + (("DettagliScocca",) if ident in TETTO_NEI_DETTAGLI else ())
         self.pelle = self._albero(lambda n: n in nomi)
-        self.muso_intero = self._albero(lambda n: not n.startswith(("Ruota", "Interni", "Vetro")))
+        self.muso_intero = self._albero(lambda n: not n.startswith(("Ruota", "Interni", "Volante", "Vetro")))
         self._misura()
 
     def _punti(self, nome):
