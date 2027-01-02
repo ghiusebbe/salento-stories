@@ -565,6 +565,37 @@ Ogni FBX è diviso in parti con un nome, così il gioco le accende, le spegne e 
 In gioco se ne occupa `Core/CarParts.cs`: apre gli sportelli quando sali e scendi, alza i fari a scomparsa quando si accendono le luci, crepa e rompe i vetri con colpi e
 urti, storce i paraurti e spegne i fari. L'officina rimette tutto a posto.
 
+**Vetri trasparenti e interni** (tutte e 51 le auto; furgoni, camion, bus e Ape ancora no): in `Modelli/veicoli_esterni.json` la voce ha `"abitacolo": true` (e, se serve, `"stoffa"`: il colore
+dei sedili). Lo script lascia più triangoli agli interni, chiama i vetri `vetro_auto_chiaro` e dà a fari e fanali il loro disegno
+(`fanale_vetro_chiaro`, `fanale_rosso_chiaro`). In gioco `Core/Looks.cs` mette ai vetri chiari lo shader `Resources/Salento/VetroAuto.shader`: poco colore
+guardando dritto, riflesso pieno di taglio. Chi guida si vede se `veicoli.json` dice dov'è: `seat`, `manubrio` (corona del volante sotto la mano destra, da
+sopra a sotto; l'altra mano è a specchio rispetto al sedile), `pedane` (piede destro, piede sinistro), `gambe` e `schienale` (gradi). Oltre i 40 m
+si passa all'auto leggera, coi vetri scuri, e chi guida sparisce.
+
+Il lavoro dentro l'auto lo fa `Modelli/abitacolo.py`, con altri campi facoltativi della stessa voce:
+
+| Campo | Cosa fa |
+|---|---|
+| `arredo` | `{"da": "<id>"}`: sedili, divano, plancia e volante presi da un'altra auto e messi a misura, per chi dentro aveva solo scatole |
+| `sedile_mosso` | `[avanti, giù, indietro]` in metri: il sedile scorre verso il volante e si abbassa; il terzo numero lo riporta indietro senza spostare chi guida, se la schiena lo buca |
+| `gabbia`, `arredo.pulisci` | `{"<pezzo>": [x0, x1, y0, y1, z0, z1]}`: via i pezzi staccati tutti dentro la scatola (i roll-bar da corsa di 410 e 414) |
+| `rientra` | `false`: non spinge in dentro i fogli piatti che bucano la lamiera (541, dove farebbe danni) |
+
+Da solo, poi, dà un rovescio alle facce che attraverso i vetri si vedrebbero da dietro (Unity non le disegna: sarebbero buchi) e raddrizza le facce che
+prendono la luce al contrario.
+
+Il volante è un pezzo a sé, `Volante` (corona, razze e mozzo), col perno al centro della corona: può girare attorno al piantone, che sta sempre dritto
+davanti a chi guida e sale verso di lui di `"piantone"` gradi (in `veicoli.json`). Leve, piantone e cruscotto restano in `Interni`. Nel gioco per ora
+sta fermo: il movimento è un lavoro a parte.
+
+Dopo aver rifatto un'auto:
+
+```bash
+blender -b --python Tools/posto_guida.py -- --scrivi 410         # dove sta seduto chi guida, scritto in veicoli.json (uno alla volta, non in parallelo; la 413 è corretta a mano: non riscriverla)
+blender -b --python Tools/controlla_abitacolo.py -- 410          # buchi attraverso i vetri e da seduti, fogli che spuntano dalla carrozzeria
+blender -b --python Tools/foto_auto.py -- foto.png 410           # davanti, dietro, guidatore e interno come li disegna Unity
+```
+
 ![Sportelli aperti e danni](veicoli_sportelli.png)
 
 ![Furgoni, camion, bus, Ape e moto](veicoli_furgoni_moto.png)
@@ -575,7 +606,7 @@ Il materiale `vernice` lo colora il gioco, un colore diverso per ogni auto. Le l
 
 Marche: Fiat → Fiet, Lancia → Lancetta, Alfa Romeo → Alfa Remo, Piaggio → Piaggo, Ducati → Ducatti,
 Moto Guzzi → Moto Guzzo, Aprilia → Aprilla, Maserati → Maserotti, Ferrari → Ferruri, Iveco → Iveko, Autobianchi → Autonera,
-Lamborghini (trattori) → Lamborghina, Lada → Lata, Smart → Smalt.
+Lamborghini (trattori) → Lamborghina, Lada → Lata, Smart → Smalt, Aston Martin → Astona Martina.
 
 ## Cartelloni pubblicitari
 

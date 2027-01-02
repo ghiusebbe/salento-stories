@@ -9,7 +9,7 @@ namespace Salento.Missions
     /// La casa di chi gioca (stanza "casa_quarto_interno", Tools/modelli/casa_interno.py): ci si entra a piedi dal portone, che si apre da
     /// solo (World/StanzeVere.cs). Solo nella Gym si entra col tasto e la stanza sta 45 m sotto. Prima di comprarla
     /// ci si entra a guardare, e si compra dal tavolo; dopo ci si dorme (passano le ore, torna la vita, si salva e da lì si riparte), ci si
-    /// cambia all'armadio, si beve il caffè della moka. Nel garage resta un'auto (GarageMemoria). Quali case e quanto costano: Case.cs.
+    /// cambia all'armadio, si beve il caffè della moka (CaffeDellaMoka.cs). Nel garage resta un'auto (GarageMemoria). Quali case e quanto costano: Case.cs.
     /// </summary>
     public class Casa : MonoBehaviour
     {
@@ -21,6 +21,8 @@ namespace Salento.Missions
         static readonly Vector3 Arrivo = new Vector3(-0.6f, 0.05f, -3.8f), Alzato = new Vector3(-0.72f, 0.05f, 3.2f);
         static readonly Vector2 Porta = new Vector2(-0.6f, -4.7f), Tavolo = new Vector2(1.35f, -3.45f);
 
+        static readonly AlBanco.Banco Cucina = new AlBanco.Banco { origine = new Vector3(-2.08f, 0f, -2.10f), verso = Quaternion.Euler(0f, -90f, 0f), alto = 0.905f, largo = 0.60f };      // il marmo accanto ai fornelli
+
         enum Stato { Fuori, Entra, Dentro, Dorme, Esce }
         enum Punto { Niente, Porta, Tavolo, Letto, Armadio, Moka }
 
@@ -31,6 +33,7 @@ namespace Salento.Missions
         Case.Scheda m_casa;
         Transform m_stanza;
         MeshRenderer m_vetrina;
+        CaffeDellaMoka m_caffe;
         Punto m_vicino;
 
         // ---- la porta vera (nella Gym non c'è)
@@ -135,6 +138,8 @@ namespace Salento.Missions
             var modello = lib.CreaOggetto(Modello, m_stanza).Value.oggetto;
             SalaSlotInterno.Accendi(modello);
             m_vetrina = modello.Find("prop_neon_strada")?.GetComponent<MeshRenderer>();
+
+            m_caffe = new CaffeDellaMoka(m_stanza, Cucina);
 
             // da x a x, da z a z, alto fin qui (da terra)
             BoxCollider Muro(float x0, float x1, float z0, float z1, float alto, float da = 0f)
@@ -295,19 +300,25 @@ namespace Salento.Missions
         void Vivi(Ped ped)
         {
             m_vicino = Punto.Niente;
-            if (PlayerController.UiOpen || PlayerController.CutsceneActive || PlayerController.TelefonoAperto || PlayerController.RuotaAperta) return;
+            if (m_caffe.InCorso || PlayerController.UiOpen || PlayerController.CutsceneActive || PlayerController.TelefonoAperto || PlayerController.RuotaAperta) return;
             m_vicino = Accanto(m_stanza.InverseTransformPoint(ped.transform.position), Case.Mia(Save, m_casa));
             if (m_vicino != Punto.Tavolo) m_sicuro = 0f;
             if (m_vicino == Punto.Niente || !Comandi.Giu(KeyCode.E)) return;
-            ped.TriggerInteract();
+            if (m_vicino != Punto.Moka) ped.TriggerInteract();
             switch (m_vicino)
             {
                 case Punto.Porta: m_stato = Stato.Esce; SalentoAudio.PlayUi("hit"); break;
                 case Punto.Tavolo: Compra(); break;
                 case Punto.Letto: ALetto(); break;
                 case Punto.Armadio: Armadio(); break;
-                case Punto.Moka: Avvisa(Tabacchi.Caffeina(ped.GetComponent<PlayerController>()), 4f); break;
+                case Punto.Moka: Caffe(ped); break;
             }
+        }
+
+        void Caffe(Ped ped)
+        {
+            if (ped.ColCibo) { Avvisa("Finisci prima quello che hai in mano", 3f); return; }
+            StartCoroutine(m_caffe.Fai(this, ped, () => Avvisa(Tabacchi.Caffeina(ped.GetComponent<PlayerController>()), 4f)));
         }
 
         void Compra()

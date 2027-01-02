@@ -6,8 +6,8 @@
   "giver": "Ninetta",
   "startPoi": "corigliano_castello",
   "startOffset": {
-    "x": -14,
-    "y": 37
+    "x": -27.4,
+    "y": 41.8
   },
   "requires": [
     "c5_01_lu_cuntu"
@@ -27,8 +27,8 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -17,
-        "y": 36
+        "x": -28.3,
+        "y": 44.4
       },
       "heading": 0,
       "mustSurvive": true,

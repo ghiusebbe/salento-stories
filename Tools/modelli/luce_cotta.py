@@ -27,9 +27,31 @@ def _pezzi():
     return [o for o in bpy.context.scene.objects if o.type == "MESH" and o.data.materials and not o.data.materials[0].name.startswith(ACCESI)]
 
 
-def affina(largo=0.2, fine=0.5):
+def accendi(luci, forza_luci, raggio):
+    """(punto, forza, colore): una lampadina; con in più (lx, ly): un pannello che guarda in giù."""
+    messe = []
+    for p, forza, col, *pannello in luci:
+        o = bpy.data.objects.new("Luce", bpy.data.lights.new("Luce", "AREA" if pannello else "POINT"))
+        _collega(o)
+        o.location = p
+        o.data.energy, o.data.color = forza * forza_luci, col
+        if pannello:
+            o.data.shape, o.data.size, o.data.size_y = "RECTANGLE", *pannello[0]
+        else:
+            o.data.shadow_soft_size = raggio
+        messe.append(o)
+    return messe
+
+
+def piega(c):
+    """Le luci forti si piegano, non si bruciano."""
+    m = np.maximum(c.max(1), 1e-6)
+    return c * (np.where(m < 0.75, m, 0.75 + 0.65 * (1 - np.exp(-(m - 0.75) / 0.65))) / m)[:, None]
+
+
+def affina(largo=0.2, fine=0.5, pezzi=None):
     """Taglia con una griglia uguale per tutti (così i muri combaciano): 'largo' per muri e pavimenti, 'fine' per il resto."""
-    for o in _pezzi():
+    for o in pezzi or _pezzi():
         passo = largo if o.name.startswith(GRANDI) else fine
         p = np.array([v.co for v in o.data.vertices])
         if len(o.data.polygons) > 600 or (p.max(0) - p.min(0)).max() < passo * 1.6:
@@ -46,10 +68,10 @@ def affina(largo=0.2, fine=0.5):
         bm.free()
 
 
-def cuoci(luci, campioni=192, raggio=0.2, buio=0.0012, forza_luci=1.0):
+def cuoci(luci, campioni=192, raggio=0.2, buio=0.0012, forza_luci=1.0, pezzi=None):
     """Una tessera di un millimetro per ogni punto da misurare, invisibile alle altre: Cycles ci legge la luce che arriva."""
     punti, normali, dove = [], [], []
-    for o in _pezzi():
+    for o in pezzi or _pezzi():
         me = o.data
         gruppi = {}
         for f in me.polygons:
@@ -100,13 +122,7 @@ def cuoci(luci, campioni=192, raggio=0.2, buio=0.0012, forza_luci=1.0):
     _collega(t)
     for c in ("diffuse", "glossy", "transmission", "volume_scatter", "shadow"):      # la camera resta accesa: spente tutte, Cycles non la cuoce
         setattr(t, "visible_" + c, False)
-    messe = []
-    for p, forza, col in luci:
-        o = bpy.data.objects.new("Luce", bpy.data.lights.new("Luce", "POINT"))
-        _collega(o)
-        o.location = p
-        o.data.energy, o.data.color, o.data.shadow_soft_size = forza * forza_luci, col, raggio
-        messe.append(o)
+    messe = accendi(luci, forza_luci, raggio)
     s = bpy.context.scene
     mondo = s.world
     s.world = None
@@ -122,8 +138,7 @@ def cuoci(luci, campioni=192, raggio=0.2, buio=0.0012, forza_luci=1.0):
     for o in messe + [t]:
         bpy.data.objects.remove(o)
     s.world = mondo
-    m = np.maximum(c.max(1), 1e-6)                                    # le luci forti si piegano, non si bruciano
-    c *= (np.where(m < 0.75, m, 0.75 + 0.65 * (1 - np.exp(-(m - 0.75) / 0.65))) / m)[:, None]
+    c = piega(c)
     vere = c.max(1) >= buio                                           # prima di aggiustare: quali punti vedono la luce
     vicini, di = {}, {}
     for k, (o, loops) in enumerate(dove):
@@ -169,7 +184,7 @@ def cuoci(luci, campioni=192, raggio=0.2, buio=0.0012, forza_luci=1.0):
         a = o.data.color_attributes.new("luce", "FLOAT_COLOR", "CORNER")
         a.data.foreach_set("color", q.ravel())
         o["luce"] = True
-        nere = [f.index for f in o.data.polygons if all(li in nascosti[o.name] for li in f.loop_indices)]
+        nere = [] if o.name.startswith("drappo") else [f.index for f in o.data.polygons if all(li in nascosti[o.name] for li in f.loop_indices)]
         if nere:
             tolte += len(nere)
             if len(nere) > 0.8 * len(o.data.polygons):

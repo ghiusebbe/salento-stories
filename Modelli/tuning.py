@@ -54,7 +54,7 @@ SENZA_SPECCHIETTI = {"401"}           # tutte le altre d'epoca ne hanno già alm
 EPOCA_DA_CORSA = {"402", "546"}        # d'epoca, ma squadrate: i tubi alti ci stanno; sulle altre stonano
 SENZA_FENDINEBBIA = {"403", "408", "445", "466", "516", "529"}      # cadrebbero su prese d'aria o accanto ai loro
 GIA_DA_RALLY = {"410"}                # fari, allargamenti, prese d'aria, scarichi e paraspruzzi di serie
-ELEGANTI = {"405", "421", "426", "445", "580"}
+ELEGANTI = {"405", "421", "426", "445", "506", "580"}
 ANCHE_FUORISTRADA = {"407"}           # portellone, ma con le quattro ruote motrici
 
 
@@ -74,7 +74,7 @@ class Auto:
         self.pezzi = {o.name: o for o in bpy.data.objects if o.type == "MESH"}
         nomi = ("Scocca", "Porta0", "Porta1") + (("DettagliScocca",) if ident in TETTO_NEI_DETTAGLI else ())
         self.pelle = self._albero(lambda n: n in nomi)
-        self.muso_intero = self._albero(lambda n: not n.startswith(("Ruota", "Interni", "Vetro")))
+        self.muso_intero = self._albero(lambda n: not n.startswith(("Ruota", "Interni", "Volante", "Vetro")))
         self._misura()
 
     def _punti(self, nome):

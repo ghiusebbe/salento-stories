@@ -13,6 +13,9 @@ namespace Salento.Core
         public bool Beve;
         public float[] Lungo;                     // dalla mano alla punta, prima di ogni boccone; il bicchiere: dalla mano all'orlo
         public float[] Inclina;                   // solo per bere: gradi del bicchiere a ogni sorso
+        public float[] Vaso;                      // l'interno della tazzina (fondo, orlo, raggio al fondo, raggio all'orlo, pieno, resto); null = il bicchiere col ghiaccio
+        public bool Piattino;                     // ci sta sotto un piattino (Prop_piattino), che resta sul banco
+        public Color Colore;                      // di quello che si beve
         public float Raggio, RaggioFine;          // quanto è grosso, e quello che resta in mano alla fine
         public float Apre, Aspetta, Sale, Morde, Scende, Mastica, Via;
         public Vector3 PettoDove, PettoAsse, PettoPalmo, BoccaAsse, BoccaPalmo;
@@ -41,9 +44,20 @@ namespace Salento.Core
 
         public static readonly Cibo Caffe = new Cibo
         {
-            Prop = "caffe_ghiaccio", Beve = true, Lungo = new[] { 0.050f, 0.050f, 0.050f }, Inclina = new[] { 46f, 60f, 74f }, Raggio = 0.033f, RaggioFine = 0.033f,
+            Prop = "caffe_ghiaccio", Beve = true, Colore = new Color(0.52f, 0.29f, 0.13f), Lungo = new[] { 0.050f, 0.050f, 0.050f }, Inclina = new[] { 46f, 60f, 74f }, Raggio = 0.033f, RaggioFine = 0.033f,
             Apre = 0.55f, Aspetta = 0.35f, Sale = 0.50f, Morde = 0.95f, Scende = 0.45f, Mastica = 0.85f, Via = 1.25f,
             PettoDove = new Vector3(-0.07f, -0.21f, 0.28f), PettoAsse = new Vector3(0f, 1f, 0f), PettoPalmo = new Vector3(-1f, 0f, 0.10f),
+            BoccaAsse = new Vector3(-0.15f, 0f, -1f), BoccaPalmo = new Vector3(-1f, 0f, 0.15f),
+            Dentro = 0.004f, ChinaCollo = -3f, ChinaTesta = -7f,
+        };
+
+        /// <summary>Il caffè caldo nella tazzina: due sorsi.</summary>
+        public static readonly Cibo Tazzina = new Cibo
+        {
+            Prop = "caffe_tazzina", Beve = true, Piattino = true, Colore = new Color(0.13f, 0.065f, 0.03f), Lungo = new[] { 0.030f, 0.030f }, Inclina = new[] { 52f, 78f },
+            Vaso = new[] { -0.032f, 0.029f, 0.0180f, 0.0305f, 0.55f, 0.04f }, Raggio = 0.033f, RaggioFine = 0.033f,
+            Apre = 0.55f, Aspetta = 0.45f, Sale = 0.50f, Morde = 0.80f, Scende = 0.45f, Mastica = 0.95f, Via = 1.25f,
+            PettoDove = new Vector3(-0.07f, -0.19f, 0.28f), PettoAsse = new Vector3(0f, 1f, 0f), PettoPalmo = new Vector3(-1f, 0f, 0.10f),
             BoccaAsse = new Vector3(-0.15f, 0f, -1f), BoccaPalmo = new Vector3(-1f, 0f, 0.15f),
             Dentro = 0.004f, ChinaCollo = -3f, ChinaTesta = -7f,
         };

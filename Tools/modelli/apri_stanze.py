@@ -14,7 +14,7 @@ import os
 import sys
 
 PROPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Salento", "Resources", "Salento", "Props")
-CAMPI = (("v", 3), ("n", 3), ("uv", 2), ("c", 3))
+CAMPI = (("v", 3), ("n", 3), ("uv", 2), ("uv2", 2), ("c", 3))
 
 # porta: (pezzo di nome del materiale, scatola che deve contenere tutto il pezzo: x0, x1, y0, y1, z0, z1), coordinate di Unity
 # fora: (materiale, vano: x0, x1, y1), sulla parete d'ingresso
@@ -30,6 +30,9 @@ STANZE = {
 }
 STANZE["ferramenta_interno"] = {"porta": [("fer_salvia" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}      # stesso guscio, infissi verdi
 STANZE["putea_interno"] = {"porta": [("put_t_rovere" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # e di rovere chiaro
+STANZE["radio_interno"] = {"porta": [("rad_blu_radio" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # blu
+STANZE["boutique_interno"] = {"porta": [("bou_petrolio" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # petrolio
+STANZE["uvs_interno"] = {"porta": [("uvs_blu" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # blu notte
 
 
 def limiti(p):

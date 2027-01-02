@@ -1,0 +1,38 @@
+// Gli stessi conti di Assets/Salento/Resources/Salento/Interno.shader (parte _LUCIDO), per le anteprime di Blender: si cambiano insieme.
+// Blender ha z in alto: stanza = (mezza larghezza, mezza profondità, altezza).
+float parete(float p, float r, float a, float b) { return r > 1e-5 ? (b - p) / r : r < -1e-5 ? (a - p) / r : 1e6; }
+
+shader interno(color Base = 0.5, color Vertice = 0, float DalVertice = 0, vector UV = 0, vector UV2 = 0, vector Tang = 0,
+               string Luce = "", string Rilievo = "", string Riflessi = "", float F0 = 0, float Ruvido = 1, float Metallo = 0, float Forza = 0,
+               vector Stanza = 1, float Centro = 1.5, float Acceso = 1, output color Fuori = 0)
+{
+    color l = Vertice;
+    if (DalVertice < 0.5) l = pow(2 * (color)texture(Luce, UV2[0], 1 - UV2[1], "wrap", "clamp", "width", 0), 2.2);
+    vector n = normalize(N), m = n, p = transform("object", P);
+    if (Rilievo != "") {
+        vector t = 2 * (vector)(color)texture(Rilievo, UV[0], 1 - UV[1], "wrap", "periodic", "width", 0) - 1;
+        vector a = normalize(Tang - n * dot(Tang, n)), b = cross(n, a);
+        m = normalize(n * t[2] + (a * t[0] + b * t[1]) * Forza);
+        vector su = normalize(vector(0, 0, Stanza[2] + 0.6) - p);
+        l *= pow(max(0.2, 1 + 0.9 * (dot(m, su) - dot(n, su))), 2.2);
+    }
+    color c = Base * l;
+    if (Acceso > 0 && F0 > 0) {
+        vector guarda = -normalize(I);                       // in Blender I va verso chi guarda
+        vector r = reflect(guarda, m);
+        float t = min(parete(p[0], r[0], -Stanza[0], Stanza[0]), min(parete(p[1], r[1], -Stanza[1], Stanza[1]), parete(p[2], r[2], 0, Stanza[2])));
+        t = max(t, 0);
+        vector d = normalize(p + r * t - vector(0, 0, Centro));
+        float u = 0.5 + atan2(d[0], d[1]) / M_2PI, v = 0.5 + asin(clamp(d[2], -1, 1)) / M_PI;
+        float lod = 1 + Ruvido * 7 * clamp(0.35 + t * 0.3, 0, 1);
+        float q = pow(2, lod) / 1024;
+        color s = 0;                                       // le immagini ridotte di Unity: qui una media di punti attorno
+        for (int i = -3; i <= 3; i++) for (int k = -3; k <= 3; k++)
+            s += pow(2 * (color)texture(Riflessi, u + i * q / 3, clamp(1 - v + 2 * k * q / 3, 0.001, 0.999), "swrap", "periodic", "twrap", "clamp", "width", 0), 2.2);
+        s /= 49;
+        float f = F0 + (1 - F0) * pow(1 - clamp(-dot(guarda, m), 0, 1), 5) * (1 - Ruvido) * (1 - Ruvido);
+        float buio = clamp(1.5 * pow(max(l[0], max(l[1], l[2])), 1 / 2.2), 0, 1);      // dove non arriva luce non arriva riflesso
+        c = c * (1 - f) + s * mix(color(1), Base, Metallo) * f * buio;
+    }
+    Fuori = c;
+}

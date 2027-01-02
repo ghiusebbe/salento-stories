@@ -81,6 +81,9 @@ MARCHE_STRANIERE = [
 
 # scritte cromate dei modelli più comuni (peso >= 3 in veicoli.json, più le auto speciali)
 # modelli arrivati dopo: in fondo, così i codici già dati (A34, A35...) non cambiano
+MARCHE_DOPO = [
+    ("Astona Martina", "Marca inglese di coupé di lusso. Ottagono largo di smalto verde scuro bordato di cromo, con tre trulli di Martina Franca (muri bianchi, tetto a cono cromato) e la scritta \"ASTONA MARTINA\" cromata sotto. Niente ali."),
+]
 ARRIVATI_DOPO = ["Seicentu", "Moltiplica", "Riu", "Moltiplica Nova"]
 
 
@@ -132,6 +135,10 @@ def sezione_a():
                               f"'80-'90: la parola \"{modello}\" in lettere singole di plastica cromata, carattere tipico di "
                               f"quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza "
                               f"portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile." + CROMO,
+                        coda=CODA_FOTO))
+    for marca, desc in MARCHE_DOPO:
+        out.append(dict(nome=f"Stemma {marca}", formato="1:1", misura=f"--logo 256 → Resources/Salento/Marche/{slug(marca)}.png",
+                        testo=f"Stemma di una marca di veicoli inventata, marca \"{marca}\": {desc}" + NO_VERO + CROMO,
                         coda=CODA_FOTO))
     return out
 

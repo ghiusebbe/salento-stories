@@ -6,7 +6,10 @@ Deciso dall'utente a dicembre 2026. Vale per modelli, texture, mondo ed effetti.
 
 - **Stile PS2**, alla GTA San Andreas. Quando l'utente dice "psx" intende questo, non la PS1.
   - Immagine a 720 righe, morbida e con i bordi lisciati: `Core/PsxLook.cs` più `Resources/Salento/PsxPost.shader`. Fino al 22/12/2026 erano 480 righe senza lisciatura: l'utente ha chiesto un filtro più leggero.
-  - Texture piccole (128–256 px) ma filtrate, non a pixel netti.
+  - Texture piccole (128–256 px) ma filtrate, non a pixel netti. Negli interni in cui si entra, dove si guarda da un metro, 512 px e fogli di cartelli
+    da 2048 x 1024: i dettagli devono essere definiti (chiesto dall'utente il 2/1/2027).
+  - Negli interni in cui si entra (eccezione chiesta dall'utente il 2/1/2027: "il livello di dettaglio è ancora troppo basso"): ombre in un'immagine, rilievo leggero
+    dei materiali e riflessi discreti della stanza. Fuori no.
   - Niente PBR, niente vertici che tremolano, niente dithering forte. Il 240p della PS1 è stato provato e scartato perché troppo basso.
 - **Dimensioni reali**. Altezze degli edifici, casa per casa, dalla Carta Tecnica della Regione Puglia, larghezze di strade e marciapiedi, piani da 4,3 m nelle case storiche e 3,3 m in quelle recenti. Lo stile cambia il look, mai le misure.
 - **Dettaglio**: chiese e monumenti restano ricchi di forme e ornamenti, ma con pochi poligoni per pezzo e texture in stile PS2.
