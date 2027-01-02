@@ -220,6 +220,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da guardare: che si entri in auto dai cancelli; che i mezzi compaiano nei cortili e lungo la via, anche appena rilasciati; il rilascio dopo un arresto (a Galatone e a Corigliano la porta dà dritta sulla strada, si ricompare sul bordo); le case accanto a Galatone, Nardò (Polizia) e Otranto, che sono state divise.
   - Fuori dai paesi del gioco, quindi assenti: commissariato di Taurisano, Vigili del Fuoco di Veglie. Mancano le Polizie Locali.
 
+- [ ] **Colori come nel video di Milano**: 2/1/2027, chiesto: "voglio arrivare a questo livello", "anche il color grading è importante"
+  - Fatto dal cloud, **da provare in Unity**: filtro colore rifatto (`PsxPost.shader`, numeri in `SalentoAtmosphere.ApplyLighting`), tarato su una copia in Blender delle luci del gioco alle 16, alle 18:30 e alle 22.
+  - Da guardare: piazza chiara a mezzogiorno (non deve bruciarsi), tramonto, notte sotto i lampioni, un negozio illuminato di notte, temporale; se lo schermo diventa rosa o nero c'è un errore nello shader.
+  - Manca, visto nello stesso video: monumenti illuminati di notte, riflessi sull'asfalto, movimenti di Uccio (slancio, frenata, curve, piedi sui gradini, testa che guarda), scenette dei passanti.
+
 ## 4. Chiarezza
 
 - [ ] **HUD**: rifatta il 14/12/2026 in tre giri (`MissionHUD.DrawStato`). Bocciata la versione alla San Andreas (riquadro dell'arma a rettangoli, carattere Impact, soldi verdi a otto cifre: "orribile"), bocciata quella quasi vuota ("è solo vuota"). Bocciato anche il pannello scuro: la richiesta è "simile a GTA ma fatta bene, non creare tu le icone". Quarta versione: icona dell'arma a sinistra (disegni CC0, crediti in `Resources/Salento/Hud/LEGGIMI.md`, preparati da `Tools/icone_hud.py`), ora, barra rossa della vita, soldi verdi a otto cifre, stelle sotto; carattere Passion One (OFL) col contorno nero; in auto velocità e barretta dello stato.

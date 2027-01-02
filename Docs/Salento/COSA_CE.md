@@ -240,7 +240,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Stile PS2
 
-- Filtro leggero: immagine a 720 righe, morbida e con i bordi lisciati, e una correzione colore che cambia con l'ora: giorno caldo e saturo senza bianchi bruciati, tramonto arancio, notte blu scura con la luna che fa ombre e le pozze dei lampioni che si staccano.
+- Filtro leggero: immagine a 720 righe, morbida e con i bordi lisciati, e una correzione colore che cambia con l'ora: ombre e luci hanno due colori diversi, i neri non sono mai pieni e i bianchi non si bruciano. Giorno limpido con il cielo meno carico, tramonto dorato, notte con le ombre blu e le luci arancio, più leggibile di prima (2/1/2027, da provare in Unity).
 - I fari si accendono al tramonto col loro ritmo vero (Punta Palascia un lampo ogni 5 secondi, Leuca tre ogni 15, Torre San Giovanni due secondi accesa e due spenta, San Cataldo due accesa e tre spenta).
 - Pietre, conci, coppi, intonaci e cemento non sono lisci: la luce segue il disegno della texture (fughe incavate, pietre in fuori), anche sui modelli 3D, senza triangoli in più.
 - Luce ambiente a tre toni (cielo, orizzonte, riflesso della pietra da terra); texture piccole ma filtrate, misure degli edifici vere (DBT Puglia).

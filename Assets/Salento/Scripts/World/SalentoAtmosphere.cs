@@ -165,6 +165,10 @@ namespace Salento.World
             return a + b;
         }
 
+        /// <summary>Un valore che cambia con l'ora: notte, giorno, e al tramonto il suo.</summary>
+        static Vector4 Ora(Vector4 notte, Vector4 giorno, Vector4 tramonto, float day, float dusk)
+            => Vector4.Lerp(Vector4.Lerp(notte, giorno, day), tramonto, dusk * 0.8f);
+
         void ApplyLighting()
         {
             var sun = RenderSettings.sun;
@@ -237,17 +241,20 @@ namespace Salento.World
             RenderSettings.ambientEquatorColor = (orizz + lampo) * dentroK;
             RenderSettings.ambientGroundColor = (terra + lampo) * dentroK;
 
-            // correzione colore del filtro PS2 (PsxPost): contrasto, saturazione, tinta e ombre per l'ora del giorno
-            float notte = 1f - day;
+            // correzione colore del filtro (PsxPost), coi numeri misurati sul video che piace all'utente (2/1/2027): ombre e luci di due colori
+            // diversi, neri mai pieni, bianchi mai bruciati, colori già accesi tenuti a freno.
             Shader.SetGlobalVector("_SalentoGrade", new Vector4(
-                Mathf.Lerp(1.12f, 1.08f, day),                          // contrasto
-                Mathf.Lerp(0.95f, 1.12f, day) + dusk * 0.10f,          // saturazione: di notte appena spenta (il sodio dei lampioni resta arancione)
-                Mathf.Lerp(0.10f, 0.22f, day),                          // spalla sulle alte luci (niente bianco bruciato)
-                Mathf.Lerp(0.30f, 0.18f, day)));                        // vignetta
-            Color tinta = Color.Lerp(new Color(0.96f, 0.98f, 1.04f), new Color(1.03f, 1.0f, 0.95f), day);
-            tinta = Color.Lerp(tinta, new Color(1.10f, 0.96f, 0.86f), dusk * 0.6f);
-            Shader.SetGlobalColor("_SalentoTint", tinta);
-            Shader.SetGlobalColor("_SalentoLift", new Color(0.004f, 0.010f, 0.030f) * notte);
+                Mathf.Lerp(0.30f, 0.50f, day),                          // curva a esse
+                Mathf.Lerp(1.10f, 1.16f, day),                          // saturazione
+                Mathf.Lerp(0.30f, 0.50f, day),                          // freno sui colori già accesi
+                Mathf.Lerp(0.32f, 0.22f, day)));                        // vignetta
+            Shader.SetGlobalVector("_SalentoTint", Ora(new Vector4(1.50f, 1.42f, 1.36f), new Vector4(1.16f, 1.18f, 1.24f), new Vector4(1.42f, 1.52f, 1.05f), day, dusk));
+            Vector4 ombre = Ora(new Vector4(-0.045f, -0.004f, 0.075f), new Vector4(-0.022f, 0f, 0.034f), new Vector4(-0.035f, -0.008f, 0.070f), day, dusk);
+            Vector4 luci = Ora(new Vector4(0.110f, 0.030f, -0.120f), new Vector4(0.030f, 0.010f, -0.040f), new Vector4(0.090f, 0.030f, -0.110f), day, dusk);
+            ombre.w = Mathf.Lerp(0.060f, 0.055f, day);                  // il nero più nero
+            luci.w = Mathf.Lerp(0.96f, 0.97f, day);                     // il bianco più bianco
+            Shader.SetGlobalVector("_SalentoOmbre", ombre);
+            Shader.SetGlobalVector("_SalentoLuci", luci);
 
             Color haze = Color.Lerp(new Color(0.05f, 0.06f, 0.11f), new Color(0.70f, 0.82f, 0.93f), day);   // foschia azzurrina, come il cielo in basso
             haze = Color.Lerp(haze, new Color(0.92f, 0.55f, 0.32f), dusk * 0.72f);
