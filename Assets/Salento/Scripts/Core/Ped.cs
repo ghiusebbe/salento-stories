@@ -271,7 +271,7 @@ namespace Salento.Core
         public void Frena(float massimo) { m_frena = massimo; m_frenaFino = Time.frameCount + 1; }
 
         /// <summary>Le mani che non tengono niente: la destra ha l'arma o il telefono, e un'arma da fuoco può volerle tutte e due.</summary>
-        public bool DestraLibera => !m_colTelefono && !ColCibo && !AlTelefono && m_visualWeapon <= 0;
+        public bool DestraLibera => !m_colTelefono && !ColCibo && !AlTelefono && m_visualWeapon <= 0 && !(TryGetComponent<Arnese>(out var a) && a.InMano);
         public bool SinistraLibera => !Armato;
 
         const float Rilassa = 3f;          // secondi in guardia dopo l'ultimo colpo dato o preso

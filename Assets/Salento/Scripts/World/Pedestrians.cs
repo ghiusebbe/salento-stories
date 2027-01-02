@@ -145,16 +145,18 @@ namespace Salento.World
                 }
             }
 
+            Scenetta.Riordina(focus);
             // solo in paese (in campagna non c'è nessuno a passeggio)
             var town = world.GetNearestTown(focus, out _);
             if (town == null || world.FuoriPaese(town, focus) > 30f) return;
             RefreshLocal(world, net, town, focus);
-            int quanti = s_media < 0f ? maxPeds : Affluenza.Quanti(maxPeds, s_media);
+            if (Scenetta.Cerca(world, net, focus, m_rng, buio, buio ? 4f : spawnMin, SpawnMax)) return;
+            int quanti = (s_media < 0f ? maxPeds : Affluenza.Quanti(maxPeds, s_media)) + Scenetta.Gente;
             // l'ora di punta è passata, o si è usciti dal centro: uno per volta se ne va chi non si vede
             for (int i = m_peds.Count - 1; i >= 0 && m_peds.Count > quanti + 1; i--)
             {
                 Vector3 p = m_peds[i].transform.position;
-                if (Vector3.Distance(p, focus) < 35f || SiVede(p)) continue;
+                if (m_peds[i].Scenetta != null || Vector3.Distance(p, focus) < 35f || SiVede(p)) continue;
                 m_peds[i].Chiacchiera?.Lascia(m_peds[i]);
                 Destroy(m_peds[i].gameObject);
                 m_peds.RemoveAt(i);
@@ -188,6 +190,7 @@ namespace Salento.World
                             Quaternion.LookRotation(insieme > 1 ? new Vector3(pos.x - q.x, 0f, pos.z - q.z) : sw.dir));
                         var walker = ped.gameObject.AddComponent<SalentoWalker>();
                         walker.Init(ped, m_rng.Next());
+                        walker.PortaQualcosa(m_rng);
                         m_peds.Add(walker);
                         m_insieme.Add(walker);
                     }
@@ -207,7 +210,7 @@ namespace Salento.World
             world.IsOnLand(p) && !Physics.CheckCapsule(p + Vector3.up * 0.5f, p + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore);
 
         /// <summary>È nell'inquadratura e non c'è un muro in mezzo? Una persona o un mezzo davanti non contano: si spostano.</summary>
-        static bool SiVede(Vector3 p)
+        internal static bool SiVede(Vector3 p)
         {
             if (!IsVisible(p)) return false;
             return !Physics.Linecast(Camera.main.transform.position, p + Vector3.up * 1.6f, out var h, Abbattibili.TuttoMenoPali, QueryTriggerInteraction.Ignore)
@@ -235,8 +238,10 @@ namespace Salento.World
         public Ped Ped => m_ped;
         /// <summary>Con chi sta parlando; null se va per i fatti suoi.</summary>
         public Chiacchiera Chiacchiera;
+        /// <summary>La scena di paese in cui sta (seduto in panchina, a spazzare, a suonare); null se va per i fatti suoi.</summary>
+        public Scenetta Scenetta;
         /// <summary>Cammina senza fretta: se qualcuno lo chiama si ferma.</summary>
-        public bool Libero => enabled && m_ped != null && Chiacchiera == null && !InFuga && !m_riparo.HasValue && Time.time >= m_pauseUntil && Time.time >= m_coverUntil && Time.time >= m_assisteFino
+        public bool Libero => enabled && m_ped != null && Chiacchiera == null && Scenetta == null && !InFuga && !m_riparo.HasValue && Time.time >= m_pauseUntil && Time.time >= m_coverUntil && Time.time >= m_assisteFino
             && !m_ped.IsDead && !m_ped.IsInCraft && !m_ped.ATerra && !m_ped.IsSwimming;
         static float s_lastFight;
         float m_lastHealth;
@@ -268,6 +273,8 @@ namespace Salento.World
         public void PanicFrom(Vector3 threatPos, float duration = 11f)
         {
             Chiacchiera?.Lascia(this);
+            Scenetta?.Lascia(this, true);
+            MollaLaSpesa();
             if (m_ped != null) SmetteDiGuardare();
             m_fleeUntil = Mathf.Max(m_fleeUntil, Time.time + duration);
             m_pauseUntil = 0f;
@@ -306,7 +313,7 @@ namespace Salento.World
             {
                 if (p == null || p == a || p == b || p.IsDead || p.IsInVehicle) continue;
                 var w = p.GetComponent<SalentoWalker>();
-                if (w == null || !w.enabled || Time.time < w.m_fleeUntil || Flat(p.transform.position - pos).magnitude > 14f || w.m_rng.NextDouble() > 0.6) continue;
+                if (w == null || !w.enabled || w.Scenetta != null || Time.time < w.m_fleeUntil || Flat(p.transform.position - pos).magnitude > 14f || w.m_rng.NextDouble() > 0.6) continue;
                 w.Chiacchiera?.Lascia(w);
                 w.m_pauseUntil = Time.time + 5f + (float)w.m_rng.NextDouble() * 5f;
                 w.m_dest = null;
@@ -335,6 +342,7 @@ namespace Salento.World
             }
             if (Time.time < m_coverUntil) { Stand(); return; }
             m_lastHealth = m_ped.Health;
+            if (Scenetta != null && Scenetta.Segui(this)) return;      // seduto, a spazzare, a suonare
 
             // schivata e protesta se un'auto veloce sfiora il pedone
             if (Time.time >= m_nextCarCheck)
@@ -397,7 +405,10 @@ namespace Salento.World
                     m_dest = null;
                     Stand();
                     if (r < 0.5 && arrivato && Chiacchiera.Incontra(this, PedestrianManager.Passanti, m_lungo)) return;
-                    if (r < 0.8) m_ped.Gesto(ColOmbrello ? s_pose[0] : s_pose[m_rng.Next(s_pose.Length)]);      // con l'ombrello in mano, al massimo telefona
+                    if (r < 0.8) {
+                        if (!m_ped.DestraLibera) return;                          // ha la spesa o il bastone
+                        m_ped.Gesto(ColOmbrello ? s_pose[0] : s_pose[m_rng.Next(s_pose.Length)]);      // con l'ombrello in mano, al massimo telefona
+                    }
                     return;
                 }
                 PickDestination();
@@ -412,6 +423,19 @@ namespace Salento.World
             m_ped.Movement = dir;
             m_ped.Heading = Vector3.zero;
         }
+
+        /// <summary>Appena nato: chi ha fatto la spesa ha la busta, chi cammina da vecchio spesso ha il bastone.</summary>
+        internal void PortaQualcosa(System.Random rng)
+        {
+            float ora = SalentoAtmosphere.Instance != null ? SalentoAtmosphere.Instance.Hours : 12f;
+            string passo = m_ped.Andatura?.id;
+            if ((passo == "vecchio" && rng.NextDouble() < 0.45) || (passo == "zoppo" && rng.NextDouble() < 0.7)) { Arnese.Dai(m_ped, ArneseConti.Cosa.Bastone); return; }
+            bool spesa = (ora > 8f && ora < 13.3f) || (ora > 17f && ora < 20.7f);
+            if (!spesa || passo == "manidietro" || passo == "telefono" || passo == "tasche" || rng.NextDouble() > (m_ped.Donna ? 0.2 : 0.1)) return;
+            Arnese.Dai(m_ped, ArneseConti.Cosa.Busta, false, rng.NextDouble() < 0.6 ? "busta_1" : "busta_2");
+        }
+
+        void MollaLaSpesa() { if (TryGetComponent<Arnese>(out var a) && a.InMano) a.Molla(); }
 
         /// <summary>Finito di parlare: un attimo, e si rimette in cammino.</summary>
         public void Riparte(float fra)

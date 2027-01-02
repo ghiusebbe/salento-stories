@@ -250,6 +250,19 @@ namespace Salento.Core
             return fallback != null && fallback.Length > 0 ? fallback[rng.Next(fallback.Length)] : 14;
         }
 
+        /// <summary>Un passante di un certo archetipo (personaggi.json): che modello e che seme dare a Ped.Spawn perché venga fuori lui.</summary>
+        public static void Semina(System.Random rng, string archetipo, out int modello, out int seme)
+        {
+            modello = PickPedestrianModel(rng, null);
+            for (int i = 0; i < 20 && GetCharacter(modello) != null; i++) modello = PickPedestrianModel(rng, null);
+            seme = rng.Next(1, 200000);
+            for (int i = 0; i < 400; i++)
+            {
+                if (PickCrowdArchetype(Mathf.Abs(seme * 7919 + 13))?.id == archetipo) return;      // gli stessi conti di Looks.Person
+                seme = rng.Next(1, 200000);
+            }
+        }
+
         public static int PickDriverModel(System.Random rng, int[] fallback)
         {
             EnsureLoaded();

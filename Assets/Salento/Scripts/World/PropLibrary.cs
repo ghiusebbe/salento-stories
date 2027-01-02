@@ -308,7 +308,7 @@ namespace Salento.World
         /// <summary>Toglie tutte le copie di un proprietario (paese scaricato).</summary>
         public static void RemoveOwner(int owner)
         {
-            if (owner != 0) { DettagliCampagna.TogliTronchi(owner); Abbattibili.Dimentica(owner); CrolloMuretti.Dimentica(owner); }
+            if (owner != 0) { DettagliCampagna.TogliTronchi(owner); Abbattibili.Dimentica(owner); CrolloMuretti.Dimentica(owner); Soglie.Dimentica(owner); }
             if (s_inst == null || owner == 0) return;
             var via = new List<(Mesh, Material, Vector3Int, int, int)>();
             foreach (var kv in s_inst.m_batches)

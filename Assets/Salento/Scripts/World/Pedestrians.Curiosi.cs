@@ -25,6 +25,7 @@ namespace Salento.World
         /// <summary>Si accorge di una cosa fra un attimo. resta: si ferma a guardarla (arrivando a 'vicino' metri), se no le dà un'occhiata.</summary>
         void Nota(Transform chi, Vector3 dove, float fra, float secondi, bool resta = false, float vicino = 0f, bool riprende = false)
         {
+            if (Scenetta != null) { m_ped.Guarda(dove, secondi); return; }      // chi sta seduto o lavora ci butta un occhio e basta
             resta &= !m_riparo.HasValue && !SiBagna;              // sotto la pioggia non ci si ferma in mezzo alla strada
             if (Time.time < m_assisteFino && !resta) return;      // sta già guardando qualcosa di meglio
             m_fattoChi = chi;
@@ -34,6 +35,23 @@ namespace Salento.World
             m_resta = resta;
             m_vicino = vicino;
             m_riprende = riprende && m_ped.DestraLibera && !m_ped.Armato;
+        }
+
+        /// <summary>C'è qualcuno che suona: qualche passante lì vicino si ferma ad ascoltare per un po', mai più di 'quanti' insieme.</summary>
+        public static void Ascolta(Transform chi, float entro, int quanti)
+        {
+            SalentoWalker uno = null;
+            int fermi = 0, visti = 0;
+            var gente = PedestrianManager.Passanti;
+            for (int i = 0; i < gente.Count; i++)
+            {
+                var w = gente[i];
+                if (w == null || w.transform == chi) continue;
+                if (w.m_fattoChi == chi && Time.time < w.m_assisteFino) { fermi++; continue; }
+                if (!w.Libero || (w.transform.position - chi.position).sqrMagnitude > entro * entro) continue;
+                if (Random.Range(0, ++visti) == 0) uno = w;
+            }
+            if (uno != null && fermi < quanti) uno.Nota(chi, chi.position, 0.2f, Random.Range(8f, 20f), true, Random.Range(2.6f, 3.6f));
         }
 
         /// <summary>Un colpo di clacson. Chi è davanti al muso si toglie, chi è attorno si gira; a chi insiste qualcuno risponde.</summary>

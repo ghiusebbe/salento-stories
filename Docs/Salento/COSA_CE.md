@@ -222,6 +222,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - I passanti commentano in dialetto quello che succede (il tempo, la sera, la tua macchina) e protestano se li sfiori o li urti con l'auto.
 - I passanti sono persone vere come i protagonisti (Microsoft Rocketbox, 41 facce diverse, con la faccia animata), e fra loro non girano più copie dei personaggi della storia.
 - Sei sono **anziani veri**, con facce da ottant'anni e il corpo curvo: la vedova in nero con gli occhiali, la nonna col foulard a fiori, quella col golf lilla, il contadino con la coppola e i baffi bianchi, uno in camicia e cravatta, uno col golf a rombi.
+- **Vita di paese**, ognuna alle sue ore: i vecchi sulle panchine, a volte col bastone fra le mani, che chiacchierano, stanno zitti e guardano chi passa; chi spazza davanti alla porta e ogni tanto si riposa appoggiata al manico; chi prende il fresco fuori casa su una sedia impagliata; il chitarrista in piazza, che suona una pizzica vera con la custodia aperta per le monete e qualcuno che si ferma ad ascoltare. Se piove si alzano e se ne vanno, se si spara scappano e lasciano cadere quello che hanno.
+- La mattina e prima di cena si vede gente con le **buste della spesa**; fra gli anziani c'è chi cammina col bastone.
 - La stessa faccia non ha sempre lo stesso **corpo**: magro, con la pancetta, panciuto, robusto, grosso, muscoloso. Chi è grosso lo è dappertutto, collo e polpacci compresi, con le proporzioni di persone vere. Vale anche per scagnozzi e carabinieri.
 - In spiaggia i bagnanti stanno stesi, seduti o in acqua, parlano del mare in dialetto, e se si spara o gli arriva addosso un'auto si alzano e scappano.
 - I passanti derubati non spariscono sotto gli occhi.

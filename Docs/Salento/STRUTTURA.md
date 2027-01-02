@@ -174,6 +174,9 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   cade_avanti.py        la caduta in avanti di chi è colpito alle spalle: clip e stato dell'animatore (--prova per guardarla); con "rialzati" la mossa di chi si rialza da faccia in giù
   prova_fantoccio.py    i corpi che cadono coi conti veri (Core/Fantoccio.Conti.cs), senza Unity: spari, auto, scale, muro, scoppio, e chi si rialza; quanto entrano nel suolo, se tremano, quando si fermano
   prova_movenze.py      Uccio e i passanti che corrono, frenano, salgono le scale, prendono colpi e spallate coi conti veri (Core/Movenze.Conti.cs), senza Unity: piedi nel suolo, scatti del bacino, vertici prima e dopo
+  prova_arnesi.py       chi spazza, suona la chitarra, sta in panchina, cammina col bastone o con la spesa, coi conti veri (Core/Arnese.Conti.cs), senza Unity: mani che arrivano, polsi, scatti; con --suono scrive la musica della chitarra in un wav
+  stati_seduto.py       gli stati "Siede" e "SiedeParla" nell'animatore dei personaggi
+  modelli/arnesi.py     le cose di chi vive in paese: scopa, bastone, chitarra con la custodia, sedia impagliata, buste della spesa
   mangia_panino.py      Uccio che compra panino, pasticciotto o caffè e se lo manda giù, o se lo fa a casa con la moka, con gli stessi conti del gioco: controlla che le mani ci arrivino e non passino nel bancone
   anteprima_prende_lancia.py  le stesse mosse accanto all'autopompa vera, in immagini (Blender)
   corporature.py        le corporature di passanti, scagnozzi e carabinieri, senza Blender: la differenza fra due corpi MakeHuman portata sui vestiti come forma dell'FBX (Corpo_*), con pancia e grosso tarati su misure di persone vere (VERE); si rilancia dopo aver rifatto un passante
