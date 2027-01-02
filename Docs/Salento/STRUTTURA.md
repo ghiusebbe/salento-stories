@@ -60,7 +60,7 @@ Assets/Salento/
   Scripts/Geo/        lettura di world.json e proiezione delle coordinate
   Scripts/SalentoBootstrap.cs         avvio della scena "Salento" e punto di partenza
   Scripts/Editor/     menu "Salento" in Unity
-Modelli/               file .blend, script dei veicoli (veicoli.py; interni e vetri delle auto in abitacolo.py) e arredi CC0
+Modelli/               file .blend, script dei veicoli (veicoli.py; interni e vetri di auto, furgoni, camion, bus e Ape in abitacolo.py) e arredi CC0
 Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, roadmap (a che punto siamo), copione e voci
 ```
 

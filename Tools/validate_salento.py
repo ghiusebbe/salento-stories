@@ -667,8 +667,8 @@ def main():
                     errors.append(f"veicoli.json: model {vm}: volante o pedali dalla parte sbagliata rispetto al posto di guida")
                 if not 0 <= v.get("schienale", 0) <= 40:
                     errors.append(f"veicoli.json: model {vm} ha 'schienale' sbagliato: gradi da 0 a 40")
-                if not 0 < v.get("piantone", 0) <= 60:
-                    errors.append(f"veicoli.json: model {vm}: 'piantone' mancante o sbagliato: gradi da 1 a 60 (Tools/posto_guida.py)")
+                if not 0 < v.get("piantone", 0) <= 70:
+                    errors.append(f"veicoli.json: model {vm}: 'piantone' mancante o sbagliato: gradi da 1 a 70, che è il volante quasi piatto dei bus (Tools/posto_guida.py)")
                 man = ped = None
             if man is not None and (len(man) != 6 or not all(isinstance(x, (int, float)) and abs(x) < 3 for x in man)
                                     or not 0 < man[0] < man[3]):

@@ -39,7 +39,7 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   ma chi prova dall'editor senza costruire vede l'auto bianca finché non lancia il menu.
   **Senza Unity (cloud)**: `blender -b --python Tools/texture_veicoli.py -- <id>` fa lo stesso. Se il modello era già estratto è obbligatorio: il `.meta`
   tiene le immagini vecchie, che sulle UV nuove vanno fuori posto.
-- **Vetri trasparenti e interni** (`"abitacolo": true` nella voce; li hanno tutte le auto, campione la 406; campi e comandi in `Docs/Salento/MODELLI.md`).
+- **Vetri trasparenti e interni** (`"abitacolo": true` nella voce, `"cabina"` per furgoni, camion, bus e Ape; li hanno tutti, campione la 406; campi e comandi in `Docs/Salento/MODELLI.md`).
   Ordine: rifai l'auto → `posto_guida.py --scrivi` → `controlla_abitacolo.py` → **guarda** `foto_auto.py` → targa, stemma, versione da lontano,
   `verniciature.py -- esporta <id>`, `tuning.py -- esporta <id>`, texture, palestra. `VEICOLI_OUT=<cartella>` rifà l'auto lì dentro senza toccare il gioco:
   si prova lì e si copia alla fine. Cose imparate:
@@ -60,6 +60,12 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   - fari neri e finestrini dietro che spariscono rompendo i fari → i nomi degli oggetti Sketchfab contengono il nome del materiale
     (`..._Lights_and_Glass_0`) e finivano nel gruppo sbagliato → `nome_pezzo` toglie il materiale prima di smistare. Senza `abitacolo` il difetto c'è ancora;
   - interni sfocati → l'atlante intero ridotto a 256 px → `ritaglia_atlante` tiene solo il quadrato usato;
+  - su un furgone o un bus sedili e plancia non si riconoscono → le soglie di `abitacolo.py` sono misure d'auto → `"cabina"`, che sposta il mezzo col volante
+    dov'è in un'auto e poi lo rimette a posto: **non** cambiare le soglie, si guasterebbero le auto;
+  - taglietti scuri sul cofano → i pezzi neri sotto, semplificati troppo, bucano la lamiera → più `budget` a `DettagliScocca` (camion 478, 455, 525: 6000);
+  - dentro è tutto nero anche coi vetri chiari → il modello ha un guscio nero dietro ai vetri (588, `void`) → `togli`, poi `arredo.stanza`;
+  - una striscia nera spunta dal muso → una scatola di `stanza` più larga della carrozzeria, che davanti si stringe → falla più stretta lì;
+  - `posa_targhe.py` e `posa_stemmi.py` lanciati in parallelo si cancellano le righe a vicenda → tutti i numeri in un comando solo;
   - chi guida esce dal tetto → misura il cielo sopra il sedile e prova un personaggio **col cappello** (`carabiniere_01`): abbassa `seat` e aumenta `schienale`
     (406: 21 gradi). Braccia e gambe distese a 0,80-0,92 della lunghezza; i conti sono gli stessi di `Tools/pilota_moto.py`.
 - **Poi rifai la versione da lontano**: `blender -b --python Tools/veicoli_lontani.py -- <id>` (anche nel cloud, senza id fa solo
