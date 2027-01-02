@@ -194,7 +194,7 @@ def f():
         sagomato([verso_su(spostata(raccorda(t + [t[0]], .03)[:-1], x, .180, g))], .012, m, zz + .040, .005)
         sagomato([cerchio(.130, 40)], .010, liscio(col(c), .2, .8, .02), zz + .052, .004, x, .150)
         piatta(str(k + 1), ALFA, x, .150, zz + .063, None, .150, pittura("crema", .02))
-    scritta("La Valletta", LOBSTER, -.480, -.350, .012, 1.80, .250, liscio(col("viola"), .2, .7, .04), d=.038, smusso=.006)
+    sul_muro("La Valletta", LOBSTER, -.480, -.350, 1.80, .270, pittura("viola", .04))
     sul_muro("taglio · piega", JOSEFINO, 1.000, -.350, .92, .150, pittura("bordeaux", .05), peso=700)
 
 
@@ -276,8 +276,9 @@ def f():
         tubo([(bx + .10 * math.cos(g), by + .10 * math.sin(g), .180), (bx + .175 * math.cos(g), by + .175 * math.sin(g), .168)], .006, ne, morbido=False)
         sagomato([[(bx + a, by + b) for a, b in spostata([(0, .045), (.045, .0), (.03, -.045), (-.03, -.045), (-.045, 0)], .205 * math.cos(g), .205 * math.sin(g), math.degrees(g) - 90)][::-1]], .020, ne, .140, .004)
     piatta("AUTOGOL", BOWLBY, 0, .520, .161, 2.20, .320, pittura("carminio", .04))
-    scritta("articoli", POPPINS, -.700, -.140, .060, 1.00, .230, liscio(col("bosco"), .3, .6, .03), d=.020, grasso=.008, smusso=.002)
-    scritta("sportivi", POPPINS, -.700, -.470, .060, 1.00, .230, liscio(col("bosco"), .3, .6, .03), d=.020, grasso=.008, smusso=.002)
+    zt = pannello(rett(1.16, .640, .03), liscio(col("crema"), .7, .2, .03), .012, .090, x=-.700, y=-.300, smusso=.003)
+    piatta("articoli", JOSEFINO, -.700, -.170, zt + .001, .96, .230, pittura("bosco", .03), peso=700)
+    piatta("sportivi", JOSEFINO, -.700, -.450, zt + .001, .96, .230, pittura("bosco", .03), peso=700)
 
 
 @insegna("nardo_la_baronessa")

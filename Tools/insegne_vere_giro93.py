@@ -294,7 +294,7 @@ def f():
     rs = liscio(col("carminio"), .75, .25, .03)
     sagomato([verso_su(curva([(.34, .26), (.34, .50), (.56, .66), (.96, .68), (1.28, .52), (1.24, .28)], False, 8))], .160, rs, .016, .070)
     sagomato([verso_su(curva([(.20, .22), (.34, .33), (.70, .34), (.72, .25), (.44, .23)], True, 7))], .200, rs, .014, .030)
-    sul_muro("hamburger · panini", JOSEFINO, 0, -.720, 1.60, .130, pittura("bosco", .05), peso=700)
+    sul_muro("hamburger · panini", JOSEFINO, 0, -.725, 1.50, .110, pittura("bosco", .05), peso=700)
     sul_muro("e", LOBSTER, 0, .360, .26, .260, pittura("bordeaux", .05))
 
 
@@ -465,8 +465,8 @@ def f():
     X = -w / 2 + .75
     piatta("UNI", RIGHTEOUS, X + .100, .080, z + .003, .86, .330, pittura("giallo", .03))
     piatta("AUREO", RIGHTEOUS, X + .060, -.290, z + .003, 1.20, .330, pittura("crema", .03))
-    piatta("spesa di", JOSEFINO, .750, .400, z + .003, .66, .130, pittura("nero", .03), peso=700)
-    piatta("tutti i giorni", JOSEFINO, .750, .210, z + .003, .80, .130, pittura("nero", .03), peso=700)
+    piatta("spesa di", JOSEFINO, .640, .400, z + .003, .46, .130, pittura("nero", .03), peso=700)
+    piatta("tutti i giorni", JOSEFINO, .690, .230, z + .003, .66, .120, pittura("nero", .03), peso=700)
 
 
 costruisci_tutte()

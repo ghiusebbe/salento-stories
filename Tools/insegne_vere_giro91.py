@@ -34,7 +34,7 @@ def f():
     tubo([(1.28, 0, z + .01), (1.38, .20, .050), (1.44, .50, .040), (1.38, .76, .030)], .010, corda_((.9, .86, .74)))
     piatta("Pino", LOBSTER, -.260, .060, z + .001, .74, .360, pittura("crema", .03))
     piatta("c'è", LOBSTER, .460, .060, z + .001, .56, .340, pittura("giallo", .03))
-    piatta("moda · accessori", JOSEFINO, -.220, -.320, z + .001, .84, .120, pittura("crema", .03), peso=700)
+    piatta("moda · accessori", JOSEFINO, -.160, -.300, z + .001, .74, .120, pittura("crema", .03), peso=700)
 
 
 @insegna("nardo_pizze_dovizie")
@@ -428,7 +428,7 @@ def f():
     ne = pittura("ardesia", .15)
     for k in range(7):
         y = .33 - .050 * k
-        w = 2 * (.66 + .70 * (.40 - y) / .46) - .24
+        w = .56 + .70 * (.40 - y) / .46
         for s in (-1, 1):
             n = 2 + k // 2
             for j in range(n):
