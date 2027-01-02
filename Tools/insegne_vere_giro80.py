@@ -230,7 +230,7 @@ def f():
     for c, y, d, a in (("carminio", -.060, .118, .020), ("verde", -.020, .126, .036), ("giallo", .020, .112, .012)):
         sagomato([verso_su([(-1.26 + 2.52 * j / 50, y + .060) for j in range(51)] + [(1.26 - 2.52 * j / 50, y - .040 + a * math.sin(j * 1.3)) for j in range(51)])], d, liscio(col(c), .25, .7, .03), .014, .014)
     z = pannello(verso_su(curva([(-1.20, .060), (-1.12, .34), (-.60, .50), (0, .54), (.60, .50), (1.12, .34), (1.20, .060), (0, .040)], True, 8)), cr, .150, .012, smusso=.050)
-    piatta("La Puccia Loca", KNEWAVE, 0, .270, z, 1.80, .290, pittura("bordeaux", .03))
+    piatta("La Puccia Loca", KNEWAVE, .080, .260, z, 1.70, .290, pittura("bordeaux", .03))
     for cx, cy, g in ((-.98, .400, 20),):
         b = [(-.200, 0), (.200, 0), (0, .34)]
         t = math.radians(g)
