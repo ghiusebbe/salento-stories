@@ -162,7 +162,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
 | Abbazia di Santa Maria di Cerrate, fra Squinzano e Casalabate (ripresa da `abbazia-cerrate`, fermo dal 27/12: deciso dall'utente) | `cerrate_abbazia` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
-| Tutte le altre auto (49): vetri trasparenti, interni e chi guida, come la 406 (approvata dall'utente) | `410`, `436`, `408`, `404`, `543`, `401`, `419`, `547`, `546`, `402`, `412`, `429`, `427`, `428`, `529`, `479`, `516`, `403`, `474`, `407`, `426`, `422`, `466`, `492`, `550`, `540`, `425`, `423`, `549`, `467`, `400`, `445`, `405`, `551`, `424`, `411`, `566`, `421`, `585`, `507`, `580`, `413`, `451`, `541`, `409`, `414`, `415`, `420`, `544` | claude/happy-euler-xz2qmv | 2/1/2027 |
 
 ## Fatti
 
@@ -491,7 +490,7 @@ Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py` (`--gi
 - **Nostri, dall'officina (28)**: 401, 402, 404, 405, 408, 409, 412, 426, 427, 428, 429, 431, 436, 437, 467, 474, 481, 482, 499, 507, 523, 531, 540, 541, 573, 580, 585, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
-  - **Vetri trasparenti e interni rifatti (1)**: 406, da provare in Unity. È il campione (2/1/2027): le altre si fanno solo se l'utente lo approva.
+- **Vetri trasparenti, interni e chi guida (50, tutte le auto)**: 406 (il campione) e 400, 401, 402, 403, 404, 405, 407, 408, 409, 410, 411, 412, 413, 414, 415, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 436, 445, 451, 466, 467, 474, 479, 492, 507, 516, 529, 540, 541, 543, 544, 546, 547, 549, 550, 551, 566, 580, 585, 2/1/2027, da provare in Unity. Restano coi vetri scuri furgoni, camion, bus e Ape.
 - **Col modello semplice**: nessuno.
 
 Gli ultimi fatti o rifatti:

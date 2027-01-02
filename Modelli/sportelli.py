@@ -1077,7 +1077,8 @@ def _abitacolo(finali, pezzi, porte, materiale):
             asse = Vector((0, min(max(c.y, y_av + 0.3), y_fine - 0.3), z_giu + 0.45))
             if f[4].dot(c - asse) <= 0.02:
                 continue
-            if abs(f[4].x) < 0.7 and any(c.x * q.lato > 0 and _distanza((c.y, c.z), q.L) < 0.06 for q in porte):
+            if abs(f[4].x) < 0.7 and any(c.x * q.lato > 0 and _distanza((c.y, c.z), q.L) < 0.06
+                                         and (not p0.voce.get("abitacolo") or c.x * q.lato > q.piano(c.z, c.y) - 0.10) for q in porte):
                 continue                                   # le pareti del solco: davanti c'è già la battuta
             if (f[0][1] - f[0][0]).cross(f[0][2] - f[0][0]).length < 1.5e-4 and max(p.box[k][1] - p.box[k][0]) < 0.12:
                 continue                                   # viti, stemmi, maniglie
