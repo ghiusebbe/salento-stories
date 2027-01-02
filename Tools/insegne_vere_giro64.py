@@ -129,7 +129,7 @@ def f():
             sagomato([rett(.046, .060, .01)], .010, me, .034, .003, x, y - .135 if j == 0 else y + .135)
     z = pannello(rett(2.60, .330, .02), pittura("crema", .08), .020, .046, smusso=.003)
     piatta("OCCHIALI FF", POIRET, 0, .010, z, 1.90, .210, pittura("blu", .03), grasso=.012, spazio=.04)
-    zb = pannello(rett(1.30, .140, .01), metallo("ottone", .25, .15, .2), .010, .060, y=-.565, smusso=.003)
+    zb = pannello(rett(1.30, .140, .01), metallo("ottone", .25, .15, .2), .010, .082, y=-.565, smusso=.003)
     piatta("occhiali · lenti", JOSEFINO, 0, -.565, zb, 1.06, .100, pittura("nero", .02), peso=700)
 
 
