@@ -186,9 +186,9 @@ def su_fianco(pts):
 
 
 def giro_porta():
-    """Bordo della porta (la linea dello sportello in Modelli/sportelli.json): giù davanti, sotto, su dietro, lungo il tetto."""
+    """Fessura della porta: giù davanti, sotto, su dietro fino al tetto. In alto il taglio corre sotto la cornice lucida, nel nero del vetro: non si disegna."""
     p = D["porta"]
-    return su_fianco(p["ant"][::-1] + p["giu"] + p["post"] + p["montante"][1:]) + [q for q in reversed(L["gronda"]) if -0.45 < q[1] < 0.72] + su_fianco([(-0.468, 0.853)])
+    return su_fianco([(-0.468, 0.853)] + p["ant"][::-1] + p["giu"] + p["post"] + p["montante"][1:])
 
 
 def fili(ap):
@@ -196,7 +196,9 @@ def fili(ap):
     for s in (1, -1):
         ap.filo(rada(lato(L["cofano"] + [(0.734, -0.585, 0.873)], s)), passo=0.10)
         ap.filo(rada(lato(L["paraurti_su"], s)), 0.006, passo=0.08)
-        ap.filo(dentro(lato(giro_porta(), s), 0.0095), 0.007, 0.0050, True, 0.034)
+        porta = giro_porta()
+        tetto = [q for q in reversed(L["gronda"]) if -0.45 < q[1] < 0.72]
+        ap.filo(dentro(lato(porta + tetto, s), 0.0095)[:len(porta)], 0.007, 0.0050, passo=0.034)                                 # dal lato della porta: il taglio non lo spezza
         ap.filo(rada(lato(su_fianco([(0.585, 0.413), (0.70, 0.417), (0.82, 0.423), (0.925, 0.428)]), s)), 0.006, passo=0.10)       # cucitura sopra la minigonna
         ap.filo(rada(lato(su_fianco([(-0.915, 0.279), (-0.75, 0.281), (-0.57, 0.284)]), s)), 0.006, passo=0.10)
         ap.filo(rada(lato(L["costola"][1:], s)), 0.005, 0.0015, passo=0.12)
@@ -376,6 +378,16 @@ def interni(off):
         kit.scatola(bm, *sorted((s * 0.755, s * 0.770)), -0.50, 0.68, 0.22, 0.83)
     kit.prisma(bm, [(-0.70, 0.50), (-0.36, 0.50), (-0.32, 0.70), (-0.42, 0.815), (-0.66, 0.845)], 0, -0.69, 0.69)
     kit.prisma(bm, [(-0.45, 0.80), (-0.33, 0.78), (-0.37, 0.872), (-0.50, 0.862)], 0, 0.18, 0.56)                      # palpebra
+    fuori, dentro_ = [], []                                                                   # mensola fra plancia e parabrezza: senza, da dentro si vede sotto il cofano
+    for x in (0.0, 0.15, 0.30, 0.42, 0.54, 0.64, 0.70):
+        yb, zb = (float(np.interp(x, *F.tab([(q[0], q[k]) for q in L["fondo_parabrezza"]]))) for k in (1, 2))
+        fuori.append((x, yb + 0.018, zb - 0.010))
+        dentro_.append((x, -0.47, 0.856))
+    for r in (fuori, dentro_):
+        r[:0] = [(-x, y, z) for x, y, z in r[:0:-1]]
+    vf, vd = ([bm.verts.new(p) for p in r] for r in (fuori, dentro_))
+    for k in range(len(vf) - 1):
+        bm.faces.new((vf[k], vd[k], vd[k + 1], vf[k + 1]))
     kit.scatola(bm, -0.56, 0.56, 0.80, 1.72, 0.74, 0.76)                                      # ripiano del bagagliaio
     kit.scatola(bm, -0.70, 0.70, 0.78, 0.80, 0.20, 0.76)
     kit.scatola(bm, -0.11, 0.11, -0.40, 0.78, 0.20, 0.40, smusso=0.02)
