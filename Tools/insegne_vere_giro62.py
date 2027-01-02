@@ -289,27 +289,27 @@ def f():
 
 @insegna("maglie_indimo_maglie")
 def f():
-    """Intimo e maglieria: la maglia ai ferri vista da vicino, punto dopo punto, coi due ferri infilati."""
-    strada((3.2, 1.5))
-    la, lb = stoffa("cipria", .05, .05), stoffa("crema", .05, .05)
-    sagomato([rett(2.80, 1.02, .02)], .010, liscio(tuple(v * .5 for v in col("cipria")), .9, 0, 0), .010, .002, 0, -.090)
-    g1, g2 = [], []
-    for i in range(30):
-        for j in range(13):
-            x, y = -1.345 + .0928 * i, -.540 + .076 * j
-            for s in (-1, 1):
-                (g2 if j in (0, 1, 11, 12) else g1).append(spostata(ovale(.0235, .058, 14), x + s * .0215, y, s * 27))
-    sagomato(g1[0::2], .020, la, .018, .009)
-    sagomato(g1[1::2], .020, la, .0181, .009)
-    sagomato(g2[0::2], .020, lb, .018, .009)
-    sagomato(g2[1::2], .020, lb, .0181, .009)
-    fe = vero("coated_pine_02", .4, tinge=(.72, .50, .26), forza=.6)
+    """Intimo e maglieria: il cassetto aperto del comò, coi calzini arrotolati in fila e i due pomelli."""
+    strada((3.2, 1.45))
+    le = pittura("menta", .15, legno=True)
+    sagomato([rett(2.66, .400, .02)], .012, vero("coated_pine_02", .8, tinge=(.50, .34, .18), forza=.5), .010, .004, 0, .440)
     for s in (-1, 1):
-        tubo([(-s * 1.40, .470, .060 + .022 * s), (s * 1.45, .600, .060 + .022 * s)], .022, fe, morbido=False)
-        tornito([(0, 0), (.040, .005), (.045, .030), (.025, .055), (0, .060)], liscio(col("bordeaux"), .2, .8, 0), s * 1.440, .600, .060)
-    z = pannello(rett(2.16, .520, .26), stoffa("bordeaux", .1, .05), .012, .044, y=-.110, smusso=.005)
-    piatta("Intimo Maglie", PARISIENNE, 0, -.050, z, 1.86, .340, pittura("crema", .03), grasso=.008)
-    piatta("moda donna · uomo", JOSEFINO, 0, -.285, z, 1.14, .110, pittura("rosa", .03), peso=700)
+        scatola(.060, .440, .060, le, s * 1.340, .420, .010, .006)
+    cc = ("carminio", "crema", "petrolio", "ocra", "cipria", "blu", "verde", "arancio")
+    for k, c in enumerate(cc):
+        x = -1.120 + .320 * k
+        sagomato([cerchio(.148, 44)], .060, stoffa(c, .08, .05), .024 + .0008 * (k % 2), .040, x, .420)
+        m_ = stoffa(cc[(k + 3) % 8], .08, .05)
+        p = [(x + (.118 - .0125 * t) * math.cos(t * 1.05 + k), .420 + (.118 - .0125 * t) * math.sin(t * 1.05 + k), .084) for t in [j * .4 for j in range(21)]]
+        tubo(p, .0085, m_)
+    z = pannello(rett(2.90, .860, .03), le, .100, .012, y=-.210, smusso=.014)
+    b = spostata(rett(2.66, .640, .02), 0, -.210)
+    sagomato([b, largo_(b, -.026)[::-1]], .010, le, z - .002, .004)
+    for s in (-1, 1):
+        tornito([(0, 0), (.040, 0), (.034, .020), (.072, .046), (.066, .076), (.030, .092), (0, .094)], metallo("ottone", .2, .1, .2), s * 1.130, -.210, z, "Z", 40)
+    piatta("Intimo", PARISIENNE, -.470, -.130, z, .84, .300, pittura("bordeaux", .03), grasso=.010)
+    piatta("Maglie", PARISIENNE, .450, -.130, z, .84, .300, pittura("bordeaux", .03), grasso=.010)
+    piatta("moda donna · uomo", JOSEFINO, 0, -.420, z, 1.40, .130, pittura("bosco", .03), peso=700)
 
 
 @insegna("maglie_oltle")
