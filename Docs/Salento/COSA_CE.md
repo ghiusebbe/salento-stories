@@ -357,6 +357,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Le persone non spostano le auto col corpo: ci si appoggiano e basta.
 - Le gomme fumano quando si derapa col freno a mano o si inchioda; fuori strada, sulle sterrate e sulla sabbia le ruote alzano la polvere. Su piazze e parcheggi no, e nemmeno sotto il temporale: è bagnato.
 - Gli sportelli (auto, furgoni, camion, Ape) si aprono quando sali e scendi, i vetri si rompono con colpi e botte, paraurti e fari si rovinano.
+- Tutte e cinquanta le auto hanno i vetri trasparenti davvero, con l'abitacolo intero (sedili di stoffa, plancia, volante, cielo) e chi guida seduto al suo posto, mani sul volante e piedi sui pedali; fari e fanali col disegno vero. Furgoni, camion, bus e Ape hanno ancora i vetri scuri.
 - Quando si accendono le luci, i fari a scomparsa della Ferruri Testadura e della Lancetta Stratosfera si alzano.
 - In moto si sta seduti sulla sella con le mani strette sulle manopole e i piedi sulle pedane (chinati in avanti sulle sportive) e in curva piegano insieme moto, ruote e pilota.
 - Officina come in GTA: arrivi al volante, la serranda si alza e guidi fin sul ponte, senza schermo nero; lì la telecamera gira attorno all'auto e scegli vernice, cerchi, alettoni e motore vedendoli prima di pagare.
