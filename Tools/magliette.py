@@ -8,6 +8,9 @@ Le magliette di Uccio: stoffa, taglio e stampa sulle immagini della maglietta Ro
   Le stampe (utente, gennaio 2027) NON devono sembrare fatte dall'IA: ogni maglietta copia un TIPO che esiste (college, palestra,
   staff di festa, surf a righe, baseball, torneo, officina, concerto, souvenir) e non due volte lo stesso. Uno o due inchiostri
   pieni, scritte vere del posto; niente mascotte, retini, ombre o proverbi. Niente marchi veri: solo nomi del gioco o di paesi.
+  A PIOMBO: la stampa non segue la pelle del modello (le lettere si storcevano su petto e scapole) ma la maglietta che cade, con le
+  braccia giu': Tools/sorgenti/magliette/forma.npz dice per ogni punto dell'immagine quanto sta di lato (misurato sulla stoffa) e a che
+  altezza. Se cambia il modello si rifa': python3 Tools/magliette.py --forma <uccio_su_maglietta.fbx>
   Serve: pip install numpy pillow scipy
 """
 import math
@@ -20,6 +23,7 @@ from scipy import ndimage as nd
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 N = 2048
+FORMA = os.path.join(QUI, "sorgenti", "magliette", "forma.npz")
 BLU, BIANCO, ROSSO, NERO, CREMA = (28, 44, 76), (238, 236, 228), (168, 30, 36), (24, 24, 26), (236, 224, 196)
 
 
@@ -172,6 +176,41 @@ def souvenir():
     return s.finita()
 
 
+def forma(fbx):
+    """Da modello in piedi, a braccia giu', a forma.npz: lato e altezza (decimi di millimetro) per ogni punto del busto, 1 ogni 4 pixel."""
+    import fbx_corpo as F
+    c = F.Corpo(fbx); v = c.posa(*F.Clip("Gesto_Fermo_Loop").a(0)); q = N // 4
+    uv = c.uvc[c.c] * [q, -q] + [0, q]; p = np.stack([-v[:, 0], v[:, 1], v[:, 2]], 1)[c.t]
+    m = uv.mean(1); corpo = np.array(["body" in c.mat[k].lower() for k in c.m])
+    M = np.full((q, q, 3), np.nan)
+    for t, w in zip(uv[corpo & (m[:, 0] > 166) & (m[:, 0] < 346) & (m[:, 1] > 15) & (m[:, 1] < 442)], p[corpo & (m[:, 0] > 166) & (m[:, 0] < 346) & (m[:, 1] > 15) & (m[:, 1] < 442)]):
+        a, b = np.floor(t.min(0) - 1).astype(int), np.ceil(t.max(0) + 1).astype(int)
+        gx, gy = np.meshgrid(np.arange(max(a[0], 0), min(b[0], q)), np.arange(max(a[1], 0), min(b[1], q)))
+        A = np.array([t[1] - t[0], t[2] - t[0]]).T
+        if abs(np.linalg.det(A)) < 1e-9: continue
+        k = np.linalg.solve(A, np.stack([gx.ravel() + .5 - t[0, 0], gy.ravel() + .5 - t[0, 1]]))
+        d = (k[0] > -.02) & (k[1] > -.02) & (k.sum(0) < 1.02)
+        M[gy.ravel()[d], gx.ravel()[d]] = w[0] + k[:, d].T @ np.array([w[1] - w[0], w[2] - w[0]])
+    vuoti = np.isnan(M[..., 0]); i = nd.distance_transform_edt(vuoti, return_distances=False, return_indices=True); M = M[i[0], i[1]]
+    S = M[:, ::-1]; X, Z, P = (M[..., 0] - S[..., 0]) / 2, (M[..., 1] + S[..., 1]) / 2, (M[..., 2] + S[..., 2]) / 2   # tolta la torsione della posa
+    lato = np.empty_like(X); riga = np.arange(q) > 235
+    for davanti in (True, False):                       # la curva del petto (o della schiena) svolta in piano: le lettere di lato non si stringono
+        z = (riga == davanti)[:, None] & ~vuoti & (Z > 1.18) & (Z < 1.38); bordi = np.arange(0, .24, .01)
+        prof = np.array([np.median(P[z & (np.abs(X) >= a) & (np.abs(X) < a + .01)]) if (z & (np.abs(X) >= a) & (np.abs(X) < a + .01)).any() else np.nan for a in bordi])
+        ok = ~np.isnan(prof); prof = nd.gaussian_filter1d(np.interp(bordi, bordi[ok], prof[ok]), 1.5)
+        arco = np.r_[0, np.cumsum(np.hypot(.01, np.diff(prof)))]
+        l = np.sign(X) * np.interp(np.abs(X), bordi, arco); lato[riga == davanti] = l[riga == davanti]
+    lato[~riga] *= -1
+    np.savez_compressed(FORMA, lato=(lato * 1e4).astype(np.int16), alto=(Z * 1e4).astype(np.int16))
+    print("forma", FORMA, "lato", lato[~vuoti].min(), lato[~vuoti].max(), "alto", Z[~vuoti].min(), Z[~vuoti].max())
+
+
+def piombo():
+    """Lato e altezza in pixel di stampa (11 al centimetro), a piena grandezza."""
+    f = np.load(FORMA); g = (np.mgrid[0:N, 0:N] + .5) / 4 - .5
+    return [nd.map_coordinates(f[k].astype(np.float32) * .11, g, order=1, mode="nearest") for k in ("lato", "alto")]
+
+
 def stoffa_e_rilievo(da):
     """Toglie stampa straniera, marchietto e orologio; da' immagine, rilievo, maschera della stoffa, pieghe e girocollo."""
     apri = lambda q: np.asarray(Image.open(os.path.join(da, "m019_body_%s.tga" % q)).convert("RGB"), np.float32) / 255
@@ -208,22 +247,26 @@ def veste(pieghe, orlo, xx, base, bordo=None, melange=0., davanti=None, dietro=N
     yy = np.mgrid[0:N, 0:N][0]; torso = (xx > 640) & (xx < 1400)
     caso = np.random.default_rng(7); rum = lambda s: nd.gaussian_filter(caso.normal(0, 1, (N, N)).astype(np.float32), s)
     fino, fili = rum(.8), rum((.9, 4.5)) + .7 * rum((4, 1.)); fino /= fino.std(); fili /= fili.std()
+    lato, alto = piombo()
     alb = np.broadcast_to(np.array(base, np.float32), (N, N, 3)).copy()
     if raglan:                                          # la manica colorata arriva al collo, tagliata in diagonale
         t = np.where(yy > 965, (yy - 965) / 185., (965 - yy) / 250.)
         alb[(~torso & (yy < 1300)) | (torso & (t < 1) & (np.abs(xx - 1024) > 92 + 180 * t))] = raglan
     for a, b, c in righe or ():                         # girano attorno al petto: davanti e dietro alla stessa distanza dall'ascella
-        d = np.where(yy > 940, yy - 1165, 700 - yy)
+        d = alto[1165, 1024] - alto                     # la stessa altezza tutto attorno
         alb[torso & (d >= a) & (d < b)] = np.array(c) / 255.
     alb *= (1 + .018 * fino + melange * fili)[..., None]
     for st, giu in ((davanti, False), (dietro, True)):
         if not st: continue
-        im, larga, y = st; im = im.resize((larga, round(larga * im.height / im.width)), Image.LANCZOS)
-        y = 905 - y - im.height if giu else 1042 + y
-        p = np.asarray(im.rotate(180) if giu else im, np.float32) / 255
-        z = (slice(y, y + im.height), slice(1024 - larga // 2, 1024 - larga // 2 + larga))
-        a = p[..., 3:] * .97 * (1 - .10 * np.clip(np.abs(fino[z]) - 1.3, 0, 1))[..., None]     # lavata qualche volta
-        alb[z] = alb[z] * (1 - a) + p[..., :3] * a
+        im, larga, y = st; h = larga * im.height / im.width; su = alto[905 if giu else 1042, 1024] - y
+        im = im.resize((larga * 3, round(h * 3)), Image.LANCZOS)
+        p = np.pad(np.asarray(im, np.float32) / 255, ((9, 9), (9, 9), (0, 0))); p[..., :3] *= p[..., 3:]
+        p = nd.gaussian_filter(p, (1, 1, 0))
+        z = torso & ((yy < 940) if giu else (yy >= 940)) & (np.abs(lato) < larga / 2 + 2) & (alto < su + 2) & (alto > su - h - 2)
+        q = np.stack([(su - alto[z]) * 3 + 8.5, (lato[z] + larga / 2) * 3 + 8.5])
+        p = np.stack([nd.map_coordinates(p[..., k], q, order=1) for k in range(4)], 1)
+        usura = .97 * (1 - .10 * np.clip(np.abs(fino[z]) - 1.3, 0, 1))[:, None]     # lavata qualche volta
+        alb[z] = alb[z] * (1 - p[:, 3:] * usura) + p[:, :3] * usura
     b = np.array(bordo or [x * .93 for x in base], np.float32) * (1 + .1 * np.sin(xx * 1.05))[..., None]
     return np.clip((alb * (1 - orlo) + b * orlo) * (np.clip(pieghe, .25, 1.25) ** 1.15)[..., None], 0, 1)
 
@@ -231,14 +274,14 @@ def veste(pieghe, orlo, xx, base, bordo=None, melange=0., davanti=None, dietro=N
 GIALLO = (.80, .80, .06)      # un bianco sopra .80 al sole si brucia e perde le pieghe
 MAGLIETTE = {
     "uccio_maglietta": lambda: dict(base=(.66, .665, .675), bordo=(.11, .17, .29), melange=.05, davanti=(college(), 372, 78)),
-    "uccio_maglietta_palestra": lambda: dict(base=(.79, .79, .775), davanti=(palestra(), 350, 80)),
-    "uccio_maglietta_festa": lambda: dict(base=GIALLO, davanti=(festa(), 320, 85), dietro=(staff(), 350, 185)),
+    "uccio_maglietta_palestra": lambda: dict(base=(.79, .79, .775), davanti=(palestra(), 305, 85)),
+    "uccio_maglietta_festa": lambda: dict(base=GIALLO, davanti=(festa(), 290, 88), dietro=(staff(), 350, 185)),
     "uccio_maglietta_surf": lambda: dict(base=(.80, .75, .645), righe=RIGHE, davanti=(surf(), 330, 310)),
     "uccio_maglietta_baseball": lambda: dict(base=(.79, .78, .755), bordo=(.11, .17, .29), raglan=(.11, .17, .29), davanti=(baseball(), 370, 95)),
-    "uccio_maglietta_torneo": lambda: dict(base=(.07, .33, .19), davanti=(torneo(), 320, 85), dietro=(dieci(), 280, 175)),
+    "uccio_maglietta_torneo": lambda: dict(base=(.07, .33, .19), davanti=(torneo(), 285, 90), dietro=(dieci(), 280, 175)),
     "uccio_maglietta_officina": lambda: dict(base=(.10, .15, .27), davanti=(officina(False), 260, 100), dietro=(officina(True), 360, 180)),
-    "uccio_maglietta_concerto": lambda: dict(base=(.075, .075, .08), davanti=(concerto(), 340, 85), dietro=(date(), 320, 165)),
-    "uccio_maglietta_souvenir": lambda: dict(base=(.79, .79, .78), bordo=(.16, .50, .52), davanti=(souvenir(), 320, 85)),
+    "uccio_maglietta_concerto": lambda: dict(base=(.075, .075, .08), davanti=(concerto(), 300, 88), dietro=(date(), 320, 165)),
+    "uccio_maglietta_souvenir": lambda: dict(base=(.79, .79, .78), bordo=(.16, .50, .52), davanti=(souvenir(), 295, 88)),
 }
 
 
@@ -247,6 +290,7 @@ def main():
     while a:
         x = a.pop(0)
         if x == "--fuori": fuori = a.pop(0)
+        elif x == "--forma": return forma(a.pop(0))
         else: pos.append(x)
     if not pos: sys.exit(__doc__)
     c, r, st, pieghe, orlo, xx = stoffa_e_rilievo(pos[0])
