@@ -53,6 +53,7 @@ namespace Salento.EditorTools
         void OnPostprocessModel(GameObject modello)
         {
             if (!assetPath.StartsWith(Heroes)) return;
+            if (CranioUccio.Suo(assetPath)) CranioUccio.Aggiungi(modello, assetPath);      // la testa senza capelli, per il barbiere
             foreach (var r in modello.GetComponentsInChildren<SkinnedMeshRenderer>(true)) LuceSulCorpo(r.sharedMesh);
         }
 

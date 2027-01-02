@@ -156,7 +156,12 @@ namespace Salento.Core
             {
                 string outfitRes = CharacterCatalog.OutfitResource(CurrentUccioOutfit);
                 var hero = CharacterCatalog.LoadPrefab(outfitRes);
-                if (hero != null) return SpawnUalPerson(hero, outfitRes, parent);
+                if (hero != null)
+                {
+                    var uccio = SpawnUalPerson(hero, outfitRes, parent);
+                    Taglio.Vesti(uccio);              // com'è uscito dal barbiere
+                    return uccio;
+                }
             }
 
             // 2) Personaggio definito in personaggi.json (eroi, comprimari, scagnozzi)

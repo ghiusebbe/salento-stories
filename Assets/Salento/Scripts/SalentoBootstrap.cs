@@ -393,6 +393,7 @@ namespace Salento
             if (!(riparti.HasValue || dallaPorta) || !CiSta(pos)) pos = world.FindFreeSpot(pos, 0.8f);
             if (save != null && !string.IsNullOrEmpty(save.uccioOutfit))
                 Looks.CurrentUccioOutfit = save.uccioOutfit;
+            Taglio.Ricorda(save?.taglio, save?.barba);
             var ped = Ped.Spawn(playerModel, pos + Vector3.up * 0.2f, rot);
             ped.name = "Giocatore";
             if (save != null && save.maxHealthBonus > 0)
