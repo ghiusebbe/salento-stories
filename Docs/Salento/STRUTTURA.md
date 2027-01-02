@@ -195,6 +195,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_telefono.py    il telefono di Uccio e di Gino: corpo, icone, facce tonde, sfondi (Resources/Salento/Hud)
   genera_tocco.py       i pulsanti dei comandi a tocco: disco, anello, pomello della leva e un simbolo per pulsante (Resources/Salento/Hud/tocco.png)
   ritratti_telefono.py  (con Blender) fotografa il volto dei personaggi per il telefono
+  barbe_capelli.py      (con Blender) tagli e barbe di Uccio per il futuro barbiere, in Modelli/barbiere/: viso rasato, cranio, peli dipinti e ciocche
+  anteprima_barbe.py    (con Blender) li fa vedere addosso a Uccio, dai file scritti: un taglio e una barba per riquadro
   pettorine.py          (con Blender) dipinge sui vestiti la pettorina dei parcheggiatori e la divisa del vigile
   stemmi_radio.py       i loghi delle stazioni radio, in smalto come gli stemmi delle marche (Resources/Salento/Hud)
   icone_armi.py         (con Blender) fotografa un modello d'arma per la sua icona

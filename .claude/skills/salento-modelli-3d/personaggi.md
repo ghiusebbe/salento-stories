@@ -129,3 +129,13 @@ Nota: i personaggi MPFB escono a circa 16k triangoli, sopra il budget scritto qu
 - Le riprese `*_idle_*` cominciano e finiscono ferme, coi piedi piantati: buone per chi aspetta (`chi: attesa`). `chi: posa` cambia solo la clip di uno stato che il controller ha già.
 - Se cambiano `Fermo`, `Discorre1` o `Braccia`, rilancia `Tools/bagnanti.py --lontani`: le figure lontane in spiaggia hanno le stesse pose.
 - Le battute durano 2-4 secondi: il giro di chi parla comincia appena prima che la mano si alzi (lo fa lo script).
+
+### Capelli e barbe (`Tools/barbe_capelli.py`)
+
+- **Fatti apposta sulla testa che li porta** (chiesto dall'utente il 2/1/2027): niente parrucche prese da altri personaggi. Tre strati: peli dipinti sulla pelle, una cuffia sotto, ciocche sopra.
+- **Testa calva sproporzionata** → il cranio era fatto a occhio → si misura su teste calve vere (nuca, fronte, cima) prima di metterci i capelli.
+- Macchia scura a punte sulla nuca → triangoli ripiegati dell'attaccatura, non il colore → si distendono tutti i punti interni, anche quelli con quattro vicini soli.
+- Segni marroni su tempie e dietro un orecchio → resti dei capelli dipinti: la texture non è simmetrica, si guardano **tutti e due** i lati, e la nuca.
+- Le anteprime si fanno dai file esportati, non dalla scena che li ha creati.
+- **Quello che si attacca alla testa si prova con tutti i vestiti**: la testa è la stessa, ma rispetto all'osso `DEF-head` sta fino a 2 cm più su (elegante, tuta). Gli scarti sono in `Modelli/barbiere/cranio.json`.
+- Coda tagliata in due dal colletto → i capelli lunghi devono scorrere sopra il colletto più sporgente di tutti i vestiti (`sopra_il_colletto`), non solo di quello base.
