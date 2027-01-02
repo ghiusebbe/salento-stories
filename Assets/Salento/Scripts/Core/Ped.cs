@@ -450,6 +450,8 @@ namespace Salento.Core
                 : m_andatura != null && !IsRunOn && IsWalkOn ? m_andatura.velocita * Ritmo
                 : IsRunOn ? runSpeed
                 : walkSpeed * (IsWalkOn ? 1f : 1.6f);
+            float corto = Movenze != null ? Movenze.Passo : 1f;      // sulle scale
+            speed *= corto;
             if (m_entering) speed = runSpeed * 0.8f;
             if (Time.frameCount <= m_frenaFino) speed = Mathf.Min(speed, m_frena);
             if (m_vela != null) speed = 7f;    // appeso al paracadute si va dove si vuole
@@ -515,7 +517,7 @@ namespace Salento.Core
 
             if (m_anim != null)
             {
-                float passoAnim = m_andando.magnitude;
+                float passoAnim = m_andando.magnitude / corto;     // passo più corto, stessa cadenza
                 if (m_andatura != null && !IsCrouching) passoAnim = m_andatura.Parametro(passoAnim / Ritmo);
                 if (m_animParams.Contains(P_Speed)) m_anim.SetFloat(P_Speed, passoAnim, this == Instance ? 0.05f : 0.1f, Time.deltaTime);
                 SetAnimBool(P_Swimming, false);

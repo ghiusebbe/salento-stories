@@ -99,7 +99,7 @@ class Uccio:
         self.c = F.Corpo(os.path.join(F.PERSONAGGI, chi + ".fbx"))
         self.clip = [(s, F.Clip(n)) for s, n in self.SOGLIE]
         self.aria = F.Clip("Jump_Loop") if os.path.exists(os.path.join(F.PERSONAGGI, "Clip", "Jump_Loop.anim")) else None
-        self.fase = 0.0
+        self.fase, self.durata = 0.0, 1.0
 
     def posa(self, vel, dt, aria):
         """La mescola di "A piedi": durate e fasi insieme, come fa Unity."""
@@ -107,6 +107,7 @@ class Uccio:
         j = min(k + 1, len(self.clip) - 1)
         u = 0 if j == k else (vel - self.clip[k][0]) / (self.clip[j][0] - self.clip[k][0])
         a, b = self.clip[k][1], self.clip[j][1]
+        self.durata = a.fine * (1 - u) + b.fine * u
         self.fase = (self.fase + dt / (a.fine * (1 - u) + b.fine * u)) % 1
         out = self.mescola(a.a(self.fase * a.fine), b.a(self.fase * b.fine), u)
         if aria > 0 and self.aria:
@@ -156,6 +157,9 @@ def gira(nome, cosa, uccio, movenze, vertici):
     io, giro, vel, prima = np.array([0.0, 0, 0]), 0.0, np.zeros(3), np.zeros(3)
     vy, sp, aria, cade, inaria, salta = -1.0, 0.0, 0.0, 0.0, 0.0, False
     uccio.fase = 0.0
+    corto, sposta = 1.0, (0, 0)
+    if movenze:
+        b("S", -2.0, [suolo(0, -2.0 + k * 0.01 + 0.005) for k in range(1500)])
     V, D = [], {"bacino": [], "dentro": [], "fuori": [], "vel": [], "testa": [], "ferma": []}
     lati = np.linspace(-RAGGIO, RAGGIO, 13)
     for n in range(int(T * FPS)):
@@ -171,6 +175,11 @@ def gira(nome, cosa, uccio, movenze, vertici):
             botta = botte.pop(0) if botte and t >= botte[0][0] else None
             d = [0, 0, 0] if not botta else np.array([np.sin(np.radians(botta[1])), 0, np.cos(np.radians(botta[1]))])
             b("B", tipo.get("zoppica", 0), d, *(botta[2:4] if botta else (0, 0)), np.array(d) * (botta[4] if botta else 0))
+        va = np.linalg.norm(vel)
+        if movenze:
+            d = vel / va if va > 0.2 else np.zeros(3)
+            corto, *sposta = b("K", dt, suolo(io[0] - d[0] * 0.3, io[2] - d[2] * 0.3), suolo(io[0] + d[0] * 0.6, io[2] + d[2] * 0.6), va / corto, va / corto * uccio.durata / 2)
+            vuole = vuole * corto
         vel = b("V", dt, vuole, terra, passante) if movenze else vuole
         spinta, prima = (vel - prima) / dt, vel
         if terra:
@@ -194,7 +203,7 @@ def gira(nome, cosa, uccio, movenze, vertici):
             giro += np.clip(e, -g, g)
         # Animator.SetFloat con smorzamento
         voluta = np.linalg.norm(vel)
-        sp += (voluta - sp) * (1 - np.exp(-dt / (0.05 if movenze else 0.1) * 2))
+        sp += (voluta / corto - sp) * (1 - np.exp(-dt / (0.05 if movenze else 0.1) * 2))
         sta_in_aria = vy > 0.5 or inaria > 0.25
         aria = np.clip(aria + (dt / 0.12 if sta_in_aria else -dt / 0.15), 0, 1)
         rot, pos = uccio.posa(max(sp, 0), dt, aria)
@@ -205,6 +214,9 @@ def gira(nome, cosa, uccio, movenze, vertici):
                     s = suolo(k[0], k[2])
                     return s if abs(s - io[1]) < 0.45 else io[1]
                 a, c = W[OSSA[o + 2]][0], W[OSSA[o + 3]][0]
+                f = np.array([np.sin(giro), 0, np.cos(giro)])
+                f = f * ((a - io) @ f) * (1 - corto) - f * sposta[0 if o == 5 else 1]      # MovenzeConti.Accorcia
+                a, c = a - f, c - f
                 v = (c - a) * [1, 0, 1]
                 return max(q(a), q(c)), q(c + v / np.linalg.norm(v) * 0.085 + vel * 0.05)
             fr = max(0.0, -(spinta @ vel) / np.linalg.norm(vel)) if np.linalg.norm(vel) > 0.1 else 0

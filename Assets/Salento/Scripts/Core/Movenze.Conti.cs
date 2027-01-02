@@ -58,7 +58,7 @@ namespace Salento.Core
         float m_testaG, m_testaGVel, m_testaA, m_testaAVel;
 
         /// <summary>Le quote da cui ripartire: dopo uno spostamento lontano o quando torna in piedi.</summary>
-        public void Azzera() { m_pronto = false; m_piega = m_piegaVel = m_botta = m_bottaVel = Vector3.zero; m_torce = m_torceVel = m_zoppo = m_zoppoVel = m_giu = m_giuVel = m_testaG = m_testaGVel = m_testaA = m_testaAVel = 0f; }
+        public void Azzera() { m_pronto = false; m_piega = m_piegaVel = m_botta = m_bottaVel = Vector3.zero; m_torce = m_torceVel = m_zoppo = m_zoppoVel = m_giu = m_giuVel = m_testaG = m_testaGVel = m_testaA = m_testaAVel = m_pende2 = m_scende = m_sposta[0] = m_sposta[1] = 0f; m_passo = 1f; }
 
         const float MollaBotta = 11f, SmorzaBotta = 0.5f, BottaMax = 34f;
         const float MollaZoppo = 16f, ZoppoGiu = 0.05f, ZoppoPende = 8f;
@@ -77,6 +77,101 @@ namespace Salento.Core
         /// <summary>Quanto zoppica, da 0 a 1, sulla gamba sinistra.</summary>
         public float Zoppica;
 
+        // ------------------------------------------------ le scale: un gradino a piede
+        /// <summary>Quanto si guarda la scala dietro e davanti ai piedi, metri.</summary>
+        public const float ScalaDietro = 0.3f, ScalaDavanti = 0.6f;
+        const float Alzata = 0.17f, PassoMin = 0.4f;
+        float m_pende2, m_passo = 1f;
+
+        /// <summary>Di quanto si accorcia il passo sulle scale: 1 = com'è in piano. Il passo corto è anche lento: chi cammina va a tanto per volta la sua velocità.</summary>
+        public float Passo => m_passo;
+
+        /// <summary>
+        /// dietro, davanti: la quota del suolo ai due capi (ScalaDietro, ScalaDavanti); velocita: quella che avrebbe in piano; falcata: metri da un
+        /// piede all'altro in piano. Chi cammina fa un gradino per volta, chi trotta due, chi corre va come viene.
+        /// </summary>
+        public void Scale(float dt, float dietro, float davanti, float velocita, float falcata)
+        {
+            float pende = Mathf.Abs(davanti - dietro) / (ScalaDietro + ScalaDavanti), vuole = 1f;
+            m_sale = davanti > dietro + 0.1f;
+            m_pende2 += (pende - m_pende2) * (1f - Esp(-16f * dt));
+            int gradini = m_gradini = velocita < 1.9f ? 1 : velocita < 3.6f ? 2 : 0;
+            if (gradini > 0 && falcata > 0.1f)
+            {
+                float pedata = Mathf.Clamp(Alzata / Mathf.Max(m_pende2, 0.05f), 0.26f, 0.42f);
+                vuole = Mathf.Lerp(1f, Mathf.Clamp(pedata * gradini / falcata, PassoMin, 1f), Mathf.InverseLerp(0.22f, 0.34f, m_pende2));     // un marciapiede da solo non è una scala
+            }
+            m_passo = Mathf.MoveTowards(m_passo, vuole, (vuole < m_passo ? 4f : 2f) * dt);
+            m_falcata = falcata * Mathf.Lerp(m_passo, vuole, 0.35f);       // quella del passo che sta facendo: intanto si accorcia ancora
+        }
+
+        /// <summary>La quota del suolo in un punto (un raggio): serve a scegliere dove posare il piede sul gradino dopo.</summary>
+        public System.Func<Vector3, float> Quota;
+        readonly Vector3[] m_posato = new Vector3[2], m_arrivo = new Vector3[2];
+        readonly float[] m_bassa = { 9f, 9f }, m_sopra = { float.MinValue, float.MinValue };
+        readonly float[] m_sposta = new float[2], m_spostaVuole = new float[2];
+        readonly bool[] m_giuPrima = { true, true }, m_scelto = new bool[2];
+        float m_falcata, m_scende;
+        bool m_sale;
+        int m_gradini = 1;
+        const float SpostaMax = 0.24f, Tacca = 0.03f, Pianta = 0.13f, Punta = 0.21f, Tallone = 0.09f;      // dalla caviglia alla radice delle dita, alla punta della scarpa e, dietro, al tallone
+        readonly float[] m_riga = new float[28];
+
+        /// <summary>Il piede si stacca: cadrebbe un doppio passo più in là. Se lì c'è il bordo di un gradino lo posa un po' prima o un po' dopo, tutto su una pedata.</summary>
+        float ScegliPosto(Vector3 posato, Vector3 avanti, float altro, float quotaAltro)
+        {
+            if (Quota == null || m_pende2 < 0.2f || m_falcata < 0.1f || m_gradini == 0) return 0f;
+            Vector3 da = posato + avanti * (2f * m_falcata - SpostaMax - Tallone);
+            for (int i = 0; i < m_riga.Length; i++) m_riga[i] = Quota(da + avanti * (i * Tacca));
+            int pianta = Mathf.RoundToInt(Pianta / Tacca), punta = Mathf.RoundToInt(Punta / Tacca), mezzo = Mathf.RoundToInt(SpostaMax / Tacca), tallone = Mathf.RoundToInt(Tallone / Tacca);
+            float meglio = 9f, scelto = 0f, alPiu = Alzata * m_gradini + 0.08f;
+            for (int i = tallone; i <= tallone + mezzo * 2; i++)
+            {
+                if (Mathf.Abs(m_riga[i + pianta] - m_riga[i]) > 0.03f || m_riga[i + punta] > m_riga[i] + 0.03f || m_riga[i - tallone] > m_riga[i] + 0.03f) continue;
+                if (Mathf.Abs(m_riga[i] - quotaAltro) > alPiu) continue;       // un gradino più in là dell'altro piede, non due
+                // vicino a dove cadrebbe, e spostato come l'altro piede: se no uno lungo e uno corto salta un gradino
+                float sposta = (i - tallone - mezzo) * Tacca, costa = Mathf.Abs(sposta) + Mathf.Abs(sposta - altro) * 1.5f;
+                if (costa < meglio) { meglio = costa; scelto = sposta; }
+            }
+            return scelto;
+        }
+
+        void Posti(Vector3[] caviglie, Vector3 piede, Vector3 avanti, float dt)
+        {
+            for (int k = 0; k < 2; k++)
+            {
+                // a terra di tacco o di punta. Dove si è posato si legge quando la caviglia è più in basso: lì il piede è piatto e fermo
+                float alta = caviglie[k].y - piede.y;
+                bool giu = alta < 0.14f || m_primaPunta[k].y - piede.y < (m_sale && m_pende2 > 0.2f && alta > 0.17f ? 0f : 0.06f);      // salendo si stacca appena alza il tallone: davanti c'è l'alzata
+                if (giu)
+                {
+                    if (!m_giuPrima[k]) m_bassa[k] = 9f;
+                    if (alta < m_bassa[k]) { m_bassa[k] = alta; m_posato[k] = caviglie[k]; }
+                }
+                else if (m_giuPrima[k] || !m_scelto[k] && m_pende2 >= 0.32f)      // allo stacco; o in volo, se la scala comincia adesso
+                {
+                    m_scelto[k] = m_pende2 >= 0.32f;
+                    m_spostaVuole[k] = ScegliPosto(m_posato[k], avanti, m_sposta[1 - k], m_piede[1 - k]);
+                    m_arrivo[k] = m_posato[k] + avanti * (2f * m_falcata + m_spostaVuole[k]);
+                }
+                m_giuPrima[k] = giu;
+                m_sopra[k] = float.MinValue;
+                if (giu) continue;
+                m_sposta[k] = Mathf.MoveTowards(m_sposta[k], m_spostaVuole[k], 0.8f * dt);
+                if (Quota == null || m_pende2 < 0.2f) continue;
+                // in volo si tiene sopra gli spigoli che ha davanti, fino al posto dove si poserà
+                Vector3 qui = caviglie[k] + avanti * m_sposta[k];
+                float resta = Mathf.Max(0f, Vector3.Dot(m_arrivo[k] - qui, avanti));
+                m_sopra[k] = Mathf.Max(Quota(qui + avanti * (Punta + Mathf.Min(0.11f, resta))), Quota(qui + avanti * (Punta + Mathf.Min(0.24f, resta))));
+            }
+        }
+        readonly Vector3[] m_caviglie = new Vector3[2];
+        float m_dt;
+
+        /// <summary>Dove va a finire un piede col passo accorciato.</summary>
+        public Vector3 Accorcia(int k, Vector3 p, Vector3 piede, Vector3 avanti) => Corto(p, piede, avanti) + avanti * m_sposta[k];
+        Vector3 Corto(Vector3 p, Vector3 piede, Vector3 avanti) => p - avanti * (Vector3.Dot(p - piede, avanti) * (1f - m_passo));
+
         static void Molla(ref float x, ref float v, float meta, float forza, float smorza, float dt)
         {
             v += (forza * forza * (meta - x) - 2f * smorza * forza * v) * dt;
@@ -90,7 +185,7 @@ namespace Salento.Core
         /// </summary>
         public void Avanza(float dt, float quota, Vector3 spinta, float velY, bool aTerra, float suoloD, float suoloS, float puntaD, float puntaS, float guardaG, float guardaA)
         {
-            dt = Mathf.Min(dt, 0.1f);
+            m_dt = dt = Mathf.Min(dt, 0.1f);
             if (!m_pronto || Mathf.Abs(quota - m_corpo) > 1.5f)
             {
                 m_pronto = true;
@@ -122,15 +217,17 @@ namespace Salento.Core
             for (int k = 0; k < 2; k++)
             {
                 float s = k == 0 ? suoloD : suoloS;
+                bool vola = m_pende2 > 0.2f ? !m_giuPrima[k] : m_poggia[k] < 0.5f;
                 float punta = k == 0 ? puntaD : puntaS, arretra = 0f;
                 if (punta > s + 0.03f)
                 {
                     // davanti c'è l'alzata del gradino dopo: il piede in volo si alza già, quello che poggia si tira un po' indietro
-                    if (m_poggia[k] < 0.5f) s = punta; else arretra = Scarpa;
+                    if (vola) s = punta; else arretra = Scarpa;
                 }
                 m_indietro[k] = Mathf.MoveTowards(m_indietro[k], aTerra ? arretra : 0f, 0.7f * dt);
+                if (vola) s = Mathf.Max(s, m_sopra[k]);
                 if (!aTerra) s = quota;
-                s = Mathf.Clamp(s, quota - Basso, quota + (m_poggia[k] < 0.5f ? AltoInVolo : Alto));
+                s = Mathf.Clamp(s, quota - Basso, quota + (vola ? AltoInVolo : Alto));
                 m_piede[k] += (s - m_piede[k]) * (1f - Esp(-(s > m_piede[k] ? PiedeSu : PiedeGiu) * dt));
             }
             if (aTerra)
@@ -168,8 +265,13 @@ namespace Salento.Core
             for (int k = 0; k < 2; k++)
             {
                 int g = k == 0 ? GambaD : GambaS;
-                m_primaP[k] = p[g + 2]; m_primaR[k] = r[g + 2]; m_primaPunta[k] = p[g + 3];
+                m_primaR[k] = r[g + 2];
+                m_caviglie[k] = Corto(p[g + 2], piede, avanti);
+                m_primaP[k] = Accorcia(k, p[g + 2], piede, avanti);
+                m_primaPunta[k] = p[g + 3] + (m_primaP[k] - p[g + 2]);
             }
+
+            Posti(m_caviglie, piede, avanti, m_dt);
 
             // 1. il bacino: su e giù col suolo e con le ginocchia, poi tutto il corpo pende attorno ai piedi
             float alza = (m_corpo - piede.y + Mathf.Max(m_giu - ZoppoGiu * m_zoppo, -GiuMax)) * peso;
@@ -239,7 +341,9 @@ namespace Salento.Core
                 // la gamba che porta il peso non ci arriva: scende il bacino, non si stacca il piede
                 if (appoggia > 0f) scende = Mathf.Max(scende, (d.y - Mathf.Sqrt(Mathf.Max(libera * libera - piano2, 0.01f))) * appoggia);
             }
-            scende = Mathf.Min(scende, 0.25f) * peso;
+            // quando la gamba dietro lo lascia andare il bacino risale morbido
+            m_scende = scende = Mathf.Max(Mathf.Min(scende, 0.25f), m_scende * Esp(-9f * m_dt));
+            scende *= peso;
             if (scende > 0f) for (int i = 0; i < Quante; i++) p[i].y -= scende;
             for (int k = 0; k < 2; k++)
             {

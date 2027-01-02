@@ -30,7 +30,7 @@ namespace Salento.Core
         Ped m_chi, m_ultimo;                                   // chi sta guardando, e chi ha già guardato
         float m_chiFino, m_prossimo, m_ultimoFino;
 
-        void Awake() { m_ped = GetComponent<Ped>(); m_ped.Movenze = this; }
+        void Awake() { m_ped = GetComponent<Ped>(); m_ped.Movenze = this; m_conti.Quota = p => Sotto(p, m_dove.y, out _); }
 
         /// <summary>Spento, torna piano all'animazione e poi si ferma: serve per chi si allontana.</summary>
         public bool Acceso { get => m_acceso; set { m_acceso = value; if (value) enabled = true; } }
@@ -74,6 +74,7 @@ namespace Salento.Core
             m_conti.Zoppica = m_ped.Ferito;
             m_conti.Frenata = vel.sqrMagnitude > 0.01f ? Mathf.Max(0f, -Vector3.Dot(spinta, vel.normalized)) : 0f;
 
+            Scale(dt, io, vel);
             float suoloD = Suolo(MovenzeConti.GambaD, io, out Vector3 normaD, out float puntaD), suoloS = Suolo(MovenzeConti.GambaS, io, out Vector3 normaS, out float puntaS);
             Guarda(gioca, mira, dt, out float lato, out float alto);
             m_conti.Avanza(dt, io.y, spinta, m_cadeva, aTerra, suoloD, suoloS, puntaD, puntaS, lato, alto);
@@ -111,14 +112,39 @@ namespace Salento.Core
         /// <summary>La quota del suolo sotto un piede. Sul bordo di un gradino conta la parte più alta su cui poggia; nel vuoto, quella del corpo.</summary>
         float Suolo(int gamba, Vector3 io, out Vector3 norma, out float punta)
         {
-            float q = Sotto(m_ossa[gamba + 2].position, io.y, out norma);
+            Vector3 caviglia = m_conti.Accorcia(gamba == MovenzeConti.GambaD ? 0 : 1, m_ossa[gamba + 2].position, io, transform.forward);
+            float q = Sotto(caviglia, io.y, out norma);
             punta = q;
             if (norma.y < 0.985f) return q;                    // su una salita la punta segue l'inclinazione, non un altro gradino
-            Vector3 dita = m_ossa[gamba + 3].position, verso = dita - m_ossa[gamba + 2].position;
+            Vector3 verso = m_ossa[gamba + 3].position - m_ossa[gamba + 2].position, dita = caviglia + verso;
             verso.y = 0f;
             q = Mathf.Max(q, Sotto(dita, io.y, out _));
             punta = Sotto(dita + verso.normalized * MovenzeConti.Scarpa + m_ped.Andando * 0.05f, io.y, out _);
             return q;
+        }
+
+        /// <summary>Di quanto accorcia il passo su una scala (1 = niente): Ped ci rallenta chi cammina.</summary>
+        public float Passo => Attiva ? m_conti.Passo : 1f;
+        float m_giro, m_cadenza, m_prossimaScala, m_dietro, m_davanti;
+
+        void Scale(float dt, Vector3 io, Vector3 vel)
+        {
+            // la cadenza vera dell'animazione: quanti giri (due passi) al secondo
+            float giro = m_anim.GetCurrentAnimatorStateInfo(0).normalizedTime, fatto = giro - m_giro;
+            m_giro = giro;
+            if (fatto > 0f && fatto < 0.3f) m_cadenza += (fatto / dt - m_cadenza) * Mathf.Min(1f, dt * 6f);
+            float va = vel.magnitude;
+            if (va < 0.2f) { m_dietro = m_davanti; m_prossimaScala = 0f; }
+            else if (Time.time >= m_prossimaScala)
+            {
+                m_prossimaScala = Time.time + 0.08f;
+                Vector3 d = vel / va;
+                m_dietro = Sotto(io - d * MovenzeConti.ScalaDietro, io.y, out Vector3 n1);
+                m_davanti = Sotto(io + d * MovenzeConti.ScalaDavanti, io.y, out Vector3 n2);
+                if (n1.y < 0.985f || n2.y < 0.985f) m_dietro = m_davanti;      // una salita liscia non ha gradini da contare
+            }
+            float piena = va / m_conti.Passo;
+            m_conti.Scale(dt, m_dietro, m_davanti, piena, m_cadenza > 0.2f ? piena / (2f * m_cadenza) : 0f);
         }
 
         float Sotto(Vector3 p, float quota, out Vector3 norma)
