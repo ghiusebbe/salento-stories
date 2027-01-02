@@ -21,6 +21,41 @@ STOFFA = "__stoffa"                         # coda del nome del materiale dei se
 VOLANTE = re.compile(r"steer|_sw(_|$)", re.I)
 
 
+# Le misure qui sotto sono quelle di un'auto: volante a 0,87 m da terra e 35 cm davanti alla metà. Furgoni, camion, bus e Ape si lavorano spostati lì
+# (porta_a_casa) e poi si rimettono al loro posto; quello che si fa a mezzo finito legge MEZZO.
+CASA = np.array([0.0, -0.35, 0.87])
+AUTO = {"centro": 0.5, "cielo": 0.95, "occhi": ((0.33, -0.05, 0.6, 9), (-0.33, -0.05, 0.6, 9), (0.0, 0.55, 0.6, 9), (0.0, 1.0, 0.6, 9))}
+MEZZO = dict(AUTO)
+
+
+def porta_a_casa(objs, c):
+    """Sposta i pezzi di un mezzo che non è un'auto perché il volante stia dove sta in un'auto. Ritorna lo spostamento, da passare a rimetti()."""
+    d = CASA - np.array([0.0, c[1], c[2]])
+    for o in objs:
+        o.data.transform(Matrix.Translation(Vector(d)))
+    return d
+
+
+def rimetti(objs, d, posto):
+    for o in objs:
+        o.data.transform(Matrix.Translation(-Vector(d)))
+    if posto:
+        posto["volante"][:3] = [round(float(x), 3) for x in np.array(posto["volante"][:3]) - d]
+        if posto.get("sedile"):
+            posto["sedile"] = [round(float(x), 3) for x in np.array(posto["sedile"]) - np.array([*d, *d])]
+
+
+def misure(volante=None, fondo=None):
+    """Da chiamare per ogni mezzo: senza argomenti tornano quelle delle auto. fondo = fin dove arrivano i vetri dietro (y)."""
+    MEZZO.clear()
+    MEZZO.update(AUTO)
+    if volante is None:
+        return
+    x, y, z = volante[:3]
+    file = [y + 1.0] + [y + 2.2 + 1.6 * k for k in range(8) if y + 2.2 + 1.6 * k < fondo - 0.6]
+    MEZZO.update(centro=z - 0.35, cielo=z + 0.15, occhi=((x, y + 0.45, z, z + 0.75), (-x, y + 0.45, z, z + 0.75), *((0.0, f, z, z + 0.75) for f in file)))
+
+
 class Isola:
     def __init__(self, o, facce, punti):
         self.o, self.facce = o, facce
@@ -69,6 +104,10 @@ def cerchio(p):
 def trova_volante(objs, nome_pezzo):
     """(centro, raggio, asse, isole). Nella serie è un oggetto a parte, in officina una fila di tubetti dentro agli interni."""
     for o in objs:
+        if "asse" in o:                                     # il manubrio dell'Ape: manubrio()
+            tutte = isole(o)
+            lo, hi = scatola(tutte)
+            return (lo + hi) / 2, float(hi[0] - lo[0]) / 2, np.array(o["asse"]), tutte
         if VOLANTE.search(nome_pezzo(o)):
             tutte = isole(o)
             g = max(tutte, key=lambda i: i.d[0] + i.d[2])
@@ -210,9 +249,42 @@ def file_di_sedili(ii, c):
     return posti, divano
 
 
+def manubrio(objs, dati):
+    """{"scatola": [x0, x1, y0, y1, z0, z1], "piantone": gradi}: il manubrio dell'Ape esce dagli interni e da lì in poi vale come un volante."""
+    q = np.array(dati["scatola"])
+    for o in [o for o in objs if re.search(r"interior", o.name, re.I)]:
+        ff = [f for i in isole(o) if all(i.lo >= q[::2]) and all(i.hi <= q[1::2]) for f in i.facce]
+        if ff:
+            n = stacca(o, ff, "Interior_Steering_Manubrio")
+            togli(o, ff)
+            g = math.radians(dati["piantone"])
+            n["asse"] = [0.0, math.cos(g), math.sin(g)]
+            n.data.materials.clear()                        # dall'atlante della plancia prenderebbe spie e scritte
+            n.data.materials.append(bpy.data.materials.new("Interior_Manubrio"))
+            return objs + [n]
+    raise ValueError("manubrio non trovato")
+
+
+def stanza(scatole):
+    """Pavimento, paratia, plancia... per una cabina che dentro non ha niente: una scatola [x0, x1, y0, y1, z0, z1] per pezzo, in metri."""
+    bm = bmesh.new()
+    for x0, x1, y0, y1, z0, z1 in scatole:
+        m = Matrix.Translation(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)) @ Matrix.Diagonal((x1 - x0, y1 - y0, z1 - z0, 1))
+        bmesh.ops.create_cube(bm, size=1, matrix=m, calc_uvs=True)
+    me = bpy.data.meshes.new("Interior_Stanza")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(bpy.data.materials.new("Interior_Stanza"))
+    o = bpy.data.objects.new("Interior_Stanza", me)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
 def sedile_guida(ii, c):
     """Il sedile davanti a sinistra: le isole più grosse dietro al volante, dalla sua parte."""
     buoni = [i for i in ii if i.c[0] > 0.1 and i.d[0] < 0.8 and i.c[1] - c[1] < 1.0]
+    if abs(c[0]) < 0.05:                                    # si guida in mezzo, su una panca: l'Ape
+        buoni = [i for i in ii if abs(i.c[0]) < 0.05 and i.d[1] > 0.2]
     return max(buoni, key=lambda i: i.d[0] * i.d[1] * i.d[2]) if buoni else None
 
 
@@ -227,15 +299,20 @@ class Scatola:
         self.c, self.d = (self.lo + self.hi) / 2, self.hi - self.lo
 
 
-def arreda(objs, donatore, nome_pezzo, voce):
+def arreda(objs, donatore, nome_pezzo, voce, cabina=False):
     """Mette nell'auto i sedili, la plancia e il volante del donatore. Ritorna gli oggetti dell'auto, con quelli nuovi.
     `voce`: "plancia": false tiene la sua; "sedile", "poggiatesta", "divano", "plancia" [x0, x1, y0, y1, z0, z1] in metri (lato di chi
     guida, l'altro è a specchio) per le auto che non hanno niente dentro: il loro interno si butta. "pulisci": {nome: scatola} toglie i
-    pezzi staccati di un oggetto che stanno tutti in quella scatola."""
+    pezzi staccati di un oggetto che stanno tutti in quella scatola. "volante": false tiene il suo; [x, y, z, raggio, gradi] lo mette dove
+    non c'è. Nelle cabine si cambiano solo i sedili entro "file" metri dal volante (gli altri dei bus sono troppi), e lo zoccolo resta."""
     miei = [o for o in interni_di(objs, nome_pezzo) if "Shell" not in o.name]
     suoi = interni_di(donatore, nome_pezzo)
     vd = trova_volante(suoi, nome_pezzo)
-    vm = trova_volante(miei, nome_pezzo)
+    if isinstance(voce.get("volante"), list):
+        *cm, rm, g = voce["volante"]
+        vm = np.array(cm), rm, np.array([0, math.cos(math.radians(g)), math.sin(math.radians(g))]), []
+    else:
+        vm = trova_volante(miei, nome_pezzo)
     cd, rd, nd = vd[:3]
     sd = [i for o in suoi for i in isole(o)]
     sedd = [i for i in sd if e_sedile(i, cd)]
@@ -246,10 +323,12 @@ def arreda(objs, donatore, nome_pezzo, voce):
 
     pulisci(objs, voce.get("pulisci", {}))
     sm = [i for o in miei for i in isole(o)]
-    mia = max(miei, key=lambda o: len(o.data.polygons))
     cm, rm, nm, via = vm
     via = [i for i in via]
     sedm = [i for i in sm if e_sedile(i, cm)]
+    if cabina:
+        sedm = [i for i in sedm if i.c[1] - cm[1] < voce.get("file", 1.25) and (i.d[0] > 0.34 or i.lo[2] > 0.9)]      # non gradini e bombole
+        sedm = [i for i in sedm if not any(j.c[2] > i.hi[2] and j.d[1] > 0.3 and j.d[2] < 0.3 and all(j.lo[:2] - 0.02 < i.lo[:2]) and all(j.hi[:2] + 0.02 > i.hi[:2]) for j in sedm)]
     posti, divano = file_di_sedili(sedm, cm)
     a_mano = "sedile" in voce
     if a_mano:
@@ -308,6 +387,8 @@ def arreda(objs, donatore, nome_pezzo, voce):
             a_misura(n, (p.min(0), p.max(0)), (lo, hi))
             nuovi.append(n)
             via += pl + palp
+    if voce.get("volante") is False:
+        via, vd = [i for i in via if i in pl], (*vd[:3], [])
     # volante: stesso centro, raggio e inclinazione
     ruota = Vector(nd).rotation_difference(Vector(nm)).to_matrix().to_4x4()
     m = Matrix.Translation(Vector(cm)) @ ruota @ Matrix.Scale(rm / rd, 4) @ Matrix.Translation(-Vector(cd))
@@ -321,7 +402,7 @@ def arreda(objs, donatore, nome_pezzo, voce):
     for o in [o for o in miei if not o.data.polygons]:
         objs = [x for x in objs if x is not o]
         bpy.data.objects.remove(o, do_unlink=True)
-    print(f"[abitacolo] posti {len(posti)}, divano {len(divano)}, poggiatesta {len(testa)}, plancia {len(pl)}, volante {np.round(cm, 2)} r {rm:.3f}")
+    print(f"[abitacolo] posti {[len(p) for p in posti]}, divano {len(divano)}, poggiatesta {len(testa)}, plancia {len(pl)}, volante {np.round(cm, 2)} r {rm:.3f}")
     return objs + nuovi
 
 
@@ -358,10 +439,10 @@ def sedili(objs, nome_pezzo, mossa=None):
                 p.material_index = k
     s = sedile_guida(guida, v[0])
     if s is not None:
-        fila = [(o, i) for o, i in zip(di_chi, guida) if i.d[0] < 0.8 and abs(i.c[1] - s.c[1]) < 0.45]
+        fila = [(o, i) for o, i in zip(di_chi, guida) if (i.d[0] < 0.8 or i is s) and abs(i.c[1] - s.c[1]) < 0.45]
         lo, hi = s.lo.copy(), s.hi.copy()
         if s.d[1] < 0.45 or s.d[2] < 0.45:                  # seduta e schienale staccati: il posto è tutti e due
-            suoi = [i for _, i in fila if abs(i.c[0] - s.c[0]) < 0.14]
+            suoi = [i for _, i in fila if abs(i.c[0] - s.c[0]) < 0.14] or [s]
             lo, hi = np.min([i.lo for i in suoi], axis=0), np.max([i.hi for i in suoi], axis=0)
         if mossa:
             passo = Vector((0, -mossa[0], -mossa[1]))
@@ -470,10 +551,11 @@ def viste_da_dietro(mesh, fitti=260, seme=1):
                         u, v = 1 - u, 1 - v
                     punti.append(a[0] + (a[k] - a[0]) * u + (a[k + 1] - a[0]) * v)
     tutti, dietro = 0, {}
+    lungo, largo = (max((abs((o.matrix_world @ Vector(c))[k]) for o in mesh for c in o.bound_box), default=0) for k in (1, 0))
     for alt, dist, n in ((1.65, 3.2, 14), (2.3, 5.0, 10), (1.1, 3.0, 8)):
         for k in range(n):
             g = 2 * math.pi * (k + 0.3) / n
-            occhio = Vector((math.cos(g) * dist * 0.85, math.sin(g) * dist * 1.25, alt))
+            occhio = Vector((math.cos(g) * max(dist * 0.85, largo + 0.9), math.sin(g) * max(dist * 1.25, lungo + 0.9), alt))    # mai dentro a un bus
             for p in punti:
                 d = p - occhio
                 lontano = d.length
@@ -497,11 +579,11 @@ def viste_da_dentro(mesh, fitti=5000, seme=1):
     pieni, chi = albero(mesh)
     caso = np.random.default_rng(seme)
     tutti, dietro = 0, {}
-    for x, y in ((0.33, -0.05), (-0.33, -0.05), (0.0, 0.55), (0.0, 1.0)):
-        su = pieni.ray_cast(Vector((x, y, 0.6)), Vector((0, 0, 1)), 1.6)
+    for x, y, da, al_piu in MEZZO["occhi"]:
+        su = pieni.ray_cast(Vector((x, y, da)), Vector((0, 0, 1)), 1.6)
         if su[0] is None:                               # aperta di sopra
             continue
-        occhio = Vector((x, y, su[0].z - 0.17))
+        occhio = Vector((x, y, min(su[0].z - 0.17, al_piu)))
         trovate, vetri = [], 0
         for d in caso.normal(size=(fitti, 3)):
             d = Vector(d).normalized()
@@ -574,7 +656,7 @@ def rientra(mesh):
                         continue
                     # Il foglio guarda in dentro e la lamiera non deve stargli davanti. Conta solo se dall'altra parte c'è il cielo: tanti
                     # cofani hanno anche la faccia di sotto, e i pezzi del motore che la guardano finirebbero spinti fuori.
-                    dentro = n.dot(Vector((0, q.y * 0.6, 0.5)) - q) > 0
+                    dentro = n.dot(Vector((0, q.y * 0.6, MEZZO["centro"])) - q) > 0
                     fuori = -n if dentro else n
                     if tutto.ray_cast(q + fuori * 0.0015, fuori)[0] is not None:
                         continue
@@ -624,11 +706,11 @@ def fodera_mancante(mesh, materiale):
                 if al_cielo(tutto, di, centro, fuori) > 0.3:
                     continue                            # il rovescio guarderebbe il cielo: sarebbe una macchia nera sulla carrozzeria
                 x = tutto.ray_cast(centro + fuori * 0.02, -fuori, 0.035)
-                in_fuori = fuori.dot(centro - Vector((0, centro.y * 0.6, 0.5))) > 0
+                in_fuori = fuori.dot(centro - Vector((0, centro.y * 0.6, MEZZO["centro"]))) > 0
                 if in_fuori and x[0] is not None and x[1].dot(fuori) > 0.5 and not vetro_chiaro(di[x[2]][0]):
                     continue                            # da quella parte la lamiera c'è già, un dito più in là: è il sotto di una fascia
                 nuova = bm.faces.new([bm.verts.new(x.co - nn * 0.0006) for x in reversed(v.verts)])
-                nuova.material_index = base + (1 if (o.matrix_world.to_3x3() @ nn).z > 0.5 and (o.matrix_world @ v.calc_center_median()).z > 0.95 else 0)
+                nuova.material_index = base + (1 if (o.matrix_world.to_3x3() @ nn).z > 0.5 and (o.matrix_world @ v.calc_center_median()).z > MEZZO["cielo"] else 0)
                 n += len(v.verts) - 2
             bm.to_mesh(me)
             bm.free()

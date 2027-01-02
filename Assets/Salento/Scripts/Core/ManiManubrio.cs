@@ -8,7 +8,7 @@ namespace Salento.Core
     /// gambe e si chiudono le dita. Le misure ("seat", "manubrio", "pedane", "gambe") sono in veicoli.json. La posa si calcola una volta per moto e personaggio, poi ogni
     /// fotogramma si rimette sopra l'animazione. La stessa matematica, in Python, è in Tools/pilota_moto.py (anteprime).
     /// Sulle auto coi vetri trasparenti (Car.VedeDentro) fa lo stesso col volante: "manubrio" è la corona sotto la mano destra, da sopra a
-    /// sotto, e "schienale" inclina il busto indietro. Si aggiunge da solo in Ped.EnterVehicle.
+    /// sotto, e "schienale" inclina il busto indietro; quando il volante gira le mani lo seguono (Volante, GiroVolante). Si aggiunge da solo in Ped.EnterVehicle.
     /// </summary>
     public class ManiManubrio : MonoBehaviour
     {
@@ -44,6 +44,8 @@ namespace Salento.Core
         readonly Transform[] m_ossa = new Transform[Corpo + Braccio * 2];
         readonly Quaternion[] m_posa = new Quaternion[Corpo + Braccio * 2];
         readonly Quaternion[] m_clip = new Quaternion[Corpo + Braccio * 2];
+        readonly Quaternion[] m_prima = new Quaternion[Braccio * 2];
+        int m_conta;                              // l'ultima posizione del volante per cui si sono piegate le braccia
         Vector3 m_anche;
         bool m_complete;                          // lo scheletro ha tutte le ossa
         float m_peso;
@@ -101,8 +103,32 @@ namespace Salento.Core
 
             float w = Mathf.SmoothStep(0f, 1f, m_peso);
             m_ossa[0].localPosition = Vector3.Lerp(m_ossa[0].localPosition, m_anche, w);
+            bool gira = car.Volante != null && (w < 1f || car.Volante.Conta != m_conta);
+            if (gira) for (int i = 0; i < Braccio * 2; i++) m_prima[i] = m_ossa[Corpo + i].localRotation;
             for (int i = 1; i < m_ossa.Length; i++)
                 m_ossa[i].localRotation = Quaternion.Slerp(m_ossa[i].localRotation, m_posa[i], w);
+            if (!gira) return;
+            m_conta = w < 1f ? -1 : car.Volante.Conta;
+            for (int i = Corpo; i < m_ossa.Length; i++) m_ossa[i].localRotation = m_clip[i];
+            Sterza(car, transform.right, transform.up, transform.forward);
+            for (int i = Corpo; i < m_ossa.Length; i++)
+            {
+                m_posa[i] = m_ossa[i].localRotation;
+                if (w < 1f) m_ossa[i].localRotation = Quaternion.Slerp(m_prima[i - Corpo], m_posa[i], w);
+            }
+        }
+
+        /// <summary>Le due mani sul volante dov'è adesso, partendo dalle braccia come le tiene la clip. Quella che si stacca apre un po' le dita.</summary>
+        void Sterza(Car car, Vector3 destra, Vector3 su, Vector3 avanti)
+        {
+            for (int k = 0; k < 2; k++)
+            {
+                int b = Corpo + Braccio * k;
+                float via = car.Volante.Stretta(k, out Vector3 capo, out Vector3 punta);
+                Stringi(m_ossa, b, k == 0 ? 1f : -1f, car.transform.TransformPoint(capo), car.transform.TransformPoint(punta), destra, su, avanti);
+                if (via > 0f)
+                    for (int i = b + Indice; i < b + Braccio; i++) m_ossa[i].localRotation = Quaternion.Slerp(m_ossa[i].localRotation, m_clip[i], via * 0.6f);
+            }
         }
 
         void Prendi(Animator anim)
@@ -179,8 +205,12 @@ namespace Salento.Core
                 Gira(m_ossa[4], Quaternion.AngleAxis(car.Schienale * 0.4f, destra));
             }
             Busto((interno + esterno) / 2f, destra);
-            Mano(Corpo, 1f, interno, esterno, destra, su, avanti);
-            Mano(Corpo + Braccio, -1f, interno, esterno, destra, su, avanti);
+            if (car.Volante != null) { Sterza(car, destra, su, avanti); m_conta = car.Volante.Conta; }
+            else
+            {
+                Mano(Corpo, 1f, interno, esterno, destra, su, avanti);
+                Mano(Corpo + Braccio, -1f, interno, esterno, destra, su, avanti);
+            }
 
             m_anche = m_ossa[0].localPosition;
             for (int i = 0; i < m_ossa.Length; i++) m_posa[i] = m_ossa[i].localRotation;

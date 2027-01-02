@@ -61,7 +61,7 @@ Assets/Salento/
   Scripts/Geo/        lettura di world.json e proiezione delle coordinate
   Scripts/SalentoBootstrap.cs         avvio della scena "Salento" e punto di partenza
   Scripts/Editor/     menu "Salento" in Unity
-Modelli/               file .blend, script dei veicoli (veicoli.py; interni e vetri delle auto in abitacolo.py) e arredi CC0
+Modelli/               file .blend, script dei veicoli (veicoli.py; interni e vetri di auto, furgoni, camion, bus e Ape in abitacolo.py) e arredi CC0
 Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, roadmap (a che punto siamo), copione e voci
 ```
 
@@ -172,6 +172,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   anteprima_sale_scende.py  le stesse mosse su un'auto vera, in immagini (Blender)
   prende_lancia.py      le mosse di chi prende la lancia dall'autopompa e la ripone (clip Prende_Lancia, Ripone_Lancia); tempi e percorsi li legge da Core/PrendeLancia.cs
   prova_tubo.py         il tubo del naspo mosso dal codice vero (Core/Tubo.cs), senza Unity: quanto si piega, quanto si allunga, e un disegno della passeggiata
+  prova_volante.py      volante e mani di chi guida mossi dal codice vero (Core/GiroVolante.cs), senza Unity: le mani non si incrociano, non si staccano insieme e non saltano
   spinge_porta.py       Uccio che spinge una porta, con gli stessi conti del gioco: controlla che il palmo resti sull'anta e che il corpo non la tocchi
   cade_avanti.py        la caduta in avanti di chi è colpito alle spalle: clip e stato dell'animatore (--prova per guardarla); con "rialzati" la mossa di chi si rialza da faccia in giù
   prova_fantoccio.py    i corpi che cadono coi conti veri (Core/Fantoccio.Conti.cs), senza Unity: spari, auto, scale, muro, scoppio, e chi si rialza; quanto entrano nel suolo, se tremano, quando si fermano
@@ -223,6 +224,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   veicoli_lontani.py    versione leggera di ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
   controlla_abitacolo.py cerca i buchi negli interni delle auto, guardando attraverso i vetri e da seduti (Blender)
   posto_guida.py        calcola dove sta seduto chi guida un'auto e lo scrive in veicoli.json (Blender)
+  gira_volante.py       chi guida mentre gira il volante, in un foglio o in una gif, e controllo che le braccia non si tocchino su nessun mezzo (Blender)
   foto_auto.py          foto di controllo delle auto, verniciate e come le disegna Unity (Blender)
   texture_veicoli.py    tira fuori le texture chiuse nell'FBX di un veicolo rifatto e le ricollega, senza aprire Unity (Blender)
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)

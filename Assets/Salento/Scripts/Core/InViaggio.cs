@@ -180,7 +180,10 @@ namespace Salento.Core
             if (m_ped == Ped.Instance && Comandi.MiraDalMezzo) m_sparato = Time.time;
             if (m_bello && m_vetro <= 0f && !CiArriva(out _)) m_puoFuori = m_bello = false;      // in quest'auto sta scomodo: il vetro resta su
             bool gomito = m_bello && Time.time - m_sparato > 4f && !m_car.IsWrecked && !m_car.IsBurning;
+            var volante = m_guida ? m_car.Volante : null;
+            if (volante != null && Mathf.Abs(volante.Gradi) > 30f) gomito = false;              // per sterzare servono tutte e due le mani, anche da fermi
             m_conti.Avanza(dt, fa, gomito && m_vetro >= 1f);
+            if (volante != null) volante.ManoVia = m_conti.Gomito > 0.05f ? (FuoriASinistra ? 1 : 0) : -1;
 
             // il vetro: scende quando comincia ad andare tranquillo, e resta giù finché non piove o non scende lui
             bool giu = m_bello && (m_vetro > 0f || m_conti.Dritto > 1.5f);

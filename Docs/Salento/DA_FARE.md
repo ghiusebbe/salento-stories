@@ -67,11 +67,16 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 - [ ] **Astona Martina Vantaggiu (506)**, auto nuova del 2/1/2027, guardata solo nei render di Blender. Da provare in Unity: si noleggia all'officina, chi guida sta seduto giusto, il volante, gli sportelli, lo stemma sulla punta del cofano, le targhe
 - [ ] **Lancetta Musetta (458)**, auto nuova del 2/1/2027, guardata solo nei render di Blender. Da provare in Unity: gira nel traffico, chi guida sta seduto giusto, il volante, gli sportelli, lo stemma in cima alla griglia, le targhe
-- [ ] **Vetri e interni delle 50 auto** (campione la Fiet Punta 406, approvato): fatti il 2/1/2027 guardando solo i render di Blender
+- [ ] **Vetri e interni delle 50 auto e di furgoni, camion, bus e Ape** (campione la Fiet Punta 406, approvato): fatti il 2/1/2027 guardando solo i render di Blender
   - Da provare in Unity: i vetri si vedono trasparenti (anche di notte, con la pioggia e uno dietro l'altro), il riflesso non abbaglia, chi guida non esce dal tetto e non si vede lo scatto
     a 40 m; salita e discesa; fari, frecce e stop accesi
-  - Da provare anche la fluidità nel traffico: i modelli delle auto pesano in tutto 90 MB, prima 55
-  - Lasciati da parte: i passeggeri non si vedono ancora, il volante non gira, il parabrezza crepato torna bianco e opaco; furgoni, camion, bus e Ape hanno ancora i vetri scuri
+  - Da provare anche la fluidità nel traffico: i modelli delle auto pesano in tutto 90 MB, prima 55; furgoni, camion, bus e Ape 26, prima 15
+  - Da provare sui mezzi alti: si sale e si scende dalla cabina di camion e bus (i bus non hanno sportelli che si aprono) e dall'Ape, dove si guida in mezzo
+  - Lasciato da parte: il parabrezza crepato torna bianco e opaco
+
+- [ ] **Mani che girano il volante** (`Volante.cs`, `GiroVolante.cs`): fatte il 2/1/2027, provate col codice vero ma fuori da Unity (`Tools/prova_volante.py`, `Tools/gira_volante.py`)
+  - Da provare in Unity: il volante gira dalla parte giusta (a destra in senso orario, visto da chi guida) e attorno al suo centro; le mani ci restano attaccate; in città, a colpi di
+    tastiera, non sembrano nervose; il traffico in curva; Ape e autobus; si sale e si scende col volante girato
 
 ## 2. Cose da fare
 
