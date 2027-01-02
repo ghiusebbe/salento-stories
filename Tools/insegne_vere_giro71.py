@@ -40,7 +40,7 @@ def f():
     z = pannello(largo_(verso_su(cu), -.085), liscio(col("carminio"), .12, .9, .03), .010, z - .003, smusso=.004)
     for a, l, m, zz in ((0, .30, "carminio", .10), (22, .22, "arancio", .11), (-22, .22, "arancio", .112)):
         sagomato([goccia(0, .36, l + .08, .15, 90 + a)], .020, liscio(col(m), .2, .7, .03), zz, .008)
-    piatta("da Santinello", YESTER, 0, .070, z, 1.44, .290, pittura("crema", .03), grasso=.008)
+    piatta("da Santinello", YESTER, 0, .080, z, 1.32, .270, pittura("crema", .03), grasso=.008)
     piatta("ciceri e tria", JOSEFINO, 0, -.180, z, .80, .120, pittura("giallo", .03), peso=700)
     piatta("orecchiette", JOSEFINO, 0, -.315, z, .54, .100, pittura("giallo", .03), peso=700)
 
@@ -360,8 +360,8 @@ def f():
                 x = l0 + (w - .36) * k / (n - 1)
                 q = (w - .36) / (n - 1) * .30
                 sagomato([verso_su([(x - q, y - .02), (x + q, y - .02), (x + q * .5, y - .250), (x - q * .5, y - .250)])], .050, m, .016, .010)
-    sul_muro("Effe", LOBSTER, -.560, -.300, .90, .290, pittura("carminio", .05))
-    sul_muro("Effe", LOBSTER, .880, -.300, .90, .290, pittura("petrolio", .05))
+    sul_muro("Effe", LOBSTER, -.560, -.335, .90, .240, pittura("carminio", .05))
+    sul_muro("Effe", LOBSTER, .880, -.335, .90, .240, pittura("petrolio", .05))
     sul_muro("taglio", JOSEFINO, -.560, -.620, .50, .150, pittura("bordeaux", .05), peso=700)
     sul_muro("piega", JOSEFINO, .880, -.620, .50, .150, pittura("bordeaux", .05), peso=700)
 
