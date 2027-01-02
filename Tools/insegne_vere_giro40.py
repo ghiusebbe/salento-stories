@@ -42,38 +42,6 @@ def segno(punti, largo, mat, z, d=.004):
     sagomato([gi(riga(curva(punti, False, 6), largo))], d, mat, z, .0008)
 
 
-@insegna("cutrofiano_dell_ignaro")
-def f():
-    """Drogheria: tre vasi di spezie, e sulle etichette c'è quello che ne sa lui."""
-    strada((3.2, 1.75))
-    for k, (c, t) in enumerate((("ocra", "boh"), ("carminio", "forse"), ("oliva", "???"))):
-        x = -.900 + .900 * k
-        pannello(rett(.620, .740, .09), liscio((.80, .88, .88), .05, 1., 0), .100, .012, x=x, y=.320, smusso=.040)
-        pannello(rett(.520, .560, .06), granuloso(col(c), tuple(v * .7 for v in col(c)), 90, .004, .9), .006, .110, x=x, y=.260, smusso=.002)
-        pannello(rett(.540, .110, .03), vero("oak_veneer_01", .5, tinge=(.78, .56, .34)), .120, .012, x=x, y=.730, smusso=.034)
-        z = pannello(rett(.460, .260, .03), pittura("crema", .06, lucido=.1), .006, .117, x=x, y=.260, smusso=.002)
-        piatta(t, CAVEAT, x, .260, z, None, .150, pittura("nero", 0), grasso=.004)
-    targa(0, -.450, 2.86, .720, "marrone", "crema", (("Dell'Ignaro", YESEVA, .100, 1.80, .270, "crema"), ("spezie · legumi · detersivi", YESEVA, -.210, 1.90, .130, "giallo")), legno=True)
-
-
-@insegna("cutrofiano_amatissimo")
-def f():
-    """Copisteria: lo stesso bigliettino d'amore, in quattro copie. Una per ciascuna."""
-    strada((3.2, 1.6))
-    for k in range(4):
-        x, g = -1.060 + .150 * k, 12 - 8 * k
-        z = pannello(spostata(rett(.800, 1.080, .01), x, .0 - .01 * k, g), pittura("bianco", .03, lucido=0), .008, .010 + .012 * k, smusso=.002)
-        if k < 3:
-            sagomato([gi(riga(spostata([(-.36, -.50), (-.36, .50)], x, -.01 * k, g), .010))], .001, pittura("rosa", 0), z, .0002)
-    x, g = -.610, -12
-    m = curva([(0, .130), (.130, .250), (.280, .190), (.270, .010), (0, -.260), (-.270, .010), (-.280, .190), (-.130, .250)])
-    pannello(gi(spostata(m, x, .100, g)), pittura("carminio", .03, lucido=.7), .024, z, smusso=.010)
-    for k in range(3):
-        q = spostata([(-.24, -.25 - .07 * k), (.24 - .1 * (k == 2), -.25 - .07 * k)], x, -.03, g)
-        sagomato([gi(riga(q, .018))], .001, pittura("ardesia", 0), z, .0002)
-    targa(.720, -.030, 1.44, .900, "carminio", "crema", (("Amatissimo", LOBSTER, .110, 1.24, .300, "crema"), ("stampe · fotocopie", LOBSTER, -.240, 1.14, .125, "giallo")))
-
-
 @insegna("cutrofiano_mediterraneino")
 def f():
     """Alimentari: il Mediterraneo intero, ma piccolo: una bacinella con la barca e l'isola."""
@@ -94,34 +62,6 @@ def f():
     pannello(rett(2.88, .080, .035), pittura("blu", .05, lucido=.9), .080, .110, y=.100, smusso=.030)
     piatta("Mediterraneino", SANSITA, 0, -.230, z, 2.20, .250, pittura("blu", .05))
     piatta("salumi · formaggi · pane", SANSITA, 0, -.540, z, 1.70, .125, pittura("carminio", .03))
-
-
-@insegna("cutrofiano_gatta_savia")
-def f():
-    """Cartoleria: la gatta con gli occhiali, seduta sui libri che ha letto. Gli altri li ha graffiati."""
-    strada((3.2, 1.75))
-    x = -.960
-    for k, (c, w, dx) in enumerate((("petrolio", .96, .0), ("carminio", .86, .04), ("ocra", .92, -.03))):
-        y = -.730 + .150 * k
-        pannello(rett(w - .04, .100, .01), pittura("crema", .04), .070, .012, x=x + dx + .02, y=y, smusso=.004)
-        for s in (-1, 1):
-            pannello(rett(w, .026, .010), pittura(c, .06), .090, .012, x=x + dx, y=y + s * .060, smusso=.008)
-        pannello(rett(.050, .146, .020), pittura(c, .06), .092, .012, x=x + dx - w / 2 + .02, y=y, smusso=.014)
-    ne = pittura("ardesia", .06, lucido=.4)
-    tubo([(x + .300, -.240, .050), (x + .480, -.180, .050), (x + .480, .100, .050), (x + .400, .220, .050)], .046, ne)
-    pannello(gi(curva([(x - .180, .200), (x + .180, .200), (x + .330, -.140), (x + .300, -.330), (x - .300, -.330), (x - .330, -.140)])), ne, .100, .014, smusso=.046)
-    for s in (-1, 1):
-        pannello(gi([(x + s * .300, .440), (x + s * .290, .800), (x + s * .060, .620)]), ne, .060, .030, smusso=.018)
-        pannello(ovale(.090, .050, 24), ne, .120, .030, x=x + s * .120, y=-.330, smusso=.024)
-    z = pannello(ovale(.340, .280, 44), ne, .110, .050, x=x, y=.420, smusso=.048)
-    for s in (-1, 1):
-        sagomato([poligono(30, .105)], .006, pittura("giallo", 0), z, .001, x + s * .145, .440)
-        sagomato([ovale(.024, .070, 20)], .004, pittura("nero", 0), z + .006, .001, x + s * .145, .440)
-        sagomato(sposta(anello(.140, .140, .024, 40), x + s * .145, .440), .024, pittura("carminio", .02, lucido=.8), z + .004, .008)
-        for d in (-12, 6):
-            tubo([(x + s * .10, .300, z), (x + s * .400, .300 + .25 * math.tan(math.radians(d)), z)], .005, pittura("bianco", 0), morbido=False)
-    sagomato([gi([(x - .034, .340), (x + .034, .340), (x, .300)])], .010, pittura("rosa", 0), z, .003)
-    targa(.600, -.040, 1.68, .900, "viola", "crema", (("Gatta Savia", SANSITA, .120, 1.44, .270, "crema"), ("cartoleria · scuola", SANSITA, -.230, 1.24, .130, "giallo")))
 
 
 @insegna("cutrofiano_putea_salenta")
