@@ -143,7 +143,7 @@ def f():
     """Ottica: la campanella d'ottone della scuola, coricata, col manico di legno e il batacchio fuori."""
     strada((3.2, 1.45))
     ot, le = metallo("ottone", .16, .2, .3), vero("lacquered_cherry_wood", .6, forza=.5, luce=1.1)
-    a = verso_su(curva([(-.50, .17), (-.30, .32), (.3, .42), (.9, .48), (1.20, .60), (1.27, .61), (1.27, -.61), (1.20, -.60), (.9, -.48), (.3, -.42), (-.30, -.32), (-.50, -.17)], True, 8))
+    a = verso_su(curva([(-.50, .17), (-.30, .32), (.3, .42), (.9, .48), (1.20, .565), (1.27, .575), (1.27, -.575), (1.20, -.565), (.9, -.48), (.3, -.42), (-.30, -.32), (-.50, -.17)], True, 8))
     z = pannello(a, ot, .120, .012, smusso=.060)
     sagomato([rett(.060, 1.250, .03)], .136, ot, .010, .024, 1.270, 0)
     tubo([(1.28, 0, .070), (1.38, 0, .070)], .022, metallo("ferro"), morbido=False)
