@@ -1385,6 +1385,8 @@ def costruisci(voce):
         if voce.get("rientra", not alto):
             abitacolo.rientra(mesh)
         abitacolo.fodera_mancante(mesh, materiale)
+        if alto and POSTI.get(voce["id"]):
+            abitacolo.schegge(mesh, materiale, POSTI[voce["id"]])
         abitacolo.raddrizza(mesh)
     liv = voce.get("livrea")
     if liv:

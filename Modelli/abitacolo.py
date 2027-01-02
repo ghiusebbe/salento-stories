@@ -715,3 +715,70 @@ def fodera_mancante(mesh, materiale):
             bm.to_mesh(me)
             bm.free()
     print(f"[abitacolo] rovesci aggiunti: {n} triangoli")
+
+
+def schegge(mesh, materiale, posto):
+    """Solo per i mezzi con la "cabina", dopo fodera_mancante: le facce piccole che quella salta (coi raggi sparsi non le trova, o crede che guardino fuori
+    perché hanno il parabrezza a un dito) da seduti sono schegge di cielo alla base del parabrezza e attorno ai finestrini. Qui lo sguardo passa al
+    setaccio tutto quello che c'è attorno, e dove esce di fuori attraverso una faccia girata le si dà il rovescio."""
+    scura = materiale("fodera_retro", (0.075, 0.075, 0.08))
+    x, y, z = posto["volante"][:3]
+    dietro = min(y + 0.72, posto["sedile"][4] - 0.15 if posto.get("sedile") else 9)      # più indietro la testa sarebbe nello schienale
+    posti = [(cx, cy, alta) for cx in (x, 0.0, -x) for cy in (dietro - 0.3, dietro - 0.15, dietro) for alta in (0.0, 0.25, 0.5, 0.75, 1.0)]
+    caso = np.random.default_rng(3)
+    direzioni = [Vector((math.sin(a) * math.cos(b), math.cos(a) * math.cos(b), math.sin(b)))
+                 for b in np.radians(np.arange(-50, 50, 1.1)) for a in np.radians(np.arange(0, 360, 1.1))]
+    n, lasciate = 0, set()
+    for _ in range(4):
+        tutto, di = albero(mesh)
+        per = {}
+        for cx, cy, alta in posti:
+            su = tutto.ray_cast(Vector((cx, cy, z)), Vector((0, 0, 1)), 1.6)
+            if su[0] is None:
+                continue
+            sotto_il_tetto = min(su[0].z - 0.17, z + 0.75)
+            occhio = Vector((cx, cy, sotto_il_tetto + (min(z + 0.18, sotto_il_tetto - 0.3) - sotto_il_tetto) * alta))
+            giro = Matrix.Rotation(caso.uniform(-0.02, 0.02), 3, "X") @ Matrix.Rotation(caso.uniform(-0.02, 0.02), 3, "Z")      # ogni occhio i suoi raggi
+            for d in (giro @ d for d in direzioni):
+                q, prima = occhio, None
+                for _ in range(30):
+                    p, nn, f, _ = tutto.ray_cast(q, d)
+                    if p is None:
+                        if prima:
+                            per.setdefault(prima[0], set()).add(prima[1])
+                        break
+                    if not di[f][0].name.startswith("Vetro"):       # il vetro continua sotto il bordo della lamiera: si guarda anche di là
+                        if nn.dot(d) < 0:
+                            break
+                        prima = prima or di[f]
+                    q = p + d * 1e-4
+        fatte = 0
+        for o, ff in per.items():
+            R = o.matrix_world.to_3x3()
+            buone = []
+            for f in sorted(ff):
+                p = o.data.polygons[f]
+                centro, verso = o.matrix_world @ p.center, (R @ -p.normal).normalized()
+                aperta = sum(tutto.ray_cast(centro + verso * 0.001, d)[0] is None for d in direzioni[::31] if d.dot(verso) > 0.1)
+                if o.name == "Volante" or aperta > 0.15 * len(direzioni[::31]) / 2:
+                    lasciate.add((o.name, f))                   # dall'altra parte c'è l'aria aperta: il rovescio sarebbe una macchia sulla carrozzeria
+                else:
+                    buone.append(f)
+            if not buone:
+                continue
+            me = o.data
+            me.materials.append(scura)
+            bm = bmesh.new()
+            bm.from_mesh(me)
+            bm.faces.ensure_lookup_table()
+            for v in [bm.faces[f] for f in buone]:
+                nn = v.normal.copy()
+                nuova = bm.faces.new([bm.verts.new(x.co - nn * 0.0006) for x in reversed(v.verts)])
+                nuova.material_index = len(me.materials) - 1
+                fatte += len(v.verts) - 2
+            bm.to_mesh(me)
+            bm.free()
+        n += fatte
+        if not fatte:
+            break
+    print(f"[abitacolo] schegge chiuse: {n} triangoli, lasciate {len(lasciate)}")
