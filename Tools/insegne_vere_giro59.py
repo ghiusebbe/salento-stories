@@ -134,12 +134,12 @@ def f():
 def f():
     """Bar: la cornice è vuota e il nome se ne sta andando fuori, lettera dopo lettera."""
     strada((3.2, 1.5))
-    cornice(1.90, .90, [(0, 0), (0, .050), (.045, .065), (.085, .040), (.110, .040), (.110, 0)], metallo("oro", .25, .2, .3), -.440, .190, .010)
+    cornice(1.90, .90, [(0, 0), (0, .050), (.045, .065), (.085, .040), (.110, .040), (.110, 0)], metallo("oro", .25, .2, .3), -.440, .145, .010)
     col_ = ("blu", "blu", "blu", "azzurro", "azzurro", "arancio", "arancio")
     for k, (l, x) in enumerate(zip("OUTSIDE", (-1.050, -.620, -.235, .125, .440, .790, 1.240))):
-        scritta(l, ARCHIVO, x, .190 + (0 if k < 5 else .030 * (k - 4)), .010 + (.075 if k >= 4 else 0), None, .400, pittura(col_[k], .1, lucido=.5), d=.040, smusso=.005, gradi=(0, 0, 0, 0, 0, -7, -16)[k])
-    z = pannello(rett(2.10, .180, .02), pittura("blu", .12, lucido=.4), .018, .010, x=.340, y=-.580)
-    piatta("caffè · cornetti · pasticciotti", MONT, .340, -.580, z, 1.86, .110, pittura("bianco", .03), peso=700)
+        scritta(l, ARCHIVO, x, .145 + (0 if k < 5 else .030 * (k - 4)), .010 + (.075 if k >= 4 else 0), None, .400, pittura(col_[k], .1, lucido=.5), d=.040, smusso=.005, gradi=(0, 0, 0, 0, 0, -7, -16)[k])
+    z = pannello(rett(2.10, .180, .02), pittura("blu", .12, lucido=.4), .018, .010, x=.340, y=-.600)
+    piatta("caffè · cornetti · pasticciotti", MONT, .340, -.600, z, 1.86, .110, pittura("bianco", .03), peso=700)
 
 
 @insegna("casarano_la_paolina")
