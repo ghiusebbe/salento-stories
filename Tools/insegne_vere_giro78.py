@@ -126,7 +126,7 @@ def f():
         sagomato([goccia(1.36, .0, .120, .080, d * 400)], .050, bu, .030 + abs(d) * .1, .014)
     piatta("Il Cantone", CHANGO, 0, .185, z + .0005, 1.50, .220, pittura("bordeaux", .03))
     piatta("della Frutta", CHANGO, 0, -.055, z + .0005, 1.70, .210, pittura("bosco", .03))
-    piatta("frutta · verdura", JOSEFINO, 0, -.235, z + .0005, 1.20, .105, pittura("bordeaux", .03), peso=700)
+    piatta("frutta · verdura", JOSEFINO, 0, -.222, z + .0005, 1.10, .094, pittura("bordeaux", .03), peso=700)
 
 
 @insegna("tricase_vecchio_forno_stefanizzi")
