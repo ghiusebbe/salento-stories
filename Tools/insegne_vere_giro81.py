@@ -139,8 +139,8 @@ def f():
     borchia(-1.40, .740, .050, .046, metallo("oro", .14))
     b = [fx(-1.06 + 2.12 * k / 30, -.360) for k in range(31)] + [fx(1.06 - 2.12 * k / 30, .300) for k in range(31)]
     z = pannello(verso_su(b), liscio(col("carminio"), .4, .5, .04), .010, .056, smusso=.003)
-    piatta("Vittoria", LOBSTER, -.060, .130, z, 1.60, .340, pittura("crema", .03), gradi=0)
-    piatta("caffè · cornetti · pasticciotti", JOSEFINO, -.060, -.155, z, 1.60, .105, pittura("giallo", .03), peso=700)
+    piatta("Vittoria", LOBSTER, -.060, .100, z, 1.60, .320, pittura("crema", .03), gradi=0)
+    piatta("caffè · cornetti · pasticciotti", JOSEFINO, -.060, -.175, z, 1.60, .105, pittura("giallo", .03), peso=700)
 
 
 @insegna("tricase_le_cust")
