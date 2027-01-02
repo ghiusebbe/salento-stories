@@ -29,12 +29,12 @@ def f():
     n = 11
     for k in range(n):
         t = math.radians(168 - 156 * k / (n - 1))
-        l = .98 + .36 * abs(math.cos(t))
-        sagomato([goccia(0, -.10, l if abs(math.cos(t)) > .4 else .84, .270, math.degrees(t))], .050 + .002 * (k % 2), sm if k % 2 else liscio(tinta("#f9dfe0"), .12, .9, .02), .012 + .003 * abs(k - 5), .020)
+        l = .84 + .46 * abs(math.cos(t)) ** 1.5
+        sagomato([ovale(l / 2, .155, 50)], .050 + .002 * (k % 2), sm if k % 2 else liscio(tinta("#f9dfe0"), .12, .9, .02), .012 + .003 * abs(k - 5), .024, l / 2 * math.cos(t), -.12 + l / 2 * math.sin(t), math.degrees(t))
     z = pannello(verso_su(curva([(-1.36, -.06), (-.70, -.02), (0, .02), (.70, -.02), (1.36, -.06), (1.10, -.46), (.50, -.70), (-.50, -.70), (-1.10, -.46)], True, 8)), liscio(tinta("#e59aa8"), .12, .9, .02), .120, .012, smusso=.044)
     tornito([(0, 0), (.13, .01), (.170, .07), (.150, .15), (.08, .20), (0, .22)], liscio(col("bianco"), .04, 1., 0), 0, .130, .060, "Z", 50)
-    piatta("Kiarissima", PLAYBALL, 0, -.270, z, 1.80, .320, pittura("bordeaux", .03), grasso=.010)
-    piatta("bellezza · benessere", JOSEFINO, 0, -.520, z, 1.10, .110, pittura("crema", .03), peso=700)
+    piatta("Kiarissima", PLAYBALL, 0, -.245, z, 1.80, .300, pittura("bordeaux", .03), grasso=.010)
+    piatta("bellezza · benessere", JOSEFINO, 0, -.545, z, 1.10, .105, pittura("crema", .03), peso=700)
 
 
 @insegna("aradeo_brindisino")
@@ -171,7 +171,7 @@ def f():
     for s in (-1, 1):
         sagomato([verso_su(curva([(-.98, .44), (-1.30, .62 if s > 0 else .30), (-1.47, .70 if s > 0 else .14), (-1.40, .46 if s > 0 else -.06), (-1.20, .36), (-1.00, .34)], True, 6))], .050, st, .040 + .004 * s, .022)
     tornito([(0, 0), (.13, .01), (.170, .07), (.14, .14), (0, .18)], st, -1.060, .400, .030, "Z", 40)
-    tubo([(-1.18, .52, .130), (-1.04, .47, .215), (-.94, .30, .140)], .020, stoffa("tortora", .07, .02))
+    tubo([(-1.18, .52, .130), (-1.04, .47, .235), (-.94, .30, .140)], .020, stoffa("tortora", .07, .02))
     piatta("Mente Locale", LOBSTER, .170, .130, z + .0005, 2.02, .360, pittura("blu", .03))
     piatta("stampe · fotocopie", JOSEFINO, .170, -.250, z + .0005, 1.60, .150, pittura("carminio", .03), peso=700)
 
@@ -280,7 +280,7 @@ def f():
             sagomato([ovale(.046, .066, 20)], .030, liscio(col("carminio"), .45, .4, .02), .026 + .020 * j, .012, x, h + .070)
     z = pannello(rett(2.94, .820, .02), ca, .040, .074, y=-.330, smusso=.006)
     sagomato([rett(2.94, .100, .003)], .002, granuloso((.17, .11, .09), (.10, .06, .05), 90, .002, .95), z, .0005, 0, -.650)
-    sagomato([rett(.130, .018, .004)], .008, metallo("alluminio", .1), z, .003, .190, -.570)
+    sagomato([rett(.260, .030, .008)], .012, metallo("alluminio", .1), z, .003, .190, -.570)
     figura_("owl", -1.160, -.250, z, .380, pittura("giallo", .03))
     piatta("Minerva", CINZEL, .190, -.160, z, 1.90, .290, pittura("crema", .03), peso=900)
     piatta("bombette · salsiccia", JOSEFINO, .190, -.440, z, 1.60, .135, pittura("giallo", .03), peso=700)
