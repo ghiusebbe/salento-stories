@@ -78,7 +78,7 @@ def f():
                 sagomato([b, largo_(b, -.034)[::-1]], .020, stoffa(c[i], .03, .03), .038 + .004 * i, .010, x, y)
             for g in range(8):
                 t = math.radians(45 * g)
-                sagomato([ovale(.040, .024, 12)], .014, stoffa(c[0], .03, .02), .046, .006, x + .028 * math.cos(t), y + .028 * math.sin(t), 45 * g)
+                sagomato([ovale(.040, .024, 12)], .014, stoffa(c[0], .03, .02), .046 + .0009 * g, .005, x + .028 * math.cos(t), y + .028 * math.sin(t), 45 * g)
     a = rett(6 * q - .02, 2 * q * .94 - .02, .05)
     z = pannello(a, stoffa("crema", .05, .05), .030, .034, smusso=.014)
     cuciti(largo_(a, -.045), stoffa("carminio", .03, .02), z, .060, .006)
@@ -175,8 +175,8 @@ def f():
     sagomato([rett(2.56, .160, .03)], .080, vero("dark_wood", .8, forza=.4, luce=1.4), .012, .014, 0, -.480)
     b = verso_su(curva([(-1.24, -.44), (-1.26, .14), (-1.0, .22), (-.3, .27), (.5, .25), (1.1, .20), (1.26, .10), (1.25, -.44), (.9, -.50), (.55, -.45), (.2, -.50), (-.15, -.45), (-.5, -.50), (-.85, -.45)], True, 6))
     z = pannello(b, stoffa("carminio", .1, .04), .110, .016, smusso=.056)
-    for w, x, g in ((.640, -.900, 9), (.600, -.460, -4)):
-        sagomato([rett(w, .270, .11)], .090, stoffa("bianco", .1, .03), .014, .044, x, .360, g)
+    for w, x, g, dz in ((.640, -.900, 9, 0), (.600, -.460, -4, .022)):
+        sagomato([rett(w, .270, .11)], .090, stoffa("bianco", .1, .03), .014 + dz, .044, x, .360, g)
     ritaglia([[(-2, .085), (2, .085), (2, .160), (-2, .160)]], b, stoffa("crema", .1, .03), z - .002, d=.004, bordo=-.060)
     piatta("L'Antica Locanda", YESTER, 0, -.100, z, 2.16, .270, pittura("crema", .03), grasso=.006)
     piatta("cucina salentina", JOSEFINO, 0, -.325, z, 1.30, .125, pittura("giallo", .03), peso=700)
@@ -224,7 +224,7 @@ def f():
             borchia(x, .100 + s * (h / 2 - .075), z, .026, metallo("alluminio", .15))
         piatta(t, FREDOKA, x, .100, z, .32, .430, pittura("crema" if t not in "R" else "bordeaux", .02), peso=700)
     sul_muro("abiti · maglie · jeans", FREDOKA, -.420, -.650, 1.80, .150, pittura("petrolio", .05), peso=700)
-    for p, q in (((.76, -.60), (1.44, -.40)), ((.92, -.70), (1.46, -.56))):
+    for p, q in (((.76, -.57), (1.44, -.40)), ((.92, -.66), (1.46, -.54))):
         tubo([(p[0], p[1], .130), (q[0], q[1], .130)], .016, le, morbido=False)
         tornito([(0, 0), (.055, .03), (.070, .07), (.055, .11), (0, .14)], liscio(col("bordeaux"), .2, .8, .03), p[0], p[1], .070, "Z", 26)
 
@@ -318,7 +318,7 @@ def f():
             x1, y1 = x + ll * math.cos(math.radians(g)), y + ll * math.sin(math.radians(g))
             if abs(y1) > .505:
                 ll *= max(.3, (.505 - abs(y)) / max(.01, abs(y1) - abs(y)))
-            sagomato([goccia(x, y, ll, .120, g)], .026, cc[(k * 5 + j) % 4], .012 + .022 * j + .004 * (k % 3), .010)
+            sagomato([goccia(x, y, ll, .120, g)], .026, cc[(k * 5 + j) % 4], .012 + .022 * j + .004 * (k % 3) + .00005 * k, .010)
     z = .090
     ne = liscio((.035, .03, .03), .12, .9, .03)
     for s, t in ((-1, "Vista"), (1, "Leone")):
@@ -394,8 +394,8 @@ def f():
             for p in range(8 - j):
                 t = 2 * math.pi * (p + .5 * j) / (8 - j)
                 d = q * (.62 - .2 * j)
-                sagomato([ovale(q * .66, q * .46, 14)], .012, liscio(tuple(v * (1 - .12 * j) for v in col(c)), .5, .3, .03), .040 + .010 * j, .005, x + d * math.cos(t), y + d * math.sin(t), math.degrees(t))
-        sagomato([cerchio(q * .20, 18)], .016, liscio(col("giallo" if c != "giallo" else "mattone"), .5, .3, .03), .074, .006, x, y)
+                sagomato([ovale(q * .66, q * .46, 14)], .012, liscio(tuple(v * (1 - .12 * j) for v in col(c)), .5, .3, .03), .040 + .012 * j + .0013 * p, .004, x + d * math.cos(t), y + d * math.sin(t), math.degrees(t))
+        sagomato([cerchio(q * .20, 18)], .016, liscio(col("giallo" if c != "giallo" else "mattone"), .5, .3, .03), .082, .006, x, y)
     z = pannello(a, ve, .090, .020, smusso=.044)
     oro = metallo("oro", .2, .1, .2)
     tubo([(x, y, z) for x, y in curva([(-1.26, .06), (-.98, .09), (-.50, .035), (.08, .05)], False, 6)], .016, oro)
