@@ -763,6 +763,7 @@ namespace Salento.Core
                 {
                     m_suonaAlle = Time.time + 4f + (float)m_rng.NextDouble() * 5f;
                     SalentoAudio.PlayHorn(transform.position);
+                    Salento.World.SalentoWalker.Clacson(Vehicle, false);
                 }
                 if (traffico && !m_rosso && Sorpasso(otherCar, otherSpeed, hit.distance, targetSpeed, speed)) return;
 

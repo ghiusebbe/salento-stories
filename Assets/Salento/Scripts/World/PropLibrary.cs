@@ -254,7 +254,7 @@ namespace Salento.World
         const float TroncoSottile = 0.22f;
 
         /// <summary>Il tronco dell'albero (la prima parte del modello) diventa solido quando il giocatore è vicino.</summary>
-        static void Tronco(List<Part> parts, Vector3 pos, float scale)
+        static void Tronco(string name, List<Part> parts, Vector3 pos, float scale)
         {
             Bounds b = PartBounds(parts[0]);
             float r = Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.z) * scale * 0.6f, 0.15f, 0.6f);
@@ -262,7 +262,7 @@ namespace Salento.World
             float alto = Mathf.Max(b.size.y, 2.8f) * scale;
             // lecci giovani e palme sottili un'auto li butta giù; pini, ulivi e palme grosse no
             if (r <= TroncoSottile) Abbattibili.Add(Abbattibili.Tipo.Alberello, pos, r, alto, 0.3f, 0.3f);
-            else DettagliCampagna.AddTronco(Rilievo.Su(pos), r, alto);
+            else DettagliCampagna.AddTronco(Rilievo.Su(pos), r, alto, ulivo: name.StartsWith("ulivo_") && !name.Contains("secco"));
         }
 
         /// <summary>Copia disegnata in instancing (una mesh per materiale), con scala anche non uniforme. Gli alberi hanno
@@ -275,7 +275,7 @@ namespace Salento.World
             if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
             var trs = Matrix4x4.TRS(pos, Quaternion.Euler(0, yawDeg, 0), scale);
             foreach (var (mesh, mat) in merged) PropInstancer.Add(mesh, tinta != null ? tinta(mat) : mat, trs, drawDistance, ombre);
-            if (Albero(name)) Tronco(parts, pos, scale.x);
+            if (Albero(name)) Tronco(name, parts, pos, scale.x);
         }
 
         /// <summary>Una copia con la sua matrice (es. inclinata come il terreno): la quota la aggiunge il rilievo.</summary>
@@ -303,7 +303,7 @@ namespace Salento.World
         {
             if (!m_props.TryGetValue(name, out var parts)) return;
             Quaternion r = Quaternion.Euler(0, yawDeg, 0);
-            if (Albero(name) && !solid.HasCollider) Tronco(parts, pos, scale);
+            if (Albero(name) && !solid.HasCollider) Tronco(name, parts, pos, scale);
             foreach (var part in parts)
             {
                 var target = part.solid ? solid : deco;
@@ -362,7 +362,7 @@ namespace Salento.World
         /// <summary>Toglie tutte le copie di un proprietario (paese scaricato).</summary>
         public static void RemoveOwner(int owner)
         {
-            if (owner != 0) { DettagliCampagna.TogliTronchi(owner); Abbattibili.Dimentica(owner); CrolloMuretti.Dimentica(owner); }
+            if (owner != 0) { DettagliCampagna.TogliTronchi(owner); Abbattibili.Dimentica(owner); CrolloMuretti.Dimentica(owner); Soglie.Dimentica(owner); }
             if (s_inst == null || owner == 0) return;
             var via = new List<(Mesh, Material, Vector3Int, int, int)>();
             foreach (var kv in s_inst.m_batches)
