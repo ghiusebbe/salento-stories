@@ -158,7 +158,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   guarda_interno.py     (con Blender) una stanza di Props vista come nel gioco, da un punto a scelta
   modelli/ferramenta.py (con Blender) l'interno della ferramenta di Galatina (la monta World/StanzaFerma.cs); etichette e cartelli: ferramenta_texture.py
   modelli/putea.py (con Blender) l'interno dell'alimentari di Nardò (lo monta Missions/Tabacchi.cs); etichette, cibi, legno e iuta: putea_texture.py
-  modelli/radio.py, caserma.py, boutique.py (con Blender) gli interni di Radio Grecìa, della caserma di Galatina e del negozio Cielo (li monta World/StanzaFerma.cs); disegni: <nome>_texture.py; luce_mappa.py (luce, rilievo e riflessi) e stoffa.py (le bandiere che cadono davvero)
+  modelli/radio.py, caserma.py, boutique.py, uvs.py (con Blender) gli interni di Radio Grecìa, della caserma di Galatina, del negozio Cielo e della catena Uvs (li monta World/StanzaFerma.cs); disegni: <nome>_texture.py; luce_mappa.py (luce, rilievo e riflessi) e stoffa.py (le bandiere che cadono davvero)
+  modelli/varianti.py           la stessa stanza con altri colori e cartelli, senza rifarla (gli Uvs Kids): scrive Props/<variante>.json
   modelli/finiture.py   i pezzi che rendono definito un interno: grane di legno, vernice e tessuto (finiture_texture.py), spigoli smussati, prese, interruttori, cavi, maniglie, orologi
   nitidezza_interni.py  quanto sono definite le texture di una stanza e dove resta la tinta piatta
   modelli/ingressi.py   (con Blender) porte, ante e cornici dei posti in cui si entra dalla strada (le monta World/StanzeVere.cs)
