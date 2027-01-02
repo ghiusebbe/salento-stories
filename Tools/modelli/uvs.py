@@ -352,7 +352,6 @@ def parete_cappotti(M, y0, y1, r):
     for k, yy in enumerate((yc - 0.4, yc, yc + 0.4)):
         for q in range((3, 2, 3)[k]):
             scatola(M, mx + 0.2, yy, 2.014 + q * 0.1215, math.pi / 2 + r.uniform(-0.03, 0.03), (k + q) % 2)
-    foglio(M, "manifesto2", (mx + 0.045, yc, 0.95), 0.5, "+x", bordo="rovere")
     prezzo(M, (mx + 0.3715, yc + 0.3, 2.014), "+x", 1)
     prezzo(M, (mx + 0.3715, yc - 0.3, 2.014), "+x", 3)
 
@@ -542,6 +541,7 @@ def ingresso_e_muri(M):
     manichino(M, -1.75, -2.9, -0.2, -0.07, 1.72)
     box("vetrina_pedana", (-2.15, -2.86, -0.001), (1.5, 0.66, 0.012), M["rovere"])
     O.arredo("potted_plant_02", 1400, 512, (0.34, 3.0, 0), 0.4, larghezza=0.5)
+    foglio(M, "manifesto2", (-X + 0.03, -2.88, 1.5), 0.6, "+x", bordo="rovere")
     foglio(M, "manifesto0", (-X + 0.03, 1.72, 1.72), 0.62, "+x", bordo="rovere")
     foglio(M, "manifesto1", (-X + 0.03, 2.5, 1.72), 0.62, "+x", bordo="rovere")
     foglio(M, "orari", (X - 0.03, 1.02, 1.62), 0.42, "-x", bordo="laccato")
