@@ -193,6 +193,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_tocco.py       i pulsanti dei comandi a tocco: disco, anello, pomello della leva e un simbolo per pulsante (Resources/Salento/Hud/tocco.png)
   ritratti_telefono.py  (con Blender) fotografa il volto dei personaggi per il telefono
   pettorine.py          (con Blender) dipinge sui vestiti la pettorina dei parcheggiatori e la divisa del vigile
+  vestiti_uccio.py      (con Blender) i vestiti di Uccio a pezzi: sopra, pantaloni, scarpe e giacche, dai corpi Rocketbox. Poi vestiti_fit.py (tagli della maglietta), vestiti_colori.py (colori), cappelli_occhiali.py, magliette.py (stampe); si guardano con anteprima_vestiti.py
+  vestiti_strati.py     (con Blender) che cosa nascondere e far rientrare della maglia sotto ogni giacca, perché non si compenetrino; --prova conta i punti fuori in 22 pose
   stemmi_radio.py       i loghi delle stazioni radio, in smalto come gli stemmi delle marche (Resources/Salento/Hud)
   icone_armi.py         (con Blender) fotografa un modello d'arma per la sua icona
   granata_icona.py      (con Blender) la granata, con le stesse misure di Core/Granata.Forma.cs che la costruisce nel gioco, per la sua icona e le anteprime

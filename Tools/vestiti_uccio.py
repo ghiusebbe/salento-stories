@@ -13,6 +13,7 @@ import bpy, bmesh, math, os, sys
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.interpolate import poly_3d_calc
 from mathutils.kdtree import KDTree
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -27,8 +28,25 @@ CAPI = {
     "uccio_su_tuta": ("b024", "su", "uccio_tuta_tex"), "uccio_giu_tuta": ("b024", "giu", "uccio_tuta_tex"), "uccio_scarpe_corsa": ("b024", "scarpe", "uccio_tuta_tex"),
     "uccio_su_giacca": ("b020", "su", "uccio_elegante_tex"), "uccio_giu_elegante": ("b020", "giu", "uccio_elegante_tex"), "uccio_scarpe_eleganti": ("b020", "scarpe", "uccio_elegante_tex"),
     "uccio_su_maglietta": ("u16", "su", "uccio_maglietta_tex"),
+    "uccio_su_maglione": ("b102", "su", "uccio_maglione_tex"), "uccio_giu_marroni": ("b102", "giu", "uccio_maglione_tex"), "uccio_scarpe_cuoio": ("b102", "scarpe", "uccio_maglione_tex"),
+    "uccio_su_serafino": ("b106", "su", "uccio_serafino_tex"), "uccio_scarpe_skate": ("b106", "scarpe", "uccio_serafino_tex"),
+    "uccio_su_militare": ("b111", "su", "uccio_militare_tex"), "uccio_giu_jeans_celesti": ("b111", "giu", "uccio_militare_tex"),
+    "uccio_su_cappuccio": ("b117", "su", "uccio_cappuccio_tex"), "uccio_giu_jeans_blu": ("b117", "giu", "uccio_cappuccio_tex"),
+    "uccio_su_canotta": ("s04", "su", "uccio_sport_tex"), "uccio_giu_pantaloncini": ("s04", "giu", "uccio_sport_tex"),
+    "uccio_giu_chino": ("b114", "giu", "uccio_chino_tex"), "uccio_giu_neri": ("b118", "giu", "uccio_neri_tex"),
+    "uccio_giu_cargo": ("b104", "giu", "uccio_imbottita_tex"), "uccio_scarpe_alte": ("b104", "scarpe", "uccio_imbottita_tex"),
+    "uccio_giu_velluto": ("b105", "giu", "uccio_gilet_tex"), "uccio_scarpe_scamosciate": ("b105", "scarpe", "uccio_gilet_tex"),
+    "uccio_giacca_jeans": ("b007", "giacca", "uccio_jeans_tex"), "uccio_giacca_imbottita": ("b104", "giacca", "uccio_imbottita_tex"),
+    "uccio_giacca_gilet": ("b105", "giacca", "uccio_gilet_tex"), "uccio_giacca_sportiva": ("b107", "giacca", "uccio_sportiva_tex"),
+    "uccio_giacca_elegante": ("b020", "giacca", "uccio_elegante_tex"),
 }
-CENTRO = Vector((0, .02, 0)); NT, Z0, DZ, NZ = 72, .78, .01, 34     # griglia del giro vita: angoli e quote
+# Le giacche si mettono sopra un altro capo: della maglia cucita sotto si buttano le isole (numero di facce, quota piu' bassa). "maniche" per il gilet.
+VIA = {"b007": {(89, .96)}, "b104": {(144, 1.20), (42, .88), (19, .88), (19, .89)},
+       "b105": {(150, .92), (19, .95), "maniche"},
+       "b107": {(164, .90), (222, 1.39), (84, 1.42), (18, .91), (12, .91), (12, .90), (8, 1.49), (8, 1.51)},
+       "b020": {(84, 1.47), (83, 1.47), (48, 1.16), (40, 1.16), (18, 1.16)}}
+SOTTO = ("maglietta", "camicia", "quadri", "polo", "maglione", "serafino", "militare", "cappuccio", "canotta")      # quello che puo' stare sotto una giacca
+CENTRO = Vector((0, .02, 0)); NT, Z0, DZ, NZ = 72, .78, .01, 70     # griglia del giro vita: angoli e quote
 MARGINE, CIMA = .011, 1.05
 liscio = lambda x: max(0., min(1., x)) ** 2 * (3 - 2 * max(0., min(1., x)))
 
@@ -42,7 +60,7 @@ def carica(corpi, nome):
     return o, a
 
 
-def parti(o):
+def parti(o, via=None):
     """faccia -> testa, su, giu, scarpe (o orologio). Sono isole del disegno, che in Rocketbox ha sempre la stessa disposizione."""
     me = o.data; uv = me.uv_layers.active.data; co = [o.matrix_world @ v.co for v in me.vertices]
     nodo, padre, di = {}, [], {}
@@ -58,22 +76,26 @@ def parti(o):
             ks.append(nodo[k])
         for k in ks[1:]: padre[capo(k)] = capo(ks[0])
         di[q.index] = ks[0]
-    alto = {}
+    alto = {}; larga = {}; quante = {}
     for i, k in di.items():
         r = capo(k); a, b = alto.get(r, (9, -9)); zz = [co[v].z for v in me.polygons[i].vertices]; alto[r] = (min(a, *zz), max(b, *zz))
+        xx = [abs(co[v].x) for v in me.polygons[i].vertices]; a, b = larga.get(r, (9, -9)); larga[r] = (min(a, *xx), max(b, *xx)); quante[r] = quante.get(r, 0) + 1
     fuori = {}
     for q in me.polygons:
         if q.index not in di: fuori[q.index] = "testa"; continue
         a, b = alto[capo(di[q.index])]
         fuori[q.index] = "scarpe" if b < .27 else "giu" if b < 1.07 and a < .75 else "su"
         if "m019" in me.materials[q.material_index].name and all(.33 < uv[l].uv.x < .66 and uv[l].uv.y < .14 for l in q.loop_indices): fuori[q.index] = "orologio"
+        if via and fuori[q.index] == "su":
+            r = capo(di[q.index]); n, z = quante[r], a; mano = larga[r][0] > .70; manica = larga[r][1] > .60
+            if not mano and not (manica and "maniche" in via) and not any(v != "maniche" and v[0] == n and abs(v[1] - z) < .012 for v in via): fuori[q.index] = "giacca"
     return fuori
 
 
-def taglia(o, a, nome, quali):
+def taglia(o, a, nome, quali, via=None):
     """Copia di corpo e scheletro con le sole facce volute, vertici già nelle coordinate del mondo."""
     n = o.copy(); n.data = o.data.copy(); n.name = nome; bpy.context.collection.objects.link(n)
-    p = parti(n); bm = bmesh.new(); bm.from_mesh(n.data); bm.faces.ensure_lookup_table()
+    p = parti(n, via); bm = bmesh.new(); bm.from_mesh(n.data); bm.faces.ensure_lookup_table()
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if p[f.index] not in quali], context='FACES')
     if "testa" not in quali: bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bm.to_mesh(n.data); bm.free()
@@ -148,6 +170,53 @@ def pesi_vita(o, rif, kd, su):
             if x > .004: (o.vertex_groups.get(n) or o.vertex_groups.new(name=n)).add([v.index], x / s, 'REPLACE')
 
 
+def pesi_busto(o, rif):
+    """Busto e maniche di maglie e giacche seguono le ossa tutti allo stesso modo, quello della felpa: se no, camminando, la maglia esce dalla giacca."""
+    t = albero(rif); rw = [{rif.vertex_groups[g.group].name: g.weight for g in v.groups if g.weight > .001} for v in rif.data.vertices]; rc = [rif.matrix_world @ v.co for v in rif.data.vertices]
+    for v in o.data.vertices:
+        p = o.matrix_world @ v.co; x = abs(p.x)
+        k = liscio((p.z - 1.0) / .09) * liscio((.70 - x) / .06) * (1 - liscio((p.z - 1.46) / .05) * (1 - liscio((x - .09) / .05)))      # non il collo, il cappuccio e le mani
+        if k <= 0: continue
+        q, _, f, _ = t.find_nearest(p); vs = list(rif.data.polygons[f].vertices); w = {}
+        for i, b in zip(vs, poly_3d_calc([rc[i] for i in vs], q)):
+            for n, y in rw[i].items(): w[n] = w.get(n, 0) + y * max(b, 0) * k
+        for g in v.groups: n = o.vertex_groups[g.group].name; w[n] = w.get(n, 0) + g.weight * (1 - k)
+        w = sorted(((y, n) for n, y in w.items()), reverse=True)[:4]; s = sum(y for y, _ in w)
+        for g in [g.group for g in v.groups]: o.vertex_groups[g].remove([v.index])
+        for y, n in w:
+            if y > .004: (o.vertex_groups.get(n) or o.vertex_groups.new(name=n)).add([v.index], y / s, 'REPLACE')
+
+
+def testa_ferma(o, rif):
+    """La testa sta allo stesso posto con ogni sopra (i corpi la portano fino a 3 cm piu' su o piu' giu'): se no cambiandosi salta, e cappelli e occhiali
+    non tornano. Il collo si adatta, la cucitura col vestito non si muove."""
+    def punti(x):
+        uv = x.data.uv_layers.active.data; d = {}
+        for q in x.data.polygons:
+            if "head" in x.data.materials[q.material_index].name:
+                for l in q.loop_indices: d[tuple(round(c, 4) for c in uv[l].uv)] = x.data.loops[l].vertex_index
+        return d
+    A, B = punti(rif), punti(o); ca = lambda i: rif.matrix_world @ rif.data.vertices[i].co; cb = lambda i: o.matrix_world @ o.data.vertices[i].co
+    D = [ca(i) - cb(B[k]) for k, i in A.items() if k in B and ca(i).z > 1.64]; d = sum(D, Vector()) / len(D); assert max((x - d).length for x in D) < .001, o.name
+    testa = set(B.values()); uso = {}
+    for q in o.data.polygons:
+        for a, b in q.edge_keys: uso.setdefault((a, b), []).append("head" in o.data.materials[q.material_index].name)
+    fermi = [v for (a, b), u in uso.items() if (len(u) == 1 or not all(u)) and any(u) for v in (a, b) if cb(v).z < 1.58]; kd = KDTree(len(fermi))
+    for i, v in enumerate(fermi): kd.insert(cb(v), i)
+    kd.balance(); m = o.matrix_world.to_3x3().inverted(); s = {v: m @ (d * liscio(kd.find(cb(v))[2] / .08)) for v in testa}
+    me = o.data; t = BVHTree.FromPolygons([o.matrix_world @ v.co for v in me.vertices], [tuple(q.vertices) for q in me.polygons if "head" not in me.materials[q.material_index].name])
+    for v in testa:                                            # il collo resta dentro il colletto
+        p = cb(v) + d * liscio(kd.find(cb(v))[2] / .08)
+        if p.z > 1.60: continue
+        orlo = kd.find(cb(v))[2] < .004                        # la cucitura non si tocca, a meno che la pelle sbuchi davvero
+        c = Vector((0, -.005, p.z)); r = p - c; l = t.ray_cast(c, r.normalized(), .14)[3]
+        if l is not None and r.length > l + (.0003 if orlo else -.009) and l > .03: s[v] = s[v] + m @ (r.normalized() * (l - .009 - r.length))
+    for v, x in s.items(): o.data.vertices[v].co += x
+    for b in (o.data.shape_keys.key_blocks if o.data.shape_keys else ()):
+        for v, x in s.items(): b.data[v].co += x
+    print("   testa di", o.name, "spostata di %.1f mm" % (d.length * 1000))
+
+
 def allunga(o, scelti, dove, disegno=None):
     """Una striscia nuova dal bordo aperto: dove(punto) dà il posto nuovo, disegno(uv, punto, nuovo) le coordinate dell'immagine."""
     inv = o.matrix_world.inverted(); bm = bmesh.new(); bm.from_mesh(o.data); uv = bm.loops.layers.uv.active
@@ -172,6 +241,51 @@ def allunga(o, scelti, dove, disegno=None):
     for v, p in posto.items(): v.co = inv @ p
     bm.normal_update(); bm.to_mesh(o.data); bm.free()
     return len(sp)
+
+
+def giacca_larga(o, sotto):
+    """La giacca si gonfia quanto basta perche' nessuna maglia la buchi: lo stesso scarto per stoffa, fodera e risvolti di quel punto."""
+    with np.errstate(all="ignore"):
+        import warnings; warnings.simplefilter("ignore")
+        P = np.nanmax(np.stack([giro(p) for p in sotto]), 0)
+    P[P > .255] = np.nan                                       # li' il raggio ha preso una manica
+    m = 0; inv = o.matrix_world.inverted(); gilet = "gilet" in o.name
+    for _giro in range(3):                                     # le facce sono grandi: dopo il primo giro qualche spigolo taglia ancora
+        G = giro(o); D = np.nan_to_num(P + .010 - G, nan=0).clip(0, .05)
+        for _ in range(3): D = np.max([np.roll(D, k, 0) for k in (-1, 0, 1)], 0)
+        for _ in range(6): D = (D + np.roll(D, 1, 0) + np.roll(D, -1, 0)) / 3; D[:, 1:-1] = (D[:, 1:-1] * 2 + D[:, 2:] + D[:, :-2]) / 4
+        for v in o.data.vertices:
+            p = o.matrix_world @ v.co
+            k = liscio((1.44 - p.z) / .10) * liscio((.26 - abs(p.x)) / .07)
+            if k <= 0: continue
+            an, r = polari(p); d = leggi(D, an, p.z) * k; m = max(m, d); v.co = inv @ da_polari(an, r + d, p.z)
+    # petto, collo e spalle: lo stesso conto ma a raggi che partono da dentro il torace
+    O = Vector((0, .015, 1.27)); na, nb = 72, 36; bv = [albero(x) for x in [o] + list(sotto)]; G = np.full((na, nb), np.nan); P = np.full((na, nb), np.nan)
+    def fuori(t, d, maglia):
+        q = O + d * .60; h = t.ray_cast(q, -d, .60)[0]
+        return None if h is None or maglia and (h.z > 1.505 or abs(h.x) > (.16 if gilet else .09)) else (h - O).length
+    for i in range(na):
+        for j in range(nb):
+            a, e = 2 * math.pi * i / na, math.radians(-10 + 95 * j / (nb - 1)); d = Vector((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)))
+            G[i, j] = fuori(bv[0], d, False) or np.nan; r = [x for x in (fuori(t, d, True) for t in bv[1:]) if x]; P[i, j] = max(r) if r else np.nan
+    D = np.nan_to_num(P + .007 - G, nan=0).clip(0, .03)
+    for _ in range(2): D = np.max([np.roll(D, k, 0) for k in (-1, 0, 1)], 0); D[:, 1:-1] = np.max([D[:, 1:-1], D[:, 2:], D[:, :-2]], 0)
+    for _ in range(4): D = (D + np.roll(D, 1, 0) + np.roll(D, -1, 0)) / 3; D[:, 1:-1] = (D[:, 1:-1] * 2 + D[:, 2:] + D[:, :-2]) / 4
+    m2 = 0
+    for v in o.data.vertices:
+        p = o.matrix_world @ v.co; d = p - O; k = liscio((p.z - 1.30) / .08) * liscio(((.20 if gilet else .165) - abs(p.x)) / .07)
+        if k <= 0: continue
+        r = d.length; a = (math.atan2(d.x, d.y) / (2 * math.pi) * na) % na; e = max(0, min(nb - 1.001, (math.degrees(math.asin(d.z / r)) + 10) / 95 * (nb - 1)))
+        i, j = int(a), int(e); f, g = a - i, e - j; q = (D[i % na, j] * (1 - f) + D[(i + 1) % na, j] * f) * (1 - g) + (D[i % na, j + 1] * (1 - f) + D[(i + 1) % na, j + 1] * f) * g
+        m2 = max(m2, q * k); v.co = inv @ (O + d * ((r + q * k) / r))
+    if gilet:                                                  # lo spallino si posa sulla spalla: se no resta in aria e ci si vede sotto
+        t = albero(sotto[0])
+        for v in o.data.vertices:
+            p = o.matrix_world @ v.co; k = liscio((abs(p.x) - .16) / .03) * liscio((p.z - 1.32) / .07)
+            if k <= 0: continue
+            q, _, _, d = t.find_nearest(p)
+            if d > .012: v.co = inv @ (p + (q - p) * ((d - .012) / d * k))
+    print("   %s: gonfiata al massimo di %.1f mm alla vita, %.1f al petto" % (o.name, m * 1000, m2 * 1000))
 
 
 def orlo_lungo(o, forma):
@@ -207,6 +321,17 @@ def pantaloni(o, V):
         allunga(o, lambda p: .12 < p.z < .32, lambda p: osso(p, .040, .12))
     giu = allunga(o, lambda p: .07 < p.z < .16, lambda p: osso(p, None, .055))      # la gamba nuda scende nella scarpa, stringendosi verso l'osso
     print("   vita allungata: %d spigoli, caviglia: %d" % (su, giu))
+
+
+def fodera(o):
+    """Vicino ai bordi aperti (collo, scalfi, orli) la stoffa della giacca si vede anche da dentro: senza, da li' si guarda attraverso."""
+    mw = o.matrix_world; bm = bmesh.new(); bm.from_mesh(o.data); bm.transform(mw); bordo = [v.co.copy() for v in bm.verts if any(e.is_boundary for e in v.link_edges)]; kd = KDTree(len(bordo) or 1)
+    for i, c in enumerate(bordo): kd.insert(c, i)
+    kd.balance(); q = [f for f in bm.faces if bordo and min(kd.find(v.co)[2] for v in f.verts) < .05 or all(v.co.z > 1.05 and abs(v.co.x) < .17 for v in f.verts)]
+    bm.normal_update()
+    def fuori(f): c = f.calc_center_median(); d = Vector((c.x - max(-.11, min(.11, c.x)), c.y - .005, c.z - min(c.z, 1.36))) if abs(c.x) < .2 else Vector((0, c.y + .088, c.z - 1.447)); return f.normal.dot(d.normalized()) > -.35
+    q = [f for f in q if "head" not in o.data.materials[f.material_index].name and (fuori(f) or "_giacca_" in o.name and "gilet" not in o.name and f.calc_center_median().z > 1.15)]                             # il rovescio dei risvolti no: sbucherebbe dalla stoffa che ha davanti
+    d = bmesh.ops.duplicate(bm, geom=q); n = [f for f in d["geom"] if isinstance(f, bmesh.types.BMFace)]; bmesh.ops.reverse_faces(bm, faces=n); bm.transform(mw.inverted()); bm.to_mesh(o.data); bm.free(); print("   fodera di", o.name, len(n), "facce")
 
 
 def sopra_largo(o, sotto):
@@ -260,7 +385,7 @@ def main():
     base = {}; pezzo = {}
     for c in dict.fromkeys(v[0] for v in CAPI.values()): base[c] = carica(corpi, c)
     bpy.context.view_layer.update()
-    for id, (c, che, _) in CAPI.items(): pezzo[id] = taglia(*base[c], id, ("su", "testa") if che == "su" else (che,))
+    for id, (c, che, _) in CAPI.items(): pezzo[id] = taglia(*base[c], id, ("su", "testa") if che == "su" else (che,), VIA[c] if che == "giacca" else None)
     rf, _ = base["b027"]; rif = [{rf.vertex_groups[g.group].name: g.weight for g in v.groups if g.weight > .001} for v in rf.data.vertices]
     kd = KDTree(len(rif)); [kd.insert(rf.matrix_world @ v.co, v.index) for v in rf.data.vertices]; kd.balance()
     bpy.context.view_layer.update()
@@ -269,8 +394,18 @@ def main():
     sopra = [pezzo[i] for i in CAPI if "_su_" in i]; V = vita(sopra)
     for id in CAPI:
         if "_giu_" in id: print(id); pantaloni(pezzo[id], V)
-        if "_scarpe_" not in id: pesi_vita(pezzo[id], rif, kd, "_su_" in id)
+        if "_scarpe_" not in id: pesi_vita(pezzo[id], rif, kd, "_giu_" not in id)
+    rs = taglia(*base["b027"], "rif", ("su",)); bpy.context.view_layer.update()
+    for id in CAPI:
+        if "_su_" in id or "_giacca_" in id: pesi_busto(pezzo[id], rs)
+    for id in CAPI:
+        if "_su_" in id and id != "uccio_su_maglietta": testa_ferma(pezzo[id], pezzo["uccio_su_maglietta"])
     sopra_largo(pezzo["uccio_su_giacca"], [pezzo[i] for i in CAPI if "_giu_" in i])
+    for i in CAPI:
+        if "_giacca_" in i: giacca_larga(pezzo[i], [pezzo["uccio_su_" + k] for k in SOTTO]); sopra_largo(pezzo[i], [pezzo[g] for g in CAPI if "_giu_" in g])
+    for i in CAPI:
+        if "_giacca_" in i or i in ("uccio_su_maglione", "uccio_su_militare", "uccio_su_polo"): fodera(pezzo[i])
+    sopra += [pezzo[i] for i in CAPI if "_giacca_" in i]
     print("PROVA buchi (punti / mm):"); tutto = 0
     for g in (i for i in CAPI if "_giu_" in i):
         r = [buchi(s, pezzo[g]) for s in sopra]; tutto += sum(x for x, _ in r)

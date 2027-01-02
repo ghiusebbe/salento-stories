@@ -10,7 +10,7 @@ Le magliette di Uccio: stoffa, taglio e stampa sulle immagini della maglietta Ro
   pieni, scritte vere del posto; niente mascotte, retini, ombre o proverbi. Niente marchi veri: solo nomi del gioco o di paesi.
   A PIOMBO: la stampa non segue la pelle del modello (le lettere si storcevano su petto e scapole) ma la maglietta che cade, con le
   braccia giu': Tools/sorgenti/magliette/forma.npz dice per ogni punto dell'immagine quanto sta di lato (misurato sulla stoffa) e a che
-  altezza. Se cambia il modello si rifa': python3 Tools/magliette.py --forma <uccio_su_maglietta.fbx>
+  altezza. Se cambia il modello si rifa': python3 Tools/magliette.py --forma <uccio_su_maglietta*.fbx>
   Serve: pip install numpy pillow scipy
 """
 import math
@@ -23,7 +23,7 @@ from scipy import ndimage as nd
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 N = 2048
-FORMA = os.path.join(QUI, "sorgenti", "magliette", "forma.npz")
+FORMA = os.path.join(QUI, "sorgenti", "magliette", "forma%s.npz")   # una per taglio: "", "_oversize", "_lunga"...
 BLU, BIANCO, ROSSO, NERO, CREMA = (28, 44, 76), (238, 236, 228), (168, 30, 36), (24, 24, 26), (236, 224, 196)
 
 
@@ -361,14 +361,15 @@ def controra():
     return s.finita()
 
 
-def forma(fbx):
+def forma(fbx, nome):
     """Da modello in piedi, a braccia giu', a forma.npz: lato e altezza (decimi di millimetro) per ogni punto del busto, 1 ogni 4 pixel."""
     import fbx_corpo as F
     c = F.Corpo(fbx); v = c.posa(*F.Clip("Gesto_Fermo_Loop").a(0)); q = N // 4
     uv = c.uvc[c.c] * [q, -q] + [0, q]; p = np.stack([-v[:, 0], v[:, 1], v[:, 2]], 1)[c.t]
     m = uv.mean(1); corpo = np.array(["body" in c.mat[k].lower() for k in c.m])
-    M = np.full((q, q, 3), np.nan)
-    for t, w in zip(uv[corpo & (m[:, 0] > 166) & (m[:, 0] < 346) & (m[:, 1] > 15) & (m[:, 1] < 442)], p[corpo & (m[:, 0] > 166) & (m[:, 0] < 346) & (m[:, 1] > 15) & (m[:, 1] < 442)]):
+    M = np.full((q, q, 5), np.nan); c.posa(); T = np.stack([np.abs(c.posa()[:, 0]), c.posa()[:, 1]], 1)[c.t]      # anche dov'e' nella posa a T
+    p = np.concatenate([p, T], 2)
+    for t, w in zip(uv[corpo], p[corpo]):
         a, b = np.floor(t.min(0) - 1).astype(int), np.ceil(t.max(0) + 1).astype(int)
         gx, gy = np.meshgrid(np.arange(max(a[0], 0), min(b[0], q)), np.arange(max(a[1], 0), min(b[1], q)))
         A = np.array([t[1] - t[0], t[2] - t[0]]).T
@@ -377,23 +378,47 @@ def forma(fbx):
         d = (k[0] > -.02) & (k[1] > -.02) & (k.sum(0) < 1.02)
         M[gy.ravel()[d], gx.ravel()[d]] = w[0] + k[:, d].T @ np.array([w[1] - w[0], w[2] - w[0]])
     vuoti = np.isnan(M[..., 0]); i = nd.distance_transform_edt(vuoti, return_distances=False, return_indices=True); M = M[i[0], i[1]]
-    S = M[:, ::-1]; X, Z, P = (M[..., 0] - S[..., 0]) / 2, (M[..., 1] + S[..., 1]) / 2, (M[..., 2] + S[..., 2]) / 2   # tolta la torsione della posa
-    lato = np.empty_like(X); riga = np.arange(q) > 235
+    T_ = M[..., 3:]; S = M[:, ::-1]; X, Z, P = (M[..., 0] - S[..., 0]) / 2, (M[..., 1] + S[..., 1]) / 2, (M[..., 2] + S[..., 2]) / 2   # tolta la torsione della posa
+    lato = np.empty_like(X); riga = np.arange(q) > 235; busto = np.abs(np.arange(q) - q / 2)[None] < 92
     for davanti in (True, False):                       # la curva del petto (o della schiena) svolta in piano: le lettere di lato non si stringono
-        z = (riga == davanti)[:, None] & ~vuoti & (Z > 1.18) & (Z < 1.38); bordi = np.arange(0, .24, .01)
+        z = (riga == davanti)[:, None] & busto & ~vuoti & (Z > 1.18) & (Z < 1.38); bordi = np.arange(0, .24, .01)
         prof = np.array([np.median(P[z & (np.abs(X) >= a) & (np.abs(X) < a + .01)]) if (z & (np.abs(X) >= a) & (np.abs(X) < a + .01)).any() else np.nan for a in bordi])
         ok = ~np.isnan(prof); prof = nd.gaussian_filter1d(np.interp(bordi, bordi[ok], prof[ok]), 1.5)
         arco = np.r_[0, np.cumsum(np.hypot(.01, np.diff(prof)))]
         l = np.sign(X) * np.interp(np.abs(X), bordi, arco); lato[riga == davanti] = l[riga == davanti]
     lato[~riga] *= -1
-    np.savez_compressed(FORMA, lato=(lato * 1e4).astype(np.int16), alto=(Z * 1e4).astype(np.int16))
-    print("forma", FORMA, "lato", lato[~vuoti].min(), lato[~vuoti].max(), "alto", Z[~vuoti].min(), Z[~vuoti].max())
+    np.savez_compressed(FORMA % nome, tx=(T_[..., 0] * 1e4).astype(np.int16), ty=(T_[..., 1] * 1e4).astype(np.int16), lato=(lato * 1e4).astype(np.int16), alto=(Z * 1e4).astype(np.int16))
+    print("forma", nome, "lato", lato[~vuoti].min(), lato[~vuoti].max(), "alto", Z[~vuoti].min(), Z[~vuoti].max())
 
 
-def piombo():
-    """Lato e altezza in pixel di stampa (11 al centimetro), a piena grandezza."""
-    f = np.load(FORMA); g = (np.mgrid[0:N, 0:N] + .5) / 4 - .5
-    return [nd.map_coordinates(f[k].astype(np.float32) * .11, g, order=1, mode="nearest") for k in ("lato", "alto")]
+def piombo(fit="", quali=("lato", "alto")):
+    """Lato e altezza in pixel di stampa (11 al centimetro), a piena grandezza; tx e ty: dove sta nella posa a T."""
+    f = np.load(FORMA % fit); g = (np.mgrid[0:N, 0:N] + .5) / 4 - .5
+    return [nd.map_coordinates(f[k].astype(np.float32) * .11, g, order=1, mode="nearest") for k in quali]
+
+
+def taglio(fit, st, pieghe, orlo, r):
+    """Dove c'e' stoffa, pieghe e bordi per manica lunga e canotta: il modello e' quasi lo stesso, cambia che cosa e' coperto."""
+    if fit not in ("_lunga", "_canotta"): return st, pieghe, orlo
+    yy, xx = np.mgrid[0:N, 0:N]; tx, ty = piombo(fit, ("tx", "ty")); st, pieghe, orlo = st[..., 0].copy(), pieghe.copy(), orlo[..., 0].copy()
+    lati = ((xx < 690) | (xx > 1358)) & (yy > 850); d = 1100.                       # pixel per metro
+    if fit == "_lunga":
+        braccio = lati & (yy > 1112) & (ty > 1.25 * d); orlo[braccio] = 0; st[braccio] = np.clip((.692 * d - tx[braccio]) / 1.5 + .5, 0, 1)
+        caso = np.random.default_rng(5); g = nd.gaussian_filter(caso.normal(0, 1, (N, N)).astype(np.float32), (7, 46)); g /= g.std()
+        f = 1 + g * (.035 + .085 * np.exp(-((tx - .47 * d) / 75) ** 2)) + .22 * (r[..., 1] - .5)
+        k = np.clip((yy - 1085) / 60., 0, 1); pieghe = np.where(lati, pieghe * (1 - k) + f * k, pieghe)
+        orlo = np.where(braccio, np.clip((tx - .655 * d) / 1.5, 0, 1), orlo)        # il polsino
+    else:
+        torso = (xx > 640) & (xx < 1400); x = np.abs(xx - 1024.)   # disegnata nell'immagine: la spalla e' alla riga 960, davanti sotto
+        giro = np.interp(yy, [700, 730, 775, 840, 900, 960, 1015, 1065, 1110, 1145, 1166], [300, 244, 212, 192, 183, 180, 176, 180, 200, 240, 300])
+        pieno = torso & (x < giro) & (np.hypot(x / 114, (yy - 950) / np.where(yy > 950, 165., 78.)) > 1)
+        dentro = nd.gaussian_filter(nd.distance_transform_edt(pieno) - nd.distance_transform_edt(~pieno), 1.2)
+        dentro = np.where(torso, dentro, -99.)
+        via = np.clip(.5 - dentro / 1.6, 0, 1); liscia = 1. + .18 * (nd.gaussian_filter(pieghe, 14) - 1)
+        st = np.where(torso, st * (1 - via), 0 * st); orlo = np.where(torso, np.clip((13 - dentro) / 1.5, 0, 1), 0)
+        r[(via > .5) | (lati & (yy < 1190))] = (.5, .5, 1.)                          # sulla pelle niente pieghe di stoffa
+        return st[..., None], np.where(via > .5, liscia, pieghe), orlo[..., None]
+    return st[..., None], pieghe, orlo[..., None]
 
 
 def stoffa_e_rilievo(da):
@@ -427,13 +452,13 @@ def stoffa_e_rilievo(da):
 RIGHE = ((0, 44, (206, 84, 44)), (50, 88, (232, 160, 62)), (94, 122, (240, 208, 128)), (128, 150, (66, 142, 146)), (156, 170, (30, 62, 84)))
 
 
-def veste(pieghe, orlo, xx, base, bordo=None, melange=0., davanti=None, dietro=None, raglan=None, righe=None,
+def veste(pieghe, orlo, xx, base, bordo=None, melange=0., fit="", davanti=None, dietro=None, raglan=None, righe=None,
           marinare=None, sotto=None, fianchi=None, lavata=0., taschino=False):
     """davanti / dietro: (stampa, larga, quanto sotto il collo[, spostata verso il cuore]), in pixel: circa 11 per centimetro."""
     yy = np.mgrid[0:N, 0:N][0]; torso = (xx > 640) & (xx < 1400)
     caso = np.random.default_rng(7); rum = lambda s: nd.gaussian_filter(caso.normal(0, 1, (N, N)).astype(np.float32), s)
     fino, fili = rum(.8), rum((.9, 4.5)) + .7 * rum((4, 1.)); fino /= fino.std(); fili /= fili.std()
-    lato, alto = piombo()
+    lato, alto = piombo(fit)
     alb = np.broadcast_to(np.array(base, np.float32), (N, N, 3)).copy()
     if raglan:                                          # la manica colorata arriva al collo, tagliata in diagonale
         t = np.where(yy > 965, (yy - 965) / 185., (965 - yy) / 250.)
@@ -527,6 +552,10 @@ NUOVE = {
     "uccio_maglietta_tono": lambda: dict(base=(.20, .31, .22), davanti=(scritta("COPERTINO", (32, 52, 36), "ArchivoBlack", alta=1.5), 320, 95)),
     "uccio_maglietta_pesce": lambda: dict(base=(.80, .80, .79), davanti=(pesce(), 210, 95)),
     "uccio_maglietta_kallipolis": lambda: dict(base=(.09, .17, .36), davanti=(kallipolis(), 260, 105)),
+    "uccio_prova_oversize": lambda: dict(fit="_oversize", base=(.78, .77, .74)),
+    "uccio_prova_aderente": lambda: dict(fit="_aderente", base=(.10, .105, .115)),
+    "uccio_prova_lunga": lambda: dict(fit="_lunga", base=(.10, .15, .27)),
+    "uccio_prova_canotta": lambda: dict(fit="_canotta", base=(.80, .80, .79)),
     "uccio_maglietta_cutrofiano": lambda: dict(base=(.50, .24, .15), lavata=.03, davanti=(cutrofiano(), 230, 105)),
 }
 MAGLIETTE = {**USATE, **NUOVE}
@@ -537,15 +566,19 @@ def main():
     while a:
         x = a.pop(0)
         if x == "--fuori": fuori = a.pop(0)
-        elif x == "--forma": return forma(a.pop(0))
+        elif x == "--forma": return [forma(f, os.path.basename(f)[18:-4]) for f in a]
         else: pos.append(x)
     if not pos: sys.exit(__doc__)
     c, r, st, pieghe, orlo, xx = stoffa_e_rilievo(pos[0])
     pelle = np.clip(c * np.array([.8213, .7625, .7717], np.float32), 0, 1)      # il colore delle mani di Uccio
     for k in pos[1:] or MAGLIETTE:
-        v = pelle * (1 - st) + veste(pieghe, orlo, xx, **MAGLIETTE[k]()) * st
+        q = MAGLIETTE[k](); rn = r.copy(); s, pg, o = taglio(q.get("fit", ""), st, pieghe, orlo, rn); nuda = pelle
+        if q.get("fit") == "_canotta":                  # spalle: il colore del braccio, mosso appena
+            tinta = np.median(pelle[1215:1300, 120:480], (0, 1)); z = ((xx > 640) & (xx < 1400)) | (np.mgrid[0:N, 0:N][0] < 1235)
+            nuda = np.where(z[..., None], tinta * np.clip(nd.gaussian_filter(pg, 3), .7, 1.1)[..., None], pelle)
+        v = nuda * (1 - s) + veste(pg, o, xx, **q) * s
         d = os.path.join(fuori, k + "_tex"); os.makedirs(d, exist_ok=True)
-        for q, im in (("color", v), ("normal", r)):
+        for q, im in (("color", v), ("normal", rn)):
             Image.fromarray((im * 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save(os.path.join(d, "m019_body_%s.png" % q))
         print("fatta", d)
 

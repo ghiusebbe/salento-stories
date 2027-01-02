@@ -6,5 +6,15 @@
   {"id": "b002", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_01", "texSize": 1024},
   {"id": "b024", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_10", "texSize": 1024},
   {"id": "b020", "testa": "Adults/Male_Adult_20", "corpo": "Professions/Business_Male_03", "texSize": 1024},
-  {"id": "u16", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_16", "texSize": 1024}
+  {"id": "u16", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_16", "texSize": 1024},
+  {"id": "b102", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_02", "texSize": 1024},
+  {"id": "b104", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_04", "texSize": 1024},
+  {"id": "b105", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_05", "texSize": 1024},
+  {"id": "b106", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_06", "texSize": 1024},
+  {"id": "b107", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_07", "texSize": 1024},
+  {"id": "b111", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_11", "texSize": 1024},
+  {"id": "b114", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_14", "texSize": 1024},
+  {"id": "b117", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_17", "texSize": 1024},
+  {"id": "b118", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_18", "texSize": 1024},
+  {"id": "s04", "testa": "Adults/Male_Adult_20", "corpo": "Professions/Sports_Male_04", "texSize": 1024}
 ]}
