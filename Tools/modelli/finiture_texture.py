@@ -2,6 +2,7 @@
 """
 Le tre grane degli interni (Tools/modelli/finiture.py): legno chiaro a venature, vernice data a rullo, tessuto a trama. Quasi bianche, ripetibili, 512 px: il colore
 lo mette la tinta del materiale, così una texture sola serve a tutti i mobili e a tutte le pareti dipinte. Fatte di soli conti, niente foto.
+Di ogni grana, e di quelle in RILIEVI, scrive anche il rilievo (<nome>_r.png): lo usano lo shader degli interni e luce_mappa.py.
 
     python3 Tools/modelli/finiture_texture.py     scrive Assets/Salento/Resources/Salento/Textures/props/fin_*.png
 """
@@ -54,3 +55,24 @@ salva("fin_tessuto", t, (1.0, 0.95, 0.9))
 for n in ("fin_legno", "fin_vernice", "fin_tessuto"):
     a = np.asarray(Image.open(os.path.join(USCITA, n + ".png")), float)
     print(n, "media", np.round(a.mean((0, 1)) / 255, 3))
+
+
+RILIEVI = {"fin_legno": 1.6, "fin_vernice": 2.2, "fin_tessuto": 2.0, "tab_noce": 1.2, "cas_graniglia": 0.7, "uvs_gres": 1.4, "uvs_soffitto": 1.2}
+
+
+def rilievo(nome, forza):
+    """Scuro = incavato. Non è una "normal map" di Unity: sono i tre numeri in chiaro, x y z da 0 a 1."""
+    f = os.path.join(USCITA, nome + ".png")
+    if not os.path.exists(f):
+        return
+    im = Image.open(f).convert("L")
+    im = im.resize((max(512, im.width),) * 2, Image.BICUBIC) if im.width < 512 else im
+    h = np.asarray(im, float) / 255 * forza * 6
+    h = (h + np.roll(h, 1, 0) + np.roll(h, 1, 1) + np.roll(h, (1, 1), (0, 1))) / 4
+    x, y = (np.roll(h, 1, 1) - np.roll(h, -1, 1)) / 2, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / 2      # y verso l'alto dell'immagine
+    l = np.sqrt(x * x + y * y + 1)
+    Image.fromarray(np.clip(np.stack([x / l, y / l, 1 / l], -1) * 127.5 + 127.5, 0, 255).astype(np.uint8)).save(os.path.join(USCITA, nome + "_r.png"), optimize=True)
+
+
+for n, k in RILIEVI.items():
+    rilievo(n, k)

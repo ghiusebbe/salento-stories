@@ -53,6 +53,9 @@ Esempi: `caserma.py`, `radio.py`, `boutique.py`. I pezzi pronti sono in `Tools/m
 
 | Cosa | Regola | Come |
 |---|---|---|
+| Luce | in un'immagine, non nei vertici: ombre vere sotto i mobili e negli angoli | `luce_mappa.py`: `LM.lucida(M, {...})`, `LM.cuoci(nome, LUCI, (X, ALTA, Y))`, `LM.anteprima()`. Esempio: `caserma.py`. Le stanze con `luce_cotta.py` restano valide finché non si rifanno |
+| Riflessi e rilievo | ogni materiale ha il suo (pavimento lucido, metallo, legno verniciato); la grana del rilievo resta bassa (0,1-0,3): a 0,7 il legno sembra corteccia | `LM.GRANE`, `LM.LISCI`; rilievi `<texture>_r.png` da `finiture_texture.py`. Conti in `Interno.shader` e in `interno.osl`: si cambiano insieme |
+| Stoffe (bandiere, tende, tovaglie) | **mai pieghe disegnate con le onde**: sembrano lamiera (l'utente: "non sono ancora stoffa"). Il telo si fa cadere davvero | `stoffa.py` (pochi secondi): si provano più `seme` e si sceglie guardando. Le due facce con la stessa diagonale |
 | Cartelli, manifesti, schermi, etichette | almeno 330 px per metro | foglio 2048 x 1024, disegnato a quattro volte e rimpicciolito. Sul telefono resta grande solo se il file finisce in `_fogli.png` (`ImmaginiCellulare.cs`) |
 | Legno, intonaco, pavimenti, pietra | almeno 190 px per metro | 512 px su circa 2,6 m |
 | Superfici grandi a tinta piatta | nessuna sopra i 2 m2 (metalli e plastiche lisce a parte) | `F.legno`, `F.vernice`, `F.tessuto`: una grana chiara sola, il colore lo dà la tinta; poi `TB.vesti(M, F.FINITI)` |
@@ -62,7 +65,7 @@ Esempi: `caserma.py`, `radio.py`, `boutique.py`. I pezzi pronti sono in `Tools/m
 | Disegno tondo su un oggetto tondo | senza gli angoli del riquadro | `F.tondo` |
 | Arredi scaricati | texture 256, e 512 per divani, poltrone e piante accanto a cui si passa | argomento `lato` di `O.arredo` |
 
-Misura: `python3 Tools/nitidezza_interni.py <stanza>_interno` scrive POCO DEFINITO e TINTA PIATTA. Peso: fino a circa 50.000 triangoli per stanza (ce n'è una sola
+Misura: `python3 Tools/nitidezza_interni.py <stanza>_interno` scrive POCO DEFINITO e TINTA PIATTA. Prove: `-- --piccole` (luce in bozza, mezzo minuto); la luce definitiva ci mette parecchi minuti: in sottofondo, a modelli finiti. Peso: fino a circa 60.000 triangoli per stanza (ce n'è una sola
 accesa alla volta).
 
 ## Senza Blender (sessione cloud): modello della libreria

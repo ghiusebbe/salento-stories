@@ -13,17 +13,18 @@ Convenzioni (come tabacchi.py): origine al centro del pavimento, porta a -Y. In 
     blender -b -t 4 --python Tools/modelli/caserma.py                     # esporta e fa le anteprime
     blender -b -t 4 --python Tools/modelli/caserma.py -- --piccole -v1    # solo la prima veduta, in fretta
 """
+import json
 import math
 import os
 import sys
 
 import bmesh
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _comune  # noqa: E402
-import luce_cotta as LC  # noqa: E402
+import luce_mappa as LM  # noqa: E402
 import negozio as N  # noqa: E402
 import tabacchi as TB  # noqa: E402
 import officina as O  # noqa: E402
@@ -44,13 +45,16 @@ NEON = [(x, y) for x in (-1.9, 1.9) for y in (-1.7, 1.55)]
 def tavolozza():
     M = TB.tavolozza()
     for k, v in {"filo": (40, 62, 92), "ferro": (62, 66, 72), "sbarre": (76, 84, 92), "blu_arma": (22, 36, 84), "plastica": (34, 34, 38),
-                 "sedia": (30, 62, 122), "cartone": (190, 148, 96), "pelle": (74, 44, 34), "avorio": (222, 218, 202), "lana": (124, 104, 74), "rosso_filo": (196, 40, 34), "verde_lampada": (28, 92, 62)}.items():
+                 "sedia": (30, 62, 122), "cartone": (190, 148, 96), "pelle": (74, 44, 34), "avorio": (222, 218, 202), "lana": (124, 104, 74), "tasti": (58, 58, 64), "acqua": (150, 196, 222), "pelle_blu": (30, 46, 92), "rosso_filo": (196, 40, 34), "verde_lampada": (28, 92, 62)}.items():
         M[k] = F.tessuto("cas_" + k, v) if k == "lana" else F.vernice("cas_" + k, v) if k in ("cartone", "sbarre", "sedia") else materiale("cas_" + k, srgb(*v))
     for k, v in {"smalto": (94, 122, 132), "muro": (236, 228, 206), "soffitto": (240, 238, 230), "schedario": (132, 142, 138)}.items():      # pennellate vere
         M[k] = F.vernice("cas_t_" + k, v)
     M["fogli"] = N.tex("cas_t_fogli", "cas_fogli")
     M["accesi"] = N.tex("neon_cas_fogli", "cas_fogli")
     M["graniglia"] = N.tex("cas_t_graniglia", "cas_graniglia")
+    M["pannelli"] = N.tex("cas_t_pannelli", "uvs_soffitto")
+    M["bandiere"] = N.tex("cas_t_bandiere", "cas_bandiere")
+    M["nastro"] = F.tessuto("cas_nastro", (44, 108, 190))
     return M
 
 
@@ -73,7 +77,13 @@ def foglio(M, nome, centro, l, verso, h=None, bordo=None, mat="fogli", sp=0.02):
 def guscio(M):
     """Pavimento, pareti a due colori con la riga in mezzo, soffitto coi neon; il portone è un vano: le ante le mette il gioco."""
     uv_cubo(box("pavimento", (0, 0, -0.3), (2 * X + 0.6, 2 * Y + 0.6, 0.3), M["graniglia"]), 0.8)
-    box("soffitto", (0, 0, ALTA), (2 * X + 0.6, 2 * Y + 0.6, 0.2), M["soffitto"])
+    uv_cubo(box("soffitto", (0, 0, ALTA), (2 * X + 0.6, 2 * Y + 0.6, 0.2), M["pannelli"]), 1.2)
+    for s in (-1, 1):                                                 # il profilo del controsoffitto lungo i muri
+        box("profilo", (s * (X - 0.012), 0, ALTA - 0.02), (0.024, 2 * Y, 0.02), M["avorio"])
+        box("profilo", (0, s * (Y - 0.012), ALTA - 0.02), (2 * X - 0.05, 0.024, 0.02), M["avorio"])
+    bocchetta(M, 0.3, 0.3)
+    tornito("rilevatore", [(0.0005, -0.045), (0.022, -0.044), (0.03, -0.036), (0.032, -0.026), (0.05, -0.02), (0.055, -0.008), (0.055, 0)], M["avorio"], T(0.3, -1.5, ALTA), 24)
+    box("rilevatore_spia", (0.338, -1.5, ALTA - 0.026), (0.006, 0.006, 0.006), M["neon_verde"])
     for z0, z1, m in ((0, 1.35, "smalto"), (1.35, 1.39, "filo"), (1.39, ALTA, "muro")):
         d = 0.004 if m == "filo" else 0
         for s in (-1, 1):
@@ -98,6 +108,38 @@ def guscio(M):
                 box("portatubo", (x + q * 0.625, y + s, ALTA - 0.085), (0.03, 0.045, 0.036), M["avorio"])
 
 
+def bocchetta(M, x, y):
+    """L'aria condizionata: un pannello da 60 con le alette."""
+    box("bocchetta_fondo", (x, y, ALTA - 0.004), (0.54, 0.54, 0.004), M["ferro"])
+    for k in range(4):
+        a = 0.58 - k * 0.14
+        for s in (-1, 1):
+            for c, d in (((x, y + s * a / 2, ALTA - 0.022), (a + 0.02, 0.02, 0.018)), ((x + s * a / 2, y, ALTA - 0.022), (0.02, a - 0.02, 0.018))):
+                box("bocchetta_aletta", c, d, M["avorio"])
+
+
+def boccione(M, x, y):
+    """Il distributore dell'acqua, di spalle al muro di sinistra: i due rubinetti, la vaschetta, la pila dei bicchieri."""
+    m = T(x, y, 0, 0, 0, math.pi / 2)                                 # il davanti (-y) guarda verso +x
+    gira(box("boccione_corpo", (0, 0, 0.03), (0.31, 0.31, 0.93), M["avorio"]), m)
+    gira(box("boccione_base", (0, 0, 0), (0.27, 0.27, 0.03), M["plastica"]), m)
+    gira(box("boccione_vano", (0, -0.157, 0.62), (0.25, 0.006, 0.24), M["plastica"]), m)
+    gira(box("boccione_vaschetta", (0, -0.19, 0.6), (0.2, 0.08, 0.025), M["plastica"]), m)
+    for k in range(7):
+        gira(box("boccione_griglia", (-0.084 + k * 0.028, -0.19, 0.625), (0.007, 0.07, 0.003), M["acciaio"]), m)
+    for s, t in ((-1, "rosso_filo"), (1, "nastro")):
+        gira(tubo("boccione_rubinetto", [(s * 0.055, -0.15, 0.81), (s * 0.055, -0.2, 0.81), (s * 0.055, -0.205, 0.775)], [0.012, 0.013, 0.01], M["avorio"], 10), m)
+        gira(box("boccione_leva", (s * 0.055, -0.205, 0.823), (0.02, 0.042, 0.01), M[t]), m)
+    gira(box("boccione_sportello", (0, -0.1575, 0.08), (0.27, 0.005, 0.48), M["avorio"]), m)
+    gira(box("boccione_maniglia", (0.1, -0.163, 0.47), (0.05, 0.01, 0.014), M["plastica"]), m)
+    tornito("boccione_acqua", [(0.03, 0), (0.05, 0.02), (0.055, 0.05), (0.125, 0.1), (0.135, 0.13), (0.135, 0.2), (0.128, 0.215), (0.135, 0.23), (0.135, 0.3), (0.128, 0.315), (0.135, 0.33), (0.135, 0.38), (0.115, 0.405), (0.0005, 0.405)],
+            M["acqua"], T(x, y, 0.95), 28)
+    for k in range(9):                                                # i bicchieri, uno nell'altro, nel tubo di fianco
+        tornito("boccione_bicchiere", [(0.024, 0), (0.035, 0.05), (0.037, 0.052)], M["bianco"], T(x + 0.03, y + 0.2, 0.62 + k * 0.014), 14)
+    box("boccione_portabicchieri", (x + 0.03, y + 0.166, 0.6), (0.07, 0.02, 0.012), M["plastica"])
+    gira(box("boccione_portabicchieri", (0, 0, 0), (0.085, 0.085, 0.01), M["plastica"]), T(x + 0.03, y + 0.2, 0.608))
+
+
 def cella(M):
     """Nell'angolo a sinistra in fondo: due pareti di sbarre, il cancello scorrevole aperto, la branda, lo sgabello, le scritte sul muro."""
     alto, r = ALTA, 0.0125
@@ -106,7 +148,7 @@ def cella(M):
         n = round((b - a) / 0.118)
         for k in range(n + 1):
             q = a + (b - a) * k / n
-            cilindro("sbarra", (q, fisso, 0) if lungo_x else (fisso, q, 0), r, z1, M["sbarre"], lati=6)
+            cilindro("sbarra", (q, fisso, 0) if lungo_x else (fisso, q, 0), r, z1, M["sbarre"], lati=8)
         for z in (0.1, 1.05, 2.1, z1 - 0.06):
             box("traversa_cella", ((a + b) / 2, fisso, z) if lungo_x else (fisso, (a + b) / 2, z), (b - a, 0.012, 0.05) if lungo_x else (0.012, b - a, 0.05), M["sbarre"])
     porta0, porta1 = -2.62, -1.78                                      # il vano del cancello
@@ -121,12 +163,12 @@ def cella(M):
                 cilindro("bullone", (x + sx * 0.045, CELLA_Y + sy * 0.045, 0.008), 0.008, 0.007, M["acciaio"], lati=6)
     n = 6
     for k in range(n + 1):                                            # sopra il cancello
-        cilindro("sbarra", (porta0 + (porta1 - porta0) * k / n, CELLA_Y, 2.12), r, alto - 2.12, M["sbarre"], lati=6)
+        cilindro("sbarra", (porta0 + (porta1 - porta0) * k / n, CELLA_Y, 2.12), r, alto - 2.12, M["sbarre"], lati=8)
     box("architrave_cella", ((porta0 + porta1) / 2, CELLA_Y, 2.1), (porta1 - porta0, 0.05, 0.05), M["sbarre"])
     box("binario_cella", (-2.63, CELLA_Y - 0.05, 2.13), (1.9, 0.03, 0.05), M["ferro"])
     a, b, yc = -X + 0.1, -X + 0.1 + 0.88, CELLA_Y - 0.055             # il cancello, tutto aperto verso il muro
     for k in range(8):
-        cilindro("cancello", (a + (b - a) * k / 7, yc, 0.03), r, 2.08, M["sbarre"], lati=6)
+        cilindro("cancello", (a + (b - a) * k / 7, yc, 0.03), r, 2.08, M["sbarre"], lati=8)
     for z in (0.03, 1.0, 2.07):
         box("cancello_traversa", ((a + b) / 2, yc, z), (b - a, 0.014, 0.05), M["sbarre"])
     box("serratura", (b - 0.05, yc, 0.9), (0.11, 0.04, 0.2), M["ferro"])
@@ -193,7 +235,15 @@ def computer(M, x, y, z, rz, schermo):
     gira(box("schermo_spia", (0.19, 0.0365, 0.108), (0.012, 0.003, 0.004), M["neon_verde"]), m)
     gira(quadro("fig_schermo", (0, 0.036, 0.258), 0.42, 0.28, M["accesi"], "-y", riq(schermo)), m)
     gira(box("tastiera", (0, -0.17, 0), (0.42, 0.14, 0.018), M["avorio"]), m)
-    gira(quadro("fig_tastiera", (0, 0, 0), 0.42, 0.14, M["fogli"], "-y", riq("tastiera")), m @ T(0, -0.17, 0.0195, -math.pi / 2))
+    for r, file in enumerate(((1.5, 5.5, 1.5, 1, 1, 1, 1.5), (2, *[1] * 11), (1.5, *[1] * 11, 1.5), (1.25, *[1] * 12), (1, *[1] * 13))):   # i tasti, uno per uno
+        u = 0.285 / sum(file)
+        q = -0.198
+        for k, l in enumerate(file):
+            gira(box("tasto", (q + l * u / 2, -0.222 + r * 0.021, 0.018), (l * u - 0.0035, 0.0175, 0.0065), M["plastica" if l > 1.2 and l < 3 else "tasti"]), m)
+            q += l * u
+    for r in range(5):
+        for k in range(3):
+            gira(box("tasto", (0.138 + k * 0.022, -0.222 + r * 0.021, 0.018), (0.0185, 0.0175, 0.0065), M["tasti"]), m)
     gira(N.palla("topo", (0, 0, 0), 0.05, M["avorio"], 0.5, 12, 7), m @ T(0.29, -0.16, 0.012) @ Matrix.Diagonal((0.62, 1, 1, 1)))
     gira(box("topo_rotella", (0.29, -0.195, 0.026), (0.007, 0.02, 0.008), M["plastica"]), m)
     gira(box("tappetino", (0.29, -0.15, 0), (0.18, 0.21, 0.003), M["blu_arma"]), m)
@@ -262,7 +312,7 @@ def greco(M):
     foglio(M, "diploma0", (xc - 0.52, Y - 0.026, 1.8), 0.4, "-y", bordo="noce_scuro")
     foglio(M, "diploma1", (xc, Y - 0.026, 1.8), 0.4, "-y", bordo="noce_scuro")
     foglio(M, "calendario", (xc + 0.5, Y - 0.026, 1.8), 0.3, "-y", bordo="noce_scuro")
-    for x, b in ((0.56, "italia"), (2.84, "europa")):
+    for x, b in ((0.47, "italia"), (2.84, "europa")):
         bandiera(M, x, Y - 0.24, b)
     # schedari e carta alla parete destra
     for k in range(3):
@@ -278,37 +328,69 @@ def mezzo(nome):
     return (u0, v0, u0 + (u1 - u0) * 0.42, v1)
 
 
+TELI = {"italia": {"seme": 3, "giri": 3.5, "verso": 1}, "europa": {"seme": 6.2, "giri": 3, "verso": -1}}
+
+
+def drappo(quale):
+    """Il telo cucito all'asta e lasciato cadere (stoffa.py): punti in righe (dal basso) e colonne (dall'asta). Per rifarlo si cancella il file."""
+    file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sorgenti", "caserma_interno", f"drappo_{quale}.json")
+    if not os.path.exists(file):
+        import stoffa
+        righe = stoffa.cade(n=60, m=40, piega=0.0008, aria=0.95, **TELI[quale])
+        json.dump([[[round(float(a), 4) for a in q] for q in r] for r in righe], open(file, "w"), separators=(",", ":"))
+    return [[Vector(p) for p in riga] for riga in json.load(open(file))]
+
+
 def bandiera(M, x, y, quale):
-    """L'asta nel piede d'ottone e il drappo che pende a pieghe."""
-    tornito("bandiera_piede", [(0.15, 0), (0.15, 0.03), (0.05, 0.07), (0.03, 0.14)], M["ottone"], T(x, y, 0), 16)
-    cilindro("bandiera_asta", (x, y, 0.1), 0.014, 2.1, M["noce_scuro"], lati=8)
-    tornito("bandiera_punta", [(0.014, 0), (0.03, 0.03), (0.001, 0.12)], M["ottone"], T(x, y, 2.2), 10)
-    u0, v0, u1, v1 = riq(quale)
-    n = 9
+    """L'asta nel piede d'ottone, il telo che cade a pieghe, il fiocco azzurro in cima."""
+    tornito("bandiera_piede", [(0.17, 0), (0.17, 0.018), (0.15, 0.03), (0.07, 0.05), (0.045, 0.08), (0.03, 0.09), (0.03, 0.17), (0.022, 0.175)], M["ottone"], T(x, y, 0), 28)
+    cilindro("bandiera_asta", (x, y, 0.1), 0.014, 2.22, M["noce_scuro"], lati=12)
+    tornito("bandiera_punta", [(0.018, -0.03), (0.02, 0), (0.012, 0.012), (0.03, 0.035), (0.032, 0.05), (0.016, 0.09), (0.001, 0.15)], M["ottone"], T(x, y, 2.32), 16)
+    for z in (2.27, 1.28):
+        tornito("bandiera_anello", [(0.0145, -0.008), (0.019, -0.006), (0.019, 0.006), (0.0145, 0.008)], M["ottone"], T(x, y, z), 12)
+    righe = drappo(quale)
+    m, n = len(righe) - 1, len(righe[0]) - 1
+    u0 = 0.0 if quale == "italia" else 0.5
     bm = bmesh.new()
     lay = bm.loops.layers.uv.new()
     for lato in (1, -1):
-        righe = []
-        for z, q in ((2.14, 0), (1.9, 0.18), (1.1, 1)):
+        g = []
+        for j in range(m + 1):
             riga = []
-            for k in range(n + 1):
-                t = k / n
-                largo = 0.06 + 0.24 * (0.55 + 0.45 * q)
-                riga.append(bm.verts.new((x - 0.02 + (t * largo) * 1.0, y - 0.03 + 0.035 * math.sin(t * 15) * (0.5 + q / 2) - lato * 0.002, z - t * 0.34 * (1 if q else 0.9))))
-            righe.append(riga)
-        for a in range(2):
-            for k in range(n):
-                vs = [righe[a + 1][k], righe[a + 1][k + 1], righe[a][k + 1], righe[a][k]]
-                f = bm.faces.new(vs if lato == 1 else vs[::-1])
-                for lo in f.loops:
-                    i = next((r_, c) for r_, rr in enumerate(righe) for c, v in enumerate(rr) if v is lo.vert)
-                    vv = (1, 0.8, 0)[i[0]]
-                    lo[lay].uv = (u0 + (u1 - u0) * i[1] / n, v0 + (v1 - v0) * vv)
+            for i in range(n + 1):
+                a = righe[j][min(n, i + 1)] - righe[j][max(0, i - 1)]
+                b = righe[min(m, j + 1)][i] - righe[max(0, j - 1)][i]
+                riga.append(bm.verts.new(righe[j][i] + a.cross(b).normalized() * 0.0015 * lato + Vector((x, y, 1.28))))
+            g.append(riga)
+        for j in range(m):
+            for i in range(n):
+                for q in (((j, i), (j, i + 1), (j + 1, i + 1)), ((j, i), (j + 1, i + 1), (j + 1, i))):      # la stessa diagonale davanti e dietro, se no si bucano
+                    q = q if lato == 1 else q[::-1]
+                    f = bm.faces.new([g[a][b] for a, b in q])
+                    f.smooth = True
+                    for lo, (a, b) in zip(f.loops, q):
+                        lo[lay].uv = (u0 + 0.5 * (0.002 + 0.996 * b / n), 0.002 + 0.996 * a / m)
     me = bpy.data.meshes.new("drappo")
     bm.to_mesh(me)
     bm.free()
-    me.materials.append(M["fogli"])
+    me.materials.append(M["bandiere"])
     _comune._collega(bpy.data.objects.new("drappo", me))
+    for s, lung in ((-1, 0.5), (1, 0.42)):                            # i due capi del nastro, con la frangia d'oro
+        c = [(x + s * (0.012 + 0.05 * q + 0.012 * math.sin(q * 5)), y - 0.03 - 0.015 * math.sin(q * 4 + s), 2.24 - lung * q) for q in [k / 6 for k in range(7)]]
+        for a, b in zip(c, c[1:]):
+            nastro(M, a, b, 0.055, "nastro")
+        nastro(M, c[-1], (c[-1][0], c[-1][1], c[-1][2] - 0.035), 0.057, "ottone")
+        tubo("fiocco", [(x, y - 0.025, 2.25), (x + s * 0.05, y - 0.045, 2.285), (x + s * 0.085, y - 0.045, 2.25), (x + s * 0.05, y - 0.045, 2.225), (x, y - 0.025, 2.245)], [0.008, 0.017, 0.02, 0.016, 0.008], M["nastro"], 8)
+
+
+def nastro(M, a, b, l, mat):
+    """Un pezzo di nastro largo l lungo x, da a a b, visto da tutte e due le parti."""
+    me = bpy.data.meshes.new("nastro")
+    p = [(a[0] - l / 2, a[1], a[2]), (a[0] + l / 2, a[1], a[2]), (b[0] + l / 2, b[1], b[2]), (b[0] - l / 2, b[1], b[2])]
+    me.from_pydata(p + [(q[0], q[1] + 0.001, q[2]) for q in p], [], [(3, 2, 1, 0), (4, 5, 6, 7)])
+    me.materials.append(M[mat])
+    me.uv_layers.new()
+    _comune._collega(bpy.data.objects.new("nastro", me))
 
 
 def curva(M, nome, l, p, sp, conca, mat="sedia", n=8):
@@ -398,9 +480,15 @@ def sportello(M):
     for k in range(4):                                                # pratiche
         box("pratica", (X - 0.3 + 0.01 * (k % 2), -0.62, h + k * 0.03), (0.24, 0.32, 0.028), M[("cartone", "avorio", "smalto", "cartone")[k]], 0.06 * (k - 1.5))
     sgabello = 0.66
-    cilindro("sgabello_piede", (2.62, 0.14, 0), 0.19, 0.02, M["ferro"], lati=16)
-    cilindro("sgabello_stelo", (2.62, 0.14, 0), 0.025, sgabello, M["ferro"], lati=8)
-    cilindro("sgabello_seduta", (2.62, 0.14, sgabello - 0.05), 0.17, 0.05, M["sedia"], lati=18)
+    q = T(2.62, 0.14, 0)
+    tornito("sgabello_piede", [(0.2, 0), (0.2, 0.01), (0.19, 0.018), (0.06, 0.035), (0.035, 0.05), (0.03, 0.34), (0.022, 0.345), (0.022, sgabello - 0.06)], M["acciaio"], q, 28)
+    tornito("sgabello_seduta", [(0.06, sgabello - 0.065), (0.155, sgabello - 0.06), (0.172, sgabello - 0.045), (0.176, sgabello - 0.025), (0.168, sgabello - 0.008), (0.14, sgabello), (0.0005, sgabello - 0.006)], M["pelle_blu"], q, 32)
+    tornito("sgabello_bordo", [(0.174, sgabello - 0.05), (0.18, sgabello - 0.047), (0.18, sgabello - 0.037), (0.175, sgabello - 0.034)], M["acciaio"], q, 32)
+    giro = [(2.62 + 0.135 * math.cos(k * math.tau / 20), 0.14 + 0.135 * math.sin(k * math.tau / 20), 0.24) for k in range(21)]
+    tubo("sgabello_poggiapiedi", giro, [0.009] * 21, M["acciaio"], 8)
+    for k in range(3):
+        a = k * math.tau / 3
+        tubo("sgabello_razza", [(2.62 + 0.03 * math.cos(a), 0.14 + 0.03 * math.sin(a), 0.24), (2.62 + 0.13 * math.cos(a), 0.14 + 0.13 * math.sin(a), 0.24)], [0.007] * 2, M["acciaio"], 6)
     for y in (-2.72, -2.18, -1.64):
         sedia_legno(M, X - 0.33, y, -math.pi / 2)
     box("numero_cassa", (X - 0.045, -1.2, 2.02), (0.09, 0.56, 0.4), M["plastica"])
@@ -476,16 +564,19 @@ def interno(M):
     F.orologio(M, (-0.42, Y, 2.5), "-y", 0.18, (10, 9))
     F.termosifone(M, (-X, 0.2, 0), "+x", 9, 0.62, "avorio")
     F.canalina(M, [(-0.42, Y, 2.72), (-0.42, Y, ALTA - 0.02)], "-y")
+    boccione(M, -X + 0.19, -3.02)
     N.telecamera(M, X - 0.18, Y - 0.35, 2.7, math.radians(-40))
     for ob in [o for o in bpy.data.objects if o.name.startswith(("sorgente_", "Icosphere"))]:      # gli originali degli arredi: finirebbero nel gioco
         bpy.data.objects.remove(ob, do_unlink=True)
     F.smussa()
     TB.vesti(M, F.FINITI)
+    LM.lucida(M, {"graniglia": (0.05, 0.16, 0, 0.5), "fogli": (0.03, 0.45, 0, 0), "sbarre": (0.06, 0.35, 0, 0.15), "schedario": (0.06, 0.35, 0, 0.12), "bandiere": (0, 1, 0, 0), "pelle": (0.05, 0.4, 0, 0), "verde_lampada": (0.05, 0.15, 0, 0), "acqua": (0.06, 0.06, 0, 0), "pelle_blu": (0.05, 0.35, 0, 0), "pannelli": (0, 1, 0, 0.4), "noce_scuro": (0.05, 0.2, 0, 0.15)})
 
 
 BIANCO = (0.96, 0.98, 1.0)
-LUCI = [((x + s * 0.3, y, 2.66), 28, BIANCO) for x, y in NEON for s in (-1, 1)] + [((0, -2.9, 1.7), 24, (0.86, 0.93, 1.0)), ((1.3, 1.5, 1.0), 3, (1.0, 0.86, 0.6))]
-VEDUTE = (((0.15, -3.1, 1.62), (0.1, 2.0, 1.25), 16), ((1.9, -0.05, 1.65), (-3.3, -1.1, 1.3), 17), ((-0.9, -0.6, 1.65), (2.3, 2.9, 1.15), 18), ((0.0, 0.1, 1.6), (-2.6, 2.9, 1.1), 19), ((-1.6, 0.2, 1.65), (3.0, -2.2, 1.05), 17))
+LUCI = [((x, y, 2.9), 30, BIANCO, (1.24, 0.24)) for x, y in NEON] + [((x + q, y + s * 0.2, 2.93), 1.6, BIANCO) for x, y in NEON for q in (-0.4, 0.4) for s in (-1, 1)] \
+    + [((0, -3.25, 1.6), 30, (0.86, 0.93, 1.0)), ((1.31, 1.5, 0.98), 2, (1.0, 0.86, 0.6))]
+VEDUTE = (((0.15, -3.1, 1.62), (0.1, 2.0, 1.25), 16), ((1.9, -0.05, 1.65), (-3.3, -1.1, 1.3), 17), ((-0.9, -0.6, 1.65), (2.3, 2.9, 1.15), 18), ((0.0, 0.1, 1.6), (-2.6, 2.9, 1.1), 19), ((-1.6, 0.2, 1.65), (3.0, -2.2, 1.05), 17), ((1.5, 0.75, 1.5), (1.05, 3.1, 1.52), 21))
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -493,15 +584,15 @@ if __name__ == "__main__":
     _comune._materiali.clear()
     interno(tavolozza())
     print("PIANI STACCATI", _comune.stacca_piani())
-    TB.collega_texture()
-    LC.affina()
-    bpy.data.objects["uscita"].visible_diffuse = False
-    LC.cuoci(LUCI, 32 if "--piccole" in args else 160, forza_luci=1.0)
     print("TRIANGOLI", N.dividi())
+    TB.collega_texture()
+    bpy.data.objects["uscita"].visible_diffuse = False
+    piccole = "--piccole" in args
+    LM.cuoci("caserma", LUCI, (X, ALTA, Y), 16 if piccole else 96, 512 if piccole else 2048)
     esporta_prop(NOME)
     if "--senza-anteprima" not in args:
-        LC.anteprima()
+        LM.anteprima()
         viste = [int(a[2:]) for a in args if a.startswith("-v")]
-        for k, (da, verso, lente) in enumerate(VEDUTE):
+        for k, (da, verso, lente) in enumerate(() if "--senza-viste" in args else VEDUTE):
             if not viste or k + 1 in viste:
                 N.scatta(f"{NOME}_{k + 1}", da, verso, lente, [], 16, 1280, 720)

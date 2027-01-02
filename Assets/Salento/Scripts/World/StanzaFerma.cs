@@ -72,6 +72,7 @@ namespace Salento.World
                 (new Vector3(3.31f, 0.425f, -2.18f), new Vector3(0.5f, 0.85f, 1.54f)),                      // sedie d'attesa
                 (new Vector3(-3.575f, 1.6f, -1.5f), new Vector3(0.05f, 1.4f, 2.3f)),                        // bacheca
                 (new Vector3(-3.51f, 0.4f, 0.2f), new Vector3(0.18f, 0.8f, 0.62f)),                         // termosifone
+                (new Vector3(-3.41f, 0.68f, -3.02f), new Vector3(0.34f, 1.36f, 0.32f)),                     // distributore dell'acqua
             },
         };
 
