@@ -368,6 +368,13 @@ def main():
                     for nome, xz in punti:
                         if not dentro(float(xz[0]), float(xz[1])):
                             errors.append(f"POI '{p['id']}': interno, '{nome}' cade fuori dalla stanza")
+                    if q.get("servizio"):              # dove si serve con le mani (Missions/AlBanco.cs)
+                        x, piano, davanti, dietro = (float(n) for n in q["servizio"].split(","))
+                        pav = next((s[4] for s in stanze if s[0] < x < s[1] and s[2] < davanti - 0.4 < s[3]), None)
+                        if pav is None or not dentro(x, dietro + 0.3) or not 0.8 < piano - pav < 1.2 or not 0.4 < dietro - davanti < 0.9:
+                            errors.append(f"POI '{p['id']}': interno, 'servizio' è \"x,piano,davanti,dietro\" di un bancone alto 0,8-1,2 m e profondo 0,4-0,9, con posto davanti e dietro")
+                        if not any(len(d) == 3 and abs(float(d[0]) - x) < 1.5 and dietro < float(d[1]) < dietro + 1.5 for n, d in punti if n != "banco"):
+                            errors.append(f"POI '{p['id']}': interno, al 'servizio' non c'è nessuno in piedi dietro al bancone")
                     luci = [[float(n) for n in v.split(",")] for v in q.get("luci", "").split(";") if v]
                     if any(len(l) != 3 or not dentro(l[0], l[2], l[1]) for l in luci):
                         errors.append(f"POI '{p['id']}': una lampada dell'interno non è \"x,altezza,z\" o cade fuori dalla stanza")

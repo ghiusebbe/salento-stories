@@ -179,6 +179,7 @@ namespace Salento.Core
             Register("mazzo",    () => SynthMazzo());
             Register("versa",    () => SynthVersa(0.8f));
             Register("sorsi",    () => SynthSorsi(4));
+            Register("sorso",    () => SynthSorsi(1));
             Register("morso",    () => SynthMorso());
             Register("tocco",    () => SynthTocco(0.32f));
             Register("posa",     () => SynthTocco(0.55f));
@@ -472,6 +473,9 @@ namespace Salento.Core
         }
 
         /// <summary>Chi mangia un panino: la crosta che si spezza, o la carta che si apre.</summary>
+        public static void PlaySorso(Vector3 pos) => Instance?.Play3D("sorso", pos, 0.5f, UnityEngine.Random.Range(0.94f, 1.06f));
+        public static void PlayVersa(Vector3 pos) => Instance?.Play3D("versa", pos, 0.6f, 1f);
+        public static void PlayTocco(Vector3 pos) => Instance?.Play3D("tocco", pos, 0.7f, UnityEngine.Random.Range(0.95f, 1.05f));
         public static void PlayMorso(Vector3 pos, bool carta) => Instance?.Play3D(carta ? "carta" : "morso", pos, carta ? 0.5f : 0.45f, UnityEngine.Random.Range(0.9f, 1.1f));
 
         /// <summary>La serranda avvolgibile dell'autopompa: una raffica di stecche di lamiera.</summary>

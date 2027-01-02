@@ -267,6 +267,9 @@ namespace Salento.Geo
         public string vuoto;
         /// <summary>Dove ci si mette per ordinare, "x,z": il cerchio del locale sta qui e non fuori dalla porta.</summary>
         public string banco;
+        /// <summary>Il punto del bancone dove si serve, "x,piano,davanti,dietro": di lato, altezza del piano dal terreno, e i due fili del bancone
+        /// verso il fondo. Lì il piano dev'essere sgombro: ci passano le mani (Missions/AlBanco.cs). Vuoto = si compra e basta.</summary>
+        public string servizio;
     }
 
     /// <summary>Misure in metri nel modello del luogo: x = a destra guardando la facciata, d = verso chi guarda, altezze da terra.</summary>

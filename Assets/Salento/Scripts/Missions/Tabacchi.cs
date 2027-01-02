@@ -433,14 +433,25 @@ namespace Salento.Missions
         void Serve(Ped ped)
         {
             var b = m_negozio.banco;
-            if (ped.ColPanino) { Avvisa("Finisci prima quello che hai in mano", 3f); return; }
+            if (ped.ColCibo) { Avvisa("Finisci prima quello che hai in mano", 3f); return; }
             if (!Save.TrySpend(b.prezzo)) { Avvisa("Non hai abbastanza soldi", 3f); return; }
-            if (b.vita > 0f) { SalentoAudio.PlayUi("monete"); StartCoroutine(Porge(ped, b)); return; }
+            if (b.vita > 0f) { SalentoAudio.PlayUi("monete"); StartCoroutine(Panino(ped, b)); return; }
             m_lei.TriggerInteract();
             Avvisa(Caffeina(m_chi), 4f);
         }
 
-        /// <summary>Che cosa fa un caffè, qui e a casa: trenta secondi di corsa, e la sbornia che cala. Restituisce che cosa dire.</summary>
+        bool m_porge;                                 // finché dura non si rapina e non si compra altro
+
+        /// <summary>Fra la vetrina dei formaggi e la bilancia, dove il piano è libero (misure della stanza).</summary>
+        IEnumerator Panino(Ped io, Rapine.Banco banco)
+        {
+            m_porge = true;
+            var posto = new AlBanco.Banco { origine = m_stanza.TransformPoint(-0.28f, 0.05f, 1.12f), verso = m_stanza.rotation, alto = 0.97f, largo = 0.68f };
+            yield return AlBanco.Porge(this, io, m_lei, posto, Cibo.Panino, banco.vita, () => Avvisa(banco.dopo, 4f), null);
+            m_porge = false;
+        }
+
+        /// <summary>Che cosa fa un caffè, al banco e a casa: trenta secondi di corsa, e la sbornia che cala. Restituisce che cosa dire.</summary>
         internal static string Caffeina(PlayerController chi)
         {
             if (chi != null) chi.speedBoostUntil = Time.time + 30f;
