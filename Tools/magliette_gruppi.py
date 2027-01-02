@@ -130,13 +130,13 @@ RICCIO = {
     "nera": lambda: dict(base=(.07, .07, .075), davanti=(accosta(riccio(LIME), nome("riccio", LIME), 1.25, .03), 210, 95)),
     "viola": lambda: dict(base=(.25, .15, .40), davanti=davanti_su(nome("riccio", (240, 150, 170)), 92), dietro=(griglia(riccio, [(240, 150, 170), (236, 110, 90), (244, 190, 80)], 1, -.12), 165, 110)),
     "ottanio": lambda: dict(base=(.07, .28, .31), davanti=davanti_su(nome("riccio", CREMA), 92), dietro=(accosta(griglia(riccio, [CREMA] * 9, 3, .06), nome("riccio", CREMA), .55, .05), 300, 115)),
-    "pesca": lambda: dict(base=(.80, .55, .42), davanti=(taglia(riccio((120, 36, 40)), 0, 0, 1, .5), 330, 285)),
+    "pesca": lambda: dict(base=(.80, .55, .42), davanti=(accosta(taglia(riccio((120, 36, 40)), 0, 0, 1, .5), nome("riccio", (120, 36, 40)), .5, .12), 290, 120)),
 }
 STRALE = {
     "nera": lambda: dict(base=(.085, .09, .10), fianchi=(.66, .77, .07), davanti=davanti_su(accosta(strale((206, 232, 40)), nome("strale", (206, 232, 40)), .5, .25, True), 96)),
-    "bianca": lambda: dict(base=(.80, .80, .80), davanti=[(strale((222, 224, 228)), 330, 120), (accosta(strale(ROSSO), nome("strale", ROSSO), .5, .25, True), 96, 86, CUORE)]),
+    "bianca": lambda: dict(base=(.80, .80, .80), davanti=[(strale(ROSSO), 190, 105)], dietro=(nome("strale", ROSSO), 190, 75)),
     "rossa": lambda: dict(base=(.66, .09, .08), trama=lambda x, y, d: [((np.where(d, 1, -1) * x * .55 + y > 120) * d, (.30, .03, .05)), ((np.abs(np.where(d, 1, -1) * x * .55 + y - 112) < 7) * d, (.80, .79, .77))], davanti=davanti_su(strale(BIANCO), 50)),
-    "blu": lambda: dict(fit="_canotta", base=(.07, .19, .50), trama=lambda x, y, d: [(np.abs(np.abs(x) - 205) < 9, (.80, .80, .79))], bordo=(.80, .80, .79), davanti=(accosta(strale(BIANCO), nome("strale", BIANCO), 1.5, .12), 150, 130)),
+    "blu": lambda: dict(fit="_canotta", base=(.07, .19, .50), trama=lambda x, y, d: [((np.abs(np.abs(x) - 205) < 9) & (y > 70), (.80, .80, .79))], bordo=(.80, .80, .79), davanti=(accosta(strale(BIANCO), nome("strale", BIANCO), 1.5, .12), 150, 130)),
     "grigia": lambda: dict(base=(.40, .42, .45), melange=.05, davanti=(nome("strale", (244, 110, 40)), 240, 110), dietro=(strale((244, 110, 40)), 60, 60)),
 }
 NAVY, CORALLO = (24, 42, 78), (226, 98, 72)
@@ -151,7 +151,7 @@ GECO = {
     "verde": lambda: dict(base=(.06, .22, .15), bordo=(.79, .78, .74), davanti=geco((240, 236, 224))),
     "panna": lambda: dict(base=(.80, .78, .71), bordo=(.09, .13, .24), davanti=geco(VERDE)),
     "azzurra": lambda: dict(base=(.50, .65, .79), davanti=geco(NAVY)),
-    "righe": lambda: dict(base=(.79, .78, .75), bordo=(.42, .07, .11), righe=[(a, a + 20, (112, 22, 34)) for a in range(-60, 700, 62)], davanti=geco((112, 22, 34), 84)),
+    "righe": lambda: dict(base=(.79, .78, .75), bordo=(.42, .07, .11), righe=[(a, a + 20, (112, 22, 34)) for a in range(140, 700, 62)], davanti=geco((112, 22, 34))),
     "bordeaux": lambda: dict(fit="_lunga", base=(.30, .05, .09), davanti=geco((240, 236, 224))),
 }
 
@@ -199,7 +199,7 @@ CALCIO = {
     "gallipoli": lambda: divisa((204, 48, 38), ORO, "7", stemma("gallipoli"), sponsor(B_, ("Birra Ruffo", 520), car="Lobster-Regular", orlo=(150, 24, 24)), lambda x, y, d: [(np.abs(y - 105 + np.where(d, 1, -1) * x * 1.05) < 62, f1(ORO))], contorno=(150, 24, 24), larga=250),
     "nardo": lambda: divisa(GRANATA, B_, "4", stemma("nardo"), sponsor(GRANATA, ("LANCETTA", 360), car="Oswald"), banda(44, 120, B_), larga=180, y=180, contorno=GRANATA),
     "maglie": lambda: divisa(ROSSOMA, N_, "8", stemma("maglie"), sponsor(N_, ("DAK", 600)), lambda x, y, d: [(np.where(d, x, -x) > 0, f1((236, 178, 40)))], segno=N_, larga=140),
-    "otranto": lambda: divisa((22, 62, 146), GIALLO, "11", stemma("otranto"), sponsor(GIALLO, ("CITRONA", 400), car="Righteous"), segno=GIALLO, righe=[(a, a + 44, (14, 40, 104)) for a in range(-240, 700, 88)], larga=220),
+    "otranto": lambda: divisa((96, 166, 212), B_, "11", stemma("otranto"), sponsor(NAVY, ("CITRONA", 400), car="Righteous", fondo=(232, 232, 228)), strisce(70, (232, 232, 228)), segno=NAVY, contorno=B_, larga=220),
     "tricase": lambda: divisa(BLU, ROSSOTR, "5", stemma("tricase"), sponsor(B_, ("CONAT", 400), car="RacingSansOne", fondo=BLU), lambda x, y, d: [(np.mod(y + 30, 124) < 62, f1(ROSSOTR))], larga=220, contorno=BLU),
     "copertino": lambda: divisa((20, 108, 58), ROSSOCO, "6", stemma("copertino"), sponsor(B_, ("EURONIX", 400), car="Audiowide", fondo=(20, 108, 58)), strisce(54, ROSSOCO), contorno=(12, 62, 34), larga=250),
     "soleto": lambda: divisa((34, 34, 38), ORO, "3", stemma("soleto"), sponsor(ORO, ("UNIAUREO", 320), car="Poppins-Medium"), lambda x, y, d: [(((y > 212) & (y < 240)) * d, f1(ROSSOTR)), (((y > 240) & (y < 268)) * d, f1(ORO))], segno=ORO),

@@ -40,13 +40,13 @@ namespace Salento.Missions
         static readonly Color32[] Maglia =
         {
             new Color32(238, 238, 234, 255), new Color32(238, 196, 28, 255), new Color32(214, 52, 40, 255), new Color32(128, 22, 44, 255),
-            new Color32(178, 26, 32, 255), new Color32(22, 66, 156, 255), new Color32(28, 78, 160, 255), new Color32(22, 128, 62, 255),
+            new Color32(178, 26, 32, 255), new Color32(112, 182, 226, 255), new Color32(28, 78, 160, 255), new Color32(22, 128, 62, 255),
             new Color32(30, 30, 34, 255), new Color32(30, 104, 206, 255),
         };
         static readonly Color32[] Bordo =
         {
             new Color32(24, 24, 28, 255), new Color32(200, 30, 40, 255), new Color32(240, 200, 30, 255), new Color32(255, 255, 255, 255),
-            new Color32(246, 190, 48, 255), new Color32(255, 220, 60, 255), new Color32(206, 36, 46, 255), new Color32(200, 32, 42, 255),
+            new Color32(246, 190, 48, 255), new Color32(255, 255, 255, 255), new Color32(206, 36, 46, 255), new Color32(200, 32, 42, 255),
             new Color32(250, 200, 44, 255), new Color32(255, 255, 255, 255),
         };
 

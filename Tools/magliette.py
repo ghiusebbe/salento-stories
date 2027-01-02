@@ -409,6 +409,8 @@ def taglio(fit, st, pieghe, orlo, r):
         f = 1 + g * (.035 + .085 * np.exp(-((tx - .47 * d) / 75) ** 2)) + .22 * (r[..., 1] - .5)
         k = np.clip((yy - 1085) / 60., 0, 1); pieghe = np.where(lati, pieghe * (1 - k) + f * k, pieghe)
         orlo = np.where(braccio, np.clip((tx - .655 * d) / 1.5, 0, 1), orlo)        # il polsino
+        vicino = np.where(lati, np.clip(1.6 - np.abs(yy - 1180) / 90., 0, 1), 0); pieghe = 1 + (pieghe - 1) * (1 - vicino)      # dove la manica corta si salda al braccio: liscio, se no si vede la riga
+        r[:] = r * (1 - vicino[..., None]) + np.array([.5, .5, 1.], np.float32) * vicino[..., None]
     else:
         torso = (xx > 640) & (xx < 1400); x = np.abs(xx - 1024.)   # disegnata nell'immagine: la spalla e' alla riga 960, davanti sotto
         giro = np.interp(yy, [700, 730, 775, 840, 900, 960, 1015, 1065, 1110, 1145, 1166], [300, 244, 212, 192, 183, 180, 176, 180, 200, 240, 300])
@@ -417,7 +419,7 @@ def taglio(fit, st, pieghe, orlo, r):
         dentro = np.where(torso, dentro, -99.)
         via = np.clip(.5 - dentro / 1.6, 0, 1); liscia = 1. + .18 * (nd.gaussian_filter(pieghe, 14) - 1)
         st = np.where(torso, st * (1 - via), 0 * st); orlo = np.where(torso, np.clip((13 - dentro) / 1.5, 0, 1), 0)
-        r[(via > .5) | (lati & (yy < 1190))] = (.5, .5, 1.)                          # sulla pelle niente pieghe di stoffa
+        k = np.where(lati, np.clip((1400 - yy) / 165., 0, 1), via > .5)[..., None]; r[:] = r * (1 - k) + np.array([.5, .5, 1.], np.float32) * k      # sulla pelle niente pieghe di stoffa
         return st[..., None], np.where(via > .5, liscia, pieghe), orlo[..., None]
     return st[..., None], pieghe, orlo[..., None]
 
@@ -574,8 +576,10 @@ def main():
     for k in pos[1:] or MAGLIETTE:
         q = MAGLIETTE[k](); rn = r.copy(); s, pg, o = taglio(q.get("fit", ""), st, pieghe, orlo, rn); nuda = pelle
         if q.get("fit") == "_canotta":                  # spalle: il colore del braccio, mosso appena
-            tinta = np.median(pelle[1215:1300, 120:480], (0, 1)); z = ((xx > 640) & (xx < 1400)) | (np.mgrid[0:N, 0:N][0] < 1235)
-            nuda = np.where(z[..., None], tinta * np.clip(nd.gaussian_filter(pg, 3), .7, 1.1)[..., None], pelle)
+            tinta = np.median(pelle[1235:1330, 120:480], (0, 1)); yy = np.mgrid[0:N, 0:N][0]; caso = np.random.default_rng(3)
+            z = np.where((xx > 640) & (xx < 1400), 0, np.clip((yy - 1235) / 170., 0, 1))[..., None]; z = z * z * (3 - 2 * z)      # sul braccio sfuma nella pelle vera
+            mosso = sum(nd.gaussian_filter(caso.normal(0, 1, (N, N)).astype(np.float32), q) * q * w for q, w in ((3, .05), (14, .05)))
+            nuda = tinta * (np.clip(nd.gaussian_filter(pg, 9), .9, 1.06) + np.clip(mosso, -.05, .05))[..., None] * (1 - z) + pelle * z
         v = nuda * (1 - s) + veste(pg, o, xx, **q) * s
         d = os.path.join(fuori, k + "_tex"); os.makedirs(d, exist_ok=True)
         for q, im in (("color", v), ("normal", rn)):

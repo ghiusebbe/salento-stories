@@ -93,7 +93,7 @@ class Maglietta:
 
     def salda(self, n, da):
         """Il vecchio orlo della manica corta sparisce: i suoi anelli vanno sull'anello di pelle, allo stesso angolo."""
-        v, W = self.v, self.W.copy()
+        v, W = self.v, self.W.copy(); self.uniti = np.arange(len(v))
         for lato in (-1, 1):
             a = self.anello & (v[:, 0] * lato > 0); m = self.manica & (v[:, 0] * lato > da); C = (n[a, 1:].min(0) + n[a, 1:].max(0)) / 2
             f = lambda p: np.arctan2(p[:, 2] - C[1], p[:, 1] - C[0])
@@ -102,6 +102,8 @@ class Maglietta:
             giro[:, 0] = np.where(k[:, 0] > .99, giro[:, 0] - lato * .001, n[m, 0]); n[m] = n[m] * (1 - k) + giro * k
             Q = self.W[a][o]; Q3 = np.r_[Q, Q, Q]; pesi = np.stack([np.interp(t, A3, Q3[:, j]) for j in range(Q.shape[1])], 1)
             W[m] = W[m] * (1 - k) + pesi * k                    # stesse ossa: se no col braccio giu' si apre un gradino
+            # l'ultimo anello diventa lo stesso vertice della pelle: due vertici attaccati ma divisi fanno una piega secca nella luce
+            f, a = np.where(m & (np.abs(v[:, 0]) > .290))[0], np.where(a)[0]; self.uniti[f] = a[np.linalg.norm(n[f][:, None] - n[a][None], axis=2).argmin(1)]
         return n, W
 
     def lunga(self, fino=.700, aria=.005):
@@ -124,14 +126,14 @@ class Maglietta:
         n[m, 1:] = BRACCIO + d * ((r * (1 - k) + np.minimum(r, lim) * k) / r)[:, None]; self.n, self.w = self.salda(n, .262); return self
 
     def scrivi(self, file):
-        c, n = self.c, self.n; chiavi = np.unique(np.round(self.v, 4), axis=0, return_inverse=True)[1].ravel()
-        mossa = np.linalg.norm(n - self.v, axis=1) > 1e-5; f = mossa[c.t].any(1) | self.f_busto | self.f_manica
-        tn = np.cross(n[c.t[:, 1]] - n[c.t[:, 0]], n[c.t[:, 2]] - n[c.t[:, 0]]); N = np.zeros((chiavi.max() + 1, 3)); orig = c.normali_angoli()
+        c, n = self.c, self.n; u = getattr(self, "uniti", np.arange(len(n))); t = u[c.t]; vivi = (t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2]); n, W0 = n[u], self.w[u]; chiavi = np.unique(np.round(self.v, 4), axis=0, return_inverse=True)[1].ravel()
+        mossa = np.linalg.norm(n - self.v, axis=1) > 1e-5; f = mossa[t].any(1) | self.f_busto | self.f_manica
+        tn = np.cross(n[t[:, 1]] - n[t[:, 0]], n[t[:, 2]] - n[t[:, 0]]); N = np.zeros((chiavi.max() + 1, 3)); orig = c.normali_angoli()
         if (np.einsum("ij,ij->i", tn, orig.mean(1))[f]).mean() < 0: tn = -tn
-        for k in range(3): np.add.at(N, chiavi[c.t[f, k]], tn[f])
-        N /= np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]; orig = orig.copy(); orig[f] = N[chiavi[c.t[f]]]
-        W = self.w.copy(); W[W < np.sort(W, axis=1)[:, -4][:, None]] = 0; W /= W.sum(1, keepdims=True)
-        c.cambia_mesh(n, W, self.nomi, c.t, c.uvc[c.c], orig, c.m); c.fbx.salva(file); print("scritto", file)
+        for k in range(3): np.add.at(N, chiavi[t[f, k]], tn[f])
+        N /= np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]; orig = orig.copy(); orig[f] = N[chiavi[t[f]]]
+        W = W0.copy(); W[W < np.sort(W, axis=1)[:, -4][:, None]] = 0; W /= W.sum(1, keepdims=True)
+        c.cambia_mesh(n, W, self.nomi, t[vivi], c.uvc[c.c][vivi], orig[vivi], np.asarray(c.m)[vivi]); c.fbx.salva(file); print("scritto", file)
 
 
 FIT = {
