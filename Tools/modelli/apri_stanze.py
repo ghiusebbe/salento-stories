@@ -30,6 +30,8 @@ STANZE = {
 }
 STANZE["ferramenta_interno"] = {"porta": [("fer_salvia" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}      # stesso guscio, infissi verdi
 STANZE["putea_interno"] = {"porta": [("put_t_rovere" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # e di rovere chiaro
+STANZE["radio_interno"] = {"porta": [("rad_blu_radio" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # blu
+STANZE["boutique_interno"] = {"porta": [("bou_petrolio" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # petrolio
 
 
 def limiti(p):

@@ -11,6 +11,7 @@ namespace Salento.Missions
     /// Ogni stazione suona i brani che trova in Resources/Salento/Radio/&lt;cartella&gt;/ (nome file = "Artista - Titolo");
     /// senza brani va avanti solo col DJ scritto.
     /// Non disturba mai i dialoghi delle missioni e si posiziona sopra la minimappa (zero sovrapposizioni HUD);
+    /// A piedi tace, tranne nello studio di Radio Grecìa a Corigliano: lì Ninetta legge le notizie davanti a chi entra.
     /// col tocco la minimappa è in alto a sinistra e la scritta le sta accanto, crescendo in giù.
     /// </summary>
     public partial class SalentoRadio : MonoBehaviour
@@ -105,6 +106,7 @@ namespace Salento.Missions
         int m_segIdx;
         float m_nextLineAt = 16f;
         bool m_wasInCar;
+        int m_studio = -1;          // la stazione che si sta ascoltando dal suo studio; -1 = non ci si è dentro
 
         AudioSource m_music;
         readonly Dictionary<int, AudioClip[]> m_brani = new Dictionary<int, AudioClip[]>();
@@ -116,6 +118,19 @@ namespace Salento.Missions
         public int Accesa => m_station;
         /// <summary>"Artista - Titolo" di quello che sta suonando.</summary>
         public string Brano => m_music != null && m_music.isPlaying && m_lastClip != null ? m_lastClip.name : null;
+
+        /// <summary>Quella che si sente adesso: dal vivo nello studio, se no l'autoradio.</summary>
+        int Sentita => m_studio >= 0 ? m_studio : m_station;
+
+        /// <summary>A piedi nello studio di Radio Grecìa, con Ninetta al microfono e nessuna missione in corso?</summary>
+        static bool NelloStudio(Ped io)
+        {
+            if (!StanzaFerma.Dentro("radio", io.transform.position) || MissionManager.Instance?.ActiveMission != null) return false;
+            foreach (var p in Ped.All)
+                if (p != null && p.Model == Ninetta && !p.IsDead && StanzaFerma.Dentro("radio", p.transform.position)) return true;
+            return false;
+        }
+        const int Ninetta = 40;
 
         public void Accendi(int stazione)
         {
@@ -138,8 +153,18 @@ namespace Salento.Missions
             var ped = Ped.Instance;
             bool inCar = ped != null && !ped.IsDead && ped.IsInCraft;
 
+            int studio = ped != null && !ped.IsDead && !inCar && NelloStudio(ped) ? System.Array.FindIndex(Stazioni, s => s.voce == "grecia") : -1;
+            if (studio != m_studio)
+            {
+                m_studio = studio;
+                m_currentLine = null;
+                m_segs = null;
+                m_bannerUntil = studio >= 0 ? Time.time + 3.5f : 0f;
+                m_nextLineAt = Time.time + 2.5f;
+            }
+
             // Se scendi dal mezzo o inizia un dialogo, silenzia subito la radio
-            if (!inCar)
+            if (!inCar && m_studio < 0)
             {
                 if (m_music != null) m_music.Stop();
                 if (m_wasInCar)
@@ -163,16 +188,16 @@ namespace Salento.Missions
                 return;
             }
 
-            if (!m_wasInCar && m_station > 0)
+            if (inCar && !m_wasInCar && m_station > 0)
             {
                 m_bannerUntil = Time.time + 3.5f;
                 m_nextLineAt = Time.time + 6f;
             }
-            m_wasInCar = true;
+            m_wasInCar = inCar;
 
-            if (m_station == 0 || m_station >= Stazioni.Length) return;
+            if (Sentita == 0 || Sentita >= Stazioni.Length) return;
 
-            Musica();
+            if (inCar) Musica();
 
             if (Time.time >= m_nextLineAt)
             {
@@ -242,7 +267,7 @@ namespace Salento.Missions
         string PickLine(SalentoSave save)
         {
             // Radio Norma e TeleRamo: programmi montati a caso (SalentoRadio.Programmi.cs) o pezzi fissi
-            string voce = Stazioni[m_station].voce;
+            string voce = Stazioni[Sentita].voce;
             if (voce == "norma")
                 return Random.value < 0.6f ? ProgrammaNorma() : PickNoRepeat(s_normaLines);
             if (voce == "teleramo")
@@ -337,7 +362,7 @@ namespace Salento.Missions
             if (!(tocco ? Hud.Posa(Hud.Posto.Radio, ref r, 1, 0f, Screen.height * 0.5f) : Hud.Posa(Hud.Posto.Radio, ref r, -1, Screen.height * 0.2f))) return;
             if (frase) Hud.Colonna(m_currentLine, x, r.yMax, larga, 23f * u, Hud.Panna);
             if (!nome) return;
-            string titolo = Stazioni[m_station].titolo;
+            string titolo = m_studio >= 0 ? Stazioni[m_studio].nome + " — in diretta" : Stazioni[m_station].titolo;
             float corpo = 34f * u * Mathf.Min(1f, larga / Mathf.Max(1f, Hud.LargaRiga(titolo, 34f * u, Hud.Mano.Penna)));      // un nome lungo non esce dal suo posto
             Hud.Riga(titolo, x, r.y + 34f * u, corpo, Hud.Tufo, 0f, Hud.Mano.Penna);
         }

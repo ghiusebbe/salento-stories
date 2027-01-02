@@ -354,7 +354,7 @@ def main():
                     errors.append(f"POI '{p['id']}': la stanza dell'interno è \"x0,x1,z0,z1,pavimento,soffitto\", col soffitto almeno 2 m sopra il pavimento")
                 else:
                     dentro = lambda x, z, y=None: any(s[0] < x < s[1] and s[2] < z < s[3] and (y is None or s[4] < y < s[5]) for s in stanze)
-                    punti = [("banco", q["banco"].split(","))] if q.get("banco") else []
+                    punti = [(k, q[k].split(",")) for k in ("banco", "cella") if q.get(k)]       # cella: dove ci si sveglia dopo l'arresto
                     for v in filter(None, q.get("persone", "").split(";")):
                         chi, dove = v.split(":")
                         dove = dove.split(",")

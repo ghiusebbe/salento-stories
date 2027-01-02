@@ -4,7 +4,7 @@ Le porte vere dei posti in cui si entra a piedi dalla strada (Scripts/World/Stan
     ingresso_<tipo>   quello che sta fermo: facciata, vetri, spallette del muro, soglia
     anta_<tipo>       una sola anta, coi cardini nell'origine e larga verso +X: il gioco la gira (e la ripete specchiata se sono due)
 
-    tipi: sala (sale SalentoBet), tabacchi, casa (Via Quarto); vetrina (Bar Sport e Pasticceria De Paolis) e portone (nonna Tetta), masseria, cantina e studio (Masseria Li Ragni), solo le ante:
+    tipi: sala (sale SalentoBet), tabacchi, ferramenta, putea, radio, boutique, caserma (Carabinieri di Galatina), casa (Via Quarto); vetrina (Bar Sport e Pasticceria De Paolis) e portone (nonna Tetta), masseria, cantina e studio (Masseria Li Ragni), solo le ante:
            il resto è nel modello del luogo; dell'officina solo le spallette, la serranda è serranda_1
 
 Convenzioni: facciata a y = 0, strada a -Y, stanza a +Y, x a destra guardando la facciata, pavimento della stanza a z = 0. Le misure sono quelle
@@ -28,7 +28,7 @@ SOTTO = -0.45                 # le soglie scendono sotto il marciapiede, dove la
 
 def tavolozza():
     c = {"antracite": (52, 53, 60), "nero": (26, 26, 30), "rosso": (196, 30, 40), "acciaio": (146, 148, 154), "cromo": (164, 168, 176), "fumo": (44, 50, 58), "verde": (38, 74, 58), "verde_scuro": (28, 56, 44),
-         "ottone": (196, 152, 72), "bianco": (238, 236, 228), "ferro": (58, 54, 50), "salvia": (68, 94, 80), "celeste": (59, 102, 112), "turchese": (38, 79, 105)}
+         "ottone": (196, 152, 72), "bianco": (238, 236, 228), "ferro": (58, 54, 50), "salvia": (68, 94, 80), "celeste": (59, 102, 112), "turchese": (38, 79, 105), "blu_radio": (36, 72, 132), "petrolio": (20, 92, 100), "blu_arma": (22, 36, 84)}
     M = {k: materiale("ing_" + k, srgb(*v)) for k, v in c.items()}
     for k, t in (("cartelli", "sala_cartelli"), ("noce", "tab_noce"), ("conci", "tab_conci"), ("marmo", "tab_marmo"), ("intonaco", "tab_intonaco"), ("legno", "ing_legno"), ("rovere", "put_rovere")):
         M[k] = N.tex("ing_t_" + k, t)
@@ -140,6 +140,44 @@ def ingresso_putea(M):
 
 def anta_putea(M):
     anta_tabacchi({**M, "noce": M["rovere"]})
+
+
+def ingresso_radio(M):
+    """Radio Grecìa, a Corigliano: blu."""
+    ingresso_tabacchi({**M, "noce": M["blu_radio"]})
+
+
+def anta_radio(M):
+    anta_tabacchi({**M, "noce": M["blu_radio"]})
+
+
+def ingresso_boutique(M):
+    """Abbigliamento Cielo, a Galatina: petrolio."""
+    ingresso_tabacchi({**M, "noce": M["petrolio"]})
+
+
+def anta_boutique(M):
+    anta_tabacchi({**M, "noce": M["petrolio"]})
+
+
+def ingresso_caserma(M):
+    """Il portone della Compagnia dei Carabinieri di Galatina: gli stipiti di marmo li ha già il palazzo (caserme.py), qui il taglio nel muro e il telaio."""
+    spallette(M, -1.0, 1.0, 2.42, -0.02, 0.31, M["marmo"])
+    for s in (-1, 1):
+        pezzo(*sorted((s * 0.985, s * 1.0)), 0.2, 0.31, 0.0, 2.42, M["blu_arma"])
+
+
+def anta_caserma(M):
+    """Un'anta a vetri, blu, col maniglione: due fanno il portone."""
+    l, h, m = 0.975, 2.40, M["blu_arma"]
+    for x0, x1, z0, z1 in ((0, 0.08, 0.01, h), (l - 0.08, l, 0.01, h), (0.08, l - 0.08, 0.01, 0.34), (0.08, l - 0.08, 1.0, 1.08), (0.08, l - 0.08, h - 0.09, h)):
+        pezzo(x0, x1, -0.022, 0.022, z0, z1, m)
+    N.quadro("vetro", (l / 2, -0.002, 1.33), l - 0.15, 2.0, M["vetro"], "-y")
+    N.quadro("vetro", (l / 2, 0.002, 1.33), l - 0.15, 2.0, M["vetro"], "+y")
+    for s in (-1, 1):
+        cilindro("maniglione", (l - 0.13, s * 0.065, 0.85), 0.016, 0.55, M["cromo"], lati=8)
+        for z in (0.92, 1.28):
+            pezzo(l - 0.138, l - 0.122, *sorted((s * 0.02, s * 0.065)), z, z + 0.018, M["cromo"])
 
 
 def ingresso_casa(M):
@@ -275,7 +313,7 @@ def anta_cappella(M):
     riquadri(M, 0.665, 2.588, "turchese", ((0.10, 0.42), (0.52, 1.32), (1.40, 1.70), (1.80, 2.48)))
 
 
-FATTI = [ingresso_ferramenta, anta_ferramenta, ingresso_putea, anta_putea, ingresso_sala, anta_sala, ingresso_tabacchi, anta_tabacchi, ingresso_casa, anta_casa, ingresso_officina, anta_vetrina, anta_portone, anta_masseria, anta_cantina, anta_studio, anta_avvocato, anta_cartapesta, anta_bottega, anta_fornace, anta_cappella]
+FATTI = [ingresso_radio, anta_radio, ingresso_boutique, anta_boutique, ingresso_caserma, anta_caserma, ingresso_ferramenta, anta_ferramenta, ingresso_putea, anta_putea, ingresso_sala, anta_sala, ingresso_tabacchi, anta_tabacchi, ingresso_casa, anta_casa, ingresso_officina, anta_vetrina, anta_portone, anta_masseria, anta_cantina, anta_studio, anta_avvocato, anta_cartapesta, anta_bottega, anta_fornace, anta_cappella]
 
 if __name__ == "__main__":
     voglio = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []                  # "-- anta_vetrina ...": solo quelli

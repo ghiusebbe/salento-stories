@@ -35,7 +35,7 @@ from negozio import (ALTA, BANCO_ALTO, BANCO_FONDO, BANCO_Y, CARTELLA_TEX, CARTE
                      cartello, quadro, scatola, tondo, tornito)
 
 SKETCHFAB = os.path.join(RADICE, "Tools", "ref_models", "sketchfab")
-SGABELLI = ((-2.15, 0.72), (-1.45, 0.66))
+SGABELLI = ((-2.5, 0.72), (2.42, 0.70))              # ai lati: davanti alla macchina del caffè ci si sta in piedi
 ALZA = 0.95                                 # quanto sale la volta sopra l'imposta
 # materiali vestiti alla fine con una texture ripetuta: metri per ripetizione
 VESTITI = {"noce": 1.1, "noce_scuro": 1.1, "intonaco": 2.6, "marmo": 1.3, "piastrelle": 0.6}
@@ -64,9 +64,11 @@ def tavolozza():
     return M
 
 
-def vesti(M):
-    """Coordinate "a cubo" per legno, intonaco, marmo e piastrelle; la vena del legno segue il pezzo, e ogni pezzo parte da un punto suo."""
+def vesti(M, altri=()):
+    """Coordinate "a cubo" per legno, intonaco, marmo e piastrelle; la vena del legno segue il pezzo, e ogni pezzo parte da un punto suo.
+    altri: le grane di finiture.py, per file della texture e metri."""
     chi = {M[k].name: (k, m) for k, m in VESTITI.items()}
+    chi.update({m.name: (f, altri[f]) for m in M.values() for f in [str(m.get("tex", "")).split("/")[-1]] if altri and f in altri})
     caso = random.Random(5)
     for ob in bpy.context.scene.objects:
         if ob.type != "MESH" or not ob.data.materials or ob.data.materials[0].name not in chi:
@@ -75,9 +77,9 @@ def vesti(M):
         me = ob.data
         p = np.array([v.co for v in me.vertices])
         d = p.max(0) - p.min(0)
-        legno = k.startswith("noce")
+        legno = k.startswith(("noce", "fin_legno"))
         lungo = (2 if d[2] > 0.5 or d[2] == d.max() else int(np.argmax(d))) if legno else 2
-        su, sv = (caso.random(), caso.random()) if legno or k == "marmo" else (0, 0)
+        su, sv = (caso.random(), caso.random()) if legno or k in ("marmo", "fin_vernice") and not ob.name.startswith("parete") else (0, 0)
         uv = (me.uv_layers.active or me.uv_layers.new()).data
         for f in me.polygons:
             ax = max(range(3), key=lambda i: abs(f.normal[i]))
@@ -337,8 +339,8 @@ def bancone(M):
         for i in range(5):
             for j in range(3 if q < z + 0.1 else 2):
                 pasticciotto(M, vx - 0.22 + i * 0.11, my + (j - (1 if q < z + 0.1 else 0.5)) * 0.088, q + 0.006, math.pi / 2)
-    # al posto del bar: due caffè serviti, lo zucchero, i tovagliolini
-    for x in (-2.15, -1.5):
+    # al posto del bar: due caffè serviti, lo zucchero, i tovagliolini. Fra lo zucchero e la vetrinetta il marmo resta libero: lì si serve (Tabacchi.cs)
+    for x in (-2.15, -2.33):
         tazzina(M, x, y + 0.17, z)
     tornito("zuccheriera", [(0.05, 0), (0.06, 0.05), (0.05, 0.1), (0.02, 0.12), (0.001, 0.14)], M["acciaio"], T(-1.84, y + 0.26, z), 12)
     box("tovaglioli", (-2.48, y + 0.3, z), (0.13, 0.13, 0.1), M["acciaio"])
