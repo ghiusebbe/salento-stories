@@ -48,6 +48,8 @@ namespace Salento.World
                         porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_tabacchi", anta = "anta_tabacchi", mano = 0.74f },
             new Forma { nome = "ferramenta", mezzaX = 2.8f, mezzaZ = 3.3f, alta = 3.95f, varchi = new[] { new Vector4(-0.5f, 0.5f, 0f, 2.3f), new Vector4(-2.4f, -0.56f, 0.6f, 2.3f), new Vector4(0.56f, 2.4f, 0.6f, 2.3f) },
                         porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_ferramenta", anta = "anta_ferramenta", mano = 0.74f },
+            new Forma { nome = "barbiere", mezzaX = 2.8f, mezzaZ = 3.3f, alta = 3.95f, varchi = new[] { new Vector4(-0.5f, 0.5f, 0f, 2.3f), new Vector4(-2.4f, -0.56f, 0.6f, 2.3f), new Vector4(0.56f, 2.4f, 0.6f, 2.3f) },
+                        porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_barbiere", anta = "anta_barbiere", mano = 0.74f },
             new Forma { nome = "putea", mezzaX = 2.8f, mezzaZ = 3.3f, alta = 3.95f, varchi = new[] { new Vector4(-0.5f, 0.5f, 0f, 2.3f), new Vector4(-2.4f, -0.56f, 0.6f, 2.3f), new Vector4(0.56f, 2.4f, 0.6f, 2.3f) },
                         porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_putea", anta = "anta_putea", mano = 0.74f },
             new Forma { nome = "radio", mezzaX = 2.8f, mezzaZ = 3.3f, alta = 3.95f, varchi = new[] { new Vector4(-0.5f, 0.5f, 0f, 2.3f), new Vector4(-2.4f, -0.56f, 0.6f, 2.3f), new Vector4(0.56f, 2.4f, 0.6f, 2.3f) },
@@ -405,7 +407,7 @@ namespace Salento.World
             "sala_slot" => Missions.SalaSlotInterno.Dietro(this),
             "tabacchi" or "putea" => Missions.Tabacchi.Dietro(this),
             "casa" => Missions.Casa.Dietro(this),
-            "ferramenta" or "radio" or "boutique" or "caserma" => StanzaFerma.Dietro(this),
+            "ferramenta" or "barbiere" or "radio" or "boutique" or "caserma" => StanzaFerma.Dietro(this),
             _ => true,
         };
 

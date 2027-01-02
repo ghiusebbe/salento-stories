@@ -1301,6 +1301,32 @@ def main():
     except (OSError, KeyError, TypeError, ValueError, IndexError, json.JSONDecodeError) as e:
         errors.append(f"rapine.json non si legge ({e!r})")
 
+    # --- barbiere.json: il salone di Galatina (Missions/Barbiere.cs)
+    try:
+        bar = json.load(open(os.path.join(ROOT, "barbiere.json"), encoding="utf-8"))
+        luogo = next((p for p in world["pois"] if p["id"] == bar["luogo"]), None)
+        if not luogo or f"{bar['modello']}:" not in luogo["interno"]["persone"] or not bar.get("nome"):
+            errors.append("barbiere.json: il luogo non esiste, o lì dentro non c'è la persona con quel 'modello'")
+        for lista, pezzo in (("capelli", "capelli_"), ("barbe", "barba_")):
+            fatti = {f[len(pezzo):].split(".")[0] for f in os.listdir(os.path.join(ROOT, "Tagli")) if f.startswith(pezzo)}
+            ids = [v["id"] for v in bar[lista]]
+            if set(ids) - {""} != fatti or len(set(ids)) != len(ids) or ids[0] != "":
+                errors.append(f"barbiere.json, '{lista}': le voci e i file di Resources/Salento/Tagli non vanno insieme ({sorted((set(ids) - {''}) ^ fatti)}), o la prima non è quella vuota")
+            for v in bar[lista]:
+                if not v.get("nome") or not v.get("nota") or v["prezzo"] < 0 or not os.path.exists(os.path.join(ROOT, "Props", f"barbiere_{v['con']}.json")):
+                    errors.append(f"barbiere.json, '{lista}', '{v['id']}': servono nome, nota, prezzo e un attrezzo che esiste ('con')")
+        servono = set("prima saluta lavora fatto riporto nosordi guarda gino lana".split())
+        if {b["quando"] for b in bar["battute"]} != servono:
+            errors.append(f"barbiere.json, 'battute': i momenti sono {sorted(servono)}")
+        for b in bar["battute"]:
+            if not b["righe"] or any(not l.get("text") or not l.get("it") or l.get("speaker") not in ("{io}", "{lui}") for l in b["righe"]):
+                errors.append(f"barbiere.json, battute '{b['quando']}': ogni riga vuole 'text', 'it' e chi parla: '{{io}}' o '{{lui}}'")
+        for o in ("barbiere_interno", "barbiere_mantella", "ingresso_barbiere", "anta_barbiere"):
+            if not os.path.exists(os.path.join(ROOT, "Props", o + ".json")):
+                errors.append(f"barbiere.json: manca il modello Props/{o}.json")
+    except (OSError, KeyError, TypeError, ValueError, IndexError, json.JSONDecodeError) as e:
+        errors.append(f"barbiere.json non si legge ({e!r})")
+
     # --- case.json: le case da comprare (Missions/Case.cs, Missions/Casa.cs)
     try:
         cas = json.load(open(os.path.join(ROOT, "case.json"), encoding="utf-8"))

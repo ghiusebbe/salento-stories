@@ -57,7 +57,7 @@ for n in ("fin_legno", "fin_vernice", "fin_tessuto"):
     print(n, "media", np.round(a.mean((0, 1)) / 255, 3))
 
 
-RILIEVI = {"fin_legno": 1.6, "fin_vernice": 2.2, "fin_tessuto": 2.0, "tab_noce": 1.2, "cas_graniglia": 0.7, "uvs_gres": 1.4, "uvs_soffitto": 1.2}
+RILIEVI = {"fin_legno": 1.6, "fin_vernice": 2.2, "fin_tessuto": 2.0, "tab_noce": 1.2, "cas_graniglia": 0.7, "uvs_gres": 1.4, "uvs_soffitto": 1.2, "bar_cementine": 0.5, "bar_piastrelle": 1.0}
 
 
 def rilievo(nome, forza):

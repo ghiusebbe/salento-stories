@@ -19,7 +19,7 @@ namespace Salento.Missions
         // ------------------------------------------------------------------ che cosa si segna
 
         /// <summary>I gruppi dell'elenco a destra, nell'ordine in cui si vedono.</summary>
-        enum Gruppo { Missioni, Secondarie, Obiettivo, Nemici, Taglie, Pattuglie, Scommesse, Mangiare, Ferramenta, Officine, Bacheche, Tabacchi, Case, Treni, Parcheggi, Tamburelli, Barche, Jet, Caserme, Luoghi, Botteghe }
+        enum Gruppo { Missioni, Secondarie, Obiettivo, Nemici, Taglie, Pattuglie, Scommesse, Mangiare, Ferramenta, Officine, Barbiere, Bacheche, Tabacchi, Case, Treni, Parcheggi, Tamburelli, Barche, Jet, Caserme, Luoghi, Botteghe }
 
         /// <summary>Un'icona sulla mappa.</summary>
         struct Segno
@@ -40,6 +40,7 @@ namespace Salento.Missions
             ("Ricercati", "nemico", new Color32(224, 74, 34, 255)), ("Carabinieri", "pattuglia", new Color32(40, 92, 220, 255)),
             ("Scommesse", "scommesse", new Color32(142, 68, 190, 255)), ("Bar e pasticcerie", "mangiare", new Color32(142, 68, 190, 255)),
             ("Ferramenta", "ferramenta", new Color32(142, 68, 190, 255)), ("Officine", "officina", new Color32(142, 68, 190, 255)),
+            ("Barbiere", "parrucchiere", new Color32(142, 68, 190, 255)),
             ("Bacheche delle taglie", "taglie", new Color32(142, 68, 190, 255)), ("Tabacchi", "tabacchi", new Color32(142, 68, 190, 255)), ("Case", "casa", new Color32(142, 68, 190, 255)), ("Stazioni", "treno", new Color32(142, 68, 190, 255)),
             ("Parcheggi abusivi", "parcheggio", new Color32(62, 160, 74, 255)),
             ("Tamburelli", "tamburello", new Color32(226, 120, 14, 255)), ("Barche", "barca", new Color32(18, 142, 176, 255)),
@@ -107,7 +108,7 @@ namespace Salento.Missions
         {
             SalentoActivities.ActivityType.Betting => Gruppo.Scommesse, SalentoActivities.ActivityType.Food => Gruppo.Mangiare,
             SalentoActivities.ActivityType.Weapons => Gruppo.Ferramenta, SalentoActivities.ActivityType.Garage => Gruppo.Officine,
-            SalentoActivities.ActivityType.Bounty => Gruppo.Bacheche, SalentoActivities.ActivityType.Tabacchi => Rapine.Di(s.poi).stanza == "putea" ? Gruppo.Mangiare : Gruppo.Tabacchi, SalentoActivities.ActivityType.Casa => Gruppo.Case, _ => Gruppo.Treni,
+            SalentoActivities.ActivityType.Bounty => Gruppo.Bacheche, SalentoActivities.ActivityType.Tabacchi => Rapine.Di(s.poi).stanza == "putea" ? Gruppo.Mangiare : Gruppo.Tabacchi, SalentoActivities.ActivityType.Casa => Gruppo.Case, SalentoActivities.ActivityType.Barbiere => Gruppo.Barbiere, _ => Gruppo.Treni,
         };
 
         /// <summary>L'icona di un'attività, per il diario: la stessa che ha sulla mappa.</summary>

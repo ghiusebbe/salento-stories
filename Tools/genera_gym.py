@@ -805,7 +805,7 @@ def camerino():
     with open(os.path.join(RIS, "personaggi.json"), encoding="utf-8") as f:
         catalogo = json.load(f)
     tutti = [p for p in catalogo["personaggi"] if p["model"]]                    # Uccio no: è di là coi suoi vestiti
-    passo, colonne = 1.83, 28
+    passo, colonne = 1.77, 29
     file = ((8.7, 0, 0, 0.06), (18.3, 180, 0, 0.06), (5, 0, passo / 2, 0.56), (22, 180, passo / 2, 0.56))      # v, verso, sfalsata, quota
     for v in (5, 22):
         s.scatola("cordolo", 30, v, 56, 0.5, 3.2, y=0.06)
@@ -1019,6 +1019,7 @@ def controlla():
             avvisi.append(f"in Weapons.cs nessun'arma arriva più a {d} m: rivedi il Poligono")
     tipi = re.search(r"enum ActivityType \{([^}]*)\}", att)
     tipi = {t.strip() for t in tipi.group(1).split(",")} if tipi else set()
+    tipi.discard("Barbiere")                       # si siede nella sua stanza a Galatina: fra i totem non ci sta
     for t in tipi ^ {id[1:] for id, _ in TOTEM if id.startswith(":")}:
         avvisi.append(f"attività {t}: c'è solo nel gioco o solo fra i totem della stanza Menu")
     return guai, avvisi

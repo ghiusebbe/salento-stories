@@ -60,6 +60,7 @@ namespace Salento
             Aggiungi<GuerraParcheggi>(go);
             Aggiungi<Tabacchi>(go);
             Aggiungi<Casa>(go);
+            Aggiungi<Barbiere>(go);
             Aggiungi<Passamontagna>(go);
             Aggiungi<SalentoRadio>(go);
             Aggiungi<SalentoAudio>(go);
