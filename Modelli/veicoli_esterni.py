@@ -1185,20 +1185,40 @@ def costruisci(voce):
     chiaro = bool(voce.get("abitacolo"))
     ritagli = {}
     if chiaro:
-        arredo = voce.get("arredo")
+        arredo, d = voce.get("arredo"), None
+        alto = voce["abitacolo"] == "cabina"                      # furgoni, camion, bus, Ape: si lavora con la cabina spostata dov'è quella di un'auto
+        abitacolo.misure()
+        if alto:
+            if voce.get("manubrio"):
+                objs = abitacolo.manubrio(objs, voce["manubrio"])
+            nuovo = arredo.get("volante") if isinstance(arredo, dict) else None
+            c = nuovo or abitacolo.trova_volante(abitacolo.interni_di(objs, nome_pezzo), nome_pezzo)[0]
+            d = abitacolo.porta_a_casa(objs, c)
+            if nuovo:                                             # le misure nel JSON sono quelle vere: si spostano con la cabina
+                arredo = {k: [round(x + (d[j // 2] if len(v) == 6 else d[j] if j < 3 else 0), 4) for j, x in enumerate(v)]
+                          if isinstance(v, list) and k != "stanza" else v for k, v in arredo.items()}
         if arredo:
             arredo = arredo if isinstance(arredo, dict) else {"da": arredo}
             for o in objs:                                        # apri() lavora su tutta la scena: questa intanto si mette da parte
                 for c in list(o.users_collection):
                     c.objects.unlink(o)
-            altra, _ = apri(next(v for v in CFG["modelli"] if v["id"] == arredo["da"]))
+            dona = next(v for v in CFG["modelli"] if v["id"] == arredo["da"])
+            altra, _ = apri(dona)
             for o in objs:
                 bpy.context.scene.collection.objects.link(o)
-            objs = abitacolo.arreda(objs, altra, nome_pezzo, arredo)
+            if dona.get("abitacolo") == "cabina":
+                abitacolo.porta_a_casa(altra, abitacolo.trova_volante(abitacolo.interni_di(altra, nome_pezzo), nome_pezzo)[0])
+            objs = abitacolo.arreda(objs, altra, nome_pezzo, arredo, alto)
             for o in altra:
                 bpy.data.objects.remove(o, do_unlink=True)
         abitacolo.pulisci(objs, voce.get("gabbia", {}))
         POSTI[voce["id"]] = abitacolo.sedili(objs, nome_pezzo, voce.get("sedile_mosso"))
+        if alto:
+            abitacolo.rimetti(objs, d, POSTI[voce["id"]])
+            if isinstance(arredo, dict) and arredo.get("stanza"):
+                objs = objs + [abitacolo.stanza(arredo["stanza"])]
+            vetri = [o.matrix_world @ v.co for o in objs if regola(nome_pezzo(o))[0] in ("Vetro_Lunotto",) or re.search(r"glass_side", nome_pezzo(o), re.I) for v in o.data.vertices]
+            abitacolo.misure(POSTI[voce["id"]]["volante"], max((p.y for p in vetri), default=-9))
         for m in {s.material for o in objs for s in o.material_slots if s.material and (materiale_gioco(s.material.name)[0] == "interni" or s.material.name.endswith(abitacolo.STOFFA))}:
             ritagli[m.name] = ritaglia_atlante([o for o in objs if any(s.material == m for s in o.material_slots)], m)
 
@@ -1362,9 +1382,11 @@ def costruisci(voce):
         mesh = [o for o in finali if o.type == "MESH"]
     if chiaro:
         bpy.context.view_layer.update()
-        if voce.get("rientra", True):
+        if voce.get("rientra", not alto):
             abitacolo.rientra(mesh)
         abitacolo.fodera_mancante(mesh, materiale)
+        if alto and POSTI.get(voce["id"]):
+            abitacolo.schegge(mesh, materiale, POSTI[voce["id"]])
         abitacolo.raddrizza(mesh)
     liv = voce.get("livrea")
     if liv:

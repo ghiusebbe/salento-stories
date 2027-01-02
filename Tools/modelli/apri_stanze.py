@@ -32,6 +32,7 @@ STANZE["ferramenta_interno"] = {"porta": [("fer_salvia" if m == "tab_t_noce" els
 STANZE["putea_interno"] = {"porta": [("put_t_rovere" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # e di rovere chiaro
 STANZE["radio_interno"] = {"porta": [("rad_blu_radio" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # blu
 STANZE["boutique_interno"] = {"porta": [("bou_petrolio" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # petrolio
+STANZE["barbiere_interno"] = {"porta": [("bar_bordo" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # bordò
 STANZE["uvs_interno"] = {"porta": [("uvs_ardesia" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # ardesia, come l'insegna
 
 

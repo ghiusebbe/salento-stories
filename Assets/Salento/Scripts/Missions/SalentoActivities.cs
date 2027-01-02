@@ -24,7 +24,7 @@ namespace Salento.Missions
         public KeyCode interactKey = KeyCode.E;
         public float interactRadius = 3.2f;
 
-        public enum ActivityType { Betting, Food, Weapons, Garage, Bounty, Train, Tabacchi, Casa }
+        public enum ActivityType { Betting, Food, Weapons, Garage, Bounty, Train, Tabacchi, Casa, Barbiere }
 
         public class ActivitySpot
         {
@@ -215,6 +215,8 @@ namespace Salento.Missions
 
             AddSpot("act_wpn_galatina", "galatina_ferramenta", "Ferramenta Mesciu Cosimo", "Galatina", new Vector2(3.6f, 1.8f), ActivityType.Weapons);
             AddSpot("act_wpn_gallipoli", "gallipoli_mercato", "Bottega del Porto", "Gallipoli", new Vector2(6f, -4f), ActivityType.Weapons);
+
+            AddSpot("act_barb_galatina", "galatina_barbiere", "Barbiere Mesciu Rafeli", "Galatina", new Vector2(0f, -1.5f), ActivityType.Barbiere);
 
             // i negozi che si possono rapinare (rapine.json)
             foreach (var n in Rapine.R.negozi) AddSpot("act_tab_" + n.id, n.poi, n.nome, n.paese, new Vector2(n.offset[0], n.offset[1]), ActivityType.Tabacchi);
@@ -430,6 +432,8 @@ namespace Salento.Missions
 
                 if (ped.ColCibo && cand != null && cand.type == ActivityType.Food) cand = null;      // prima finisce quello che ha in mano
 
+                if (cand != null && cand.type == ActivityType.Barbiere && !Barbiere.Aperto) cand = null;
+
                 NearbySpot = cand;
                 if (NearbySpot != null && Salento.Core.Comandi.Giu(interactKey) && NearbySpot.type == ActivityType.Garage
                     && ped.CurrentVehicle != null && !ped.CurrentVehicle.IsWrecked)
@@ -450,6 +454,10 @@ namespace Salento.Missions
                 else if (NearbySpot != null && NearbySpot.type == ActivityType.Casa)
                 {
                     if (Salento.Core.Comandi.Giu(interactKey)) Casa.Usa(NearbySpot, ped);
+                }
+                else if (NearbySpot != null && NearbySpot.type == ActivityType.Barbiere)
+                {
+                    if (Salento.Core.Comandi.Giu(interactKey)) Barbiere.Usa(ped);
                 }
                 else if (NearbySpot != null && Salento.Core.Comandi.Giu(interactKey))
                 {
@@ -854,12 +862,13 @@ namespace Salento.Missions
                     ActivityType.Weapons => "Attrezzi e difesa personale",
                     ActivityType.Bounty => "Incarichi rapidi e taglie del Maresciallo Greco",
                     ActivityType.Train => "Prendi il treno per un altro paese",
+                    ActivityType.Barbiere => "Capelli, baffi e barba: prima si prova, poi si paga",
                     _ => Ped.Instance != null && Ped.Instance.IsInVehicle
                         ? "Vernice, pezzi ed elaborazioni per questo mezzo"
                         : NearbySpot.garage ? "Ripara o noleggia un mezzo — per le modifiche porta dentro l'auto"
                         : "Ripara o noleggia un mezzo — al volante: vernice, pezzi, motore"
                 };
-                Hud.InvitoLuogo(NearbySpot.title, Hud.Tufo, sub, interactKey, NearbySpot.garage && NearbySpot.vera ? "Parla" : NearbySpot.type == ActivityType.Bounty ? "Leggi" : NearbySpot.banco.HasValue ? "Ordina" : "Entra");
+                Hud.InvitoLuogo(NearbySpot.title, Hud.Tufo, sub, interactKey, NearbySpot.garage && NearbySpot.vera ? "Parla" : NearbySpot.type == ActivityType.Bounty ? "Leggi" : NearbySpot.type == ActivityType.Barbiere ? "Siediti" : NearbySpot.banco.HasValue ? "Ordina" : "Entra");
             }
 
             bool lavoro = SalentoJobs.Meta.HasValue;       // l'obiettivo del lavoro prende il posto della taglia

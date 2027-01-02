@@ -105,6 +105,39 @@ namespace Salento.World
             return chi != null;
         }
 
+        /// <summary>Quella persona, se è lì dentro viva e in piedi; null se non c'è o se n'è andata.</summary>
+        public static Ped Persona(PoiData poi, int modello)
+        {
+            if (poi?.interno == null) return null;
+            foreach (var io in s_tutti)
+            {
+                if (io == null || io.m_dati != poi.interno) continue;
+                foreach (var p in io.m_posti) if (p.ped != null && p.modello == modello && p.ped.Model == modello && !p.ped.IsDead && !p.ped.ATerra) return p.ped;
+            }
+            return null;
+        }
+
+        /// <summary>A schermo nero: la mette in un altro punto della stanza, ferma lì finché non torna <see cref="AlSuoPosto"/>.</summary>
+        public static void Sposta(Ped chi, Vector3 dove, Quaternion giro)
+        {
+            if (chi.TryGetComponent<CharacterController>(out var cc)) cc.enabled = false;
+            chi.Movement = Vector3.zero;
+            chi.transform.SetPositionAndRotation(dove, giro);
+        }
+
+        /// <summary>Di nuovo dove sta di solito.</summary>
+        public static void AlSuoPosto(Ped chi)
+        {
+            foreach (var io in s_tutti)
+            {
+                var p = io != null ? io.m_posti.Find(q => q.ped == chi) : null;
+                if (p == null) continue;
+                Sposta(chi, io.transform.TransformPoint(p.dove), io.transform.rotation * Quaternion.Euler(0f, p.giro, 0f));
+                if (chi.TryGetComponent<CharacterController>(out var cc)) cc.enabled = !chi.IsDead && !p.seduto;
+                return;
+            }
+        }
+
         public static void Crea(Transform modello, InternoData dati)
         {
             if (!Application.isPlaying || dati == null || string.IsNullOrEmpty(dati.stanza)) return;

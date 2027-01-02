@@ -8,9 +8,9 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 - **Parte 2:** missioni secondarie (483 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (246 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
-- **Parte 8:** attività e telefono (476 battute), dai loro file di dati
+- **Parte 8:** attività e telefono (496 battute), dai loro file di dati
 
-**Totale:** **1644 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **1664 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -1859,6 +1859,9 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
   *s'à mpazzita* (la crema) · *Iu caccio sulu li rizzi* · *tèniti li tornanti?* · *fore de lu finestrinu* · *avìa dittu* ·
   *ammucciatu* · *zinzuli* · *pèndenu* · *se ne ole scire* · *Dàmme la manu, sù* · *Me sta faci diventare onestu* ·
   *se stutanu* · *scotu* («sciolto») · *se ne scìu* / *scìu a fatiare* · *fusciu* / *fusciutu* · *Lu libru de li piacìri* · *n'atra fiata*
+- **Il barbiere di Galatina (gen 2027):** *lu taju iu, de lu sessantunu* · *Ci t'à cumbinatu sta capu?* · *Statte fermu* · *la ricchia nu cresce n'addhra fiata* ·
+  *li fazzu troppu curti* · *nu viu nienti* / *la manu sape addù ae* · *li capiddhri crèscenu* · *Quasi comu a mie* · *nu scire contru a lu ventu* ·
+  *Te pozzu dare nu cunsiju* · *Lu specchiu nu se paca* · *ài chiantu* · *M'ìi tajatu la ricchia* · *ce aggiu tajare?*
 - **Lecce:** per «nessuno» i leccesi dicono *nisciunu* (scelta provvisoria) o *ceddi*?
 - **Riscrittura della storia (dic 2026), forme nuove:** *De aprile* · *Ce ài cumbinatu?* · *sta me minaccia* · *Sta cercu fatìa* ·
   *li lu devi tie* · *L'ànu misa stanotte* · *Ete quistu lu fattu* · *la carta la strazzu* / *Strazzu tre pagine* · *quiddhru ca cunza* ·
@@ -2219,6 +2222,31 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 | `att_rapine_058` | Mesciu Pantaleu | Sta fazzu. Nu tuccare lu presuttu. | Sto facendo. Non toccare il prosciutto. | Mesciu Pantaleu · svuotaMuto |
 | `att_rapine_059` | Mesciu Pantaleu | Ete spicciata. M'è rimasta sulu la mortadella. | È finita. Mi è rimasta solo la mortadella. | Mesciu Pantaleu · vuota |
 | `att_rapine_060` | Mesciu Pantaleu | Pe' tie nu tegnu nienti. Mancu lu pane. | Per te non ho niente. Neanche il pane. | Mesciu Pantaleu · chiuso |
+
+### Il salone di Mesciu Rafeli, il barbiere (Galatina) (`barbiere.json`, 20 battute)
+
+| ID file | Personaggio | Battuta | Traduzione (`it`) | Quando |
+|---|---|---|---|---|
+| `att_barbiere_001` | Mesciu Rafeli | A zìuta lu taju iu, de lu sessantunu. | A tuo zio li taglio io, dal sessantuno. | Mesciu Rafeli · prima |
+| `att_barbiere_002` | Uccio | Se vide. | Si vede. | Mesciu Rafeli · prima |
+| `att_barbiere_003` | Mesciu Rafeli | Ci t'à cumbinatu sta capu? | Chi ti ha combinato questa testa? | Mesciu Rafeli · saluta |
+| `att_barbiere_004` | Uccio | Tie, l'addhra fiata. | Tu, l'altra volta. | Mesciu Rafeli · saluta |
+| `att_barbiere_005` | Mesciu Rafeli | Assèttate. Ce facimu? | Siediti. Che facciamo? | Mesciu Rafeli · saluta |
+| `att_barbiere_006` | Mesciu Rafeli | Ntorna tie? Mena, assèttate. | Di nuovo tu? Dai, siediti. | Mesciu Rafeli · saluta |
+| `att_barbiere_007` | Mesciu Rafeli | Statte fermu, ca la ricchia nu cresce n'addhra fiata. | Stai fermo, che l'orecchio non ricresce. | Mesciu Rafeli · lavora |
+| `att_barbiere_008` | Mesciu Rafeli | Mujèrama dice ca li fazzu troppu curti. | Mia moglie dice che li faccio troppo corti. | Mesciu Rafeli · lavora |
+| `att_barbiere_009` | Mesciu Rafeli | Mujèrama tene li baffi. | Mia moglie ha i baffi. | Mesciu Rafeli · lavora |
+| `att_barbiere_010` | Mesciu Rafeli | Osci nu viu nienti. Ma la manu sape addù ae. | Oggi non vedo niente. Ma la mano sa dove va. | Mesciu Rafeli · lavora |
+| `att_barbiere_011` | Uccio | Mesciu Rafeli, l'occhiali. | Mesciu Rafeli, gli occhiali. | Mesciu Rafeli · lavora |
+| `att_barbiere_012` | Mesciu Rafeli | Fattu. Mo' pari nu cristianu. | Fatto. Ora sembri una persona. | Mesciu Rafeli · fatto |
+| `att_barbiere_013` | Mesciu Rafeli | Ete fattu. Ci nu te piace, li capiddhri crèscenu. Li sordi no. | È fatto. Se non ti piace, i capelli ricrescono. I soldi no. | Mesciu Rafeli · fatto |
+| `att_barbiere_014` | Mesciu Rafeli | Beddhru. Quasi comu a mie. | Bello. Quasi come me. | Mesciu Rafeli · fatto |
+| `att_barbiere_015` | Mesciu Rafeli | Stu riportu ete nu monumentu. Nu scire contru a lu ventu. | Questo riporto è un monumento. Non andare controvento. | Mesciu Rafeli · riporto |
+| `att_barbiere_016` | Mesciu Rafeli | Senza sordi? Te pozzu dare nu cunsiju. Quiddhru nu se paca. | Senza soldi? Ti posso dare un consiglio. Quello non si paga. | Mesciu Rafeli · nosordi |
+| `att_barbiere_017` | Mesciu Rafeli | Lu specchiu nu se paca. La seggia quasi. | Lo specchio non si paga. La sedia quasi. | Mesciu Rafeli · guarda |
+| `att_barbiere_018` | Mesciu Rafeli | A tie no, Gino. L'addhra fiata ài chiantu. | A te no, Gino. L'altra volta hai pianto. | Mesciu Rafeli · gino |
+| `att_barbiere_019` | Uccio | M'ìi tajatu la ricchia! | Mi avevi tagliato l'orecchio! | Mesciu Rafeli · gino |
+| `att_barbiere_020` | Mesciu Rafeli | E ce aggiu tajare, la lana? | E che devo tagliare, la lana? | Mesciu Rafeli · lana |
 
 ### Cavallo di ritorno: i padroni delle auto (`cavallo_di_ritorno.json`, 80 battute)
 

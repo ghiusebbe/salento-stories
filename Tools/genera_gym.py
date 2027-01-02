@@ -1019,6 +1019,7 @@ def controlla():
             avvisi.append(f"in Weapons.cs nessun'arma arriva più a {d} m: rivedi il Poligono")
     tipi = re.search(r"enum ActivityType \{([^}]*)\}", att)
     tipi = {t.strip() for t in tipi.group(1).split(",")} if tipi else set()
+    tipi.discard("Barbiere")                       # si siede nella sua stanza a Galatina: fra i totem non ci sta
     for t in tipi ^ {id[1:] for id, _ in TOTEM if id.startswith(":")}:
         avvisi.append(f"attività {t}: c'è solo nel gioco o solo fra i totem della stanza Menu")
     return guai, avvisi

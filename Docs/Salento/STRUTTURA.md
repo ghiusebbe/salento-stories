@@ -39,9 +39,11 @@ Assets/Salento/
   Resources/Salento/parcheggi.json    ← la guerra dei parcheggi: dove sono, chi li tiene e chi ci metti tu, prezzi, incassi, ogni quanto arrivano i guai, battute
   Resources/Salento/case.json         ← le case da comprare: luogo, prezzo, porta, posto auto, e fino a che ora si dorme
   Resources/Salento/video_calcio.json ← che cosa si vede in ogni filmato di calcio della sala (lo scrive Tools/video_calcio.py)
+  Resources/Salento/barbiere.json     ← il barbiere: tagli e barbe con nome, prezzo e attrezzo, e quello che dice Mesciu Rafeli
+  Resources/Salento/Tagli/            ← i capelli e le barbe che Uccio porta (li scrive Tools/tagli_in_gioco.py)
   Resources/Salento/rapine.json       ← le rapine: i negozi, chi sta alla cassa e che cosa dice, quanti soldi e ogni quanto escono, l'allarme, il passamontagna, le telefonate della nonna
   Resources/Salento/segnali.json, stemmi_veicoli.json, pose_mare.json ← cartelli e scritte a terra (Tools/genera_segnali.py), dove va lo stemma su ogni veicolo (Tools/posa_stemmi.py), pose dei bagnanti (Tools/bagnanti.py): generati, non si toccano a mano
-  Resources/Salento/Interno.shader    ← interni (casa, tabacchi, ferramenta, alimentari, radio, caserma, negozio di vestiti, sala slot, officina): luci e ombre già dipinte nella stanza (le calcola Tools/modelli/luce_cotta.py; nella caserma luce_mappa.py, in un'immagine, con rilievo e riflessi)
+  Resources/Salento/Interno.shader    ← interni (casa, tabacchi, ferramenta, alimentari, radio, caserma, negozio di vestiti, sala slot, officina): luci e ombre già dipinte nella stanza (le calcola Tools/modelli/luce_cotta.py; nella caserma e nei negozi di vestiti luce_mappa.py, in un'immagine, con rilievo e riflessi)
   Resources/Salento/Maglie.shader     ← i colori delle squadre sulle divise dei filmati di calcio della sala (stessi conti di "vesti" in Tools/cameraman.py)
   Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
   Resources/Salento/Hud/              ← icone delle armi e dei tasti, figure della missione fallita e compiuta, caratteri, radar e quadranti della HUD, cornice dei menu, ruote delle armi e della radio, telefono con facce e sfondi, logo e dipinti d'avvio (crediti in LEGGIMI.md)
@@ -61,7 +63,7 @@ Assets/Salento/
   Scripts/Geo/        lettura di world.json e proiezione delle coordinate
   Scripts/SalentoBootstrap.cs         avvio della scena "Salento" e punto di partenza
   Scripts/Editor/     menu "Salento" in Unity
-Modelli/               file .blend, script dei veicoli (veicoli.py; interni e vetri delle auto in abitacolo.py) e arredi CC0
+Modelli/               file .blend, script dei veicoli (veicoli.py; interni e vetri di auto, furgoni, camion, bus e Ape in abitacolo.py) e arredi CC0
 Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, roadmap (a che punto siamo), copione e voci
 ```
 
@@ -158,8 +160,11 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   togli_pezzo_fbx.py    toglie o accorcia un pezzo dentro un FBX, senza Blender
   guarda_interno.py     (con Blender) una stanza di Props vista come nel gioco, da un punto a scelta
   modelli/ferramenta.py (con Blender) l'interno della ferramenta di Galatina (la monta World/StanzaFerma.cs); etichette e cartelli: ferramenta_texture.py
+  modelli/barbiere.py (con Blender) il salone del barbiere di Galatina (--in-mano: forbici e macchinetta); mantella (stoffa simulata): barbiere_mantella.py; cartelli, foto e piastrelle: barbiere_texture.py
+  barbiere_divisa.py    la giacca chiara di Mesciu Rafeli, dalle texture di un anziano della folla
+  prova_barbiere.py     (con Blender) Mesciu Rafeli che taglia, con gli stessi conti di Missions/Barbiere.Scena.cs: numeri e immagini
   modelli/putea.py (con Blender) l'interno dell'alimentari di Nardò (lo monta Missions/Tabacchi.cs); etichette, cibi, legno e iuta: putea_texture.py
-  modelli/radio.py, caserma.py, boutique.py, uvs.py (con Blender) gli interni di Radio Grecìa, della caserma di Galatina, del negozio Cielo e della catena Uvs (li monta World/StanzaFerma.cs); disegni: <nome>_texture.py; luce_mappa.py (luce, rilievo e riflessi) e stoffa.py (le bandiere che cadono davvero)
+  modelli/radio.py, caserma.py, boutique.py, uvs.py (con Blender) gli interni di Radio Grecìa, della caserma di Galatina, del negozio Cielo e della catena Uvs (li monta World/StanzaFerma.cs); disegni: <nome>_texture.py; luce_mappa.py (luce, rilievo e riflessi) e stoffa.py (bandiere e tende che cadono davvero)
   modelli/varianti.py           la stessa stanza con altri colori e cartelli, senza rifarla (gli Uvs Kids): scrive Props/<variante>.json
   modelli/finiture.py   i pezzi che rendono definito un interno: grane di legno, vernice e tessuto (finiture_texture.py), spigoli smussati, prese, interruttori, cavi, maniglie, orologi
   nitidezza_interni.py  quanto sono definite le texture di una stanza e dove resta la tinta piatta
@@ -172,6 +177,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   anteprima_sale_scende.py  le stesse mosse su un'auto vera, in immagini (Blender)
   prende_lancia.py      le mosse di chi prende la lancia dall'autopompa e la ripone (clip Prende_Lancia, Ripone_Lancia); tempi e percorsi li legge da Core/PrendeLancia.cs
   prova_tubo.py         il tubo del naspo mosso dal codice vero (Core/Tubo.cs), senza Unity: quanto si piega, quanto si allunga, e un disegno della passeggiata
+  prova_volante.py      volante e mani di chi guida mossi dal codice vero (Core/GiroVolante.cs), senza Unity: le mani non si incrociano, non si staccano insieme e non saltano
   spinge_porta.py       Uccio che spinge una porta, con gli stessi conti del gioco: controlla che il palmo resti sull'anta e che il corpo non la tocchi
   cade_avanti.py        la caduta in avanti di chi è colpito alle spalle: clip e stato dell'animatore (--prova per guardarla); con "rialzati" la mossa di chi si rialza da faccia in giù
   prova_fantoccio.py    i corpi che cadono coi conti veri (Core/Fantoccio.Conti.cs), senza Unity: spari, auto, scale, muro, scoppio, e chi si rialza; quanto entrano nel suolo, se tremano, quando si fermano
@@ -210,6 +216,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_telefono.py    il telefono di Uccio e di Gino: corpo, icone, facce tonde, sfondi (Resources/Salento/Hud)
   genera_tocco.py       i pulsanti dei comandi a tocco: disco, anello, pomello della leva e un simbolo per pulsante (Resources/Salento/Hud/tocco.png)
   ritratti_telefono.py  (con Blender) fotografa il volto dei personaggi per il telefono
+  barbe_capelli.py      (con Blender) tagli e barbe di Uccio, quelli del barbiere, in Modelli/barbiere/: viso rasato, cranio, peli dipinti e ciocche
+  anteprima_barbe.py    (con Blender) li fa vedere addosso a Uccio, dai file scritti: un taglio e una barba per riquadro
   pettorine.py          (con Blender) dipinge sui vestiti la pettorina dei parcheggiatori e la divisa del vigile
   vestiti_uccio.py      (con Blender) i vestiti di Uccio a pezzi: sopra, pantaloni, scarpe e giacche, dai corpi Rocketbox. Poi vestiti_fit.py (tagli della maglietta), vestiti_colori.py (colori), cappelli_occhiali.py, magliette.py (stampe); si guardano con anteprima_vestiti.py
   vestiti_strati.py     (con Blender) che cosa nascondere e far rientrare della maglia sotto ogni giacca, perché non si compenetrino; --prova conta i punti fuori in 22 pose
@@ -223,6 +231,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   veicoli_lontani.py    versione leggera di ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
   controlla_abitacolo.py cerca i buchi negli interni delle auto, guardando attraverso i vetri e da seduti (Blender)
   posto_guida.py        calcola dove sta seduto chi guida un'auto e lo scrive in veicoli.json (Blender)
+  gira_volante.py       chi guida mentre gira il volante, in un foglio o in una gif, e controllo che le braccia non si tocchino su nessun mezzo (Blender)
   foto_auto.py          foto di controllo delle auto, verniciate e come le disegna Unity (Blender)
   texture_veicoli.py    tira fuori le texture chiuse nell'FBX di un veicolo rifatto e le ricollega, senza aprire Unity (Blender)
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)

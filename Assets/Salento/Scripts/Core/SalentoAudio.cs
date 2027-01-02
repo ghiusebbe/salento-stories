@@ -186,6 +186,8 @@ namespace Salento.Core
             Register("posa",     () => SynthTocco(0.55f));
             Register("tonfo",    () => SynthThud(0.24f, 105f, 40f, 0.9f));
             Register("gesso",    () => SynthGesso(0.8f));
+            Register("forbici",  () => SynthForbici());
+            Register("macchinetta", () => SynthMacchinetta(1f));
             Register("russa",    () => SynthRussa(2));
             Register("leva",     () => SynthLeva());
             Register("rullo",    () => SynthThud(0.09f, 240f, 90f, 0.55f));
@@ -474,6 +476,9 @@ namespace Salento.Core
         {
             Instance?.Play3D("door", pos, 0.55f, UnityEngine.Random.Range(0.95f, 1.05f));
         }
+
+        /// <summary>Un attrezzo che lavora, lì dov'è: le forbici e la macchinetta del barbiere.</summary>
+        public static void PlayLavoro(string id, Vector3 pos) => Instance?.Play3D(id, pos, 0.5f, UnityEngine.Random.Range(0.95f, 1.06f));
 
         /// <summary>La porta di un locale: lo scatto della maniglia quando si apre, il colpo piano quando si richiude.</summary>
         public static void PlayAnta(Vector3 pos, bool apre)
@@ -900,6 +905,45 @@ namespace Salento.Core
                     + (Mathf.Sin(t * 2f * Mathf.PI * 2850f) * 0.10f + Mathf.Sin(t * 2f * Mathf.PI * 4310f) * 0.06f) * Mathf.Exp(-t * 34f)) * gain, -1f, 1f);
             }
             return MakeClip("tocco", data);
+        }
+
+        /// <summary>Un colpo di forbici.</summary>
+        static AudioClip SynthForbici()
+        {
+            int n = Mathf.RoundToInt(0.16f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(61);
+            float prima = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate, r = (float)(rng.NextDouble() * 2.0 - 1.0), alto = r - prima;
+                prima = r;
+                // le lame che strisciano, poi il colpetto di quando si chiudono
+                float striscia = t < 0.075f ? Mathf.Sin(t / 0.075f * Mathf.PI) * 0.16f : 0f, dopo = t - 0.075f;
+                data[i] = alto * striscia;
+                if (dopo < 0f) continue;
+                float giu = Mathf.Exp(-dopo * 70f);
+                data[i] += (alto * 0.16f + Mathf.Sin(dopo * 2f * Mathf.PI * 4300f) * 0.20f + Mathf.Sin(dopo * 2f * Mathf.PI * 6900f) * 0.10f) * giu;
+            }
+            return MakeClip("forbici", data);
+        }
+
+        /// <summary>La macchinetta: il ronzio della corrente (100 Hz) e delle lame. Dura un secondo, coi capi sfumati: si rilancia uno sull'altro.</summary>
+        static AudioClip SynthMacchinetta(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(62);
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate, f = t * 2f * Mathf.PI * 100f, r = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (r - lp) * 0.35f;
+                float onda = Mathf.Sin(f) * 0.30f + Mathf.Sin(f * 2f) * 0.22f + Mathf.Sin(f * 3f + 0.6f) * 0.16f + Mathf.Sin(f * 5f) * 0.10f + Mathf.Sin(f * 9f) * 0.05f;
+                float lame = (r - lp) * 0.22f * (0.5f + 0.5f * Mathf.Sin(f));
+                data[i] = (onda + lame) * 0.45f * Mathf.Min(1f, Mathf.Min(t, dur - t) / 0.05f);
+            }
+            return MakeClip("macchinetta", data);
         }
 
         /// <summary>Il gesso sulla lavagna: qualche tratto svelto.</summary>

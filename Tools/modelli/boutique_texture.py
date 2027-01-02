@@ -55,7 +55,7 @@ def fogli():
     scrivi(d, w / 2, 92, "COLLEZIONE", "Marcellus.ttf", 31, PETROLIO, w - 36)
     scrivi(d, w / 2, 126, "IN ARRIVO", "Marcellus.ttf", 31, PETROLIO, w - 36)
     d.line([60 * S, 152 * S, (w - 60) * S, 152 * S], fill=ORO, width=2 * S)
-    for k, c in enumerate(("il corriere ha detto", "«domani» tre volte:", "ci crediamo ancora")):
+    for k, c in enumerate(("autunno · inverno", "abiti, cappotti", "e accessori")):
         scrivi(d, w / 2, 176 + k * 20, c, "Poppins-Medium.ttf", 14, NERO, w - 36)
     nuvola(d, w / 2, 244, 0.8, CIPRIA)
     metti("arrivo", t)
@@ -71,16 +71,16 @@ def fogli():
     d.arc([64 * S, 62 * S, 82 * S, 80 * S], 150, 420, fill=ORO, width=3 * S)
     d.line([72 * S, 80 * S, 72 * S, 90 * S], fill=ORO, width=3 * S)
     d.line([72 * S, 90 * S, 20 * S, 122 * S, 124 * S, 122 * S, 72 * S, 90 * S], fill=ORO, width=4 * S, joint="curve")
-    scrivi(d, w / 2, 152, "la domenica", "GreatVibes.ttf", 25, PANNA, w - 18)
-    scrivi(d, w / 2, 178, "SI ESCE BENE", "Marcellus.ttf", 16, PANNA, w - 18)
+    scrivi(d, w / 2, 152, "Cerimonia", "GreatVibes.ttf", 25, PANNA, w - 18)
+    scrivi(d, w / 2, 178, "UOMO E DONNA", "Marcellus.ttf", 16, PANNA, w - 18)
     metti("manifesto1", t)
     t, d, w, h = pezzo("taglie", PANNA)
     r(d, 0, 0, w, 30, TERRA)
     scrivi(d, w / 2, 15, "LE TAGLIE", "ArchivoBlack.ttf", 16, PANNA, w - 10)
-    for k, (a, b) in enumerate((("S", "prima di Natale"), ("M", "dopo Natale"), ("L", "dopo Pasqua"), ("XL", "dopo il matrimonio"), ("XXL", "il matrimonio era qui"))):
+    for k, (a, b) in enumerate((("S", "donna 42 · uomo 46"), ("M", "donna 44 · uomo 48"), ("L", "donna 46 · uomo 50"), ("XL", "donna 48 · uomo 52"), ("XXL", "donna 50 · uomo 54"))):
         y = 47 + k * 25
-        scrivi(d, 20, y, a, "ArchivoBlack.ttf", 14, PETROLIO, 32)
-        scrivi(d, 81, y, b, "Poppins-Medium.ttf", 10, NERO, 86)
+        scrivi(d, 19, y, a, "ArchivoBlack.ttf", 13, PETROLIO, 25)
+        scrivi(d, 79, y, b, "Poppins-Medium.ttf", 9, NERO, 82)
         d.line([8 * S, (y + 12) * S, (w - 8) * S, (y + 12) * S], fill=CIPRIA, width=S)
     metti("taglie", t)
 
@@ -97,11 +97,11 @@ def fogli():
     t, d, w, h = pezzo("scatola", PETROLIO)
     r(d, 40, 14, w - 40, h - 14, PANNA)
     scrivi(d, w / 2, 32, "CIELO", "Marcellus.ttf", 25, PETROLIO, 110)
-    scrivi(d, w / 2, 54, "fragile, c'è un'idea", "Poppins-Medium.ttf", 9, NERO, 116)
+    scrivi(d, w / 2, 54, "moda donna · uomo", "Poppins-Medium.ttf", 9, NERO, 116)
     metti("scatola", t)
     t, d, w, h = pezzo("prova", TERRA)
     scrivi(d, w / 2, 30, "CAMERINO", "Marcellus.ttf", 30, PANNA, w - 20)
-    scrivi(d, w / 2, 60, "uno alla volta, pure i fidanzati", "Poppins-Medium.ttf", 12, PANNA, w - 20)
+    scrivi(d, w / 2, 60, "massimo 3 capi alla volta", "Poppins-Medium.ttf", 12, PANNA, w - 20)
     metti("prova", t)
     t, d, w, h = pezzo("metro", (246, 212, 92))
     for k in range(105):
@@ -136,7 +136,7 @@ def fogli():
     t, d, w, h = pezzo("orari", PANNA)
     r(d, 0, 0, w, 24, PETROLIO)
     scrivi(d, w / 2, 12, "ORARIO", "Marcellus.ttf", 16, PANNA)
-    for k, c in enumerate(("9 - 13  /  17 - 20:30", "giovedì pomeriggio chiuso", "controra: non bussare", "festa patronale: speriamo")):
+    for k, c in enumerate(("9 - 13  /  17 - 20:30", "dal lunedì al sabato", "giovedì pomeriggio chiuso", "domenica chiuso")):
         scrivi(d, w / 2, 40 + k * 18, c, "Poppins-Medium.ttf", 10.5, NERO, w - 12)
     metti("orari", t)
     t, d, w, h = pezzo("colori", PANNA)                            # campioni di stoffa
@@ -148,14 +148,14 @@ def fogli():
         r(d, x + 3, y + 33, x + 22, y + 36, (150, 146, 138))
     metti("colori", t)
     t, d, w, h = pezzo("sconto", TERRA)
-    scrivi(d, w / 2, 24, "SCONTI", "ArchivoBlack.ttf", 23, PANNA, w - 14)
-    scrivi(d, w / 2, 52, "ai parenti", "GreatVibes.ttf", 24, PANNA, w - 14)
-    scrivi(d, w / 2, 78, "(fino al secondo grado)", "Poppins-Medium.ttf", 9, PANNA, w - 14)
+    scrivi(d, w / 2, 24, "SALDI", "ArchivoBlack.ttf", 23, PANNA, w - 14)
+    scrivi(d, w / 2, 52, "-20%", "ArchivoBlack.ttf", 24, PANNA, w - 14)
+    scrivi(d, w / 2, 78, "fino al 31 gennaio", "Poppins-Medium.ttf", 9, PANNA, w - 14)
     metti("sconto", t)
     t, d, w, h = pezzo("quaderno", (250, 248, 240))
     for k in range(9):
         d.line([0, (10 + k * 8) * S, w * S, (10 + k * 8) * S], fill=(190, 204, 222), width=S)
-    for k, c in enumerate(("Signora Pina: orlo", "Cosimo: allargare", "Cosimo: allargare ancora")):
+    for k, c in enumerate(("Pantaloni: orlo", "Giacca blu: maniche", "Ritiro: sabato")):
         scrivi(d, w / 2, 14 + k * 16, c, "CaveatBrush.ttf", 11, (40, 56, 110), w - 8)
     metti("quaderno", t)
     t, d, w, h = pezzo("tappeto", CIPRIA)

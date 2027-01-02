@@ -57,6 +57,7 @@ namespace Salento.Missions
             m_spaventati = 0;
             if (m_lana != null) Destroy(m_lana);
             m_lana = null;
+            if (Ped.Instance != null) Taglio.Copri(Ped.Instance.transform.Find("Aspetto"), false);
         }
 
         void Infila(Ped me)
@@ -69,6 +70,7 @@ namespace Salento.Missions
             var ogg = testa != null ? OsmTownBuilder.Lib(world.Materials)?.CreaOggetto(Telefono.SonoGino ? "passamontagna_gino" : "passamontagna_uccio", testa) : null;
             if (ogg == null) { m_su = false; return; }          // senza modello niente passamontagna invisibile
             m_lana = ogg.Value.oggetto.gameObject;
+            Taglio.Copri(aspetto, true);
             if (me.IsInVehicle && !me.CurrentVehicle.GuidaInVista) foreach (var r in m_lana.GetComponentsInChildren<Renderer>()) r.enabled = false;
         }
 

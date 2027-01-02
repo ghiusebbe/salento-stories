@@ -9,7 +9,7 @@ e pianta di Poly Haven (CC0), con officina.arredo.
 
 Convenzioni (come tabacchi.py): origine al centro del pavimento, porta a -Y. In Unity (x, z, y).
 
-    python3 Tools/modelli/boutique_texture.py
+    python3 Tools/modelli/boutique_texture.py && python3 Tools/modelli/finiture_texture.py   # i disegni, poi i rilievi
     git lfs pull --include="Tools/ref_models/polyhaven/{modern_arm_chair_01,potted_plant_02}/**"
     blender -b -t 4 --python Tools/modelli/boutique.py                    # esporta e fa le anteprime
     blender -b -t 4 --python Tools/modelli/boutique.py -- --piccole -v1   # solo la prima veduta, in fretta
@@ -25,7 +25,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _comune  # noqa: E402
-import luce_cotta as LC  # noqa: E402
+import luce_mappa as LM  # noqa: E402
 import negozio as N  # noqa: E402
 import tabacchi as TB  # noqa: E402
 import officina as O  # noqa: E402
@@ -48,12 +48,14 @@ def tavolozza():
     M = TB.tavolozza()
     for k, v in {"petrolio_scuro": (12, 58, 64), "cipria": (232, 196, 182), "panna": (244, 236, 222), "terra": (178, 88, 60), "tenda": (150, 60, 48), "lino": (222, 206, 180), "oro": (200, 156, 84), "scuro": (34, 32, 34),
                  }.items():
-        M[k] = F.tessuto("bou_" + k, v) if k in ("cipria", "tenda", "lino") else F.vernice("bou_" + k, v) if k in ("petrolio_scuro", "panna") else materiale("bou_" + k, srgb(*v))
+        M[k] = F.tessuto("bou_" + k, v) if k in ("cipria", "tenda", "lino") else F.vernice("bou_" + k, v) if k in ("petrolio_scuro", "panna", "terra") else materiale("bou_" + k, srgb(*v))
     M["betulla"], M["gruccia"] = F.legno("bou_betulla", (214, 180, 134)), F.legno("bou_gruccia", (176, 128, 80))
     M["petrolio"] = F.vernice("bou_petrolio", (20, 92, 100))
     M["fogli"] = N.tex("bou_t_fogli", "bou_fogli")
     M["accesi"] = N.tex("neon_bou_fogli", "bou_fogli")
     M["cementine"] = N.tex("bou_t_parquet", "bou_parquet")
+    M["muro"] = F.vernice("bou_muro", (238, 226, 200))                # costole e peducci della volta
+    M["specchio"] = materiale("bou_specchio", srgb(214, 224, 228))
     return M
 
 
@@ -277,29 +279,11 @@ def camerino(M):
     box("camerino_cimasa", ((x0 + x1) / 2, y + 0.03, h), (x1 - x0, 0.08, 0.34), M["terra"])
     foglio(M, "prova", ((x0 + x1) / 2, y - 0.014, h + 0.17), 0.78, "-y", 0.3)
     tubo("bastone", [(x0, y + 0.1, h - 0.06), (x1, y + 0.1, h - 0.06)], [0.016, 0.016], M["oro"], 10)
-    n, a, b = 40, x0 + 0.09, x0 + 0.44                                 # la tenda, raccolta a sinistra
-    bm = bmesh.new()
-    righe = [[bm.verts.new((a + (b - a) * k / n + (0.05 * (1 - q) * (k / n)), y + 0.1 + 0.05 * math.sin(k * 1.25) * (0.7 + 0.3 * (1 - q)), 0.06 + (h - 0.14) * q)) for k in range(n + 1)] for q in (0, 0.5, 1)]
-    for u in range(2):
-        for k in range(n):
-            v = [righe[u][k], righe[u][k + 1], righe[u + 1][k + 1], righe[u + 1][k]]
-            bm.faces.new(v)
-    doppio = bmesh.ops.duplicate(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:])
-    bmesh.ops.reverse_faces(bm, faces=[g for g in doppio["geom"] if isinstance(g, bmesh.types.BMFace)])
-    for v in [g for g in doppio["geom"] if isinstance(g, bmesh.types.BMVert)]:
-        v.co.y += 0.004
-    me = bpy.data.meshes.new("tenda")
-    bm.to_mesh(me)
-    bm.free()
-    for f in me.polygons:
-        f.use_smooth = True
-    me.materials.append(M["tenda"])
-    _comune._collega(bpy.data.objects.new("tenda", me))
-    for k in range(7):
-        tornito("anello_tenda", [(0.022, -0.004), (0.026, 0), (0.022, 0.004), (0.018, 0), (0.022, -0.004)], M["oro"], T(a + (b - a) * k / 6, y + 0.1, h - 0.06, 0, math.pi / 2), 12)
+    for xx in F.tenda_vera(M["tenda"], "boutique_interno", "aperta", x0 + 0.09, 0.54, y + 0.1, h - 0.08, 8, 1.3, 2.13, 2):      # raccolta a sinistra
+        tornito("anello_tenda", [(0.022, -0.004), (0.026, 0), (0.022, 0.004), (0.018, 0), (0.022, -0.004)], M["oro"], T(xx, y + 0.1, h - 0.06, 0, math.pi / 2), 12)
     xs = (x0 + x1) / 2 + 0.1                                          # dentro
     box("specchio_telaio", (xs, Y - 0.02, 0.35), (0.62, 0.04, 1.62), M["oro"])
-    quadro("fig_specchio", (xs, Y - 0.0425, 1.16), 0.56, 1.56, M["fogli"], "-y", riq("specchio"))
+    quadro("fig_specchio", (xs, Y - 0.0425, 1.16), 0.56, 1.56, M["specchio"], "-y", riq("specchio"))
     cilindro("sgabello_gamba", (X - 0.35, 2.55, 0), 0.02, 0.42, M["oro"], lati=8)
     cilindro("sgabello_base", (X - 0.35, 2.55, 0), 0.15, 0.015, M["oro"], lati=16)
     cilindro("sgabello_seduta", (X - 0.35, 2.55, 0.4), 0.18, 0.07, M["cipria"], lati=20)
@@ -321,7 +305,7 @@ def angoli(M, r):
     gira(box("specchione_telaio", (0, 0, 0.02), (0.045, 0.84, 1.96), M["oro"]), m)
     for a, b, c_, d in ((0, 0.4, 0.04, 1.92), (0, -0.4, 0.04, 1.92), (1.94, 0, 0.84, 0.04), (0.02, 0, 0.84, 0.04)):      # la cornice in rilievo
         gira(box("specchione_cornice", (-0.03, b, a if b == 0 else 0.04), (0.02, c_, d), M["oro"]), m)
-    gira(quadro("fig_specchione", (-0.0245, 0, 1.0), 0.76, 1.88, M["fogli"], "-x", riq("specchio")), m)
+    gira(quadro("fig_specchione", (-0.0245, 0, 1.0), 0.76, 1.88, M["specchio"], "-x", riq("specchio")), m)
     O.arredo("modern_arm_chair_01", 2200, 512, (X - 0.52, 0.27, 0), -math.pi / 2 - 0.1, larghezza=0.66)
     # a sinistra, fra lo stand e il banco: scatoloni, tabella delle taglie
     for x, y, z, l, p, h, a in ((-X + 0.36, 0.5, 0, 0.58, 0.5, 0.42, 0.06), (-X + 0.35, 0.52, 0.42, 0.5, 0.44, 0.36, -0.1), (-X + 0.95, 0.52, 0, 0.5, 0.42, 0.34, 0.3)):
@@ -333,7 +317,7 @@ def angoli(M, r):
     foglio(M, "taglie", (-X + 0.026, 0.55, 1.75), 0.62, "+x", bordo="oro")
     foglio(M, "manifesto0", (-X + 0.026, 1.45, 1.75), 0.58, "+x", bordo="oro")
     foglio(M, "manifesto1", (X - 0.026, 0.27, 1.75), 0.5, "-x", bordo="oro")
-    O.arredo("potted_plant_02", 1400, 512, (-X + 0.36, 1.3, 0), 0.4, larghezza=0.52)
+    O.arredo("potted_plant_02", 3600, 512, (-X + 0.36, 1.3, 0), 0.4, larghezza=0.52)
 
 
 def interno(M):
@@ -361,10 +345,15 @@ def interno(M):
         bpy.data.objects.remove(ob, do_unlink=True)
     F.smussa()
     TB.vesti(M, F.FINITI)
+    muro, pietra = (0, 1, 0, 0.2), (0.02, 0.7, 0, 0.25)
+    LM.lucida(M, {"cementine": (0.05, 0.2, 0, 0.25), "specchio": (0.9, 0.02, 1, 0), "oro": (0.6, 0.24, 1, 0), "fogli": (0.03, 0.4, 0, 0), "accesi": (0.04, 0.1, 0, 0), "intonaco": muro, "muro_giallo": muro, "conci": pietra, "pietra": pietra,
+                  "petrolio": (0.045, 0.4, 0, 0), "petrolio_scuro": (0.045, 0.4, 0, 0), "cipria": (0, 1, 0, 0.12), "scuro": (0.05, 0.3, 0, 0)})
 
 
-CALDO, FREDDO = TB.CALDO, (0.86, 0.93, 1.0)
-LUCI = [((x, y, 2.42), 46, CALDO) for x, y in TB.LAMPADE] + [((2.05, 2.5, 2.1), 9, CALDO), ((0, -2.9, 1.7), 24, FREDDO)]
+CALDO, FREDDO = (1.0, 0.95, 0.86), (0.86, 0.93, 1.0)
+ALTO = N.ALTA + TB.ALZA                                               # in cima alla volta
+LUCI = [((x, y, 2.42), 46, CALDO) for x, y in TB.LAMPADE] + [((2.05, 2.5, 2.1), 9, CALDO), ((0, -2.9, 1.7), 24, FREDDO)] \
+    + [((x * (X - 0.36) / abs(x), (a + b) / 2, 1.9), 9, CALDO, (0.03, b - a - 0.1)) for x, a, b in STAND]                       # le strisce accese degli stand
 VEDUTE = (((0.5, -2.95, 1.62), (-0.1, 2.0, 1.15), 16), ((-0.9, 1.1, 1.65), (2.5, -1.9, 1.0), 17), ((0.9, 0.9, 1.65), (-2.8, -1.7, 1.15), 17), ((-0.6, 0.1, 1.6), (2.2, 2.6, 1.15), 18))
 
 if __name__ == "__main__":
@@ -373,19 +362,18 @@ if __name__ == "__main__":
     _comune._materiali.clear()
     interno(tavolozza())
     print("PIANI STACCATI", _comune.stacca_piani())
-    TB.collega_texture()
-    LC.affina()
-    bpy.data.objects["uscita"].visible_diffuse = False
-    LC.cuoci(LUCI, 32 if "--piccole" in args else 160, forza_luci=1.0)
     print("TRIANGOLI", N.dividi())
+    TB.collega_texture()
+    bpy.data.objects["uscita"].visible_diffuse = False
+    LM.cuoci("boutique", LUCI, (X, ALTO, Y), *((16, 512) if "--piccole" in args else (32, 1024) if "--medie" in args else (96, 2048)))      # piccole e medie: bozze
     esporta_prop(NOME)
     apri_stanze.apri(NOME)                                              # la porta vera la mette il gioco: World/StanzeVere.cs
     finta = os.path.join(apri_stanze.PROPS, NOME + "_porta.json")       # la porta ferma serve solo alle stanze della Gym
     if os.path.exists(finta):
         os.remove(finta)
     if "--senza-anteprima" not in args:
-        LC.anteprima()
+        LM.anteprima()
         viste = [int(a[2:]) for a in args if a.startswith("-v")]
-        for k, (da, verso, lente) in enumerate(VEDUTE):
+        for k, (da, verso, lente) in enumerate(() if "--senza-viste" in args else VEDUTE):
             if not viste or k + 1 in viste:
                 N.scatta(f"{NOME}_{k + 1}", da, verso, lente, [], 16, 1280, 720)

@@ -13,6 +13,8 @@ namespace Salento.Core
     {
         SkinnedMeshRenderer m_smr;
         readonly Dictionary<string, int> m_idx = new Dictionary<string, int>();
+        SkinnedMeshRenderer m_barba;      // la barba del barbiere (Taglio.cs) ha le stesse forme del viso: prende gli stessi pesi
+        int[] m_dellaBarba;
         int m_forme;            // quante sono del viso: dopo ci sono quelle del corpo (Corpo.cs), che qui non si toccano
         float[] m_w, m_target;
         Ped m_ped;
@@ -61,27 +63,43 @@ namespace Salento.Core
             m_idx.Clear();
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>())
             {
-                if (Vecchio(r.transform)) continue;
+                if (Vecchio(r.transform) || r.name == "Barba") continue;
                 var m = r.sharedMesh;
-                if (m == null || m.blendShapeCount == 0) continue;
-                m_smr = r;
+                if (m == null) continue;
                 m_forme = m.blendShapeCount;
                 while (m_forme > 0 && Corpo.Forma(m.GetBlendShapeName(m_forme - 1))) m_forme--;
-                for (int i = 0; i < m_forme; i++)
-                {
-                    string n = m.GetBlendShapeName(i);
-                    int dot = n.LastIndexOf('.');   // Unity può chiamarle "uccio.AA_VI_10_aa"
-                    if (dot >= 0) n = n.Substring(dot + 1);
-                    string key = n.Length >= 8 && n.StartsWith("AA_VI") ? n.Substring(0, 8) : n.Length >= 5 ? n.Substring(0, 5) : n;
-                    m_idx[key] = i;
-                }
+                if (m_forme == 0) continue;
+                m_smr = r;
+                for (int i = 0; i < m_forme; i++) m_idx[Chiave(m.GetBlendShapeName(i))] = i;
                 m_w = new float[m_forme];
                 m_target = new float[m_forme];
                 for (int i = 0; i < m_forme; i++) r.SetBlendShapeWeight(i, 0f);      // da qui in poi si scrive solo quello che cambia
                 break;
             }
             m_ped = GetComponent<Ped>();
+            LegaBarba();
             return m_smr != null;
+        }
+
+        static string Chiave(string n)
+        {
+            int dot = n.LastIndexOf('.');   // Unity può chiamarle "uccio.AA_VI_10_aa"
+            if (dot >= 0) n = n.Substring(dot + 1);
+            return n.Length >= 8 && n.StartsWith("AA_VI") ? n.Substring(0, 8) : n.Length >= 5 ? n.Substring(0, 5) : n;
+        }
+
+        /// <summary>Barba cambiata: da adesso è quella nuova a seguire la bocca.</summary>
+        public void Rilega() { if (m_smr != null && !Vecchio(m_smr.transform)) LegaBarba(); }
+
+        void LegaBarba()
+        {
+            m_barba = m_smr != null ? Taglio.BarbaDi(transform) : null;
+            if (m_barba == null) return;
+            m_dellaBarba = new int[m_forme];
+            for (int i = 0; i < m_forme; i++) m_dellaBarba[i] = -1;
+            var b = m_barba.sharedMesh;
+            for (int i = 0; i < b.blendShapeCount; i++)
+                if (m_idx.TryGetValue(Chiave(b.GetBlendShapeName(i)), out int k)) { m_dellaBarba[k] = i; m_barba.SetBlendShapeWeight(i, m_w[k] * 100f); }
         }
 
         /// <summary>Muove la bocca sulla battuta per durata secondi.</summary>
@@ -187,6 +205,7 @@ namespace Salento.Core
                 if (Mathf.Abs(w - meta) < 0.002f) w = meta;
                 m_w[i] = w;
                 m_smr.SetBlendShapeWeight(i, w * 100f);
+                if (m_barba != null && m_dellaBarba[i] >= 0) m_barba.SetBlendShapeWeight(m_dellaBarba[i], w * 100f);
             }
         }
 
