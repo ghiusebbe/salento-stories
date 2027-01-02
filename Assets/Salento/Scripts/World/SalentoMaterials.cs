@@ -78,6 +78,19 @@ namespace Salento.World
         }
         static Shader s_interno;
 
+        /// <summary>Lo stesso, per le stanze con la luce in un'immagine (Tools/modelli/luce_mappa.py): un materiale per stanza. Luce e riflessi li riceve
+        /// quando la stanza si costruisce (PropLibrary.CreaOggetto): sono immagini grandi, e le stanze sono tante.</summary>
+        public Material Interno(string stanza, string nome, Color color, Texture2D tex, List<float> lucido, Texture2D rilievo, List<float> misure)
+        {
+            var m = Interno(stanza + "_" + nome, color, tex);
+            if (lucido.Count < 4 || (lucido[0] <= 0f && lucido[3] <= 0f)) return m;
+            m.EnableKeyword("_LUCIDO");
+            m.SetVector("_Lucido", new Vector4(lucido[0], lucido[1], lucido[2], rilievo != null ? lucido[3] : 0f));
+            if (rilievo != null) m.SetTexture("_Rilievo", rilievo);
+            if (misure.Count == 3) m.SetVector("_Stanza", new Vector4(misure[0], misure[1], misure[2], 1.5f));
+            return m;
+        }
+
         public Material Get(string name, Color color, float smoothness = 0.1f, Texture2D tex = null, float alpha = 1f, bool cutout = false)
         {
             if (m_cache.TryGetValue(name, out var m) && m != null) return m;

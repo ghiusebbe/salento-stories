@@ -410,7 +410,8 @@ def _parte_con_uv(bm, mi, ob=None):
     raggi = Vector(ob["raggi_chioma"]) if centro is not None else None
     doppia = ob is not None and ob.get("doppia")
     luce = bm.loops.layers.float_color.get("luce")                   # la luce cotta nei vertici (luce_cotta.py)
-    v, n, uv, t, c, indice = [], [], [], [], [], {}
+    mappa = bm.loops.layers.uv.get("luce_uv") if ob is not None and ob.get("mappa") else None      # o in un'immagine (luce_mappa.py)
+    v, n, uv, t, c, uv2, indice = [], [], [], [], [], [], {}
     bm.verts.index_update()
     bm.faces.index_update()
     for f in bm.faces:
@@ -423,8 +424,13 @@ def _parte_con_uv(bm, mi, ob=None):
                       + Vector((0, 0, 0.35))).normalized()
             u = loop[uv_layer].uv if uv_layer else (0.0, 0.0)
             k = (loop.vert.index, round(u[0], 4), round(u[1], 4), "s" if f.smooth else tuple(round(q, 2) for q in no) if luce else f.index)
+            if mappa:
+                u2 = loop[mappa].uv
+                k += (round(u2[0], 5), round(u2[1], 5))
             if k not in indice:
-                if luce:
+                if mappa:
+                    uv2 += k[-2:]
+                elif luce:
                     c += [min(255, round(127.5 * max(q, 0) ** (1 / 2.2))) for q in loop[luce][:3]]
                 indice[k] = len(v) // 3
                 v += [round(co.x, 3), round(co.z, 3), round(co.y, 3)]
@@ -434,7 +440,7 @@ def _parte_con_uv(bm, mi, ob=None):
         t += [ids[0], ids[2], ids[1]]
         if doppia:
             t += [ids[0], ids[1], ids[2]]
-    return {"m": mi, "v": v, "n": n, "uv": uv, "t": t, **({"c": c} if luce else {})}
+    return {"m": mi, "v": v, "n": n, "uv": uv, "t": t, **({"uv2": uv2} if mappa else {"c": c} if luce else {})}
 
 
 def stacca_piani(di=0.003, minima=2e-4, giri=5):
@@ -532,6 +538,10 @@ def esporta_prop(nome, luci=()):
             materiali[mi]["tex"] = tex
             if mat.get("cutout"):
                 materiali[mi]["cutout"] = True
+        if mat and mat.get("lucido") and "mappa" in bpy.context.scene:        # riflessi e rilievo (luce_mappa.py)
+            materiali[mi]["lucido"] = [round(x, 3) for x in mat["lucido"]]
+            if mat.get("rilievo"):
+                materiali[mi]["rilievo"] = mat["rilievo"]
         if tex or ob.get("spigoli") or ob.get("luce"):
             # spigoli: normali per faccia (scatole del kit delle facciate), non smussate tra le facce
             parti.append(_parte_con_uv(bm, mi, ob))
@@ -550,7 +560,9 @@ def esporta_prop(nome, luci=()):
         bm.free()
     os.makedirs(CARTELLA_PROPS, exist_ok=True)
     percorso = os.path.join(CARTELLA_PROPS, nome + ".json")
-    json.dump({"materials": materiali, "parts": parti, **({"luci": list(luci)} if luci else {})}, open(percorso, "w"), separators=(",", ":"))
+    s = bpy.context.scene
+    stanza = {"mappa": s["mappa"], "riflessi": s["riflessi"], "stanza": [round(x, 3) for x in s["stanza"]]} if "mappa" in s else {}
+    json.dump({"materials": materiali, "parts": parti, **({"luci": list(luci)} if luci else {}), **stanza}, open(percorso, "w"), separators=(",", ":"))
     nv = sum(len(p["v"]) // 3 for p in parti)
     print(f"PROP {percorso} ({nv} vertici)")
     return nv
