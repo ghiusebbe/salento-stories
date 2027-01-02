@@ -195,8 +195,8 @@ namespace Salento.Missions
                 Muro(2.44f, 0.43f, -2.42f, 0.72f, 0.86f, 1.18f);        // gelati
                 Muro(2.48f, 1.02f, -1.3f, 0.64f, 2.04f, 0.64f);         // frigo
                 Muro(2.3f, 0.85f, -0.72f, 0.4f, 1.7f, 0.4f);            // cartoline
-                Muro(-2.15f, 0.38f, 0.72f, 0.36f, 0.76f, 0.36f);        // sgabelli
-                Muro(-1.45f, 0.38f, 0.66f, 0.36f, 0.76f, 0.36f);
+                Muro(-2.5f, 0.38f, 0.72f, 0.36f, 0.76f, 0.36f);         // sgabelli
+                Muro(2.42f, 0.38f, 0.70f, 0.36f, 0.76f, 0.36f);
                 Muro(-1.42f, 0.35f, -2.88f, 0.6f, 0.7f, 0.6f);          // palloni
                 Muro(0.95f, 0.25f, -2.98f, 0.32f, 0.5f, 0.32f);         // cestino
             }
@@ -417,13 +417,12 @@ namespace Salento.Missions
             Rapina(ped);
 
             m_vicino = Punto.Niente;
-            if (m_porge || PlayerController.UiOpen || PlayerController.TelefonoAperto || PlayerController.RuotaAperta) return;
+            if (StaServendo || PlayerController.UiOpen || PlayerController.TelefonoAperto || PlayerController.RuotaAperta) return;
             Vector3 q = m_stanza.InverseTransformPoint(ped.transform.position);
             if (new Vector2(q.x - Porta.x, q.z - Porta.z).sqrMagnitude < 1.2f * 1.2f) m_vicino = m_porta != null ? Punto.Niente : Punto.Porta;
             else if (q.z > 0f && q.z < 1.15f && (m_sulBanco > 0 ? Mathf.Abs(q.x - Cassa.x) < 1.3f : !m_rapina && !Passamontagna.Addosso && q.x > -2.6f && q.x < 2.2f)) m_vicino = Punto.Banco;
             if (m_vicino == Punto.Niente || !Comandi.Giu(KeyCode.E)) return;
-            bool panino = m_vicino == Punto.Banco && m_sulBanco == 0 && m_negozio.banco.vita > 0f;
-            if (!panino) ped.TriggerInteract();
+            if (m_vicino != Punto.Banco || m_sulBanco > 0) ped.TriggerInteract();
             if (m_vicino == Punto.Porta) { m_stato = Stato.Esce; SalentoAudio.PlayUi("hit"); }
             else if (m_sulBanco > 0) Prendi();
             else Serve(ped);
@@ -435,12 +434,27 @@ namespace Salento.Missions
             var b = m_negozio.banco;
             if (ped.ColCibo) { Avvisa("Finisci prima quello che hai in mano", 3f); return; }
             if (!Save.TrySpend(b.prezzo)) { Avvisa("Non hai abbastanza soldi", 3f); return; }
-            if (b.vita > 0f) { SalentoAudio.PlayUi("monete"); StartCoroutine(Panino(ped, b)); return; }
-            m_lei.TriggerInteract();
-            Avvisa(Caffeina(m_chi), 4f);
+            SalentoAudio.PlayUi("monete");
+            StartCoroutine(b.vita > 0f ? Panino(ped, b) : Caffe(ped));
         }
 
-        bool m_porge;                                 // finché dura non si rapina e non si compra altro
+        bool m_porge;
+        /// <summary>Lei sta servendo: finché dura non si rapina e non si compra altro.</summary>
+        bool StaServendo => m_porge || AlBanco.Occupato(m_lei);
+
+        /// <summary>Lei va alla macchina del bar e posa la tazzina sul marmo lì davanti; lui la raggiunge al banco (misure della stanza).</summary>
+        IEnumerator Caffe(Ped io)
+        {
+            m_porge = true;
+            var chi = m_chi;
+            var lei = m_lei;
+            var posto = new AlBanco.Banco { origine = m_stanza.TransformPoint(-1.55f, 0.05f, 1.12f), verso = m_stanza.rotation, alto = 0.97f, largo = 0.68f, macchina = m_stanza.TransformPoint(-1.80f, 0.05f, 2.28f) };
+            // da sinistra c'è lo sgabello in mezzo: ci gira attorno
+            if (m_stanza.InverseTransformPoint(io.transform.position).x < -2f)
+                yield return io.Accostati(() => { var p = m_stanza.TransformPoint(-1.80f, 0f, 0.30f); p.y = io.transform.position.y; return p; }, () => m_stanza.rotation, () => !io.IsDead && !io.ATerra);
+            StartCoroutine(AlBanco.Posa(this, io, lei, posto, Cibo.Tazzina, 0f, null, () => Avvisa(Caffeina(chi), 4f)));
+            m_porge = false;             // da qui lo dice AlBanco: la tazzina vuota resta sul banco, lei intanto è tornata alla cassa
+        }
 
         /// <summary>Fra la vetrina dei formaggi e la bilancia, dove il piano è libero (misure della stanza).</summary>
         IEnumerator Panino(Ped io, Rapine.Banco banco)
@@ -482,7 +496,7 @@ namespace Salento.Missions
 
         void Rapina(Ped ped)
         {
-            if (m_lei == null || m_porge) return;
+            if (m_lei == null || StaServendo) return;
             if (m_lei.IsDead || m_lei.Health < m_lei.MaxHealth) Ferita(ped);
             bool puntata = !m_lei.IsDead && Puntata(ped);
             if (puntata) m_tiroFino = Time.time + 2.5f;      // non si rimette tranquilla appena si abbassa il braccio

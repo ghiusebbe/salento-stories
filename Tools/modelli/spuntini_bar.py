@@ -1,11 +1,14 @@
 """
-Quello che si prende in mano al bar (Core/Spuntino.cs, Missions/AlBanco.cs): il pasticciotto, in cinque forme come il panino, e il caffè in ghiaccio.
+Quello che si prende in mano al bar (Core/Spuntino.cs, Missions/AlBanco.cs): il pasticciotto, in cinque forme come il panino, e il caffè in ghiaccio; la tazzina del
+tabacchi e di casa, e la moka (Missions/CaffeDellaMoka.cs).
 
     pasticciotto_0  incartato       pasticciotto_1  scartato, intero       pasticciotto_2, 3  morsi, con la crema      pasticciotto_4  il tovagliolo
     caffe_ghiaccio  il bicchiere    caffe_ghiaccio_cubetti  il ghiaccio    (il caffè lo disegna il gioco, perché resti in piano: Core/Liquido.cs)
+    caffe_tazzina   la tazzina      caffe_tazzina_piattino  il piattino    moka   la caffettiera, zero sul manico      caffe_filo   il caffè che scende
 
 Non vuole Blender:  python3 Tools/modelli/spuntini_bar.py
-Coordinate di Unity: y verso il morso (o verso l'orlo), zero dove stringe la mano. Le misure del bicchiere sono le stesse di Core/Liquido.cs.
+Coordinate di Unity: y verso il morso (o verso l'orlo), zero dove stringe la mano. Le misure del bicchiere sono le stesse di Core/Liquido.cs,
+quelle della tazzina si leggono da Cibo.Tazzina (Core/Spuntino.cs).
 """
 import json
 import os
@@ -22,6 +25,9 @@ CARTA = -0.040                                          # il fondo del tovagliol
 RIQ = {"frolla": (0, 0), "crema": (1, 0), "pasta": (0, 1), "carta": (1, 1)}
 LIQ = open(os.path.join(P.RADICE, "Scripts", "Core", "Liquido.cs"), encoding="utf-8").read()
 G = {k: float(re.search(r"\b" + k + r" = (-?[\d.]+)f", LIQ).group(1)) for k in ("Fondo", "Orlo", "RaggioFondo", "RaggioOrlo", "MezzoCubetto")}
+
+TAZZA = [float(x) for x in re.findall(r"(-?[\d.]+)f", re.search(r"Vaso = new\[\] \{(.*?)\}", open(os.path.join(P.RADICE, "Scripts", "Core", "Spuntino.cs"), encoding="utf-8").read()).group(1))]
+PIEDE = -0.038                                          # il fondo della tazzina; il piattino è spesso altri 4,5 mm
 
 
 def texture():
@@ -182,6 +188,102 @@ def cubetti():
     scrivi("caffe_ghiaccio_cubetti", [("ghiaccio_bar", [0.86, 0.84, 0.80])], [parte(0, v, nn, t)])
 
 
+def unisci(*pezzi):
+    v, n, t = [], [], []
+    for a, b, c in pezzi:
+        t += [i + len(v) // 3 for i in c]
+        v += a
+        n += b
+    return v, n, t
+
+
+def sposta(p, d):
+    return [x + d[i % 3] for i, x in enumerate(p[0])], p[1], p[2]
+
+
+def tubo(punti, raggi, lati=8):
+    """Un tondino lungo una linea nel piano x-y, chiuso ai capi; raggi: in x-y e di traverso."""
+    c = np.array([[*q, 0] for q in punti], float)
+    d = np.gradient(c, axis=0)
+    d /= np.linalg.norm(d, axis=1)[:, None]
+    v, nn, t = [], [], []
+    for p, e, (r, z) in zip(c, d, raggi):
+        fianco = np.array([-e[1], e[0], 0])
+        for j in range(lati + 1):
+            a = j / lati * 2 * np.pi
+            v += list(p + fianco * r * np.cos(a) + np.array([0, 0, z]) * np.sin(a))
+            w = fianco * np.cos(a) / r + np.array([0, 0, 1]) * np.sin(a) / z
+            nn += list(w / np.linalg.norm(w))
+    k = lati + 1
+    for i in range(len(c) - 1):
+        for j in range(lati):
+            b, q = i * k + j, (i + 1) * k + j
+            t += [b, b + 1, q, b + 1, q + 1, q]
+    for i, segno in ((0, -1), (len(c) - 1, 1)):
+        o = len(v) // 3
+        v += list(c[i])
+        nn += list(d[i] * segno)
+        for j in range(lati + 1):
+            v += v[(i * k + j) * 3:(i * k + j) * 3 + 3]
+            nn += list(d[i] * segno)
+        for j in range(lati):
+            t += [o, o + 2 + j, o + 1 + j] if segno < 0 else [o, o + 1 + j, o + 2 + j]
+    return v, nn, t
+
+
+def tazzina():
+    """Porcellana spessa, con un filo blu sotto l'orlo. Il manico sta verso x: in mano guarda via dal palmo."""
+    f, o, rf, ro = TAZZA[:4]
+    fuori = gira([(0.0005, PIEDE), (0.0175, PIEDE), (0.0185, PIEDE + 0.002), (0.0180, PIEDE + 0.004), (0.0235, f + 0.004), (0.0285, -0.012), (0.0315, 0.006), (ro + 0.0025, o - 0.002)], 24)
+    orlo = gira([(ro + 0.0025, o - 0.002), (ro + 0.0022, o), (ro + 0.0012, o + 0.001), (ro, o + 0.0004), (ro - 0.0004, o - 0.001)], 24)
+    dentro = gira([(ro - 0.0003, o - 0.001), (rf + 0.0003, f - 0.0005), (0.0005, f - 0.0005)], 24)
+    manico = tubo([(0.029, 0.018), (0.039, 0.0205), (0.0475, 0.017), (0.051, 0.008), (0.048, -0.002), (0.040, -0.009), (0.028, -0.011)], [(0.0026, 0.0042)] * 7)
+    filo = gira([(ro + 0.0017, o - 0.0078), (ro + 0.0026, o - 0.0075), (ro + 0.0029, o - 0.0052), (ro + 0.0022, o - 0.0049)], 24)
+    bianco, blu = ("porcellana", [0.93, 0.92, 0.88]), ("filo_blu", [0.16, 0.28, 0.50])
+    scrivi("caffe_tazzina", [bianco, blu], [parte(0, *unisci(fuori, orlo, dentro, manico)), parte(1, *filo)])
+    y = PIEDE - 0.0045
+    sotto = gira([(0.0005, y), (0.024, y), (0.030, y + 0.0015), (0.0545, y + 0.0075), (0.0555, y + 0.009)], 24)
+    sopra = gira([(0.0555, y + 0.009), (0.0535, y + 0.009), (0.031, y + 0.0042), (0.022, y + 0.0042), (0.0005, y + 0.0042)], 24)
+    giro = gira([(0.0520, y + 0.00905), (0.0490, y + 0.00842)], 24)
+    scrivi("caffe_tazzina_piattino", [bianco, blu], [parte(0, *unisci(sotto, sopra)), parte(1, *giro)])
+
+
+def sfaccetta(profilo, n=8):
+    """Come gira, ma a facce piane: ogni quadretto ha la sua luce."""
+    a = (np.arange(n + 1) + 0.5) / n * 2 * np.pi
+    v, nn, t = [], [], []
+    for (r0, y0), (r1, y1) in zip(profilo, profilo[1:]):
+        for j in range(n):
+            q = [np.array([r * np.cos(g), y, r * np.sin(g)]) for r, y, g in ((r0, y0, a[j]), (r1, y1, a[j]), (r0, y0, a[j + 1]), (r1, y1, a[j + 1]))]
+            m = (a[j] + a[j + 1]) / 2
+            w = np.array([(y1 - y0) * np.cos(m), r0 - r1, (y1 - y0) * np.sin(m)])
+            w /= np.linalg.norm(w)
+            b = len(v) // 3
+            for p in q:
+                v += list(p)
+                nn += list(w)
+            t += [b, b + 1, b + 2, b + 2, b + 1, b + 3]
+    return v, nn, t
+
+
+def moka():
+    """La caffettiera da tre: otto facce, la vita stretta, manico e pomello neri. Lo zero è dove si stringe il manico, il becco guarda verso x."""
+    d = (0.094, -0.1035, 0)
+    sotto = sfaccetta([(0.0005, 0), (0.048, 0), (0.050, 0.008), (0.038, 0.080)])
+    vita = gira([(0.030, 0.0795), (0.0395, 0.080), (0.0405, 0.082), (0.0405, 0.090), (0.0395, 0.092), (0.030, 0.0925)], 16)
+    sopra = sfaccetta([(0.037, 0.092), (0.049, 0.164)])
+    coperchio = sfaccetta([(0.050, 0.164), (0.051, 0.168), (0.030, 0.181), (0.0005, 0.185)])
+    becco = tubo([(0.040, 0.136), (0.050, 0.150), (0.0575, 0.1615)], [(0.006, 0.013), (0.006, 0.011), (0.0035, 0.005)])
+    valvola = sposta(gira([(0.0005, 0.0), (0.005, 0.0), (0.005, 0.005), (0.0005, 0.006)], 8), (0, 0, 0))
+    valvola = ([x for i in range(0, len(valvola[0]), 3) for x in (valvola[0][i], 0.045 + valvola[0][i + 2], -0.042 - valvola[0][i + 1])], [x for i in range(0, len(valvola[1]), 3) for x in (valvola[1][i], valvola[1][i + 2], -valvola[1][i + 1])], valvola[2])
+    manico = tubo([(-0.044, 0.152), (-0.062, 0.160), (-0.080, 0.160), (-0.0905, 0.150), (-0.094, 0.130), (-0.094, 0.090), (-0.090, 0.062)],
+                  [(0.006, 0.008), (0.006, 0.008), (0.007, 0.009), (0.008, 0.010), (0.009, 0.011), (0.009, 0.011), (0.006, 0.008)])
+    pomello = gira([(0.0005, 0.184), (0.005, 0.185), (0.006, 0.190), (0.011, 0.196), (0.011, 0.202), (0.006, 0.207), (0.0005, 0.208)], 10)
+    scrivi("moka", [("moka_alluminio", [0.70, 0.71, 0.73]), ("moka_nero", [0.09, 0.085, 0.085])],
+           [parte(0, *sposta(unisci(sotto, vita, sopra, coperchio, becco, valvola), d)), parte(1, *sposta(unisci(manico, pomello), d))])
+    scrivi("caffe_filo", [("caffe_tazzina_dentro", [0.13, 0.065, 0.03])], [parte(0, *gira([(0.0005, -1), (0.0016, -1), (0.0024, 0), (0.0005, 0)], 6))])
+
+
 def main():
     P.RIQ.clear(); P.RIQ.update(RIQ)
     texture()
@@ -195,6 +297,8 @@ def main():
         f.salva(f"pasticciotto_{i}")
     bicchiere()
     cubetti()
+    tazzina()
+    moka()
 
 
 if __name__ == "__main__":

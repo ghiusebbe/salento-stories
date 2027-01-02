@@ -8,7 +8,7 @@ namespace Salento.Missions
     /// <summary>
     /// Comprare al banco qualcosa da mandare giù. <see cref="Porge"/>: chi serve prende l'incarto da sotto il banco e lo porge, chi compra allunga la
     /// mano, lo prende dalla parte della carta e se ne va mangiando (panino, pasticciotto). <see cref="Posa"/>: il barista si gira a preparare il
-    /// caffè, posa il bicchiere sul marmo, e chi compra lo prende da lì. Poi fa tutto Core/Spuntino.cs.
+    /// caffè, posa il bicchiere o la tazzina sul marmo, e chi compra lo prende da lì. Poi fa tutto Core/Spuntino.cs. A casa: CaffeDellaMoka.cs.
     /// Pose e tempi li rilegge Tools/mangia_panino.py: cambiati qui, si rilancia e si guarda.
     /// </summary>
     public static class AlBanco
@@ -19,29 +19,30 @@ namespace Salento.Missions
             public Vector3 origine;
             public Quaternion verso;
             public float alto, largo;        // il piano dal pavimento, e quanto è profondo il bancone
+            public Vector3? macchina;        // dove si mette chi prepara il caffè, girato verso il fondo; null = dov'è già
             public Vector3 A(Vector3 p) => origine + verso * p;
         }
 
         // ---- coordinate del bancone (x a destra di chi compra, y dal pavimento, z verso chi serve)
-        static readonly Vector3 PostoCompra = new Vector3(-0.18f, 0f, -0.32f);
+        internal static readonly Vector3 PostoCompra = new Vector3(-0.18f, 0f, -0.32f);
         const float ServeX = 0.08f, ServeDietro = 0.32f, ServeArriva = 1.00f;      // chi serve sta 32 cm dietro al bancone; se è profondo si stringe di più
         static readonly Vector3 Passaggio = new Vector3(0f, 1.21f, 0.32f);         // dove l'incarto cambia mano
         static readonly Vector3 SottoBanco = new Vector3(-0.02f, 0.94f, 0.78f), SopraBanco = new Vector3(-0.01f, 1.21f, 0.66f);
         static readonly Vector3 MentreTorna = new Vector3(0f, 1.18f, 0.80f);
-        static readonly Vector3 PrimaDiTendere = new Vector3(0.04f, 1.14f, -0.06f);     // la mano sale qui, davanti a lui, e poi va avanti: se no attraversa il bancone
+        internal static readonly Vector3 PrimaDiTendere = new Vector3(0.04f, 1.14f, -0.06f);     // la mano sale qui, davanti a lui, e poi va avanti: se no attraversa il bancone
         const float Scosta = 0.10f;                                     // chi lo porge lo tiene dall'altro capo
         const float ChinaServe = 30f, ChinaCompra = 24f;                // gradi di busto in avanti
         // istanti, in secondi: la mano sotto il banco, su, porta avanti, arriva la mano di chi compra, stringe, l'altro lascia, il braccio torna
         const float TSotto = 0.35f, TSu = 0.75f, TPorge = 1.15f, TTende = 0.70f, TArriva = 1.30f, TStringe = 1.48f, TLascia = 1.62f, TTorna = 2.35f;
 
         // ---- il bicchiere: dove si posa (y dal piano, z in parti della profondità del bancone), come lo porta il barista (coi versi suoi), quanto sta girato alla macchina
-        static readonly Vector3 Marmo = new Vector3(0f, 0.0425f, 0.42f);
+        static readonly Vector3 Marmo = new Vector3(0f, 0.0425f, 0.42f);      // la tazzina sul piattino sta alla stessa altezza
         static readonly Vector3 Macchina = new Vector3(0.16f, 1.10f, 0.46f), Porta = new Vector3(0.14f, 1.13f, 0.34f);
         static readonly Vector3 PoiTorna = new Vector3(-0.19f, 1.16f, 0.07f);      // dal filo dietro del bancone: la mano se ne torna di lato, non contro la pancia
         const float PosaDietro = 0.21f, Prepara = 1.30f, ChinaPosa = 44f, ChinaPrende = 36f;
         const float PPosa = 0.60f, PApre = 0.76f, PVia = 1.15f, PGiu = 1.60f, PTende = 0.70f, PArriva = 1.35f, PStringe = 1.52f;
 
-        static Transform s_vuoto;            // l'ultimo bicchiere rimasto sul banco
+        static Transform s_vuoto, s_piatto;  // l'ultimo bicchiere rimasto sul banco, o la tazzina col suo piattino
         static Ped s_serve;                  // chi sta servendo: finché non è tornato al suo posto non si ricomincia, se no il suo posto si perde
 
         public static bool Occupato(Ped chi) => s_serve != null && s_serve == chi;
@@ -108,10 +109,12 @@ namespace Salento.Missions
             Quaternion avanti = b.verso, indietro = b.verso * Quaternion.Euler(0f, 180f, 0f);
             Vector3 casa = lui.transform.position, compra = b.A(PostoCompra), serve = PostoServe(b, true), su = Vector3.up;
             Quaternion casaVerso = lui.transform.rotation;
+            Transform piatto = null;
             bool pronto = false;
             IEnumerator Viene() { yield return io.Accostati(() => Piano(compra, io), () => avanti, Buono); pronto = true; }
             var uno = regia.StartCoroutine(Viene());
-            yield return regia.StartCoroutine(lui.Accostati(() => casa, () => avanti, Buono));
+            Vector3 prepara = b.macchina ?? casa;
+            yield return regia.StartCoroutine(lui.Accostati(() => Piano(prepara, lui), () => avanti, Buono));
 
             bool fatto = false;
             var (cosa, forme) = Buono() ? Forme(cibo) : (null, null);
@@ -156,6 +159,8 @@ namespace Salento.Missions
                     {
                         fatto = true;
                         s_vuoto = cosa;
+                        s_piatto = piatto = cosa.Find(Piatto);
+                        if (piatto != null) piatto.SetParent(null, true);      // il piattino resta lì
                         mio.Mangia(cibo, cosa, forme, vita, marmo, finito);
                         dato?.Invoke();
                         for (float t = PStringe; t < PGiu && Buono(); t += Time.deltaTime) { Posando(suo, lui, b, cibo, marmo, porta, t, out _); yield return null; }
@@ -166,9 +171,11 @@ namespace Salento.Missions
             Appoggiato(lui, false);
             yield return Congeda(regia, io, lui, cibo, vita, fatto, cosa, dato, finito, casa, casaVerso);
 
-            // il bicchiere vuoto resta sul banco finché non ci si allontana
-            while (fatto && cosa != null && (cosa.parent != null || io != null && (io.transform.position - cosa.position).sqrMagnitude < 6f * 6f)) yield return new WaitForSeconds(0.5f);
+            // il vuoto resta sul banco finché non ci si allontana
+            bool Resta(Transform t) => t != null && (t.parent != null || io != null && (io.transform.position - t.position).sqrMagnitude < 6f * 6f);
+            while (fatto && (Resta(cosa) || Resta(piatto))) yield return new WaitForSeconds(0.5f);
             if (fatto && cosa != null) Object.Destroy(cosa.gameObject);
+            if (piatto != null) Object.Destroy(piatto.gameObject);
         }
 
         /// <summary>La mano del barista: porta il bicchiere sul marmo, si apre, torna indietro e scende.</summary>
@@ -189,7 +196,8 @@ namespace Salento.Missions
         static void Sparecchia()
         {
             if (s_vuoto != null && s_vuoto.parent == null) Object.Destroy(s_vuoto.gameObject);
-            s_vuoto = null;
+            if (s_piatto != null) Object.Destroy(s_piatto.gameObject);
+            s_vuoto = s_piatto = null;
         }
 
         static IEnumerator Congeda(MonoBehaviour regia, Ped io, Ped lei, Cibo cibo, float vita, bool fatto, Transform cosa, System.Action dato, System.Action finito, Vector3 casa, Quaternion casaVerso)
@@ -219,12 +227,16 @@ namespace Salento.Missions
             }
             var t = io.transform;
             cosa.gameObject.SetActive(true);
+            var piatto = cosa.Find(Piatto);
+            if (piatto != null) piatto.gameObject.SetActive(false);
             Spuntino.Di(io).Tieni(t.TransformPoint(0.15f, 1.15f, 0.36f), cibo.Beve ? t.up : -t.right, cibo.Beve ? -t.right : -t.up, cibo.Raggio, 1f, 1f, 0f);
             Spuntino.Di(io).Mangia(cibo, cosa, forme, vita, null, finito);
         }
 
-        /// <summary>Una porzione nuova, spenta: un pezzo per ogni boccone, acceso uno alla volta; oppure il bicchiere pieno.</summary>
-        static (Transform cosa, GameObject[] forme) Forme(Cibo cibo)
+        internal const string Piatto = "piattino";
+
+        /// <summary>Una porzione nuova, spenta: un pezzo per ogni boccone, acceso uno alla volta; oppure il bicchiere pieno, o la tazzina sul piattino.</summary>
+        internal static (Transform cosa, GameObject[] forme) Forme(Cibo cibo)
         {
             var mats = SalentoWorld.Instance != null ? SalentoWorld.Instance.Materials : null;
             var lib = mats != null ? OsmTownBuilder.Lib(mats) : null;
@@ -235,7 +247,12 @@ namespace Salento.Missions
             {
                 lib.CreaOggetto(cibo.Prop, cosa);
                 var ghiaccio = lib.CreaOggetto(cibo.Prop + "_cubetti", cosa)?.oggetto;
-                cosa.gameObject.AddComponent<Liquido>().Prepara(mats.Get("caffe_mandorla", new Color(0.52f, 0.29f, 0.13f), 0.55f), ghiaccio);
+                cosa.gameObject.AddComponent<Liquido>().Prepara(mats.Get(cibo.Prop + "_dentro", cibo.Colore, 0.55f), ghiaccio, cibo.Vaso);
+                if (cibo.Piattino)
+                {
+                    var piatto = lib.CreaOggetto(cibo.Prop + "_" + Piatto, cosa)?.oggetto;
+                    if (piatto != null) piatto.name = Piatto;
+                }
                 return (cosa, null);
             }
             var forme = new GameObject[cibo.Bocconi + 2];

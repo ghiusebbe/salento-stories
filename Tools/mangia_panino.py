@@ -1,13 +1,14 @@
 """
-Uccio che compra un panino, un pasticciotto o un caffè in ghiaccio e se lo manda giù, senza Unity: gli stessi conti di Missions/AlBanco.cs,
-Core/Spuntino.cs, Core/Liquido.cs e Core/Presa.cs (Stringi) sopra la clip vera di chi sta fermo o cammina. Pose e tempi si leggono dal codice: cambiati
+Uccio che compra un panino, un pasticciotto o un caffè e se lo manda giù, o se lo fa a casa con la moka, senza Unity: gli stessi conti di
+Missions/AlBanco.cs, Missions/CaffeDellaMoka.cs, Core/Spuntino.cs, Core/Liquido.cs e Core/Presa.cs (Stringi) sopra la clip vera di chi sta fermo o cammina. Pose e tempi si leggono dal codice: cambiati
 lì, si rilancia e si guarda.
 
-    python3 Tools/mangia_panino.py <uscita.npz> <panino|pasticciotto|caffe> [putea|bar|pasticceria] [cammina] [passo in secondi, 0.0333]
+    python3 Tools/mangia_panino.py <uscita.npz> <panino|pasticciotto|caffe|tazzina|moka> [putea|bar|pasticceria] [cammina] [passo in secondi, 0.0333]
 
 Stampa quanto le mani restano lontane da dove dovrebbero stringere, quanto si piega il polso, a che distanza sta la punta (o l'orlo) dalle labbra e
 quanto le mani entrano nel marmo. Nel file (nel posto: x di lato, y su, z verso il fondo): vertici di chi compra e di chi serve, posizione e assi della
-cosa, quale forma si vede (-1 nessuna), vertici del caffè e posto del ghiaccio, istanti. Chi serve ha il corpo di Uccio. uccio.fbx e' in Git LFS.
+cosa, quale forma si vede (-1 nessuna), vertici del caffè e posto del ghiaccio, istanti. Chi serve ha il corpo di Uccio; con la moka non c'è
+nessuno, e ci sono posto, assi della moka e lunghezza del filo di caffè. La tazzina è quella del tabacchi. uccio.fbx e' in Git LFS.
 """
 import json
 import os
@@ -24,7 +25,7 @@ from prende_lancia import attorno
 
 SCRIPTS = os.path.join(F.PERSONAGGI, "..", "..", "..", "Scripts")
 leggi = lambda *p: open(os.path.join(SCRIPTS, *p), encoding="utf-8").read()
-P_CS, T_CS, Q_CS = leggi("Core", "Spuntino.cs"), leggi("Missions", "AlBanco.cs"), leggi("Core", "Liquido.cs")
+P_CS, T_CS, Q_CS, M_CS, TAB_CS = leggi("Core", "Spuntino.cs"), leggi("Missions", "AlBanco.cs"), leggi("Core", "Liquido.cs"), leggi("Missions", "CaffeDellaMoka.cs"), leggi("Missions", "Tabacchi.cs")
 n = lambda v: v / np.linalg.norm(v)
 piano = lambda v, a: v - a * (v @ a)
 liscia = lambda u: (lambda q: q * q * (3 - 2 * q))(float(np.clip(u, 0, 1)))
@@ -52,6 +53,7 @@ class Cibo:
         elenco = lambda k: [float(x) for x in re.findall(r"([\d.]+)f", re.search(k + r" = new\[\] \{(.*?)\}", r).group(1))]
         self.Lungo, self.Beve = elenco("Lungo"), "Beve = true" in r
         self.Inclina = elenco("Inclina") if self.Beve else None
+        self.Vaso = [float(x) for x in re.findall(r"(-?[\d.]+)f", re.search(r"Vaso = new\[\] \{(.*?)\}", r).group(1))] if "Vaso" in r else None
         self.Bocconi, self.Giro = len(self.Lungo), self.Sale + self.Morde + self.Scende + self.Mastica
 
     def versa(self, r):
@@ -67,10 +69,14 @@ slerp = lambda a, b, k: L.attorno_da(n(a), n(b), k)
 
 def posto(quale):
     """(origine, altezza del piano dal pavimento, profondità, dove sta di solito chi serve): i bar da world.json, l'alimentari da Tabacchi.cs."""
-    if quale == "putea":
-        r = re.search(r"origine = m_stanza.TransformPoint\((.*?)\).*?alto = ([\d.]+)f, largo = ([\d.]+)f", leggi("Missions", "Tabacchi.cs"))
-        o = np.array([float(x.strip().rstrip("f")) for x in r.group(1).split(",")])
-        return o, float(r.group(2)), float(r.group(3)), np.array([0.72, o[1], 2.25])
+    tre = lambda s: np.array([float(x.strip().rstrip("f")) for x in s.split(",")])
+    if quale in ("putea", "tabacchi"):
+        r = re.search(r"IEnumerator " + ("Panino" if quale == "putea" else "Caffe") + r"\(.*?origine = m_stanza.TransformPoint\((.*?)\).*?alto = ([\d.]+)f, largo = ([\d.]+)f(?:, macchina = m_stanza.TransformPoint\((.*?)\))?", TAB_CS, re.S)
+        o = tre(r.group(1))
+        return o, float(r.group(2)), float(r.group(3)), np.array([0.72, o[1], 2.25]) if quale == "putea" else tre(r.group(4))
+    if quale == "casa":                                   # la cucina sta a sinistra: qui è girata come gli altri banchi, col muro in fondo
+        r = re.search(r"Cucina = .*?alto = ([\d.]+)f, largo = ([\d.]+)f", leggi("Missions", "Casa.cs"))
+        return np.zeros(3), float(r.group(1)), float(r.group(2)), None
     w = json.load(open(os.path.join(SCRIPTS, "..", "Resources", "Salento", "world.json"), encoding="utf-8"))
     d = next(p for p in w["pois"] if p["id"] == "galatina_" + quale)["interno"]
     x, alto, davanti, dietro = (float(v) for v in d["servizio"].split(","))
@@ -81,9 +87,11 @@ def posto(quale):
 
 class Caffe:
     """Core/Liquido.cs: il pelo resta in piano."""
-    def __init__(self):
+    def __init__(self, vaso=None):
         for k in ("Fondo", "Orlo", "RaggioFondo", "RaggioOrlo", "Pieno", "Resto", "MezzoCubetto", "Gruppo"):
             setattr(self, k, num(Q_CS, k))
+        if vaso:
+            self.Fondo, self.Orlo, self.RaggioFondo, self.RaggioOrlo, self.Pieno, self.Resto = vaso
 
     def muovi(self, livello, alto_mondo, N=16, G=3):
         F0, O = self.Fondo, self.Orlo
@@ -246,19 +254,95 @@ def spuntino(io, c, x, da, marmo, D):
     return dove, asse, palmo, forma, livello, posato
 
 
+def nel_marmo(pelle, origine, alto, largo, D, chi, t):
+    o = pelle - origine
+    nel = (o[:, 1] > 0.6) & (o[:, 2] > 0.01) & (o[:, 2] < largo - 0.01) & (o[:, 1] < alto)
+    if "-v" in sys.argv and nel.any() and alto - o[nel, 1].min() > 0.015:
+        print("nel marmo", chi, "%.2f" % t, "%.1f cm a" % (100 * (alto - o[nel, 1].min())), np.round(o[nel][o[nel, 1].argmin()], 2))
+    D["mani nel marmo cm"].append(100 * (alto - o[nel, 1].min()) if nel.any() else 0)
+
+
+def assi_di(asse, avanti):
+    """LookRotation(avanti, asse): le tre righe sono gli assi della cosa."""
+    av = n(piano(avanti, asse))
+    return np.stack([np.cross(asse, av), asse, av])
+
+
+def moka(uscita, dt):
+    """Missions/CaffeDellaMoka.cs: la moka dal fuoco, il caffè nella tazzina, la moka sul fuoco, e si beve."""
+    c, (origine, alto, largo, _) = Cibo("Tazzina"), posto("casa")
+    K = {k: num(M_CS, k) for k in ("RaggioManico", "Pende", "ChinaMoka", "ChinaVersa", "ChinaTazza", "Su", "MPrende", "MStringe", "MSopra", "MVersa", "MSmette", "MTorna", "MLascia", "MTazza", "MFine")}
+    A = lambda k: origine + vet(M_CS, k) + [0, alto, 0]
+    fuoco, marmo, becco, sinistra = A("SulFuoco"), A("SulMarmo"), vet(M_CS, "Becco"), np.array([-1.0, 0, 0])
+    io, fermo, liquido = Chi(origine + vet(T_CS, "PostoCompra"), 0), F.Clip("Gesto_Fermo_Loop"), Caffe(c.Vaso)
+    fine = K["MFine"] + c.Apre + c.Aspetta + c.Bocconi * c.Giro + c.Via
+    fuori = {k: [] for k in ("compra", "dove", "assi", "forma", "t", "caffe", "ghiaccio", "moka", "moka_assi", "filo")}
+    D = {k: [] for k in ("compra manca cm", "manico manca cm", "polso compra", "polso mangia", "punta-labbra cm", "mani nel marmo cm", "becco sopra l'orlo cm", "becco dal centro cm", "testa sotto la cappa cm")}
+    t, da = 0.0, None
+    while t < fine:
+        io.anima(*fermo.a(t % fermo.fine))
+        sopra = fra(K["MStringe"], K["MSopra"], t) * (1 - fra(K["MSmette"] + 0.15, K["MTorna"], t))
+        g = np.radians(K["Pende"] * fra(K["MSopra"] - 0.15, K["MVersa"], t) * (1 - fra(K["MSmette"] - 0.1, K["MSmette"] + 0.35, t)))
+        q = mescola(fuoco, A("Versando"), sopra) + su * K["Su"] * np.sin(np.pi * sopra)
+        asse, palmo = su * np.cos(g) + sinistra * np.sin(g), sinistra * np.cos(g) - su * np.sin(g)
+        ma = assi_di(asse, np.cross(palmo, asse))
+        punta, filo = q + becco @ ma, 0
+        if K["MVersa"] < t < K["MSmette"]:
+            filo = punta[1] - marmo[1] + 0.005
+            D["becco sopra l'orlo cm"].append(100 * (punta[1] - marmo[1] - c.Lungo[0])); D["becco dal centro cm"].append(100 * np.hypot(*(punta - marmo)[[0, 2]]))
+        livello, posato, forma, cosa, ax, pal = float(np.clip((t - K["MVersa"]) / (K["MSmette"] - K["MVersa"]), 0, 1)), True, 0, marmo, su, sinistra
+        if t < K["MFine"]:
+            if t < K["MLascia"]:
+                mano, a, p, r = mescola(origine + vet(T_CS, "PrimaDiTendere"), q, fra(0.25, K["MPrende"], t)), asse, palmo, K["RaggioManico"]
+                ch, peso, chiude = mescola(K["ChinaMoka"], K["ChinaVersa"], sopra) * fra(0.1, K["MPrende"], t), fra(0, 0.38, t), fra(K["MPrende"], K["MStringe"], t) * (1 - fra(K["MTorna"], K["MLascia"], t))
+            else:
+                mano = mescola(mescola(fuoco, A("Scansa"), fra(K["MLascia"], K["MLascia"] + 0.42, t)), marmo, fra(K["MLascia"] + 0.30, K["MTazza"], t))
+                a, p, r, peso, chiude, ch = su, sinistra, c.Raggio, 1.0, fra(K["MTazza"], K["MFine"], t), mescola(K["ChinaMoka"], K["ChinaTazza"], fra(K["MLascia"], K["MTazza"], t))
+            busto(io, ch)
+            m, st = io.stringi(io.sua(mano), a, p, r, peso, chiude)
+            if peso > 0.99:
+                D["manico manca cm" if t < K["MLascia"] else "compra manca cm"].append(m * 100); D["polso compra"].append(st)
+                if "-v" in sys.argv:
+                    print("%.2f manca %.1f polso %.0f" % (t, m * 100, st))
+            da = (io.sua(mano), su, sinistra, ch)
+        else:
+            dove, ax, pal, forma, livello, posato = spuntino(io, c, t - K["MFine"], da, marmo, D)
+            if not posato:
+                cosa = io.nella(dove)
+            else:
+                ax = su
+        D["testa sotto la cappa cm"].append(0)
+        assi = assi_di(ax, np.array([0, 0, 1.0]) if posato else np.cross(n(piano(pal, ax)), ax))
+        v, gh = liquido.muovi(livello, assi @ su)
+        pelle = io.pelle()
+        nel_marmo(pelle, origine, alto, largo, D, "compra", t)
+        o = pelle - origine                                # la trave della cappa: in casa_interno.py il bordo è a 6 cm dal filo del marmo, alta 1,84
+        nel = (o[:, 1] > 1.84) & (o[:, 2] > -0.06)
+        D["testa sotto la cappa cm"][-1] = 100 * (o[nel, 1].max() - 1.84) if nel.any() else 0
+        for k, x in zip(fuori, (pelle.astype(np.float32), cosa, assi, forma, t, v, gh, q, ma, filo)):
+            fuori[k].append(x)
+        t += dt
+    print("moka")
+    for k, v in D.items():
+        print("  ", k, "%.1f..%.1f" % (min(v), max(v)) if v else "-")
+    np.savez(uscita, **{k: np.array(v) for k, v in fuori.items()})
+
+
 def main():
     uscita, cammina = sys.argv[1], "cammina" in sys.argv
-    nome = next(k for k in ("panino", "pasticciotto", "caffe") if k in sys.argv)
-    luogo = next((k for k in ("putea", "bar", "pasticceria") if k in sys.argv), "putea" if nome == "panino" else "bar")
+    nome = next(k for k in ("panino", "pasticciotto", "caffe", "tazzina", "moka") if k in sys.argv)
+    luogo = next((k for k in ("putea", "bar", "pasticceria") if k in sys.argv), {"panino": "putea", "tazzina": "tabacchi"}.get(nome, "bar"))
     dt = next((float(a) for a in sys.argv[2:] if a[0].isdigit()), 1 / 30)
-    c = Cibo({"panino": "Panino", "pasticciotto": "Pasticciotto", "caffe": "Caffe"}[nome])
+    if nome == "moka":
+        return moka(uscita, dt)
+    c = Cibo(nome.capitalize())
     origine, alto, largo, casa = posto(luogo)
     A = lambda p: origine + p
     K = lambda k: A(vet(T_CS, k))
     serve = A(np.array([TS["ServeX"], 0, largo + TS["PosaDietro"] if c.Beve else min(largo + TS["ServeDietro"], max(TS["ServeArriva"], largo + 0.20))]))
     fermo, passo = F.Clip("Gesto_Fermo_Loop"), F.Clip("Walk_Loop")
     io, lui = Chi(K("PostoCompra"), 0), Chi(serve, 180)
-    asse_s, liquido = np.array([-1.0, 0, 0]), Caffe()
+    asse_s, liquido = np.array([-1.0, 0, 0]), Caffe(c.Vaso)
     marmo = A(np.array([0, alto, 0]) + vet(T_CS, "Marmo") * [1, 1, largo]) if c.Beve else None
     sotto = vet(T_CS, "SottoBanco")
     sotto[2] = max(sotto[2], largo + 0.08)
@@ -321,16 +405,11 @@ def main():
             dove, asse, palmo, forma, livello, posato = spuntino(io, c, t - presa, da, None if cammina else marmo, D)
             pal = n(piano(palmo, asse))
             cosa = (marmo, su, None, np.array([0, 0, 1.0]), 0) if posato else (io.nella(dove), asse @ io.gira, None, np.cross(pal, asse) @ io.gira, forma)
-        av = n(piano(cosa[3], cosa[1]))                       # LookRotation(avanti, asse)
-        assi = np.stack([np.cross(cosa[1], av), cosa[1], av])
+        assi = assi_di(cosa[1], cosa[3])
         v, g = liquido.muovi(livello, assi @ su)
         pelle = [io.pelle(), lui.pelle()]
-        for q in pelle:
-            o = q - origine
-            nel = (o[:, 1] > 0.6) & (o[:, 2] > 0.01) & (o[:, 2] < largo - 0.01) & (o[:, 1] < alto)
-            if "-v" in sys.argv and nel.any() and alto - o[nel, 1].min() > 0.015:
-                print("nel marmo", "compra" if q is pelle[0] else "serve", "%.2f" % t, "%.1f cm a" % (100 * (alto - o[nel, 1].min())), np.round(o[nel][o[nel, 1].argmin()], 2))
-            D["mani nel marmo cm"].append(100 * (alto - o[nel, 1].min()) if nel.any() and not cammina else 0)
+        for q in pelle if not cammina else ():
+            nel_marmo(q, origine, alto, largo, D, "compra" if q is pelle[0] else "serve", t)
         for k, q in zip(fuori, (pelle[0].astype(np.float32), pelle[1].astype(np.float32), cosa[0], assi, cosa[4], t, v, g)):
             fuori[k].append(q)
         t += dt
