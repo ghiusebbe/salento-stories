@@ -229,7 +229,7 @@ namespace Salento.Core
             SyncWeaponVisual();
             Faccia.Of(this);   // bocca e palpebre, se il modello ha le forme del viso
             // cambio vestito in auto chiusa: il modello nuovo non deve spuntare dal tetto
-            if (IsInVehicle) SetVisible(CurrentVehicle.ShowsDriver);
+            if (IsInVehicle) SetVisible(CurrentVehicle.GuidaInVista);
         }
 
         /// <summary>I parametri che non si riscrivono a ogni fotogramma.</summary>
@@ -239,7 +239,7 @@ namespace Salento.Core
             if (IsInVehicle)
             {
                 SetAnimBool(P_InCar, true);
-                SetAnimBool(P_OnMoto, CurrentVehicle != null && CurrentVehicle.ShowsDriver);
+                SetAnimBool(P_OnMoto, CurrentVehicle != null && CurrentVehicle.GuidaInVista);
             }
             if (IsDead) SetAnimBool(P_Dead, true);
             // chi cammina telefonando ha bisogno del telefono in mano
@@ -356,7 +356,7 @@ namespace Salento.Core
 
         public void SyncWeaponVisual()
         {
-            int desired = (IsSwimming || IsInCraft || ManiLibere || (Weapon == Weapons.Granata && Time.time < m_manoVuotaFino)) ? 0 : Weapon;
+            int desired = (IsSwimming || IsInCraft || ManiLibere || (IsInVehicle && CurrentVehicle.VedeDentro) || (Weapon == Weapons.Granata && Time.time < m_manoVuotaFino)) ? 0 : Weapon;
             if (m_visualWeapon == desired) return;
             m_visualWeapon = desired;
             Weapons.AttachVisual(transform, desired);
@@ -886,14 +886,14 @@ namespace Salento.Core
             transform.SetParent(car.transform, false);
             transform.localPosition = car.Seat;
             transform.localRotation = Quaternion.identity;
-            SetVisible(car.ShowsDriver);
+            SetVisible(car.GuidaInVista);
             SaleScende.RestaVisibile(this);   // finché lo sportello non è chiuso
             IsTalking = false;
             Rialza();
-            SetAnimBool(P_OnMoto, car.ShowsDriver);
+            SetAnimBool(P_OnMoto, car.GuidaInVista);   // la clip "Moto" è quella seduta
             SetAnimBool(P_InCar, true);
             if (car.ShowsDriver) Gesto("SaleMoto");
-            if (car.Manubrio != null) ManiManubrio.Attacca(this);   // sulla moto: mani sulle manopole
+            if (car.Manubrio != null) ManiManubrio.Attacca(this);   // mani sulle manopole, o sul volante
         }
 
         /// <summary>Tira giù chi è al volante, se non è lui.</summary>

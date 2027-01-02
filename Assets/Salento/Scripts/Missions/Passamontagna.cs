@@ -69,7 +69,7 @@ namespace Salento.Missions
             var ogg = testa != null ? OsmTownBuilder.Lib(world.Materials)?.CreaOggetto(Telefono.SonoGino ? "passamontagna_gino" : "passamontagna_uccio", testa) : null;
             if (ogg == null) { m_su = false; return; }          // senza modello niente passamontagna invisibile
             m_lana = ogg.Value.oggetto.gameObject;
-            if (me.IsInVehicle && !me.CurrentVehicle.ShowsDriver) foreach (var r in m_lana.GetComponentsInChildren<Renderer>()) r.enabled = false;
+            if (me.IsInVehicle && !me.CurrentVehicle.GuidaInVista) foreach (var r in m_lana.GetComponentsInChildren<Renderer>()) r.enabled = false;
         }
 
         /// <summary>Chi lo vede da vicino scappa, uno per volta; dopo qualcuno, parte la telefonata.</summary>

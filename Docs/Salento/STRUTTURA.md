@@ -40,7 +40,7 @@ Assets/Salento/
   Resources/Salento/video_calcio.json ← che cosa si vede in ogni filmato di calcio della sala (lo scrive Tools/video_calcio.py)
   Resources/Salento/rapine.json       ← le rapine: i negozi, chi sta alla cassa e che cosa dice, quanti soldi e ogni quanto escono, l'allarme, il passamontagna, le telefonate della nonna
   Resources/Salento/segnali.json, stemmi_veicoli.json, pose_mare.json ← cartelli e scritte a terra (Tools/genera_segnali.py), dove va lo stemma su ogni veicolo (Tools/posa_stemmi.py), pose dei bagnanti (Tools/bagnanti.py): generati, non si toccano a mano
-  Resources/Salento/Interno.shader    ← interni (casa, tabacchi, ferramenta, alimentari, sala slot, officina): luci e ombre già dipinte nella stanza (le calcola Tools/modelli/luce_cotta.py)
+  Resources/Salento/Interno.shader    ← interni (casa, tabacchi, ferramenta, alimentari, radio, caserma, negozio di vestiti, sala slot, officina): luci e ombre già dipinte nella stanza (le calcola Tools/modelli/luce_cotta.py)
   Resources/Salento/Maglie.shader     ← i colori delle squadre sulle divise dei filmati di calcio della sala (stessi conti di "vesti" in Tools/cameraman.py)
   Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
   Resources/Salento/Hud/              ← icone delle armi e dei tasti, figure della missione fallita e compiuta, caratteri, radar e quadranti della HUD, cornice dei menu, ruote delle armi e della radio, telefono con facce e sfondi, logo e dipinti d'avvio (crediti in LEGGIMI.md)
@@ -60,7 +60,7 @@ Assets/Salento/
   Scripts/Geo/        lettura di world.json e proiezione delle coordinate
   Scripts/SalentoBootstrap.cs         avvio della scena "Salento" e punto di partenza
   Scripts/Editor/     menu "Salento" in Unity
-Modelli/               file .blend, script dei veicoli (veicoli.py) e arredi CC0
+Modelli/               file .blend, script dei veicoli (veicoli.py; interni e vetri delle auto in abitacolo.py) e arredi CC0
 Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, roadmap (a che punto siamo), copione e voci
 ```
 
@@ -158,6 +158,9 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   guarda_interno.py     (con Blender) una stanza di Props vista come nel gioco, da un punto a scelta
   modelli/ferramenta.py (con Blender) l'interno della ferramenta di Galatina (la monta World/StanzaFerma.cs); etichette e cartelli: ferramenta_texture.py
   modelli/putea.py (con Blender) l'interno dell'alimentari di Nardò (lo monta Missions/Tabacchi.cs); etichette, cibi, legno e iuta: putea_texture.py
+  modelli/radio.py, caserma.py, boutique.py (con Blender) gli interni di Radio Grecìa, della caserma di Galatina e del negozio Cielo (li monta World/StanzaFerma.cs); disegni: <nome>_texture.py
+  modelli/finiture.py   i pezzi che rendono definito un interno: grane di legno, vernice e tessuto (finiture_texture.py), spigoli smussati, prese, interruttori, cavi, maniglie, orologi
+  nitidezza_interni.py  quanto sono definite le texture di una stanza e dove resta la tinta piatta
   modelli/ingressi.py   (con Blender) porte, ante e cornici dei posti in cui si entra dalla strada (le monta World/StanzeVere.cs)
   modelli/apri_stanze.py  toglie la parete della porta agli interni (Props/*_interno.json), senza Blender; lo richiamano gli script degli interni
   modelli/palazzi.py    facciate, insegne e pezzi dei condomini (balconi, tende, panni, condizionatori...), senza Blender: li monta World/OsmTownBuilder.Palazzi.cs
@@ -203,6 +206,10 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_texture_suoli.py  strade, pavimenti, muretti a secco, tufo, pietra leccese, tetti e prato, con il rilievo
   genera_calendario_officina.py  disegna il calendario appeso nell'officina (texture props/off_calendario.png)
   veicoli_lontani.py    versione leggera di ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
+  controlla_abitacolo.py cerca i buchi negli interni delle auto, guardando attraverso i vetri e da seduti (Blender)
+  posto_guida.py        calcola dove sta seduto chi guida un'auto e lo scrive in veicoli.json (Blender)
+  foto_auto.py          foto di controllo delle auto, verniciate e come le disegna Unity (Blender)
+  texture_veicoli.py    tira fuori le texture chiuse nell'FBX di un veicolo rifatto e le ricollega, senza aprire Unity (Blender)
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
   stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
   insegne_vere.py       le insegne dei negozi come le farebbe un artigiano, una funzione l'una (Blender)

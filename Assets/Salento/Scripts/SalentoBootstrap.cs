@@ -388,6 +388,8 @@ namespace Salento
             }
             m_respawnInTown = false;
             world.LoadTownsAround(pos, 50f);   // case e muri ci devono essere prima di cercare il posto libero
+            // la caserma in cui si entra ha la cella: ci si sveglia lì, col cancello aperto
+            if (dallaPorta && Interno.Punto(world, m_caserma, m_caserma.interno?.cella, out var cella) && PortaVera.Prepara(m_caserma.id) && CiSta(cella + Vector3.up * 0.1f)) pos = cella;
             if (!(riparti.HasValue || dallaPorta) || !CiSta(pos)) pos = world.FindFreeSpot(pos, 0.8f);
             if (save != null && !string.IsNullOrEmpty(save.uccioOutfit))
                 Looks.CurrentUccioOutfit = save.uccioOutfit;

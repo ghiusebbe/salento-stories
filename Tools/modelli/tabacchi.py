@@ -64,9 +64,11 @@ def tavolozza():
     return M
 
 
-def vesti(M):
-    """Coordinate "a cubo" per legno, intonaco, marmo e piastrelle; la vena del legno segue il pezzo, e ogni pezzo parte da un punto suo."""
+def vesti(M, altri=()):
+    """Coordinate "a cubo" per legno, intonaco, marmo e piastrelle; la vena del legno segue il pezzo, e ogni pezzo parte da un punto suo.
+    altri: le grane di finiture.py, per file della texture e metri."""
     chi = {M[k].name: (k, m) for k, m in VESTITI.items()}
+    chi.update({m.name: (f, altri[f]) for m in M.values() for f in [str(m.get("tex", "")).split("/")[-1]] if altri and f in altri})
     caso = random.Random(5)
     for ob in bpy.context.scene.objects:
         if ob.type != "MESH" or not ob.data.materials or ob.data.materials[0].name not in chi:
@@ -75,9 +77,9 @@ def vesti(M):
         me = ob.data
         p = np.array([v.co for v in me.vertices])
         d = p.max(0) - p.min(0)
-        legno = k.startswith("noce")
+        legno = k.startswith(("noce", "fin_legno"))
         lungo = (2 if d[2] > 0.5 or d[2] == d.max() else int(np.argmax(d))) if legno else 2
-        su, sv = (caso.random(), caso.random()) if legno or k == "marmo" else (0, 0)
+        su, sv = (caso.random(), caso.random()) if legno or k in ("marmo", "fin_vernice") and not ob.name.startswith("parete") else (0, 0)
         uv = (me.uv_layers.active or me.uv_layers.new()).data
         for f in me.polygons:
             ax = max(range(3), key=lambda i: abs(f.normal[i]))

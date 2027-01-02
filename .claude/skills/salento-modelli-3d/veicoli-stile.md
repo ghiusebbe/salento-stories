@@ -37,6 +37,31 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   Le immagini finiscono in `Assets/Salento/Modelli/TextureVeicoli/<id>/`. Controlla con una foto **in gioco**.
   La costruzione del gioco lo rifà da sola per i modelli mai estratti o rifatti dopo l'estrazione (`Editor/TextureVeicoli.cs`),
   ma chi prova dall'editor senza costruire vede l'auto bianca finché non lancia il menu.
+  **Senza Unity (cloud)**: `blender -b --python Tools/texture_veicoli.py -- <id>` fa lo stesso. Se il modello era già estratto è obbligatorio: il `.meta`
+  tiene le immagini vecchie, che sulle UV nuove vanno fuori posto.
+- **Vetri trasparenti e interni** (`"abitacolo": true` nella voce; li hanno tutte le auto, campione la 406; campi e comandi in `Docs/Salento/MODELLI.md`).
+  Ordine: rifai l'auto → `posto_guida.py --scrivi` → `controlla_abitacolo.py` → **guarda** `foto_auto.py` → targa, stemma, versione da lontano,
+  `verniciature.py -- esporta <id>`, `tuning.py -- esporta <id>`, texture, palestra. `VEICOLI_OUT=<cartella>` rifà l'auto lì dentro senza toccare il gioco:
+  si prova lì e si copia alla fine. Cose imparate:
+  - auto "rotta" nelle foto ma non nel gioco (o il contrario) → Blender mostra il retro delle facce, Unity no → si giudica solo con `Tools/foto_auto.py`;
+    all'utente si mandano quelle, verniciate e col guidatore, **mai** prove bianche e sgranate: gli sono sembrate modelli difettosi;
+  - pieghe scure a ventaglio su una portiera liscia → errore di Cycles sui triangoli lunghi → riguarda con `--eevee` prima di toccare il modello;
+  - vetro tappato di nero → il nome del pezzo non è fra le `REGOLE` e resta nella `Scocca` → ogni vetro dev'essere un pezzo `Vetro_*`: aggiungi il nome;
+  - strisce di cielo o d'asfalto dentro l'auto → lamiera senza rovescio → `fodera_mancante`; il controllo "da seduti" deve restare sotto l'1%;
+  - chiazze nere sulla carrozzeria → un rovescio che guarda l'aria aperta, o un foglio interno che buca la lamiera (`rientra`). Attenzione: molti cofani hanno
+    anche la faccia di sotto, e spingere i fogli lontano da **quella** li fa uscire dal cofano → vale solo la lamiera con dietro il cielo;
+  - macchia scura su una faccia sola, uguale da ogni lato → normali al contrario → `raddrizza`;
+  - testa nel tetto o braccia corte → sedile del modello troppo alto o lontano → `sedile_mosso`; schiena che esce dal sedile → il suo terzo numero (3-7 cm);
+  - tubi in mezzo all'abitacolo → roll-bar di una versione da corsa o americana → `gabbia`;
+  - volante a spigoli o storto → semplificato insieme agli interni → `volante_a_parte` lo stacca **prima** di `semplifica`; se manca il pezzo `Volante`, nel
+    modello si chiama in un modo che `abitacolo.VOLANTE` non conosce ed è finito in `Scocca`;
+  - una correzione automatica ne guasta altre → dopo ognuna si rifanno e si riguardano **tutte** le auto, prima e dopo, davanti, dietro e dentro;
+  - volante e plancia accartocciati → il Decimate degli interni era a 900 triangoli, tanto il vetro li copriva → con `abitacolo` il budget è 4600;
+  - fari neri e finestrini dietro che spariscono rompendo i fari → i nomi degli oggetti Sketchfab contengono il nome del materiale
+    (`..._Lights_and_Glass_0`) e finivano nel gruppo sbagliato → `nome_pezzo` toglie il materiale prima di smistare. Senza `abitacolo` il difetto c'è ancora;
+  - interni sfocati → l'atlante intero ridotto a 256 px → `ritaglia_atlante` tiene solo il quadrato usato;
+  - chi guida esce dal tetto → misura il cielo sopra il sedile e prova un personaggio **col cappello** (`carabiniere_01`): abbassa `seat` e aumenta `schienale`
+    (406: 21 gradi). Braccia e gambe distese a 0,80-0,92 della lunghezza; i conti sono gli stessi di `Tools/pilota_moto.py`.
 - **Poi rifai la versione da lontano**: `blender -b --python Tools/veicoli_lontani.py -- <id>` (anche nel cloud, senza id fa solo
   quelli cambiati). Oltre i 40 m il gioco mostra quella (`Resources/Salento/VeicoliLontani/<id>.bytes`): se resta vecchia, da
   lontano si vede un'altra auto. `Tools/validate_salento.py` avvisa. Per guardarla accanto all'auto intera, a 40 m e con le

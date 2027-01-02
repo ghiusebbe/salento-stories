@@ -71,6 +71,12 @@ namespace Salento.World
             if (poi?.interno == null || string.IsNullOrEmpty(poi.interno.stanza) || string.IsNullOrEmpty(xz)) return false;
             if (!world.TryGetPoi(poi.id, out var p, out var r)) return false;
             var n = Numeri(xz, 2);
+            if (StanzeVere.Di(poi.id) is { } stanza)                    // dietro una porta vera: le misure partono dalla facciata, il pavimento è il suo
+            {
+                dove = StanzeVere.Posto(stanza, p, r) + r * new Vector3(n[0], 0f, n[1]);
+                dove.y = StanzeVere.Pavimento(stanza, p, r);
+                return true;
+            }
             dove = p + r * Quaternion.Euler(0f, poi.modelYaw, 0f) * new Vector3(n[0], 0f, n[1]);
             dove.y = p.y + Pavimento(poi.interno, n[0], n[1]);
             return true;

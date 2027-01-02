@@ -55,6 +55,9 @@ Disegni e foto di altri restano fuori dal repository (scratchpad): si citano in 
 ## Stile deciso: PS2 con misure vere (leggi `Docs/Salento/STILE.md`)
 
 - Lo stile è **PS2** (GTA San Andreas): texture da 128 a 256 px, filtrate, niente PBR. Quando l'utente dice "psx" intende la PS2.
+- **I dettagli devono essere più definiti** (chiesto dall'utente il 2/1/2027, vale per ogni modello che si guarda da vicino). PS2 è il modo di
+  colorare, non una scusa per l'approssimazione: le scritte si leggono a un metro, i bordi prendono luce, i pezzi piccoli ci sono e sono veri.
+  Negli interni le texture arrivano a 512 px e i fogli dei cartelli a 2048 x 1024: regole e numeri in `luoghi.md`, "Dettagli definiti".
 - **Le misure restano quelle reali.**
 - **Palazzi e monumenti storici**: devono essere **molto simili all'edificio vero**.
   - **Niente foto vere incollate sul modello** (deciso dall'utente, dic 2026): rilievi, statue, stemmi, portali e cornici si **modellano** in geometria semplificata, con texture di pietra generate. Vedi `gallipoli_fontana_greca` in `Modelli/citta_salento.py`.
@@ -98,6 +101,8 @@ e il Santuario di San Giuseppe di Copertino sono stati fatti due volte ciascuno,
   `salento-mondo`, "Controllo con la foto aerea".
 - **Foglio di confronto** con il riferimento e i vicini della famiglia (vedi "Coerenza fra i modelli"): se stona lì, non è finito.
 - **Render EEVEE con sole e ombre**: sempre **vista d'insieme + primo piano ravvicinato** (sui volti e dettagli sartoriali per i personaggi; su facciata, ingressi e arredi per gli edifici).
+- **Scatto a un metro** sui 4-5 punti dove ci si ferma (banco, schermi, cartelli, scaffali): quello che da lontano sembra finito lì si vede
+  sfocato, doppio o vuoto. Per le stanze: `Tools/guarda_interno.py` (legge il JSON del gioco, non la scena di Blender) e `Tools/nitidezza_interni.py`.
 - **Ispeziona SEMPRE ogni PNG con `read_file`** controllando esplicitamente:
   - zero chiazze/righe UV o texture sfalsate;
   - zero bordi seghettati su maniche, giacche, colletti e pantaloni;

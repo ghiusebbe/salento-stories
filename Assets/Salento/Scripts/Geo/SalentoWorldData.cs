@@ -270,6 +270,8 @@ namespace Salento.Geo
         /// <summary>Il punto del bancone dove si serve, "x,piano,davanti,dietro": di lato, altezza del piano dal terreno, e i due fili del bancone
         /// verso il fondo. Lì il piano dev'essere sgombro: ci passano le mani (Missions/AlBanco.cs). Vuoto = si compra e basta.</summary>
         public string servizio;
+        /// <summary>Una caserma con la cella: dove si sveglia chi è stato arrestato, "x,z", rivolto verso la porta. Vuoto = fuori, davanti ai gradini.</summary>
+        public string cella;
     }
 
     /// <summary>Misure in metri nel modello del luogo: x = a destra guardando la facciata, d = verso chi guarda, altezze da terra.</summary>

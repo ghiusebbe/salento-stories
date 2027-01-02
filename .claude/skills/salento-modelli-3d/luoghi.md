@@ -44,6 +44,26 @@ negli `arredi`, con la quota (quinto numero) negativa. Prova sempre con raggi da
 - Buchi neri in un mobile o in un arco → facce girate al contrario (la cottura scrive i nomi in "QUASI TUTTI AL BUIO") → si inverte il verso.
 - Pareti nude → due colori con zoccolo e fascia a stampino (`zoccolatura()` in `casa_interno.py`), quadri, mensole, tende.
 - La vetrina non resta grigia: dietro il vetro ci va la via (`Tools/modelli/tabacchi_strada.py`, una di giorno e una di notte).
+- Pianta con le foglie color vaso, poltrona di pelle color legno → un arredo scaricato con più materiali: `esporta_prop` ne tiene uno → passa da
+  `N.dividi()` prima di esportare. Nelle anteprime di Blender non si vede: si vede con `Tools/guarda_interno.py`.
+
+### Dettagli definiti (chiesto dall'utente il 2/1/2027)
+
+Esempi: `caserma.py`, `radio.py`, `boutique.py`. I pezzi pronti sono in `Tools/modelli/finiture.py`.
+
+| Cosa | Regola | Come |
+|---|---|---|
+| Cartelli, manifesti, schermi, etichette | almeno 330 px per metro | foglio 2048 x 1024, disegnato a quattro volte e rimpicciolito. Sul telefono resta grande solo se il file finisce in `_fogli.png` (`ImmaginiCellulare.cs`) |
+| Legno, intonaco, pavimenti, pietra | almeno 190 px per metro | 512 px su circa 2,6 m |
+| Superfici grandi a tinta piatta | nessuna sopra i 2 m2 (metalli e plastiche lisce a parte) | `F.legno`, `F.vernice`, `F.tessuto`: una grana chiara sola, il colore lo dà la tinta; poi `TB.vesti(M, F.FINITI)` |
+| Spigoli | smussati: quelli vivi sembrano cartone | `F.smussa()`, prima di `TB.vesti` |
+| Pezzi che fanno vera una stanza | sempre: interruttore accanto alla porta, prese, canaline e cavi di quello che è acceso, maniglie, serrature, cerniere, viti, piedini, cestino, termosifone | `F.interruttore`, `F.presa`, `F.canalina`, `F.cavo`, `F.maniglia`, `F.serratura`... |
+| Orologi, manopole, cursori, tasti | modellati, non disegnati sul foglio. Se un pezzo è in rilievo **si toglie dal disegno**, se no si vede doppio | `F.orologio`; il mixer in `radio.py` |
+| Disegno tondo su un oggetto tondo | senza gli angoli del riquadro | `F.tondo` |
+| Arredi scaricati | texture 256, e 512 per divani, poltrone e piante accanto a cui si passa | argomento `lato` di `O.arredo` |
+
+Misura: `python3 Tools/nitidezza_interni.py <stanza>_interno` scrive POCO DEFINITO e TINTA PIATTA. Peso: fino a circa 50.000 triangoli per stanza (ce n'è una sola
+accesa alla volta).
 
 ## Senza Blender (sessione cloud): modello della libreria
 
@@ -75,7 +95,7 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"
 ## Regole
 
 1. **Colori da `kit.COLORS`** (allineati a `SalentoMaterials.cs`); aggiungi nuove tinte lì con commento.
-2. **Texture da 128 a 256 px** per edifici e arredi (`kit._textures`, `Tools/genera_texture_citta.py`). Fino a **512 px** solo per la facciata intera di un monumento importante e per il protagonista.
+2. **Texture da 128 a 256 px** per edifici e arredi (`kit._textures`, `Tools/genera_texture_citta.py`). Fino a **512 px** solo per la facciata intera di un monumento importante, per il protagonista e per gli interni in cui si entra (vedi "Dettagli definiti").
 3. **Dettaglio leggibile e non "a scatola"**: ogni edificio deve avere cornicioni, fasce marcapiano, balconi 3D, persiane/infissi incassati, zoccolatura a piano terra, comignoli/parapetti e arredi coerenti.
 4. **Triangoli**: nessun tetto da vicino, purché un telefono regga (deciso dall'utente, dicembre 2026). Come fare: `monumenti-da-foto.md`, punto 5.
 5. **Arredi CC0**: da `Modelli/props_cc0/` via `kit.prop(id, triangoli)` (150–500 tris). Solo CC0 (Poly Haven, Kenney, Quaternius, MakeHuman) documentati in `LEGGIMI.md`. Mai modelli estratti da altri giochi.
