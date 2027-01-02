@@ -63,6 +63,10 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   - su un furgone o un bus sedili e plancia non si riconoscono → le soglie di `abitacolo.py` sono misure d'auto → `"cabina"`, che sposta il mezzo col volante
     dov'è in un'auto e poi lo rimette a posto: **non** cambiare le soglie, si guasterebbero le auto;
   - taglietti scuri sul cofano → i pezzi neri sotto, semplificati troppo, bucano la lamiera → più `budget` a `DettagliScocca` (camion 478, 455, 525: 6000);
+  - schegge di cielo alla base del parabrezza o attorno ai finestrini, viste da seduti → faccette girate che `fodera_mancante` salta → ci pensa `abitacolo.schegge`
+    (solo con `"cabina"`), che prova tante altezze della testa: una fessura si vede da una sì e dall'altra no. Si giudica con `foto_auto.py --viste dentro --vuota`;
+  - triangoli neri sul muso di un mezzo con la `"cabina"` → il foglio che chiude la cabina davanti sporge di un millimetro dalla lamiera → `"rientra": true` nella voce
+    (sui mezzi alti è spento; campione il 498);
   - dentro è tutto nero anche coi vetri chiari → il modello ha un guscio nero dietro ai vetri (588, `void`) → `togli`, poi `arredo.stanza`;
   - una striscia nera spunta dal muso → una scatola di `stanza` più larga della carrozzeria, che davanti si stringe → falla più stretta lì;
   - `posa_targhe.py` e `posa_stemmi.py` lanciati in parallelo si cancellano le righe a vicenda → tutti i numeri in un comando solo;
