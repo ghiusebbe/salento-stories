@@ -81,11 +81,11 @@ def macchie_fuori(mesh):
             for j in range(int(-lb / passo), int(lb / passo)):
                 p = c + a * (i * passo) + b * (j * passo)
                 x = primo(p, d, 9)
-                if x is None or x[0].z < 0.5 or not (chi[x[1]][0].name.startswith("Interni") or materiale(x[1]).startswith(("fodera", "plastica_sotto", "cielo"))):
+                if x is None or x[0].z < 0.5 or not (chi[x[1]][0].name.startswith(("Interni", "Volante")) or materiale(x[1]).startswith(("fodera", "plastica_sotto", "cielo"))):
                     continue
                 y = primo(x[0] + d * 0.0004, d, 0.05)
                 if y is not None and materiale(y[1]).startswith("vernice"):
-                    if materiale(x[1]).startswith("plastica_sotto") and not chi[x[1]][0].name.startswith("Interni"):
+                    if materiale(x[1]).startswith("plastica_sotto") and not chi[x[1]][0].name.startswith(("Interni", "Volante")):
                         neri += passo * passo * 1e4     # può essere un fascione vero: si confronta con la versione di prima
                         continue
                     tot += passo * passo * 1e4

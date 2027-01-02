@@ -1,5 +1,5 @@
 """
-Dove sta seduto chi guida un'auto coi vetri trasparenti: calcola "seat", "manubrio", "pedane", "gambe" e "schienale" di veicoli.json.
+Dove sta seduto chi guida un'auto coi vetri trasparenti: calcola "seat", "manubrio", "pedane", "gambe", "schienale" e "piantone" di veicoli.json.
 
 Parte da volante e sedile misurati da Modelli/abitacolo.py mentre rifà l'auto (Modelli/veicoli_posti.json), cerca coi raggi cuscino,
 schienale, pavimento e tetto nell'FBX, e prova la posa vera (Tools/pilota_moto.py, gli stessi conti del gioco) con due persone: le mani
@@ -46,7 +46,7 @@ class Auto:
         bpy.context.view_layer.update()
         nuovi = [o for o in bpy.data.objects if o not in prima]
         mesh = [o for o in nuovi if o.type == "MESH"]
-        self.dentro, _ = abitacolo.albero([o for o in mesh if o.name.startswith(("Interni", "DettagliScocca"))])
+        self.dentro, _ = abitacolo.albero([o for o in mesh if o.name.startswith(("Interni", "Volante", "DettagliScocca"))])
         self.tutto, _ = abitacolo.albero(mesh)              # anche i vetri: in certe auto sopra la testa c'è il parabrezza
         for o in nuovi:
             bpy.data.objects.remove(o, do_unlink=True)
@@ -130,7 +130,8 @@ def calcola(pm, persone, a):
             migliore = (voto, sella, ped, s, righe, (abbassa, piu, sposta))
     voto, sella, ped, s, righe, mosse = migliore
     return {"seat": [round(float(v), 3) for v in sella], "manubrio": [round(v, 3) for v in man],
-            "pedane": [round(float(v), 3) for v in ped], "gambe": 4, "schienale": int(round(s))}, voto, righe, mosse
+            "pedane": [round(float(v), 3) for v in ped], "gambe": 4, "schienale": int(round(s)),
+            "piantone": int(round(math.degrees(math.asin(a.n[2]))))}, voto, righe, mosse
 
 
 def scrivi(mid, d):
