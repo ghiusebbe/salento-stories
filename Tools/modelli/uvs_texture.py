@@ -34,9 +34,9 @@ POSTI.update(scatola=(0, 336, 200, 64), etichette=(0, 400, 240, 24))
 POSTI.update({f"prezzo{k}": (456 + k * 48, 288, 48, 28) for k in range(4)})
 
 # i colori e le lettere sono quelli delle insegne (Tools/insegne_vere_galatina.py real_uvs, insegne_vere_paesi.py copertino_uvs_kids): lastra nera e Marcellus bianco, e per i bambini le tessere colorate
-TUTTI = dict(blu=(47, 46, 48), crema=(250, 249, 245), accento=(178, 58, 48), chiaro=(190, 186, 178), sabbia=(226, 212, 190), nome="UVS", caselle=("GIROCOLLO", "A V", "COLLO ALTO", "SOTTOGIACCA"), motto="MODA DONNA · UOMO",
+TUTTI = dict(blu=(47, 46, 48), crema=(250, 249, 245), accento=(178, 58, 48), chiaro=(190, 186, 178), sabbia=(226, 212, 190), nome="UVS", caselle=("GIROCOLLO", "A V", "COLLO ALTO", "SOTTOGIACCA"), motto="MODA DONNA · UOMO", cerimonia="abiti uomo e donna", taglie=("XS", "S", "M", "L", "XL", "XXL"),
              reparti=(("UOMO", "camicie · giacche · pantaloni"), ("DONNA", "abiti · gonne · camicette"), ("MAGLIERIA", "lana · cotone · misto cachemire"), ("CAPPOTTI", "cappotti · giubbotti · piumini"), ("BAMBINO", "da 2 a 14 anni")))
-KIDS = dict(blu=(70, 142, 208), crema=(255, 255, 250), accento=(196, 56, 52), chiaro=(255, 196, 52), sabbia=(255, 236, 190), nome="UVS KIDS", caselle=("3 ANNI", "5 ANNI", "8 ANNI", "12 ANNI"), motto="moda bambina · bambino",
+KIDS = dict(blu=(70, 142, 208), crema=(255, 255, 250), accento=(196, 56, 52), chiaro=(255, 196, 52), sabbia=(255, 236, 190), nome="UVS KIDS", caselle=("3 ANNI", "5 ANNI", "8 ANNI", "12 ANNI"), motto="moda bambina · bambino", cerimonia="abiti bambina e bambino", taglie=("3", "5", "8", "10", "12", "14"),
             reparti=(("0-6 ANNI", "bambina · bambino"), ("7-12 ANNI", "bambina · bambino"), ("MAGLIONCINI", "lana · cotone"), ("GIACCHETTI", "giubbotti · piumini"), ("GREMBIULI", "per la scuola")))
 
 
@@ -117,7 +117,7 @@ def fogli(file, p):
         d.polygon([v * S for v in (60, 48, 60 + s * 17, 39, 60 + s * 15, 56)], fill=ACC)
         d.polygon([v * S for v in (60, 48, 60 + s * 9, 70, 60 + s * 3, 68)], fill=ACC)
     scrivi(d, w / 2, 124, "CERIMONIA", TITOLO, 17, BLU, w - 10)
-    scrivi(d, w / 2, 141, "abiti uomo e donna", TESTO, 8.6, NERO, w - 10)
+    scrivi(d, w / 2, 141, p["cerimonia"], TESTO, 8.6, NERO, w - 10)
     scrivi(d, w / 2, 154, "orli e modifiche in sede", TESTO, 8.6, NERO, w - 10)
     metti("manifesto1", t)
     t, d, w, h = pezzo("manifesto2", CHI)                           # tre grucce in fila sull'asta
@@ -176,7 +176,7 @@ def fogli(file, p):
     metti("tessera", t)
     t, d, w, h = pezzo("borsa", BLU)
     marchio(d, w / 2, 34, 10.5 if p is TUTTI else 8, p)
-    scrivi(d, w / 2, 58, "moda donna · uomo", TESTO, 6.4, CHI, w - 8)
+    scrivi(d, w / 2, 58, p["motto"].lower(), TESTO, 6.4, CHI, w - 8)
     metti("borsa", t)
     for k, (a, b, c) in enumerate((("9,90", "€", BIANCO), ("14,90", "€", BIANCO), ("3x2", "", ACC), ("NUOVO", "", BLU))):
         t, d, w, h = pezzo(f"prezzo{k}", c)
@@ -191,7 +191,7 @@ def fogli(file, p):
     r(d, 132, 18, 190, 50, BIANCO)
     d.rectangle([132 * S, 18 * S, 190 * S, 50 * S], outline=BLU, width=S)
     scrivi(d, 161, 28, "TAGLIA", TESTO, 7, NERO, 50)
-    scrivi(d, 161, 41, "M", TITOLO, 11, ACC, 52)
+    scrivi(d, 161, 41, p["taglie"][2], TITOLO, 11, ACC, 52)
     metti("scatola", t)
     t, d, w, h = pezzo("etichette", BIANCO)                          # i cartellini delle caselle
     for k, e in enumerate(p["caselle"]):
@@ -199,7 +199,7 @@ def fogli(file, p):
         scrivi(d, k * 60 + 30, h / 2 + 0.5, e, TITOLO, 10, BLU, 52)
     metti("etichette", t)
     t, d, w, h = pezzo("taglie", BIANCO)
-    for k, c in enumerate(("XS", "S", "M", "L", "XL", "XXL")):
+    for k, c in enumerate(p["taglie"]):
         scrivi(d, k * 32 + 16, h / 2 + 0.5, c, "ArchivoBlack.ttf", 10, BLU, 28)
         d.line([k * 32 * S, 0, k * 32 * S, h * S], fill=CHI, width=S)
     metti("taglie", t)
@@ -223,12 +223,13 @@ def fogli(file, p):
     for k in range(14):
         r(d, 85 + k * 2.4, 48, 85 + k * 2.4 + caso.choice((0.8, 1.5)), 70, NERO)
     metti("cartone", t)
-    t, d, w, h = pezzo("zerbino", (66, 64, 64))
+    fondo = (66, 64, 64) if p is TUTTI else tuple(int(v * 0.72) for v in BLU)
+    t, d, w, h = pezzo("zerbino", fondo)
     for k in range(1500):
         x, y, g = caso.uniform(0, w), caso.uniform(0, h), caso.randint(-16, 16)
-        d.line([x * S, y * S, (x + 1.4) * S, (y + caso.uniform(-1, 1)) * S], fill=(66 + g, 64 + g, 64 + g), width=S // 2)
-    d.rectangle([5 * S, 5 * S, (w - 5) * S, (h - 5) * S], outline=(150, 146, 140), width=2 * S)
-    marchio(d, w / 2, h / 2, 24, TUTTI)
+        d.line([x * S, y * S, (x + 1.4) * S, (y + caso.uniform(-1, 1)) * S], fill=tuple(v + g for v in fondo), width=S // 2)
+    d.rectangle([5 * S, 5 * S, (w - 5) * S, (h - 5) * S], outline=(150, 146, 140) if p is TUTTI else CREMA, width=2 * S)
+    marchio(d, w / 2, h / 2, 24 if p is TUTTI else 12.9, p)
     metti("zerbino", t)
     t, d, w, h = pezzo("tappeto", CHI)                              # a righe sottili, col bordo scuro
     for y in range(0, h, 2):
