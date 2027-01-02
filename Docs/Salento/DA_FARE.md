@@ -66,6 +66,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     Lo stesso giorno è stato tolto l'inceppo all'imbocco dei passaggi bassi (sotto i 2,1 m): da provare alle porte e sotto gli archi.
 
 - [ ] **Astona Martina Vantaggiu (506)**, auto nuova del 2/1/2027, guardata solo nei render di Blender. Da provare in Unity: si noleggia all'officina, chi guida sta seduto giusto, il volante, gli sportelli, lo stemma sulla punta del cofano, le targhe
+- [ ] **Lancetta Musetta (458)**, auto nuova del 2/1/2027, guardata solo nei render di Blender. Da provare in Unity: gira nel traffico, chi guida sta seduto giusto, il volante, gli sportelli, lo stemma in cima alla griglia, le targhe
 - [ ] **Vetri e interni delle 50 auto** (campione la Fiet Punta 406, approvato): fatti il 2/1/2027 guardando solo i render di Blender
   - Da provare in Unity: i vetri si vedono trasparenti (anche di notte, con la pioggia e uno dietro l'altro), il riflesso non abbaglia, chi guida non esce dal tetto e non si vede lo scatto
     a 40 m; salita e discesa; fari, frecce e stop accesi
