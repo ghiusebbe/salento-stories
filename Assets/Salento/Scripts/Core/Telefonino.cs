@@ -3,10 +3,11 @@ using UnityEngine;
 namespace Salento.Core
 {
     /// <summary>
-    /// Il cellulare in mano. Due modi: all'orecchio durante l'animazione "Telefono" (la clip porta la mano lì vicino ma vuota,
+    /// Il cellulare in mano. Tre modi: all'orecchio durante l'animazione "Telefono" (la clip porta la mano lì vicino ma vuota,
     /// così ogni fotogramma si gira il braccio e il telefono tocca mano e orecchio), e davanti al petto quando il giocatore
     /// ha lo schermo aperto (<see cref="Ped.ColTelefono"/>): non c'è una clip, il braccio destro si piega qui e la testa
-    /// guarda in giù, sopra l'animazione che c'è (fermo o cammina). Si aggiunge da solo al primo Gesto("Telefono") o ColTelefono.
+    /// guarda in giù; chi riprende quello che succede (<see cref="Ped.Riprende"/>) lo tiene alzato davanti agli occhi. Sta sopra
+    /// l'animazione che c'è (fermo o cammina). Si aggiunge da solo al primo Gesto("Telefono") o ColTelefono.
     /// </summary>
     public class Telefonino : MonoBehaviour
     {
@@ -20,6 +21,8 @@ namespace Salento.Core
         readonly Transform[] m_ossa = new Transform[5];
         readonly Quaternion[] m_letto = new Quaternion[5], m_scritto = new Quaternion[5];   // le ossa dell'animazione, e come le abbiamo lasciate noi
         Transform m_medio, m_indice, m_mignolo, m_tel;
+        bool m_alzato;                  // riprende: davanti agli occhi, non al petto
+        Vector3 m_mira;                 // da che parte punta il telefono alzato
         float m_cercaDa, m_inMano;      // 0 = l'animazione com'è, 1 = telefono davanti al petto
 
         void Awake() => m_ped = GetComponent<Ped>();
@@ -33,10 +36,11 @@ namespace Salento.Core
             var dopo = m_anim.GetNextAnimatorStateInfo(0);
             bool orecchio = (st.shortNameHash == s_stato && !m_anim.IsInTransition(0)) || dopo.shortNameHash == s_stato
                 || (m_ped != null && m_ped.AlTelefono && !m_ped.IsRunOn && !m_ped.IsDead && st.shortNameHash == s_piedi && !m_anim.IsInTransition(0));   // ci parla camminando
-            bool guarda = !orecchio && m_ped != null && m_ped.ColTelefono && !m_ped.IsDead && !m_ped.IsInCraft && !m_ped.ATerra && !m_ped.IsSwimming;
+            bool guarda = !orecchio && m_ped != null && (m_ped.ColTelefono || m_ped.Riprende) && !m_ped.IsDead && !m_ped.IsInCraft && !m_ped.ATerra && !m_ped.IsSwimming;
+            if (m_inMano <= 0f || guarda) m_alzato = guarda && !m_ped.ColTelefono;      // mentre lo mette via resta com'era
             if (m_inMano > 0f) Rimetti();
             else if (guarda) for (int i = 0; i < m_ossa.Length; i++) if (m_ossa[i] != null) m_letto[i] = m_ossa[i].localRotation;
-            m_inMano = Mathf.MoveTowards(m_inMano, guarda ? 1f : 0f, Time.deltaTime * 4.5f);
+            m_inMano = Mathf.MoveTowards(m_inMano, guarda ? 1f : 0f, Time.deltaTime * (m_alzato ? 2f : 4.5f));
 
             bool attivo = orecchio || m_inMano > 0.4f;
             if (m_tel == null)
@@ -75,11 +79,27 @@ namespace Salento.Core
             Vector3 destra = transform.right, avanti = transform.forward, su = Vector3.up;
             Quaternion braccio0 = braccio.localRotation, avambraccio0 = avambraccio.localRotation, mano0 = mano.localRotation;
 
-            if (m_ossa[Collo] != null) m_ossa[Collo].rotation = Quaternion.AngleAxis(12f * k, destra) * m_ossa[Collo].rotation;
-            m_ossa[Testa].rotation = Quaternion.AngleAxis(14f * k, destra) * m_ossa[Testa].rotation;
+            if (!m_alzato)
+            {
+                if (m_ossa[Collo] != null) m_ossa[Collo].rotation = Quaternion.AngleAxis(12f * k, destra) * m_ossa[Collo].rotation;
+                m_ossa[Testa].rotation = Quaternion.AngleAxis(14f * k, destra) * m_ossa[Testa].rotation;
+            }
 
             // il polso va davanti allo sterno; il gomito resta basso e appena in fuori
             Vector3 spalla = braccio.position, meta = spalla + avanti * 0.33f - destra * 0.04f - su * 0.22f;
+            if (m_alzato)
+            {
+                // fra gli occhi e quello che riprende: fino a 43 gradi in su per un aereo, di lato poco (il corpo è già girato)
+                m_ped.Sguardo(out Vector3 vede);
+                vede = vede.sqrMagnitude > 0.05f ? transform.InverseTransformDirection(vede.normalized) : Vector3.forward;
+                float lato = Mathf.Clamp(Mathf.Atan2(vede.x, vede.z), -0.5f, 0.5f), alza = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(vede.y, -1f, 1f)), -0.25f, 0.75f);
+                vede = transform.TransformDirection(new Vector3(Mathf.Sin(lato) * Mathf.Cos(alza), Mathf.Sin(alza), Mathf.Cos(lato) * Mathf.Cos(alza)));
+                m_mira = m_mira.sqrMagnitude < 0.5f ? vede : Vector3.Slerp(m_mira, vede, 1f - Mathf.Exp(-6f * Time.deltaTime));
+                avanti = m_mira;
+                su = Vector3.Cross(avanti, destra).normalized;
+                meta = m_ossa[Testa].position + Vector3.up * 0.07f + avanti * 0.32f + destra * 0.07f - su * 0.13f;
+            }
+            else m_mira = Vector3.zero;
             float a = (avambraccio.position - spalla).magnitude, b = (mano.position - avambraccio.position).magnitude;
             Vector3 verso = meta - spalla;
             float d = Mathf.Min(verso.magnitude, (a + b) * 0.995f);
@@ -93,8 +113,9 @@ namespace Salento.Core
             // il telefono guarda gli occhi; la mano lo tiene da dietro, con le dita di traverso
             Vector3 lungo = (su * 0.8f + avanti * 0.55f - destra * 0.05f).normalized;
             Vector3 faccia = Vector3.ProjectOnPlane(su * 0.45f - avanti * 0.85f - destra * 0.12f, lungo).normalized;
+            if (m_alzato) { lungo = su; faccia = -avanti; }
             Vector3 traverso = Vector3.ProjectOnPlane(Vector3.ProjectOnPlane(-destra, faccia), lungo).normalized;
-            Vector3 dita = (lungo * 0.72f + traverso * 0.69f).normalized;
+            Vector3 dita = m_alzato ? (lungo * 0.5f + traverso * 0.87f).normalized : (lungo * 0.72f + traverso * 0.69f).normalized;
             Vector3 polso = mano.position, medio = (m_medio.position - polso).normalized;
             Vector3 palmo = Vector3.Cross(m_indice.position - polso, m_mignolo.position - polso).normalized;
             mano.rotation = Quaternion.LookRotation(dita, faccia) * Quaternion.Inverse(Quaternion.LookRotation(medio, palmo)) * mano.rotation;

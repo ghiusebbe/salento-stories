@@ -5,7 +5,7 @@ Lista vista dall'utente il 29/12/2026 (cosa dire all'IA per migliorare un gioco)
 ## Già nel gioco
 | Voce | Dove |
 |---|---|
-| Color grade (contrasto, saturazione, tinta per ora del giorno) | `PsxPost.shader` + `World/SalentoAtmosphere.cs` |
+| Color grade per ora del giorno: curva a esse, ombre e luci di due colori, neri e bianchi mai pieni, freno sui colori già accesi (rifatto il 2/1/2027 misurando un video scelto dall'utente, **non provato in Unity**) | `PsxPost.shader` + `World/SalentoAtmosphere.cs` |
 | Vignettatura | stesso shader (`_SalentoGrade.w`) |
 | Nebbia in lontananza | `SalentoBootstrap.cs`, `SalentoAtmosphere.cs` |
 | Ombre morbide del sole | `SalentoAtmosphere.cs` |

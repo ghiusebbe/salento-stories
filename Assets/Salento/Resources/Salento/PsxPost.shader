@@ -16,11 +16,12 @@ Shader "Hidden/Salento/PsxPost"
             float4 _LowRes;   // larghezza, altezza dell'immagine piccola
             float _Levels;    // livelli per canale (63 = 16 bit della PS2, 127 = appena visibile)
             float _Sbornia;   // quanto ha bevuto chi gioca, da 0 a 1 (Core/Sbornia.cs)
-            // correzione colore impostata da SalentoAtmosphere: x contrasto, y saturazione, z spalla alte luci, w vignetta
             float _Bloom;     // forza dell'alone sulle luci forti (sole, fari, lampioni): 0 = spento (Core/PsxLook.cs)
+            // correzione colore impostata da SalentoAtmosphere (x curva a esse, y saturazione, z freno sui colori già accesi, w vignetta)
             float4 _SalentoGrade;
-            float4 _SalentoTint;
-            float4 _SalentoLift;
+            float4 _SalentoTint;     // luce e bilanciamento del bianco: quanto si schiariscono gli scuri, canale per canale
+            float4 _SalentoOmbre;    // colore che si aggiunge alle ombre (di notte blu); w = il nero più nero che si vede
+            float4 _SalentoLuci;     // colore che si aggiunge alle luci (sole e lampioni, arancio); w = il bianco più bianco
 
             static const float bayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
 
@@ -50,17 +51,18 @@ Shader "Hidden/Salento/PsxPost"
                     }
                     c += b * (_Bloom / 8.0);
                 }
-                if (_SalentoGrade.x > 0)
+                if (_SalentoLuci.w > 0)
                 {
-                    c = c * _SalentoTint.rgb + _SalentoLift.rgb * (1 - c);
-                    float l = dot(c, float3(0.299, 0.587, 0.114));
-                    c = lerp(l.xxx, c, _SalentoGrade.y);
-                    c = (c - 0.5) * _SalentoGrade.x + 0.5;
-                    float3 alto = saturate((c - 0.7) / 0.3);                 // sopra 0.7 la luce si arrotonda invece di bruciare
-                    c -= alto * alto * _SalentoGrade.z * 0.3;
-                    float2 v = i.uv - 0.5;
-                    c *= 1 - dot(v, v) * _SalentoGrade.w * 1.6;
                     c = saturate(c);
+                    c = c * _SalentoTint.rgb / (1 + c * (_SalentoTint.rgb - 1));   // schiarisce scuri e mezzi toni, il bianco resta dov'è: di notte le vetrine non si bruciano
+                    c = lerp(c, c * c * (3 - 2 * c), _SalentoGrade.x);       // neri e bianchi arrivano piano, in mezzo c'è più stacco
+                    float l = dot(c, float3(0.299, 0.587, 0.114));
+                    float acceso = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+                    c = lerp(l.xxx, c, _SalentoGrade.y * (1 - _SalentoGrade.z * acceso));
+                    c += _SalentoOmbre.rgb * ((1 - l) * (1 - l)) + _SalentoLuci.rgb * (l * l);      // ombre e luci di due colori diversi
+                    c = lerp(_SalentoOmbre.www, _SalentoLuci.www, c);        // mai nero pieno né bianco bruciato, come su pellicola
+                    float2 v = i.uv - 0.5;
+                    c = saturate(c * (1 - dot(v, v) * _SalentoGrade.w * 1.6));
                 }
                 uint2 p = (uint2)(i.uv * _LowRes.xy);
                 float d = (bayer[(p.y % 4) * 4 + (p.x % 4)] / 16.0 - 0.5) / _Levels;

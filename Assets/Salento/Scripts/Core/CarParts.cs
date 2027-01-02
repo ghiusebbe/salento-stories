@@ -43,6 +43,9 @@ namespace Salento.Core
             public Material[] whole;
             public bool big;          // parabrezza e lunotto: prima si crepano
             public int state;         // 0 intero, 1 crepato, 2 rotto
+            public int lato;          // finestrini davanti: -1 sinistra, 1 destra, 0 gli altri vetri
+            public float giu;         // quanto è abbassato
+            public Vector3 chiuso;    // la sua posizione da chiuso
         }
 
         sealed class Bumper
@@ -87,7 +90,11 @@ namespace Salento.Core
                 {
                     var r = t.GetComponent<MeshRenderer>();
                     if (r != null)
-                        p.m_panes.Add(new Pane { r = r, whole = r.sharedMaterials, big = n == "Vetro_Parabrezza" || n == "Vetro_Lunotto" });
+                        p.m_panes.Add(new Pane
+                        {
+                            r = r, whole = r.sharedMaterials, big = n == "Vetro_Parabrezza" || n == "Vetro_Lunotto", chiuso = t.localPosition,
+                            lato = n == "Vetro_Lato0" || n == "Vetro_Lato1" ? (car.transform.InverseTransformPoint(r.bounds.center).x < 0f ? -1 : 1) : 0
+                        });
                 }
                 else if (n == "ParaurtiAnt") p.m_front = p.MakeBumper(t);
                 else if (n == "ParaurtiPost") p.m_rear = p.MakeBumper(t);
@@ -264,6 +271,49 @@ namespace Salento.Core
 
         // ------------------------------------------------------------------ vetri
 
+        Pane Davanti(bool sinistra)
+        {
+            for (int i = 0; i < m_panes.Count; i++) if (m_panes[i].lato == (sinistra ? -1 : 1) && m_panes[i].r != null) return m_panes[i];
+            return null;
+        }
+
+        /// <summary>Gli spigoli del vetro da chiuso, nello spazio dell'auto.</summary>
+        void Ingombro(Pane p, out Vector3 min, out Vector3 max)
+        {
+            var t = p.r.transform;
+            var b = p.r.localBounds;
+            min = Vector3.one * float.MaxValue; max = -min;
+            Vector3 su = t.parent != null ? t.parent.TransformVector(p.chiuso - t.localPosition) : Vector3.zero;
+            for (int k = 0; k < 8; k++)
+            {
+                Vector3 v = m_car.transform.InverseTransformPoint(t.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3((k & 1) * 2 - 1, (k & 2) - 1, (k >> 1 & 2) - 1))) + su);
+                min = Vector3.Min(min, v); max = Vector3.Max(max, v);
+            }
+        }
+
+        /// <summary>Il filo sotto del finestrino davanti, e da dove a dove va (z). Falso se non c'è, o se la portiera è persa.</summary>
+        public bool Finestrino(bool sinistra, out Vector3 soglia, out float dietro, out float davanti)
+        {
+            soglia = Vector3.zero; dietro = davanti = 0f;
+            var p = Davanti(sinistra);
+            if (p == null) return false;
+            Ingombro(p, out var min, out var max);
+            soglia = new Vector3(sinistra ? min.x : max.x, min.y + 0.08f * (max.y - min.y), 0f);
+            dietro = min.z; davanti = max.z;
+            return true;
+        }
+
+        /// <summary>Il vetro scende dentro la portiera: 0 = chiuso, 1 = tutto giù (e non si disegna né si rompe).</summary>
+        public void Abbassa(bool sinistra, float quanto)
+        {
+            var p = Davanti(sinistra);
+            if (p == null || p.r.transform.parent == null) return;
+            Ingombro(p, out var min, out var max);
+            p.giu = quanto;
+            p.r.transform.localPosition = p.chiuso + p.r.transform.parent.InverseTransformVector(m_car.transform.TransformVector(Vector3.down * ((max.y - min.y) * quanto)));
+            if (p.state < 2) p.r.enabled = quanto < 1f;
+        }
+
         /// <summary>Rompe (o crepa) il vetro più vicino al punto colpito, se sta entro "radius" metri. True se ha colpito un vetro.</summary>
         public bool BreakGlassAt(Vector3 worldPoint, float radius, bool shatter = false)
         {
@@ -272,7 +322,7 @@ namespace Salento.Core
             for (int i = 0; i < m_panes.Count; i++)
             {
                 var p = m_panes[i];
-                if (p.state >= 2 || p.r == null || !p.r.gameObject.activeInHierarchy) continue;
+                if (p.state >= 2 || p.giu >= 1f || p.r == null || !p.r.gameObject.activeInHierarchy) continue;
                 float d = p.r.bounds.SqrDistance(worldPoint);
                 if (d < bestD) { bestD = d; best = p; }
             }
@@ -422,7 +472,7 @@ namespace Salento.Core
                 var p = m_panes[i];
                 if (p.r == null) continue;
                 p.state = 0;
-                p.r.enabled = true;
+                p.r.enabled = p.giu < 1f;
                 p.r.sharedMaterials = p.whole;
             }
             for (int i = 0; i < m_doors.Count; i++) m_doors[i].ajar = 0f;

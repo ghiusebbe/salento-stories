@@ -431,7 +431,7 @@ namespace Salento.Missions
             Face(p, t, 9999f);
             p.Gesto(mossa, 0.6f);
             yield return new WaitForSeconds(0.35f);
-            if (t != null && !t.IsDead) t.Abbatti();
+            if (t != null && !t.IsDead) t.Abbatti(true);
         }
 
         void StepWalkers()

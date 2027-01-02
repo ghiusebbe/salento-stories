@@ -16,6 +16,13 @@ namespace Salento.Core
         public List<string> panico = new List<string>();
         public List<string> autoVicina = new List<string>();
         public List<string> urtato = new List<string>();
+        /// <summary>Uccio gli è corso addosso a piedi.</summary>
+        public List<string> spallata = new List<string>();
+        // quello che succede per strada (SalentoWalker, Pedestrians.Curiosi.cs)
+        public List<string> clacson = new List<string>();
+        public List<string> incidente = new List<string>();
+        public List<string> aerei = new List<string>();
+        public List<string> fuochi = new List<string>();
         public List<string> ricercato = new List<string>();
         public List<string> autoLusso = new List<string>();
         public List<string> spiaggia = new List<string>();
@@ -76,7 +83,7 @@ namespace Salento.Core
         public int PhraseCount =>
             (m_data?.chiacchiere?.Count ?? 0) + (m_data?.sera?.Count ?? 0)
             + (m_data?.scirocco?.Count ?? 0) + (m_data?.pioggia?.Count ?? 0)
-            + (m_data?.panico?.Count ?? 0) + (m_data?.autoVicina?.Count ?? 0) + (m_data?.urtato?.Count ?? 0)
+            + (m_data?.panico?.Count ?? 0) + (m_data?.autoVicina?.Count ?? 0) + (m_data?.urtato?.Count ?? 0) + (m_data?.spallata?.Count ?? 0)
             + (m_data?.ricercato?.Count ?? 0) + (m_data?.autoLusso?.Count ?? 0) + (m_data?.spiaggia?.Count ?? 0);
 
         /// <summary>Propaga il panico di uno sparo ai pedoni (SalentoWalker) e al traffico (VehicleAI) vicini (con cooldown anti-spam).</summary>
@@ -85,6 +92,7 @@ namespace Salento.Core
             if (Time.time - s_lastGunshotNotifyAt < 0.55f) return;
             s_lastGunshotNotifyAt = Time.time;
             Bagnanti.Spari(pos);
+            Animali.Spavento(pos, 70f);
 
             Ped panickedSpeaker = null;
             float bestD = 20f;
@@ -139,6 +147,11 @@ namespace Salento.Core
             if (Instance != null && ped != null && !ped.IsDead) Instance.Say(ped.transform, ped, frase, 3f, true);
         }
 
+        public static void DiceSpallata(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.spallata)); }
+        public static void DiceClacson(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.clacson)); }
+        public static void DiceIncidente(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.incidente)); }
+        public static void DiceAerei(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.aerei)); }
+        public static void DiceFuochi(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.fuochi)); }
         public static void DiceMascherato(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.mascherato)); }
 
         void Update()
