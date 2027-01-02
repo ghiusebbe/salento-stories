@@ -89,6 +89,8 @@ def calcola(pm, persone, a):
     w = w / np.linalg.norm(w)
     w = w if w[2] > 0 else -w
     mano = [c + (u * math.cos(t) + w * math.sin(t)) * r for t in (math.radians(21), math.radians(-5))]
+    if r > 0.3:                                         # il manubrio dell'Ape: la manopola, da dentro a fuori
+        mano = [c + np.array([-(r - 0.07), -0.02, 0]), c + np.array([-(r - 0.01), 0.02, 0])]
     man = [float(v) for p in mano for v in (-p[0], p[2], -p[1])]
     zc, yb, inc = a.misura()
     hz, hy = zc + CUSCINO, yb + SCHIENA

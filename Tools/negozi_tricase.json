@@ -1469,7 +1469,9 @@
    "testo": "#6b2140",
    "lat": 39.927659,
    "lon": 18.358185,
-   "ispirato_a": "OVS Kids"
+   "ispirato_a": "OVS Kids",
+   "stanza": "uvs_kids",
+   "interno": {"stanza": "-3.6,3.6,0.3,6.9,0,3.2", "luci": "-2.1,2.8,2.1;2.1,2.8,2.1;-2.1,2.8,4.5;2.1,2.8,4.5", "raggio": 6, "persone": "964:-1.78,6.2,180"}
   },
   {
    "id": "tricase_rocco_felsini",

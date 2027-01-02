@@ -560,7 +560,9 @@
    "lat": 40.148129,
    "lon": 18.069639,
    "ispirato_a": "OVS Kids",
-   "fonte": "overture"
+   "fonte": "overture",
+   "stanza": "uvs_kids",
+   "interno": {"stanza": "-3.6,3.6,0.3,6.9,0,3.2", "luci": "-2.1,2.8,2.1;2.1,2.8,2.1;-2.1,2.8,4.5;2.1,2.8,4.5", "raggio": 6, "persone": "965:-1.78,6.2,180"}
   },
   {
    "id": "galatone_piramide",
