@@ -6,7 +6,7 @@ smalto lucido con piccole crepe, figure e lettere in rilievo dello stesso metall
 Scrive Tools/grafiche_ia/marche/<marca>.png (256 px sul lato lungo, sfondo trasparente) e la copia in
 Assets/Salento/Resources/Salento/Marche/.
 
-Uso:  python3 Tools/stemmi.py [marca...]            tutte, o solo quelle scritte (ducatti pegio reno gip vulva aprilla cagivo moto_guzzo quaddo gilerra chia smalt)
+Uso:  python3 Tools/stemmi.py [marca...]            tutte, o solo quelle scritte (ducatti pegio reno gip vulva aprilla cagivo moto_guzzo quaddo gilerra chia smalt astona_martina)
       python3 Tools/stemmi.py --prova <cartella> [marca...]   a 768 px in un'altra cartella, senza toccare il gioco
 Serve: pip install numpy pillow scipy
 Uno stemma nuovo è una funzione in fondo al file col nome della marca, aggiunta a STEMMI. Metodo: skill salento-grafiche.
@@ -525,7 +525,39 @@ def smalt():
     return t
 
 
-STEMMI = {f.__name__: f for f in (ducatti, pegio, reno, vulva, gip, aprilla, cagivo, moto_guzzo, quaddo, gilerra, chia, smalt)}
+def astona_martina():
+    """Tre trulli (Martina Franca) su smalto verde scuro, in un ottagono largo."""
+    t = Tela(1500, 1080)
+    cx, verde, calce = 750, (.03, .17, .11), (.93, .90, .82)
+    i = cornice(t, liscia(t.poli([(330, 8), (1170, 8), (1492, 330), (1492, 750), (1170, 1072), (330, 1072), (8, 750), (8, 330)]), 10), 50)
+    t.metti(i, smalto(t, i, verde, 5, .30, .16))
+    crepe(t, i, 180, 6, .16)
+
+    def trullo(x, terra, w, seme):
+        alto, gronda = w * .46, w * .60
+        muro = t.poli([(x - w / 2, terra), (x - w * .47, terra - alto), (x + w * .47, terra - alto), (x + w / 2, terra)])
+        t.metti(muro, smalto(t, muro, calce, seme, .12, .04), (7, 11, 9, .5), .5)
+        u = np.linspace(0, 1, 30)
+        lato = [(gronda * (1 - q)**.86, terra - alto - w * .98 * q) for q in u]                 # il cono, appena panciuto
+        cono = t.poli([(x + a, b) for a, b in lato] + [(x - a, b) for a, b in lato[::-1]])
+        giri = np.clip(np.sin((t.Y - terra) * 2 * math.pi / (w * .123)) * 3, -1, 1) * 3.4         # le chiancarelle
+        n = rilievo(cono, "tondo", w * .42, .75, 3, giri)
+        t.metti(cono, metallo(t, n, piano=.36, seme=seme + 1), (6, 10, 8, .6), .6)
+        cima = terra - alto - w * .98
+        pezzo(t, t.rett(x, cima + w * .01, w * .11, w * .13, 6) | t.ovale(x, cima - w * .09, w * .085, w * .085), w * .07, seme=seme + 2, forza=.9)
+        porta = t.rett(x, terra - w * .14, w * .21, w * .28, 2) | t.ovale(x, terra - w * .28, w * .105, w * .105)
+        t.metti(porta, tinta(t, (.06, .075, .065)))
+    trullo(cx - 262, 690, 268, 4)
+    trullo(cx + 262, 690, 268, 7)
+    trullo(cx, 715, 372, 10)
+    filo = t.rett(cx, 752, 1030, 12, 6)
+    pezzo(t, filo, 6, ombra=(3, 5, 4, .5))
+    pezzo(t, allarga(t.testo("ASTONA MARTINA", 930, cx, 862, .07, 600), 3), 11, piano=.50)
+    graffi(t, i, 34, 4)
+    return t
+
+
+STEMMI = {f.__name__: f for f in (ducatti, pegio, reno, vulva, gip, aprilla, cagivo, moto_guzzo, quaddo, gilerra, chia, smalt, astona_martina)}
 
 if __name__ == "__main__":
     arg, cartelle, lato = sys.argv[1:], USCITE, 256
