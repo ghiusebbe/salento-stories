@@ -2,7 +2,7 @@
 """
 I fogli disegnati dello stadio di Lecce (lecce_stadio): seggiolini, cartelloni a bordo campo, tabellone, insegne, tettoia.
 
-    python3 Modelli/lecce_stadio_fogli.py        (dopo: Modelli/lecce_stadio.py, che li mette sul modello)
+    python3 Tools/modelli/lecce_stadio_fogli.py        (dopo: Modelli/lecce_stadio.py, che li mette sul modello)
 
 Squadre e marchi sono quelli inventati del gioco (Tools/pubblicita.json, SalentoRadio.cs): mai quelli veri.
 Scrive in Modelli/textures/lecce_sta_*.png.
@@ -12,7 +12,7 @@ import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "textures")
+OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Modelli", "textures"))
 K = 4                                                  # si disegna quattro volte più grande e si rimpicciolisce
 GIALLO, ROSSO, NERO, BIANCO = (238, 186, 44), (150, 26, 32), (22, 22, 24), (240, 238, 230)
 

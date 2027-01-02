@@ -318,7 +318,7 @@ def main():
             ImageDraw.Draw(im).polygon([((x - ax) / 2, (z - az) / 2) for x, z in sagoma], fill=255)
             ostacoli.append((ax, az, np.asarray(im) > 0, np.asarray(im) > 0))
             continue
-        if p["id"] == "galatina_cementificio":                   # largo e storto: un cerchio si mangerebbe la rotatoria di Galatina est
+        if p["id"] in ("galatina_cementificio", "lecce_stadio"):  # larghi e storti: un cerchio si mangerebbe la rotatoria o la strada accanto
             x0, z0 = pois[p["id"]]
             sagoma = [(x0 + x, z0 + z) for x, z in (map(float, v.split(",")) for v in p["clearArea"].split(";"))]
             ax, az = min(q[0] for q in sagoma) - 30, min(q[1] for q in sagoma) - 30

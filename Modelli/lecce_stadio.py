@@ -2,7 +2,7 @@
 Stadio Via del Mare di Lecce (lecce_stadio), com'era prima dei lavori del 2025: due anelli di gradinate, tribuna centrale coperta,
 tribuna est staccata con i puntelli dietro, quattro torri faro, pista azzurra, campo 2,5 m sotto il piazzale.
 
-    python3 Modelli/lecce_stadio_fogli.py                                                   (i fogli disegnati)
+    python3 Tools/modelli/lecce_stadio_fogli.py                                              (i fogli disegnati)
     blender -b Modelli/lecce_stadio.blend --python Modelli/lecce_stadio.py [-- bozza]
 
 Piano di lavoro: origine nel centro del campo, x = est, y = nord, z = 0 al piazzale. La pianta è scritta in (s, o): s = metri lungo il bordo
@@ -26,16 +26,17 @@ M = lambda n: "sta_" + n
 # solidi (il verso delle facce lo trova kit)
 CE, FE, BI, TF, GI, RO, NE, VE, MU, PL, LG = map(M, ("cemento", "ferro", "bianco", "torri", "giallo_t", "rosso_t", "nero", "vetri", "muro", "intonaco", "lamiera"))
 # fogli (il verso lo decide la ricetta)
-GR, SO, YE, P1, P2, RI, PI, AS, TE, PV, TT, SF, CA, TA, IN, LA, SG, SR, SB = map(M, (
+GR, SO, YE, P1, P2, RI, PI, AS, TE, PV, TT, SF, CA, TA, IN, LA, SG, SR, SB, RH = map(M, (
     "gradoni", "sotto", "scale", "prato_a", "prato_b", "righe", "pista", "asfalto", "terra", "piazzale", "tettoia", "soffitto", "cartelloni", "tabellone",
-    "insegne", "lampade", "giallo", "rosso", "blu"))
+    "insegne", "lampade", "giallo", "rosso", "blu", "ringhiere"))
 COL = {CE: (0.62, 0.59, 0.53), FE: (0.46, 0.48, 0.50), BI: (0.88, 0.87, 0.83), TF: (0.56, 0.57, 0.57), GI: (0.90, 0.68, 0.17), RO: (0.58, 0.11, 0.13),
        NE: (0.09, 0.09, 0.10), VE: (0.13, 0.18, 0.22), MU: (0.74, 0.69, 0.58), PL: (0.84, 0.79, 0.68), LG: (0.72, 0.72, 0.70),
        GR: (0.66, 0.62, 0.55), SO: (0.47, 0.44, 0.39), YE: (0.86, 0.68, 0.22), P1: (0.27, 0.42, 0.17), P2: (0.33, 0.49, 0.21), RI: (0.90, 0.91, 0.87),
-       PI: (0.11, 0.30, 0.62), AS: (0.36, 0.35, 0.34), TE: (0.66, 0.57, 0.43), PV: (0.69, 0.65, 0.57)}
+       RH: (0.46, 0.48, 0.50), PI: (0.11, 0.30, 0.62), AS: (0.36, 0.35, 0.34), TE: (0.66, 0.57, 0.43), PV: (0.69, 0.65, 0.57)}
 TILE = {CE: 4.0, MU: 5.0, PL: 5.0, GR: 4.0, SO: 4.0, P1: 7.0, P2: 7.0, PI: 9.0, AS: 9.0, TE: 9.0, PV: 7.0, YE: 2.0, RI: 2.0}
-kit.COLORS.update({m: COL[m] for m in (CE, FE, BI, TF, GI, RO, NE, VE, MU, PL, LG)})
-kit.TILE.update({m: TILE[m] for m in (CE, MU, PL)})
+kit.COLORS.update({m: COL[m] for m in (RH, CE, FE, BI, TF, GI, RO, NE, VE, MU, PL, LG)})
+TILE.update({m: 2.0 for m in (FE, RH, BI, TF, GI, RO, NE, VE, LG, M("fascia"))})       # tinte unite: anche loro in un foglio, così il colore è lo stesso in Unity
+kit.TILE.update({m: TILE[m] for m in (CE, MU, PL, FE, RH, BI, TF, GI, RO, NE, VE, LG)})
 DISEGNI = {SG: "giallo", SR: "rosso", SB: "blu", CA: "cartelloni", TA: "tabellone", IN: "insegne", LA: "lampade", TT: "tettoia", SF: "soffitto"}
 
 # ---- misure ---------------------------------------------------------------------------------------------------------------
@@ -184,11 +185,8 @@ class Fogli:
         nomi = sorted(set(self.m))
         for n in nomi:
             m = bpy.data.materials.get(n)
-            if not m or not m.get("sta"):
-                if m:
-                    bpy.data.materials.remove(m)
+            if not m:
                 m = bpy.data.materials.new(n)
-                m["sta"] = 1
                 m.use_nodes = True
                 b = m.node_tree.nodes["Principled BSDF"]
                 b.inputs["Roughness"].default_value = 0.9
@@ -370,19 +368,6 @@ def rampa_urto(t, file):
     return [(o0, z0 - t[3] / 2), (o0, z0), (o1, z1 - 0.02), (o1 + t[2], z1)]
 
 
-def ringhiera(mat, punti, alta=1.0, passo=2.2, file=(0.5, 1.0), r=0.022):
-    """ringhiera lungo punti nel mondo (x, y, z)."""
-    kit.set_origin()
-    w = lambda p, h: (p[0], p[2] + h, -p[1])
-    for a, b in zip(punti, punti[1:]):
-        n = max(1, round(math.dist(a, b) / passo))
-        for i in range(n):
-            p = [a[k] + (b[k] - a[k]) * i / n for k in range(3)]
-            kit.box(mat, p[0] - 0.025, p[0] + 0.025, p[2], p[2] + alta, -p[1] - 0.025, -p[1] + 0.025)
-        for h in file:
-            kit.tube(mat, w(a, h * alta), w(b, h * alta), r, seg=4)
-
-
 # ---- campo e pista ---------------------------------------------------------------------------------------------------------------
 CU, CV = -0.6, -1.0                                     # centro del rettangolo vero rispetto all'origine
 
@@ -397,16 +382,18 @@ def campo():
         FAR.quad((P1, P2)[i % 2], [p(-37, a), p(37, a), p(37, b), p(-37, b)])
     w = 0.07
 
-    def riga(u0, v0, u1, v1):
+    def riga(u0, v0, u1, v1, lungo_arco=0.0):
         l = math.dist((u0, v0), (u1, v1))
         x, y = -(v1 - v0) / l * w, (u1 - u0) / l * w
         k = (u1 - u0) / l * w, (v1 - v0) / l * w
+        if max(l, lungo_arco) > 5:
+            FAR.quad(RI, [p(u0 - x * 1.6, v0 - y * 1.6, 0.03), p(u1 - x * 1.6, v1 - y * 1.6, 0.03), p(u1 + x * 1.6, v1 + y * 1.6, 0.03), p(u0 + x * 1.6, v0 + y * 1.6, 0.03)])
         F.quad(RI, [p(u0 - x - k[0], v0 - y - k[1], 0.012), p(u1 - x + k[0], v1 - y + k[1], 0.012), p(u1 + x + k[0], v1 + y + k[1], 0.012), p(u0 + x - k[0], v0 + y - k[1], 0.012)])
 
     def arco(u, v, r, a, b, n):
         t = [math.radians(a + (b - a) * i / n) for i in range(n + 1)]
         for x, y in zip(t, t[1:]):
-            riga(u + r * math.cos(x), v + r * math.sin(x), u + r * math.cos(y), v + r * math.sin(y))
+            riga(u + r * math.cos(x), v + r * math.sin(x), u + r * math.cos(y), v + r * math.sin(y), r)
     for a, b in (((-34, -52.5), (34, -52.5)), ((34, -52.5), (34, 52.5)), ((34, 52.5), (-34, 52.5)), ((-34, 52.5), (-34, -52.5)), ((-34, 0), (34, 0))):
         riga(*a, *b)
     arco(0, 0, 9.15, 0, 360, 40)
@@ -482,6 +469,8 @@ def bordocampo():
             kit.box(NE, -3.0, 3.0, ZC, ZC + 0.96, -0.10, -0.02)
             c, r = k % 2, k // 2 % 4
             F.piatto(CA, -2.97, 2.97, ZC + 0.04, ZC + 0.93, 0.0, ((c / 2, 1 - (r + 1) / 4), ((c + 1) / 2, 1 - r / 4)))
+            FAR.piatto(CA, -2.97, 2.97, ZC + 0.04, ZC + 0.93, 0.0, ((c / 2, 1 - (r + 1) / 4), ((c + 1) / 2, 1 - r / 4)))
+            FAR.piatto(NE, -3.0, 3.0, ZC, ZC + 0.96, -0.08, ((0, 0), (1, 1)), verso=-1)
             k += 1 + (i % 3 == 2)
             U.box(-3.05, 3.05, ZC, ZC + 0.96, -0.1, 0.0)
     fila_cartelli(38.6, -55, 38.6, 55, 180)
@@ -520,9 +509,16 @@ def nella_rampa(a, b):
 def anello_basso():
     for a, b, mat, tipo in intervalli(0):
         ss = tagli(a, b)
-        if nella_rampa(a, b):
-            continue
         t, f = BASSO, range(BASSO[4])
+        if nella_rampa(a, b):                           # il corridoio passa a ponte sopra la rampa
+            o = fine(t)
+            for m in (F, FAR):
+                m.striscia(GR, ss, [(o - 0.25, ZT - 0.5), (o - 0.25, ZT + 1.0), (o, ZT + 1.0)])
+                m.striscia(GR, ss, [(o, ZT + 1.0), (o, ZT)])
+                m.striscia(PV, ss, [(o, ZT), (16.5, ZT)])
+                m.striscia(SO, ss, [(16.5, ZT), (16.5, ZT - 0.3), (o - 0.25, ZT - 0.5)])
+            U.striscia(ss, [(o - 0.25, ZT - 0.5), (o - 0.25, ZT + 1.0), (o, ZT + 1.0), (o, ZT), (16.5, ZT)], doppia=True)
+            continue
         if tipo == "scala":
             gradinata(ss, t, None, f)
             scaletta(ss, t, f)
@@ -539,6 +535,31 @@ def anello_basso():
         U.striscia(ss, [(o, fila(t, 12)[1]), (o, ZT), (16.5, ZT)], doppia=True)
     for l in (-1, 1):                                   # i muri del varco carrabile
         fianco(RAMPA + l * 2.9 / A.passo(RAMPA, 6), BASSO, l * 0.15, sotto=-3.0)
+
+
+def ringhiera_corridoio():
+    """la ringhiera sul bordo di fuori del corridoio, aperta dove arrivano le scale, e di traverso ai due capi."""
+    tt = [S_NE]
+    for b in BOCCHE:
+        d = 1.75 / A.passo(b, 16.4)
+        tt += [b - d, b + d]
+    tt.append(S_SE)
+    for a, b in zip(tt[::2], tt[1::2]):
+        ss = tagli(a, b, 7, 4.5)
+        for x, y in zip(ss, ss[1:]):
+            m = (x + y) / 2
+            piano(m, 16.38)
+            l = math.dist(Q(x, 16.38), Q(y, 16.38)) / 2
+            n = max(2, round(l / 0.55))
+            for h in (0.15, 0.55, 1.05):
+                kit.box(RH, -l, l, ZT + h, ZT + h + 0.05, -0.025, 0.025)
+            for i in range(n):
+                k = -l + 2 * l * i / n
+                kit.box(RH, k, k + 0.05, ZT, ZT + 1.05, -0.022, 0.022)
+            U.box(-l, l, ZT, ZT + 1.1, -0.04, 0.04)
+    for s in (S_NE, S_SE):
+        piano(s)
+        blocco(CE, -0.1, 0.1, ZT - 0.3, ZT + 1.1, fine(BASSO), 16.5)
 
 
 def muretto(ss, o0, o1, z, recinto=True):
@@ -684,7 +705,7 @@ LETTERE = {"L": "1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000
            "I": "0011100 0001000 0001000 0001000 0001000 0001000 0001000 0001000 0011100"}
 LE = S_NE - (S_SE - A.L)                                # lunghezza in s
 SE0 = S_SE - A.L
-N_PUNT = 27
+N_PUNT = 28
 
 
 def s_est(k):
@@ -758,6 +779,8 @@ def tribuna_est():
                                 gradinata_posti(tagli(q0, p), t, mat, r)
                             if q - p > 0.05:
                                 gradinata_posti(tagli(p, q), t, SR, r)
+                                o, z = fila(t, r)
+                                FAR.striscia(SR, [p, q], [(o, z + 0.45), (o + t[2], z + 0.45 + t[3])], uv=[(0, 1)])
                             q0 = q
                     for r in liberi:
                         gradinata_posti(ss, t, mat, r)
@@ -767,7 +790,7 @@ def tribuna_est():
                 if t is E_ALTO:
                     parapetti(ss, t, mat)
     stendi(E_BASSO, conf_b, col_b, [(c, 0.87 - 0.74 * (i + 0.5) / 5) for i, c in enumerate("LECCE")], 4, [])
-    stendi(E_ALTO, conf_a, col_a, [(c, 0.655 - 0.31 * (i + 0.5) / 4) for i, c in enumerate("LUPI")], 7, bocche)
+    stendi(E_ALTO, conf_a, col_a, [(c, k) for c, k in zip("LUPI", (0.628, 0.560, 0.440, 0.376))], 7, bocche)
     ss = tagli(SE0, S_NE)
     z = E_BASSO[1] - 0.55                               # la platea piana davanti
     muretto(ss, 0.0, 5.0, z)
@@ -804,14 +827,22 @@ def tribuna_est():
         kit.tube(FE, (x, z0 + 7.0, 0.7), (x, z0 - 0.4, 2.6), 0.07, seg=5)
     kit.box(NE, -6.1, 6.1, z0 + 1.1, z0 + 8.3, 0.0, 0.55)
     F.piatto(TA, -6.0, 6.0, z0 + 1.2, z0 + 8.2, -0.02, ((0, 0), (1, 1)), verso=-1)
+    FAR.piatto(NE, -6.1, 6.1, z0 + 1.1, z0 + 8.3, 0.5, ((0, 0), (1, 1)))
     FAR.piatto(TA, -6.0, 6.0, z0 + 1.2, z0 + 8.2, -0.02, ((0, 0), (1, 1)), verso=-1)
     for k in (0.32, 0.68):                              # insegne dietro e striscione davanti
         piano(s_est(k))
         F.piatto(IN, -7, 7, z0 - 1.55, z0 + 0.05, fine(t) + 0.27, ((0, 3 / 8), (1, 4 / 8)))
-    piano(s_est(0.5))
     for k in range(-2, 3):
-        piano(s_est(0.5 + k * 0.17))
-        F.piatto(IN, -6.5, 6.5, t[1] - 0.72, t[1] + 0.72, t[0] - 0.25, ((0, 4 / 8), (1, 5 / 8)) if k % 2 else ((0, 3 / 8), (1, 4 / 8)), verso=-1)
+        striscione(s_est(0.5 + k * 0.17), 3.6, t[0] - 0.25, t[1] - 0.08, t[1] + 0.82, 4 if k % 2 else 3)
+
+
+def striscione(s, mezza, o, z0, z1, riga):
+    """scritta dipinta su un parapetto curvo, che si legge dal campo."""
+    n, k = 6, A.passo(s, o)
+    p = [s + mezza / k * (1 - 2 * i / n) for i in range(n + 1)]          # da sinistra a destra per chi guarda dal campo
+    for i, (a, b) in enumerate(zip(p, p[1:])):
+        F.quad(IN, [(*Q(a, o), z0), (*Q(b, o), z0), (*Q(b, o), z1), (*Q(a, o), z1)],
+               [(i / n, riga / 8), ((i + 1) / n, riga / 8), ((i + 1) / n, (riga + 1) / 8), (i / n, (riga + 1) / 8)])
 
 
 def gradinata_posti(ss, t, mat, i):
@@ -898,6 +929,7 @@ def tribuna_centrale():
             kit.box(CE, -l + 0.15, l - 0.15, 3.25, 4.12, 34.25, 34.36)
     piano((ON + OS) / 2)                                # il nome sulla tettoia, verso il viale
     F.piatto(IN, -14, 14, z1 + 0.25, z1 + 3.0, o1 - 0.3, ((0, 7 / 8), (1, 1)))
+    FAR.piatto(NE, -14.1, 14.1, z1 + 0.18, z1 + 3.07, o1 - 0.4, ((0, 0), (1, 1)), verso=-1)
     FAR.piatto(IN, -14, 14, z1 + 0.25, z1 + 3.0, o1 - 0.3, ((0, 7 / 8), (1, 1)))
     kit.box(NE, -14.1, 14.1, z1 + 0.18, z1 + 3.07, o1 - 0.45, o1 - 0.32)
     for x in (-12, -4, 4, 12):
@@ -914,8 +946,6 @@ def torri_faro():
         U.box(-0.6, 0.6, 0, 30, -0.6, 0.6)
         for z in (14, 27):
             kit.cyl(FE, 0, 0, z, z + 0.12, 1.15, seg=12)
-            for h in (0.6, 1.1):
-                kit.arch_band(FE, 0, z + h, 1.15, 1.15, 0.04, -0.02, 0.02, 2) if False else None
             for a in range(8):
                 x, d = 1.1 * math.cos(a * math.pi / 4), 1.1 * math.sin(a * math.pi / 4)
                 x2, d2 = 1.1 * math.cos((a + 1) * math.pi / 4), 1.1 * math.sin((a + 1) * math.pi / 4)
@@ -927,6 +957,8 @@ def torri_faro():
             z = 2.8 + 0.6 * i
             d = -0.78 + 0.28 * (z - 2.5) / 34.5
             kit.box(FE, -0.22, 0.22, z, z + 0.03, d - 0.015, d + 0.015)
+        FAR.piatto(LA, -2.9, 2.9, 38.3, 43.5, 0.2, ((0, 0), (1, 1)))
+        FAR.piatto(TF, -2.9, 2.9, 38.3, 43.5, 0.1, ((0, 0), (1, 1)), verso=-1)
         for z in (38.2, 39.6, 41.0, 42.4):              # quattro file di fari
             kit.box(FE, -2.9, 2.9, z, z + 0.14, -0.1, 0.1)
             kit.box(FE, -2.9, 2.9, z - 0.05, z, -0.55, 0.0)
@@ -976,7 +1008,7 @@ def recinto_pista():
         piano(m, 0.18)
         l = math.dist(Q(a, 0.18), Q(b, 0.18)) / 2
         varco = i % 14 == 5
-        mat = GI if varco else FE
+        mat = GI if varco else RH
         kit.box(mat, -l, -l + 0.06, z, z + 1.5, -0.03, 0.03)
         for h in (0.1, 0.75, 1.44):
             kit.box(mat, -l, l, z + h, z + h + 0.05, -0.02, 0.02)
@@ -1013,6 +1045,9 @@ def cinta():
         piano((a + b) / 2, 0, C)
         l = math.dist(C.q(a, 0), C.q(b, 0)) / 2 + 0.03
         blocco(MU, -l, l, -0.3, 2.9, -0.15, 0.15)
+        for d in (-1, 1):
+            FAR.piatto(MU, -l, l, 0.0, 3.05, d * 0.15, ((a / 5, 0), (b / 5, 0.6)), verso=d)
+        FAR.quad(MU, [kit.P(-l, 3.05, 0.15), kit.P(l, 3.05, 0.15), kit.P(l, 3.05, -0.15), kit.P(-l, 3.05, -0.15)])
         kit.box(CE, -l, l, 2.9, 3.05, -0.22, 0.22)
         kit.box(CE, -l, -l + 0.35, -0.2, 2.9, -0.22, 0.22)
     for s, largo in porte:
@@ -1058,7 +1093,7 @@ def cinta():
 
 
 STRADA = [(-258.3, -227.0), (-198.3, -215.1), (-144.5, -202.8), (-27.3, -180.0), (90.8, -161.2), (209.3, -144.0)]   # asse della strada del gioco dal centro del campo
-CIGLIO = 6.3
+CIGLIO = 5.2
 
 
 def _strada(x):
@@ -1069,7 +1104,7 @@ def fuori_cinta(s):
     """quanto asfalto c'è fuori dal muro: 11 m di viale, e a sud fino alla strada."""
     (x, y), n = C.q(s, 0), C.base(s)[1]
     g = math.degrees(math.atan2(n.imag, n.real))
-    if not -128 < g < -44:
+    if not -122 < g < -50:
         return 11.0
     d = next((d for d in np.arange(5, 110, 0.25) if y + n.imag * d < _strada(x + n.real * d)), 11.0)
     return float(d)
@@ -1172,6 +1207,7 @@ def immagini():
         CE: ("colature", 256, 0.16, (0.34, 0.32, 0.29)), MU: ("colature", 256, 0.14, (0.50, 0.45, 0.36)), PL: ("rumore", 256, 0.07, 0.003),
         GR: ("rumore", 256, 0.14, 0.012), SO: ("rumore", 256, 0.12, 0.010), P1: ("rumore", 256, 0.10, 0.05), P2: ("rumore", 256, 0.10, 0.05),
         PI: ("rumore", 256, 0.09, 0.004), AS: ("rumore", 256, 0.12, 0.03), TE: ("rumore", 256, 0.16, 0.03), PV: ("rumore", 256, 0.12, 0.012),
+        **{m: ("rumore", 64, 0.04, 0.0) for m in (FE, RH, BI, TF, GI, RO, NE, VE, LG, M("fascia"))},
         YE: ("rumore", 128, 0.14, 0.02), GR2: ("rumore", 128, 0.10, 0.01), M("fascia_rossa"): ("colature", 128, 0.12, (0.42, 0.12, 0.12))})
     for m, n in DISEGNI.items():
         f = os.path.join(kit.HERE, "textures", f"lecce_sta_{n}.png")
@@ -1189,7 +1225,7 @@ def main():
     kit.start()
     for m in list(bpy.data.materials):
         bpy.data.materials.remove(m)
-    passi = (campo, bordocampo, suoli, anello_basso, anello_alto, tribuna_est, tribuna_centrale, torri_faro, pali, recinto_pista, cinta, traliccio)
+    passi = (campo, bordocampo, suoli, anello_basso, ringhiera_corridoio, anello_alto, tribuna_est, tribuna_centrale, torri_faro, pali, recinto_pista, cinta, traliccio)
     for f in passi:
         a = len(F.f), sum(len(q[1]) for q in kit.parts.values()), len(U.f)
         f()
@@ -1215,7 +1251,8 @@ def main():
             x = bpy.data.objects.new(ID + "_collisioni", me)
             x["versi_giusti"] = True
             cc.objects.link(x)
-    fogli["lod1_via"] = ",".join(sorted(set(F.m)))
+    fogli["lod1_via"] = ",".join(sorted(set(F.m) | {MU, NE, RH, GR2}))
+    ob["lod1_fermi"] = ",".join((CE, PL, RO, GI))
     ob["lod1_min"] = 3.0
     print(f"{ID}: {kit.triangles()} triangoli, da lontano {len(FAR.f) * 2}, collisioni {sum(len(f) - 2 for f in U.f)}")
     kit.save()

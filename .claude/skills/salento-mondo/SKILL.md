@@ -279,7 +279,8 @@ Alla fine `luoghi_mossi.py` confronta la parte vecchia anche se la griglia è cr
    su un muro o un vicolo cieco.
 4. Se il luogo è usato da missioni (`grep` dell'id in `missions/`), uno spostamento sposta anche i loro punti:
    ricontrolla gli `offset` dei passi e dillo all'utente.
-5. Se il luogo ha un modello 3D o un monumento, o è un porto, rilancia `Tools/genera_rilievo.py`.
+5. Se il luogo ha un modello 3D o un monumento, o è un porto, rilancia `Tools/genera_rilievo.py`. In cloud, per un luogo fuori dai paesi, poi anche
+   `python3 Tools/rilievo_solo_qui.py <id> <raggio>`: lì il rilievo cambia da solo anche scogliere lontane, e quelle vanno lasciate com'erano.
 6. **Controlla il posto sulla foto aerea vera** (vedi sotto): obbligatorio per ogni luogo con un modello.
 7. Se una strada lo indica come `luogo`, guarda quanto ci passa vicino (`strade.json`) e rilancia anche `bordi_strade.py`.
 8. **Faro**: `"faro": { "luce": {x, y, z}, "periodo": s, "lampi": n, "acceso": s }` accende la luce di notte (`World/LuceFaro.cs`).
