@@ -1019,6 +1019,10 @@ def _abitacolo(finali, pezzi, porte, materiale):
     y_fine = p0.dati.get("paratia_dietro", y_fine)            # coda corta: gli interni arrivano al portellone e la parete dietro lo buca
     pz.mats.append(fodera)
     F = len(pz.mats) - 1
+    cielo = F
+    if p0.voce.get("abitacolo"):                              # vetri trasparenti: il tetto da dentro è di stoffa chiara
+        pz.mats.append(materiale("fodera_cielo", (0.52, 0.51, 0.48)))
+        cielo = len(pz.mats) - 1
     for p in porte:
         via = set()
         for k in range(len(pz.box)):
@@ -1073,12 +1077,14 @@ def _abitacolo(finali, pezzi, porte, materiale):
             asse = Vector((0, min(max(c.y, y_av + 0.3), y_fine - 0.3), z_giu + 0.45))
             if f[4].dot(c - asse) <= 0.02:
                 continue
-            if abs(f[4].x) < 0.7 and any(c.x * q.lato > 0 and _distanza((c.y, c.z), q.L) < 0.06 for q in porte):
+            if abs(f[4].x) < 0.7 and any(c.x * q.lato > 0 and _distanza((c.y, c.z), q.L) < 0.06
+                                         and (not p0.voce.get("abitacolo") or c.x * q.lato > q.piano(c.z, c.y) - 0.10) for q in porte):
                 continue                                   # le pareti del solco: davanti c'è già la battuta
             if (f[0][1] - f[0][0]).cross(f[0][2] - f[0][0]).length < 1.5e-4 and max(p.box[k][1] - p.box[k][0]) < 0.12:
                 continue                                   # viti, stemmi, maniglie
             q = [v - n * 0.004 for v, n in zip(f[0], f[2])]
-            pz.facce.append((q[::-1], [Vector((0, 0))] * len(q), [-n for n in f[2][::-1]], F, -f[4], False))
+            pz.facce.append((q[::-1], [Vector((0, 0))] * len(q), [-n for n in f[2][::-1]],
+                             cielo if f[4].z > 0.75 and c.z > p0.cintura(c.y) + 0.15 else F, -f[4], False))
             pz.isola.append(-1)
     fod = sum(len(f[0]) - 2 for f in pz.facce[prima:])
     # pavimento e paratie, dove un raggio dall'abitacolo esce

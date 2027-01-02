@@ -200,7 +200,7 @@ namespace Salento.Missions
                 s.Store();
                 // Se Uccio è dentro un'auto chiusa, mantiene nascosto il corpo dentro l'abitacolo
                 var p = Ped.Instance;
-                if (p != null && p.IsInVehicle && !p.CurrentVehicle.ShowsDriver)
+                if (p != null && p.IsInVehicle && !p.CurrentVehicle.GuidaInVista)
                     foreach (var ren in p.GetComponentsInChildren<Renderer>()) ren.enabled = false;
             }
             Menu.ComandoScegli();

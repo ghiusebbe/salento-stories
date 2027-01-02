@@ -174,7 +174,11 @@ namespace Salento.Core
                 // interrotto a metà: la clip porta il bacino lontano dai piedi, senza l'aggancio all'auto non deve andare avanti
                 if (!nascondi && !m_aBordo && m_ped != null && !m_ped.IsDead && gameObject.activeInHierarchy && NellaMossa()) m_ped.Gesto("A piedi", 0f, 0.15f);
             }
-            if (nascondi) Mostra(false);
+            if (!nascondi) return;
+            // al volante dietro un vetro trasparente si resta in vista, nella posa di ManiManubrio; chi sta accanto (non guida) si nasconde come prima
+            bool vista = m_ped != null && m_car != null && m_ped.CurrentVehicle == m_car && m_car.GuidaInVista;
+            Mostra(vista);
+            if (vista) m_ped.Gesto("Moto", 0f, 0.25f);
         }
 
         static float Morbido(float da, float a, float t) => Mathf.SmoothStep(0f, 1f, (t - da) / (a - da));
