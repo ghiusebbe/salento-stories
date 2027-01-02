@@ -1020,6 +1020,35 @@ def main():
                 if not numeri(resto.split(","), (2, 3, 4, 5)):
                     errors.append(f"world.json: '{campo}' di '{p['id']}': '{voce}' non è nome:x,z[,scala[,giro[,su]]]")
 
+    # --- stanze dietro una porta vera (World/StanzeVere.cs) e stanze uguali con altri colori (Tools/modelli/varianti.py)
+    with open(os.path.join(ROOT, "..", "..", "Scripts", "World", "StanzeVere.cs"), encoding="utf-8") as f:
+        forme = {v.split('"', 1)[0]: re.findall(r'(?:ingresso|anta) = "(\w+)"', v) for v in f.read().split("s_modelli")[0].split('new Forma { nome = "')[1:]}
+    for p in world["pois"]:
+        st = p.get("stanza")
+        if st and st not in forme:
+            errors.append(f"POI '{p['id']}': la stanza '{st}' non c'è in World/StanzeVere.cs")
+        for o in (f"{st}_interno", *forme.get(st, ())) if st else ():
+            if o not in libreria:
+                errors.append(f"POI '{p['id']}': per la stanza '{st}' manca Props/{o}.json")
+    for nome in sorted(n for n in libreria if n.endswith("_interno")):
+        file = os.path.join(ROOT, "Props", nome + ".json")
+        if os.path.getsize(file) > 20000:                       # le varianti sono solo un elenco di colori
+            continue
+        with open(file, encoding="utf-8") as f:
+            v = json.load(f)
+        if not v.get("come"):
+            continue
+        if v["come"] not in libreria:
+            errors.append(f"Props/{nome}.json: è come '{v['come']}', che non c'è")
+            continue
+        with open(os.path.join(ROOT, "Props", v["come"] + ".json"), encoding="utf-8") as f:
+            suoi = {m["name"] for m in json.load(f)["materials"]}
+        for m in v["cambia"]:
+            if m["name"] not in suoi:
+                errors.append(f"Props/{nome}.json: cambia '{m['name']}', che in '{v['come']}' non c'è (rilancia Tools/modelli/varianti.py)")
+            if m.get("tex") and not os.path.exists(os.path.join(ROOT, "Textures", m["tex"] + ".png")):
+                errors.append(f"Props/{nome}.json: manca la texture '{m['tex']}'")
+
     # --- versioni da lontano dei veicoli (Tools/veicoli_lontani.py): senza, l'auto resta intera; vecchie, si vede un'altra auto
     da_rifare = []
     for f in sorted(os.listdir(veicoli_lontani.VEICOLI)):
