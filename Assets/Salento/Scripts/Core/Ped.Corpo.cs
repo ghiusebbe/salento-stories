@@ -45,6 +45,18 @@ namespace Salento.Core
             return verso.sqrMagnitude > 0.05f;
         }
 
+        bool m_riprende;
+        /// <summary>Tiene il telefono alzato davanti agli occhi e riprende quello che sta guardando (Telefonino).</summary>
+        public bool Riprende
+        {
+            get => m_riprende;
+            set
+            {
+                if (value && GetComponent<Telefonino>() == null) gameObject.AddComponent<Telefonino>();
+                m_riprende = value;
+            }
+        }
+
         // ------------------------------------------------ colpi e spallate
         /// <summary>Quanto è messo male, da 0 a 1: zoppica. Chi gioca resiste di più.</summary>
         public float Ferito => this == Instance ? Mathf.InverseLerp(0.32f, 0.10f, Health / MaxHealth) : Mathf.InverseLerp(0.75f, 0.35f, Health / MaxHealth);

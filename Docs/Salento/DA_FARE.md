@@ -236,7 +236,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   2. [x] Peso ai passanti vicini (`World/Vicini.cs` sceglie chi, `Cellulare.Corpi` quanti: 12 sul PC, 4 sul telefono; `Ped.Passeggia`, `MovenzeConti.SlancioPassante`).
   3. [x] Colpi dalla parte giusta e ferito che zoppica (`Ped.Corpo.cs`, `MovenzeConti.Botta` e `Zoppica`); chi è preso alle spalle cade in avanti (clip `Cade_Avanti`, `Tools/cade_avanti.py`).
   4. [x] I passanti si accorgono di Uccio (`World/Pedestrians.Attenti.cs`): occhiata, scansarsi, spallata e protesta (`spallata` in `frasi_salento.json`).
-  5. [ ] Clacson, incidenti, jet. 6. [ ] Pioggia. 7. [ ] Vita di paese. 8. [ ] Animali. 9. [ ] Piccole cose di Uccio.
+  5. [x] Reazioni a clacson, incidenti, jet e fuochi (`Pedestrians.Curiosi.cs`, `Sorvolo.cs`, `Ped.Riprende`). Da provare in Unity: quanto spesso passano i jet e quanto si sentono.
   - Da guardare (tutto fatto dal cloud, compila, **da provare in Unity**): i passanti non si incastrano nello scansarsi sui marciapiedi stretti e non finiscono in strada; la spallata si sente ma non li butta contro i muri; fermi a parlare restano al loro posto; fotogrammi al secondo in una piazza piena (se calano, si abbassa `Cellulare.Corpi`); chi zoppica, Uccio compreso (sotto un terzo della vita).
 
 ## 4. Chiarezza

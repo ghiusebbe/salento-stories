@@ -18,6 +18,11 @@ namespace Salento.Core
         public List<string> urtato = new List<string>();
         /// <summary>Uccio gli è corso addosso a piedi.</summary>
         public List<string> spallata = new List<string>();
+        // quello che succede per strada (SalentoWalker, Pedestrians.Curiosi.cs)
+        public List<string> clacson = new List<string>();
+        public List<string> incidente = new List<string>();
+        public List<string> aerei = new List<string>();
+        public List<string> fuochi = new List<string>();
         public List<string> ricercato = new List<string>();
         public List<string> autoLusso = new List<string>();
         public List<string> spiaggia = new List<string>();
@@ -142,6 +147,10 @@ namespace Salento.Core
         }
 
         public static void DiceSpallata(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.spallata)); }
+        public static void DiceClacson(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.clacson)); }
+        public static void DiceIncidente(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.incidente)); }
+        public static void DiceAerei(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.aerei)); }
+        public static void DiceFuochi(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.fuochi)); }
         public static void DiceMascherato(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.mascherato)); }
 
         void Update()

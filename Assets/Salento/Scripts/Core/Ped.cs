@@ -527,7 +527,7 @@ namespace Salento.Core
                 SetAnimBool(P_Talking, IsTalking && speed < 0.1f);
                 bool guardia = armed || aiming || Time.time < m_guardiaFino;
                 if (m_animParams.Contains(P_Guardia)) m_anim.SetFloat(P_Guardia, guardia ? 1f : 0f, 0.1f, Time.deltaTime);
-                Attende(speed < 0.1f && !guardia && !IsCrouching && !IsTalking && !stunned && m_vy < 0.5f && m_airTime < 0.25f && !m_colTelefono && !FermoAModoSuo);
+                Attende(speed < 0.1f && !guardia && !IsCrouching && !IsTalking && !stunned && m_vy < 0.5f && m_airTime < 0.25f && !m_colTelefono && !Riprende && !FermoAModoSuo);
             }
         }
 

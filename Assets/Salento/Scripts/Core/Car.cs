@@ -701,6 +701,7 @@ namespace Salento.Core
             if (hit > 6.5f)
             {
                 LastCrash = Time.time;
+                SalentoWalker.Incidente(transform.position, transform, Mathf.InverseLerp(6.5f, 18f, hit));
                 float dmgMult = ArmorLevel > 0 ? 0.65f : 1f;
                 var other = c.collider.GetComponentInParent<Car>();
                 Damage((hit - 6.5f) * 11f * dmgMult, other != null ? other.Driver : null);
@@ -807,6 +808,7 @@ namespace Salento.Core
         public void HaAbbattuto(Vector3 punto, Vector3 verso, float forza, float duro, bool metallo)
         {
             SalentoAudio.PlayCrash(punto, Mathf.Clamp01((forza - 1f) / 20f) * (0.4f + duro));
+            if (forza > 7f && duro > 0.3f) SalentoWalker.Incidente(punto, transform, Mathf.InverseLerp(7f, 22f, forza));
             if (forza > 3f && Effetti.Vicino(punto)) Effetti.Impatto(punto, -verso, metallo);
             if (duro <= 0f || IsWrecked || Time.time < m_nextCrashDamage) return;
             m_nextCrashDamage = Time.time + 0.1f;

@@ -43,6 +43,7 @@ namespace Salento.World
         {
             s_instance = this;
             maxPeds = Cellulare.Passanti;
+            if (GetComponent<Sorvolo>() == null) gameObject.AddComponent<Sorvolo>();
         }
 
         /// <summary>Un pedone nato altrove (es. automobilista derubato) sparisce come gli altri: solo lontano e fuori vista.</summary>
@@ -128,6 +129,9 @@ namespace Salento.World
             Attorno = focus;
             s_coiMezzi = player.IsInCraft;
             Vicini.Scegli(focus);
+            // il jet rubato che passa basso sulle case
+            var jet = player.CurrentPlane;
+            if (jet != null && !jet.ATerra && jet.Altezza < 220f) SalentoWalker.Cielo(jet.transform, focus, 4f, false);
 
             for (int i = m_peds.Count - 1; i >= 0; i--)
             {
@@ -232,7 +236,7 @@ namespace Salento.World
         /// <summary>Con chi sta parlando; null se va per i fatti suoi.</summary>
         public Chiacchiera Chiacchiera;
         /// <summary>Cammina senza fretta: se qualcuno lo chiama si ferma.</summary>
-        public bool Libero => enabled && m_ped != null && Chiacchiera == null && !InFuga && Time.time >= m_pauseUntil && Time.time >= m_coverUntil
+        public bool Libero => enabled && m_ped != null && Chiacchiera == null && !InFuga && Time.time >= m_pauseUntil && Time.time >= m_coverUntil && Time.time >= m_assisteFino
             && !m_ped.IsDead && !m_ped.IsInCraft && !m_ped.ATerra && !m_ped.IsSwimming;
         static float s_lastFight;
         float m_lastHealth;
@@ -264,6 +268,7 @@ namespace Salento.World
         public void PanicFrom(Vector3 threatPos, float duration = 11f)
         {
             Chiacchiera?.Lascia(this);
+            if (m_ped != null) SmetteDiGuardare();
             m_fleeUntil = Mathf.Max(m_fleeUntil, Time.time + duration);
             m_pauseUntil = 0f;
             Vector3 away = transform.position - threatPos;
@@ -365,6 +370,7 @@ namespace Salento.World
 
             bool fleeing = Time.time < m_fleeUntil;
             Bada(fleeing);
+            if (Assiste(fleeing)) return;
 
             if (Chiacchiera != null)
             {
