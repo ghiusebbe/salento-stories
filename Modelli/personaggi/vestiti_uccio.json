@@ -1,0 +1,10 @@
+{"personaggi": [
+  {"id": "b027", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_20", "texSize": 1024},
+  {"id": "b014", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_08", "texSize": 1024},
+  {"id": "b007", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_12", "texSize": 1024},
+  {"id": "b112", "testa": "Adults/Male_Adult_20", "corpo": "Professions/Delivery_Male_01", "texSize": 1024},
+  {"id": "b002", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_01", "texSize": 1024},
+  {"id": "b024", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_10", "texSize": 1024},
+  {"id": "b020", "testa": "Adults/Male_Adult_20", "corpo": "Professions/Business_Male_03", "texSize": 1024},
+  {"id": "u16", "testa": "Adults/Male_Adult_20", "corpo": "Adults/Male_Adult_16", "texSize": 1024}
+]}

@@ -15,6 +15,8 @@ Blender 5 con MPFB c'è solo sul PC dell'utente (vedi "Ambiente" in `SKILL.md`).
 - Per scegliere, scarica le anteprime da `raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Avatars/<Adults|Professions>/<Nome>/<Nome>.png` (il repo non usa LFS). Per un personaggio servono `Export/<Nome>.fbx` e `Textures/*.tga`.
 - Dentro ci sono anche animali utili al Salento: asini, capre, galline, cani, mucche.
 - Uccio = `Male_Adult_20` (viso mediterraneo, felpa scura, jeans), circa 7k triangoli.
+- Vestiti di Uccio a pezzi (sopra, pantaloni, scarpe): `Tools/vestiti_uccio.py`, si guardano con `Tools/anteprima_vestiti.py`; magliette con `Tools/magliette.py`.
+  **Stampe**: non devono sembrare fatte dall'IA (utente, gennaio 2027). Scritta college vera ad arco, piena, un colore solo, col nome del paese; niente mascotte, retini, doppi contorni o proverbi.
 - Procedura:
   1. Apri l'FBX in Blender e ricollega le immagini a `Textures/`, perché i percorsi puntano a una cartella interna di Microsoft.
   2. Salva il `.blend`.
