@@ -99,26 +99,33 @@ def f():
 
 @insegna("tricase_dorry")
 def f():
-    """Borse: il ciak del cinema. Dolly è quella col carrello, ma qui si gira solo fra le borse."""
+    """Borse: il carrello del cinema sulle sue rotaie. Dolly si chiama così, e infatti la borsa buona passa sempre in carrellata."""
     strada((3.2, 1.1))
-    ne, bi = liscio((.05, .05, .055), .4, .5, .06), liscio(col("crema"), .4, .5, .04)
-    z = pannello(rett(2.80, .700, .03), ne, .040, .012, y=-.170, smusso=.010)
-    def asse(y, g, zz):
-        t = math.radians(g)
-        ruota = lambda p: (-1.40 + (p[0] + 1.40) * math.cos(t) - p[1] * math.sin(t), y + (p[0] + 1.40) * math.sin(t) + p[1] * math.cos(t))
-        sagomato([verso_su([ruota(p) for p in ((-1.40, -.055), (1.40, -.055), (1.40, .055), (-1.40, .055))])], .030, ne, zz, .004)
-        for k in range(7):
-            x = -1.26 + .40 * k
-            sagomato([verso_su([ruota(p) for p in ((x, -.055), (x + .19, -.055), (x + .25, .055), (x + .06, .055))])], .003, bi, zz + .029, .0006)
-    asse(.245, 0, .030)
-    asse(.365, 2.6, .036)
-    borchia(-1.34, .300, .068, .030, metallo("ottone", .15))
-    piatta("DOLLY", BOWLBY, -.560, -.090, z, 1.36, .310, pittura("crema", .04))
-    piatta("borse · accessori", JOSEFINO, -.560, -.390, z, 1.40, .135, pittura("giallo", .04), peso=700)
-    sagomato([rett(.006, .640, .002)], .001, bi, z, .0002, .260, -.170)
-    for y, a, b in ((-.000, "scena", "tracolla"), (-.190, "prima", "di pelle"), (-.380, "regia", "Dolly")):
-        piatta(a, JOSEFINO, .520, y, z, .38, .080, pittura("crema", .05), peso=700)
-        piatta(b, CAVEAT, 1.040, y + .005, z, .56, .130, pittura("giallo", .05), peso=700, grasso=.003)
+    fe, go = metallo("alluminio", .22, .1, .3), liscio((.05, .05, .055), .5, .4, .05)
+    sagomato([rett(2.94, .040, .01)], .060, fe, .030, .008, 0, -.480)
+    for k in range(9):
+        sagomato([rett(.110, .060, .01)], .050, vero("rough_wood", .5, luce=.8), .010, .008, -1.32 + .33 * k, -.500)
+    for x in (-1.02, -.74, .74, 1.02):
+        sagomato([cerchio(.090, 50)], .060, go, .050, .016, x, -.368)
+        borchia(x, -.368, .110, .034, fe)
+    for s in (-1, 1):
+        sagomato([rett(.460, .050, .02)], .030, fe, .096, .008, s * .88, -.300)
+    z = pannello(rett(2.50, .440, .05), liscio(col("bordeaux"), .2, .8, .05), .120, .030, x=-.140, y=-.050, smusso=.020)
+    tubo([(1.10, -.10, .080), (1.24, .16, .080), (1.30, .42, .080), (1.42, .47, .080)], .020, fe)
+    tubo([(1.38, .47, .080), (1.47, .47, .080)], .030, go, morbido=False)
+    piatta("DOLLY", LIMELIGHT, -.500, -.045, z + .001, 1.30, .310, pittura("crema", .03), grasso=.004)
+    piatta("borse", JOSEFINO, .640, .040, z + .001, .70, .135, pittura("giallo", .03), peso=700)
+    piatta("accessori", JOSEFINO, .640, -.140, z + .001, .70, .135, pittura("giallo", .03), peso=700)
+    pe = vero("brown_leather", .4, luce=1.2)
+    tubo([(-.92, .36, .070), (-.84, .50, .080), (-.56, .50, .080), (-.48, .36, .070)], .018, pe)
+    zb = pannello(verso_su(raccorda([(-1.10, .180), (-.30, .180), (-.38, .410), (-1.02, .410), (-1.10, .180)], .04)[:-1]), pe, .090, .034, smusso=.022)
+    sagomato([rett(.110, .070, .015)], .012, metallo("oro", .12), zb - .002, .004, -.700, .340)
+    for s in (-1, 1):
+        sagomato([rett(.040, .200, .01)], .006, liscio(tinta("#5a2f17"), .5, .4, .03), zb - .002, .002, -.700 + s * .220, .296)
+    for x, w, h, c in ((.16, .44, .170, "ocra"), (.66, .36, .230, "petrolio")):
+        tubo([(x - .09, .18 + h, .070), (x, .26 + h, .080), (x + .09, .18 + h, .070)], .013, pe)
+        zc = pannello([(a + x, b + .175 + h / 2) for a, b in rett(w, h, .04)], liscio(col(c), .35, .6, .04), .080, .034, smusso=.020)
+        borchia(x, .175 + h * .62, zc - .004, .022, metallo("oro", .12))
 
 
 @insegna("tricase_ferloigienica_nicolardi_luig")

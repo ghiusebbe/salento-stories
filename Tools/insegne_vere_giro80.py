@@ -106,21 +106,17 @@ def f():
 
 @insegna("tricase_cazzado")
 def f():
-    """Estetica: i sassi caldi messi in pila. Chi respira troppo forte li ricomincia da capo."""
-    strada((3.2, 1.6))
-    def sasso(x, y, a, b, c, d, s, g=0):
-        r = random.Random(s)
-        e = lambda v: math.copysign(abs(v) ** .78, v)
-        p = [(a * (1 + .03 * math.sin(2 * t + s)) * e(math.cos(t)), b * (1 + r.uniform(-.01, .01)) * e(math.sin(t))) for t in [2 * math.pi * j / 60 for j in range(60)]]
-        return pannello(spostata(verso_su(p), x, y, g), liscio(tinta(c), .5, .4, .06), d, .012, smusso=d * .30)
-    sasso(.06, .655, .24, .085, "#6a7378", .100, 1, 4)
-    sasso(-.05, .480, .44, .115, "#8d9499", .110, 2, -3)
-    z = sasso(.03, .130, 1.02, .245, "#59636a", .130, 3)
-    z2 = sasso(0, -.440, 1.42, .320, "#7b848a", .140, 4)
-    piatta("Cazzado", PARISIENNE, .03, .145, z, 1.20, .340, pittura("crema", .03), grasso=.010)
-    piatta("bellezza · benessere", JOSEFINO, 0, -.440, z2, 1.90, .170, pittura("crema", .03), peso=700)
-    for g, x in ((35, .34), (60, .30)):
-        sagomato([goccia(x, .690 - (.02 if g == 35 else 0), .24 if g == 35 else .10, .085, g - 20)], .014, liscio(col("verde"), .3, .6, .03), .060 + .004 * (g == 35), .005)
+    """Estetica: la limetta per le unghie, coricata, di quelle che stanno in fondo a tutte le borse. Di unghie ne ha viste."""
+    strada((3.2, 1.0))
+    sagomato([rett(2.92, .700, .350)], .070, liscio(tinta("#f0b9c8"), .5, .4, .02), .012, .018)
+    gr = granuloso((.94, .52, .66), (.80, .36, .52), 120, .006, .95)
+    z = pannello(rett(2.84, .620, .310), gr, .016, .080, smusso=.004)
+    r = random.Random(12)
+    for k in range(26):
+        x, y = r.uniform(-1.15, 1.15), r.choice((-1, 1)) * r.uniform(.215, .275)
+        sagomato([spostata(rett(r.uniform(.05, .14), .006, .002), x, y, r.uniform(50, 80))], .001, liscio(tinta("#fbe4ea"), .9, 0, 0), z, .0002)
+    piatta("CAZZADO", JOSEFINO, 0, .060, z + .001, 2.10, .280, pittura("bordeaux", .02), peso=700)
+    piatta("bellezza · benessere", JOSEFINO, 0, -.180, z + .001, 1.60, .125, pittura("bordeaux", .02), peso=700)
 
 
 @insegna("tricase_dimora_della_scarpa")

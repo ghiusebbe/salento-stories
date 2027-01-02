@@ -55,8 +55,8 @@ def f():
     m = [(-.090, .0), (.090, .0)]
     for k, t in enumerate(((p[0], p[1], m[1], m[0]), (p[1], p[2], m[1]), (p[4], p[0], m[0]), (p[4], m[0], p[3]), (m[0], m[1], p[3]), (m[1], p[2], p[3]))):
         sagomato([verso_su([(x + cx, y + cy + .030) for x, y in t])], .030 + .004 * (k % 3), liscio(tinta(C[k % 4]), .02, 1., 0), zf, .003)
-    scritta("NUOVO POINT", CINZEL, .560, .480, .012, 1.76, .220, liscio(col("bordeaux"), .2, .7, .04), d=.036, grasso=.006, smusso=.005)
-    scritta("diffusione preziosi", LOBSTER, .560, .110, .012, 1.76, .270, liscio(col("petrolio"), .2, .7, .04), d=.036, smusso=.005)
+    scritta("NUOVO POINT", ANTON, .560, .470, .012, 1.76, .290, liscio(col("bordeaux"), .2, .7, .04), d=.036, smusso=.005)
+    sul_muro("diffusione preziosi", LOBSTER, .560, .090, 1.80, .270, pittura("petrolio", .04))
     sul_muro("oro · argento", JOSEFINO, .560, -.290, 1.40, .180, pittura("bordeaux", .05), peso=700)
 
 
