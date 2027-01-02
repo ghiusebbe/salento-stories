@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-I disegni dei negozi Uvs (Tools/modelli/uvs.py), catena di vestiti per la famiglia: cartelli dei reparti, manifesti, cuscini, scatole dei giochi, cassa;
+I disegni dei negozi Uvs (Tools/modelli/uvs.py), catena di vestiti per la famiglia: cartelli dei reparti, manifesti, scatole, cassa;
 pavimento di gres e pannelli del controsoffitto. Due fogli con le stesse caselle: quello di tutti e quello degli Uvs Kids (varianti.json).
 Caratteri: Tools/caratteri (OFL).
 
@@ -16,27 +16,45 @@ sys.path.insert(0, QUI)
 try:
     import numpy as np
     from PIL import Image, ImageDraw
-    from radio_texture import S, USCITA, r, scrivi
+    from radio_texture import S, USCITA, car, r, scrivi
 except ImportError:                       # dentro Blender serve solo POSTI
     pass
 
 LARGO, ALTO = 1024, 512
+MARCELLUS = "Marcellus.ttf"
+TESSERE = (70, 142, 208), (255, 196, 52), (196, 56, 52)
 NERO, BIANCO = (40, 42, 48), (250, 249, 245)
 # x, y, larghezza, altezza nel foglio (in unità, 2 pixel l'una nel file): lo legge anche uvs.py
 POSTI = dict(logo=(0, 0, 400, 112), camerini=(400, 0, 208, 48), attesa=(400, 48, 160, 56), offerta=(608, 0, 128, 80), uscita=(736, 0, 144, 54), orari=(880, 0, 128, 100),
              reparto0=(0, 112, 168, 56), reparto1=(168, 112, 168, 56), reparto2=(336, 112, 168, 56), reparto3=(504, 112, 168, 56), reparto4=(672, 112, 168, 56),
              manifesto0=(0, 168, 120, 168), manifesto1=(120, 168, 120, 168), manifesto2=(240, 168, 120, 168), specchio=(360, 168, 96, 256), cambi=(456, 168, 168, 120), video=(624, 168, 192, 112),
              cassa=(816, 168, 128, 80), tasti=(816, 248, 128, 80), uno=(944, 168, 40, 40), due=(984, 168, 40, 40), tessera=(944, 208, 80, 52), borsa=(944, 260, 72, 80),
-             cartone=(648, 288, 128, 90), zerbino=(776, 340, 152, 80), flaconi=(456, 392, 192, 48), taglie=(456, 440, 192, 16), freccia=(240, 408, 120, 60), turni=(360, 424, 96, 60), giraffa=(928, 340, 72, 172), tappeto=(648, 420, 128, 92))
-POSTI.update({f"cuscino{k}": (k * 72, 336, 72, 72) for k in range(4)})
-POSTI.update({f"stampa{k}": (456 + k * 56, 320, 56, 72) for k in range(3)})
-POSTI.update({f"gioco{k}": (k * 80, 408, 80, 64) for k in range(3)})
+             cartone=(648, 288, 128, 90), zerbino=(776, 340, 152, 80), taglie=(456, 440, 192, 16), freccia=(240, 408, 120, 60), turni=(360, 424, 96, 60), giraffa=(928, 340, 72, 172), tappeto=(648, 420, 128, 92))
+POSTI.update(scatola=(0, 336, 200, 64), etichette=(0, 400, 240, 24))
 POSTI.update({f"prezzo{k}": (456 + k * 48, 288, 48, 28) for k in range(4)})
 
-TUTTI = dict(blu=(38, 57, 77), crema=(242, 230, 201), accento=(196, 62, 52), chiaro=(150, 178, 190), sabbia=(222, 196, 158), nome="UVS", motto="vestiamo la famiglia, cugini compresi",
-             reparti=(("UOMO", "camicie che non si stirano da sole"), ("DONNA", "con calma: lui aspetta fuori"), ("CASA", "gli asciugamani buoni, quelli degli ospiti"), ("VALIGIE", "per chi torna ad agosto"), ("BAMBINO", "cresce: prendi due numeri in più")))
-KIDS = dict(blu=(36, 122, 112), crema=(255, 244, 214), accento=(238, 122, 48), chiaro=(250, 204, 84), sabbia=(250, 220, 170), nome="UVS KIDS", motto="crescono in fretta: torna presto",
-            reparti=(("0-6 ANNI", "piange in tutte le taglie"), ("7-12 ANNI", "sceglie da solo, paghi tu"), ("CAMERETTA", "così finalmente dorme. Forse"), ("IN VIAGGIO", "siamo arrivati? E mo'?"), ("GIOCHI", "chi rompe, piange")))
+# i colori e le lettere sono quelli delle insegne (Tools/insegne_vere_galatina.py real_uvs, insegne_vere_paesi.py copertino_uvs_kids): lastra nera e Marcellus bianco, e per i bambini le tessere colorate
+TUTTI = dict(blu=(47, 46, 48), crema=(250, 249, 245), accento=(178, 58, 48), chiaro=(190, 186, 178), sabbia=(226, 212, 190), nome="UVS", caselle=("GIROCOLLO", "A V", "COLLO ALTO", "SOTTOGIACCA"), motto="vestiamo la famiglia, cugini compresi",
+             reparti=(("UOMO", "camicie che non si stirano da sole"), ("DONNA", "con calma: lui aspetta fuori"), ("MAGLIERIA", "la lana pizzica, la nonna di più"), ("CAPPOTTI", "servono due settimane, ma servono"), ("BAMBINO", "cresce: prendi due numeri in più")))
+KIDS = dict(blu=(70, 142, 208), crema=(255, 255, 250), accento=(196, 56, 52), chiaro=(255, 196, 52), sabbia=(255, 236, 190), nome="UVS KIDS", caselle=("3 ANNI", "5 ANNI", "8 ANNI", "12 ANNI"), motto="crescono in fretta: torna presto",
+            reparti=(("0-6 ANNI", "piange in tutte le taglie"), ("7-12 ANNI", "sceglie da solo, paghi tu"), ("MAGLIONCINI", "la nonna dice che fa freddo"), ("GIACCHETTI", "mettilo, che fuori c'è vento"), ("GREMBIULI", "puliti fino alle nove")))
+
+
+def marchio(d, x, y, alte, p, scuro=False):
+    """Il logo delle insegne, centrato in (x, y): tre lettere Marcellus molto larghe, o le tre tessere coi «Kids» a pastello. alte = altezza delle lettere."""
+    if p is TUTTI:
+        for q, c in enumerate("UVS"):
+            scrivi(d, x + (q - 1) * alte * 1.95, y, c, MARCELLUS, alte * 1.42, p["blu"] if scuro else p["crema"])
+        return
+    x -= alte * 1.1
+    if alte < 13:                                                     # piccolo, su fondo colorato: la sua etichetta bianca
+        r(d, x - alte * 2.6, y - alte * 1.3, x + alte * 5.1, y + alte * 1.3, BIANCO, alte * 0.2)
+    for q, (c, t) in enumerate(zip("UVS", TESSERE)):
+        cx = x + (q - 1) * alte * 1.58
+        r(d, cx - alte * 0.73, y - alte * 0.97, cx + alte * 0.73, y + alte * 0.97, t, alte * 0.13)
+        scrivi(d, cx, y, c, MARCELLUS, alte * 1.42, BIANCO)
+    for c, dx, dy, t in (("K", 2.75, 0.0, (58, 128, 82)), ("i", 3.3, 0.12, TESSERE[2]), ("d", 3.82, 0.0, TESSERE[0]), ("s", 4.42, 0.14, (240, 124, 52))):
+        scrivi(d, x + dx * alte, y + dy * alte, c, "Knewave.ttf", alte * 1.3, t)
 
 
 def fogli(file, p):
@@ -52,10 +70,10 @@ def fogli(file, p):
     def metti(nome, t):
         im.paste(t, (POSTI[nome][0] * S, POSTI[nome][1] * S))
 
-    TESTO, TITOLO = "Poppins-Medium.ttf", "JosefinSans-SemiBold.ttf"
-    t, d, w, h = pezzo("logo", BLU)
-    scrivi(d, w / 2, 52, p["nome"], "ArchivoBlack.ttf", 74 if len(p["nome"]) < 5 else 52, CREMA, w - 40)
-    scrivi(d, w / 2, 97, p["motto"], TESTO, 13.5, CHI, w - 40)
+    TESTO, TITOLO = "Poppins-Medium.ttf", MARCELLUS
+    t, d, w, h = pezzo("logo", BLU if p is TUTTI else BIANCO)
+    marchio(d, w / 2, 47, 48 if p is TUTTI else 34, p)
+    scrivi(d, w / 2, 97, p["motto"], MARCELLUS, 15, CREMA if p is TUTTI else NERO, w - 40)
     metti("logo", t)
     for k, (a, b) in enumerate(p["reparti"]):
         t, d, w, h = pezzo(f"reparto{k}", BIANCO if k != 4 else CHI)
@@ -95,17 +113,19 @@ def fogli(file, p):
     scrivi(d, w / 2, 142, "quale, non lo sappiamo", TESTO, 9, BIANCO, w - 12)
     scrivi(d, w / 2, 155, "nemmeno noi", TESTO, 9, BIANCO, w - 12)
     metti("manifesto0", t)
-    t, d, w, h = pezzo("manifesto1", SAB)                           # il corredo: una pila di asciugamani col fiocco
-    for k, c in enumerate((BLU, BIANCO, CHI, ACC, BIANCO, BLU)):
-        r(d, 26 + (k % 2) * 2, 92 - k * 13, 94 - (k % 2), 104 - k * 13, c, 5)
-    r(d, 57, 27, 64, 104, CREMA)
+    t, d, w, h = pezzo("manifesto1", SAB)                           # una gruccia col fiocco: il vestito ce lo metti tu
+    d.ellipse([14 * S, 12 * S, 106 * S, 104 * S], fill=CREMA)
+    d.arc([54 * S, 24 * S, 70 * S, 40 * S], 150, 400, fill=BLU, width=3 * S)
+    d.line([v * S for v in (62, 39, 60.5, 47)], fill=BLU, width=3 * S)
+    d.line([v * S for v in (60, 47, 24, 72, 27, 76, 93, 76, 96, 72, 60, 47)], fill=BLU, width=5 * S, joint="curve")
     for s in (-1, 1):
-        d.polygon([v * S for v in (60.5, 27, 60.5 + s * 17, 17, 60.5 + s * 15, 33)], fill=CREMA)
-    scrivi(d, w / 2, 124, "IL CORREDO", TITOLO, 19, BLU, w - 10)
-    scrivi(d, w / 2, 141, "la nonna ha già chiesto", TESTO, 8.6, NERO, w - 10)
-    scrivi(d, w / 2, 154, "quando ti sposi", TESTO, 8.6, NERO, w - 10)
+        d.polygon([v * S for v in (60, 48, 60 + s * 17, 39, 60 + s * 15, 56)], fill=ACC)
+        d.polygon([v * S for v in (60, 48, 60 + s * 9, 70, 60 + s * 3, 68)], fill=ACC)
+    scrivi(d, w / 2, 124, "L'ABITO BUONO", TITOLO, 17, BLU, w - 10)
+    scrivi(d, w / 2, 141, "matrimoni, battesimi", TESTO, 8.6, NERO, w - 10)
+    scrivi(d, w / 2, 154, "e una multa da contestare", TESTO, 8.6, NERO, w - 10)
     metti("manifesto1", t)
-    t, d, w, h = pezzo("manifesto2", CHI)                           # torre, mare e valigia
+    t, d, w, h = pezzo("manifesto2", CHI)                           # torre e mare
     r(d, 0, 74, w, 108, BLU)
     for q in range(3):
         d.line([v for x in range(-2, w + 4, 3) for v in (x * S, (82 + q * 9 + 1.6 * math.sin(x / 5 + q)) * S)], fill=CHI, width=S)
@@ -113,10 +133,6 @@ def fogli(file, p):
     d.polygon([v * S for v in (18, 76, 22, 38, 46, 38, 50, 76)], fill=SAB)
     r(d, 19, 32, 49, 39, SAB)
     r(d, 31, 50, 37, 58, NERO)
-    r(d, 66, 62, 104, 92, ACC, 4)
-    d.arc([78 * S, 54 * S, 92 * S, 70 * S], 180, 360, fill=ACC, width=3 * S)
-    for x in (74, 94):
-        r(d, x, 62, x + 3, 92, CREMA)
     r(d, 0, 108, w, h, BIANCO)
     scrivi(d, w / 2, 124, "BENTORNATO", TITOLO, 18, BLU, w - 10)
     scrivi(d, w / 2, 141, "ad agosto siamo tutti qui.", TESTO, 8.4, NERO, w - 10)
@@ -139,7 +155,7 @@ def fogli(file, p):
     d.ellipse([112 * S, -18 * S, 228 * S, 98 * S], fill=CHI)
     for k, c in enumerate((BIANCO, ACC, CREMA, BIANCO)):
         r(d, 130, 70 - k * 13, 178, 81 - k * 13, c, 5)
-    scrivi(d, 58, 40, p["nome"], "ArchivoBlack.ttf", 40, CREMA, 92)
+    marchio(d, 56, 38, 17 if p is TUTTI else 12, p)
     scrivi(d, 62, 70, "collezione nuova", TESTO, 10.5, BIANCO, 104)
     r(d, 0, 92, w, h, ACC)
     scrivi(d, w / 2, 102, "in arrivo: il corriere è a pranzo", TESTO, 9.5, BIANCO, w - 10)
@@ -147,7 +163,7 @@ def fogli(file, p):
     t, d, w, h = pezzo("cassa", BIANCO)
     r(d, 0, 0, w, 20, BLU)
     scrivi(d, w / 2, 11, "TOTALE", TITOLO, 13, CREMA)
-    scrivi(d, w / 2, 50, "14,90 €", "ArchivoBlack.ttf", 25, BLU, w - 14)
+    scrivi(d, w / 2, 50, "14,90 €", MARCELLUS, 29, BLU, w - 14)
     metti("cassa", t)
     t, d, w, h = pezzo("tasti", (226, 226, 222))
     for k in range(20):
@@ -161,11 +177,11 @@ def fogli(file, p):
         metti(nome, t)
     t, d, w, h = pezzo("tessera", ACC)
     r(d, 4, 4, w - 4, h - 4, BLU, 5)
-    scrivi(d, w / 2, 20, p["nome"], "ArchivoBlack.ttf", 15, CREMA, w - 16)
+    marchio(d, w / 2, 20, 9.5 if p is TUTTI else 7, p)
     scrivi(d, w / 2, 37, "CARTA PUNTI", TESTO, 6.6, CHI, w - 14)
     metti("tessera", t)
     t, d, w, h = pezzo("borsa", BLU)
-    scrivi(d, w / 2, 36, p["nome"], "ArchivoBlack.ttf", 24, CREMA, w - 12)
+    marchio(d, w / 2, 34, 10.5 if p is TUTTI else 8, p)
     scrivi(d, w / 2, 58, "è robusta: riusala", TESTO, 6.4, CHI, w - 8)
     metti("borsa", t)
     for k, (a, b, c) in enumerate((("9,90", "€", BIANCO), ("14,90", "€", BIANCO), ("3x2", "", ACC), ("NUOVO", "", BLU))):
@@ -174,79 +190,20 @@ def fogli(file, p):
         d.rectangle([S, S, (w - 1) * S, (h - 1) * S], outline=BLU, width=S // 2)
         metti(f"prezzo{k}", t)
 
-    # cuscini: righe di Otranto, sole di pietra, rami d'ulivo, mattonelle
-    for k in range(4):
-        t, d, w, h = pezzo(f"cuscino{k}", (BIANCO, BLU, CREMA, CHI)[k])
-        if k == 0:
-            for q in range(7):
-                r(d, q * 11 - 2, 0, q * 11 + 3, h, BLU if q % 3 else ACC)
-        elif k == 1:
-            for q in range(16):
-                a = q * math.tau / 16
-                d.polygon([v * S for v in (36 + 30 * math.cos(a), 36 + 30 * math.sin(a), 36 + 17 * math.cos(a - 0.17), 36 + 17 * math.sin(a - 0.17), 36 + 17 * math.cos(a + 0.17), 36 + 17 * math.sin(a + 0.17))], fill=CREMA)
-            d.ellipse([20 * S, 20 * S, 52 * S, 52 * S], fill=CREMA)
-            d.ellipse([24 * S, 24 * S, 48 * S, 48 * S], fill=ACC)
-        elif k == 2:
-            for x in (14, 36, 58):
-                d.line([x * S, 8 * S, x * S, 64 * S], fill=(110, 92, 62), width=S)
-                for q in range(6):
-                    for s in (-1, 1):
-                        y = 12 + q * 9.5
-                        d.polygon([v * S for v in (x, y, x + s * 4.5, y - 5, x + s * 9, y - 5.5, x + s * 5.5, y - 1)], fill=(94, 122, 82))
-        else:
-            for x in range(3):
-                for y in range(3):
-                    cx, cy = 12 + x * 24, 12 + y * 24
-                    d.polygon([v * S for v in (cx, cy - 11, cx + 11, cy, cx, cy + 11, cx - 11, cy)], fill=BIANCO)
-                    d.polygon([v * S for v in (cx, cy - 6, cx + 6, cy, cx, cy + 6, cx - 6, cy)], fill=BLU if (x + y) % 2 else ACC)
-        metti(f"cuscino{k}", t)
-    for k in range(3):                                                # stampe da appendere
-        t, d, w, h = pezzo(f"stampa{k}", BIANCO)
-        r(d, 7, 7, w - 7, h - 7, (CREMA, CHI, SAB)[k])
-        if k == 0:                                                    # un ulivo
-            d.line([28 * S, 56 * S, 26 * S, 44 * S, 30 * S, 36 * S], fill=(110, 84, 58), width=4 * S, joint="curve")
-            for x, y, a in ((20, 32, 9), (30, 25, 11), (37, 33, 8)):
-                d.ellipse([(x - a) * S, (y - a * 0.8) * S, (x + a) * S, (y + a * 0.8) * S], fill=(104, 130, 92))
-            r(d, 7, 55, w - 7, h - 7, ACC)
-        elif k == 1:                                                  # una barca
-            r(d, 7, 44, w - 7, h - 7, BLU)
-            d.polygon([v * S for v in (14, 42, 42, 42, 37, 50, 19, 50)], fill=ACC)
-            d.polygon([v * S for v in (28, 14, 28, 40, 42, 40)], fill=BIANCO)
-        else:                                                         # un trullo di campagna: la pajara
-            d.polygon([v * S for v in (14, 58, 19, 32, 37, 32, 42, 58)], fill=(214, 200, 170))
-            d.polygon([v * S for v in (19, 33, 23, 20, 33, 20, 37, 33)], fill=(198, 182, 150))
-            r(d, 25, 44, 31, 58, NERO)
-        metti(f"stampa{k}", t)
-    for k, (a, b, c) in enumerate((("IL TRENINO", "in ritardo come quello vero", ACC), ("LA CUCINETTA", "con le orecchiette finte", CHI), ("COSTRUZIONI", "senza permesso", BLU))):
-        t, d, w, h = pezzo(f"gioco{k}", c)
-        tinta = BLU if k == 1 else BIANCO
-        scrivi(d, w / 2, 12, a, "Fredoka-SemiBold.ttf", 12, tinta, w - 8)
-        scrivi(d, w / 2, 56, b, TESTO, 5.6, tinta, w - 6)
-        if k == 0:
-            for q in range(3):
-                r(d, 10 + q * 21, 28, 27 + q * 21, 42, (BLU, CREMA, CHI)[q], 2)
-                for s in (4, 13):
-                    d.ellipse([(7 + q * 21 + s) * S, 39 * S, (13 + q * 21 + s) * S, 45 * S], fill=NERO)
-            r(d, 13, 21, 17, 29, BLU)
-        elif k == 1:
-            r(d, 22, 26, 58, 46, BIANCO, 2)
-            for x in (31, 49):
-                d.ellipse([(x - 6) * S, 28 * S, (x + 6) * S, 36 * S], fill=NERO)
-            r(d, 28, 21, 46, 29, ACC, 2)
-            r(d, 28, 38, 52, 44, CHI, 1)
-        else:
-            for q, (x, y, z) in enumerate(((16, 36, ACC), (30, 36, CREMA), (44, 36, CHI), (23, 24, CHI), (37, 24, ACC))):
-                r(d, x, y, x + 13, y + 11, z, 1)
-                for s in (3, 8):
-                    r(d, x + s, y - 2, x + s + 3, y, z)
-        metti(f"gioco{k}", t)
-    t, d, w, h = pezzo("flaconi", BIANCO)                            # etichette dei bagnoschiuma e delle candele
-    for k, (a, c) in enumerate((("FICO", (122, 78, 110)), ("ULIVO", (104, 130, 92)), ("MARE", BLU), ("LIMONE", (232, 190, 62)), ("CONTRORA", ACC), ("LENZUOLA", CHI))):
-        r(d, k * 32, 0, k * 32 + 32, h, c)
-        r(d, k * 32 + 3, 13, k * 32 + 29, 36, BIANCO, 1)
-        scrivi(d, k * 32 + 16, 21, a, TITOLO, 7.5, BLU, 23)
-        scrivi(d, k * 32 + 16, 30, "sapone", TESTO, 4.6, NERO, 23)
-    metti("flaconi", t)
+    t, d, w, h = pezzo("scatola", CREMA)                            # il fianco delle scatole chiuse: fascia blu, nome, finestrella della taglia
+    r(d, 0, 0, w, 9, BLU)
+    r(d, 0, h - 5, w, h, ACC)
+    marchio(d, 66, 34, 18 if p is TUTTI else 14, p, True)
+    r(d, 132, 18, 190, 50, BIANCO)
+    d.rectangle([132 * S, 18 * S, 190 * S, 50 * S], outline=BLU, width=S)
+    scrivi(d, 161, 28, "TAGLIA", TESTO, 7, NERO, 50)
+    scrivi(d, 161, 41, "forse M", TITOLO, 11, ACC, 52)
+    metti("scatola", t)
+    t, d, w, h = pezzo("etichette", BIANCO)                          # i cartellini delle caselle
+    for k, e in enumerate(p["caselle"]):
+        d.rectangle([(k * 60 + 1) * S, S, (k * 60 + 59) * S, (h - 1) * S], outline=BLU, width=S)
+        scrivi(d, k * 60 + 30, h / 2 + 0.5, e, TITOLO, 10, BLU, 52)
+    metti("etichette", t)
     t, d, w, h = pezzo("taglie", BIANCO)
     for k, c in enumerate(("XS", "S", "M", "L", "XL", "XXL")):
         scrivi(d, k * 32 + 16, h / 2 + 0.5, c, "ArchivoBlack.ttf", 10, BLU, 28)
@@ -266,7 +223,7 @@ def fogli(file, p):
         g, y = caso.randint(-8, 8), caso.uniform(0, h)
         r(d, 0, y, w, y + 1, (196 + g, 154 + g, 104 + g))
     r(d, 52, 0, 76, h, (214, 180, 130))
-    scrivi(d, 26, 32, "UVS", "ArchivoBlack.ttf", 17, (38, 57, 77), 46)
+    scrivi(d, 26, 32, "UVS", MARCELLUS, 17, (47, 46, 48), 46)
     scrivi(d, 26, 56, "grucce", "CaveatBrush.ttf", 15, (170, 50, 40), 46)
     r(d, 82, 44, 122, 78, (246, 244, 238))
     for k in range(14):
