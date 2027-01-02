@@ -201,6 +201,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_texture_suoli.py  strade, pavimenti, muretti a secco, tufo, pietra leccese, tetti e prato, con il rilievo
   genera_calendario_officina.py  disegna il calendario appeso nell'officina (texture props/off_calendario.png)
   veicoli_lontani.py    versione leggera di ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
+  texture_veicoli.py    tira fuori le texture chiuse nell'FBX di un veicolo rifatto e le ricollega, senza aprire Unity (Blender)
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
   stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
   insegne_vere.py       le insegne dei negozi come le farebbe un artigiano, una funzione l'una (Blender)

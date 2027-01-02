@@ -565,6 +565,13 @@ Ogni FBX è diviso in parti con un nome, così il gioco le accende, le spegne e 
 In gioco se ne occupa `Core/CarParts.cs`: apre gli sportelli quando sali e scendi, alza i fari a scomparsa quando si accendono le luci, crepa e rompe i vetri con colpi e
 urti, storce i paraurti e spegne i fari. L'officina rimette tutto a posto.
 
+**Vetri trasparenti e interni** (per ora solo la 406): in `Modelli/veicoli_esterni.json` la voce ha `"abitacolo": true` (e, se serve, `"stoffa"`: il colore
+dei sedili). Lo script lascia più triangoli agli interni, chiama i vetri `vetro_auto_chiaro` e dà a fari e fanali il loro disegno
+(`fanale_vetro_chiaro`, `fanale_rosso_chiaro`). In gioco `Core/Looks.cs` mette ai vetri chiari lo shader `Resources/Salento/VetroAuto.shader`: poco colore
+guardando dritto, riflesso pieno di taglio. Chi guida si vede se `veicoli.json` dice dov'è: `seat`, `manubrio` (corona del volante sotto la mano destra, da
+sopra a sotto; l'altra mano è a specchio rispetto al sedile), `pedane` (piede destro, piede sinistro), `gambe` e `schienale` (gradi). Oltre i 40 m
+si passa all'auto leggera, coi vetri scuri, e chi guida sparisce.
+
 ![Sportelli aperti e danni](veicoli_sportelli.png)
 
 ![Furgoni, camion, bus, Ape e moto](veicoli_furgoni_moto.png)

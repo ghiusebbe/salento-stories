@@ -95,10 +95,97 @@ MATERIALI = [
 COLORI = {   # colore di base dei materiali senza texture (sRGB come in Modelli/kit.py)
     "vernice": (0.80, 0.80, 0.80), "vetro_auto": (0.04, 0.07, 0.10), "gomma": (0.08, 0.08, 0.08),
     "cromo": (0.75, 0.76, 0.78), "plastica_sotto": (0.10, 0.10, 0.11), "interni": (0.06, 0.06, 0.07),
-    "fanale": (0.95, 0.93, 0.85), "fanale_vetro": (0.80, 0.84, 0.88), "fanale_rosso": (0.72, 0.05, 0.04),
+    "fanale": (0.95, 0.93, 0.85), "fanale_vetro": (0.80, 0.84, 0.88), "fanale_vetro_chiaro": (0.80, 0.84, 0.88),
+    "fanale_rosso_chiaro": (0.70, 0.08, 0.06), "vetro_auto_chiaro": (0.04, 0.07, 0.10), "fanale_rosso": (0.72, 0.05, 0.04),
     "fanale_rosso_vetro": (0.70, 0.08, 0.06), "retromarcia": (0.95, 0.97, 1.00), "luce_blu": (0.10, 0.36, 0.96),
     "blu_cc": (1.0, 1.0, 1.0), "cerchione": (0.70, 0.71, 0.73),
 }
+
+
+# ---- abitacolo che si vede ("abitacolo": true nel JSON) ---------------------------------------------------
+# I vetri diventano trasparenti (materiale vetro_auto_chiaro: in gioco lo shader Salento/VetroAuto) e dietro ci vuole un interno
+# vero: niente Decimate, che accartoccia volante e cruscotto, e la texture comune ritagliata, schiarita e coi sedili di stoffa.
+BUDGET_CHIARO = {"Interni": 4600, "DettagliScocca": 3600}      # anche gli specchietti: a 1300 vengono a punte
+VETRO_CHIARO = {"vetro_auto": "vetro_auto_chiaro", "fanale_vetro": "fanale_vetro_chiaro", "fanale_rosso_vetro": "fanale_rosso_chiaro"}
+# col loro disegno (strisce rosse, bianche e arancio dei fanali, righe del lunotto termico): materiale -> pezzo che ce l'ha
+COL_DISEGNO = r"headlights?_glass|taillights?_glass|glass_stoplights|glass_rear|trunkdoor_glass"
+STOFFA = (0.34, 0.37, 0.43)                 # i sedili, se la voce non dice "stoffa"
+# dove stanno i sedili in UCB_Interiors_2 (u0, v0, u1, v1, v dal basso)
+SEDILI = {"UCB_Interiors_2": [(0.428, 0.196, 0.5, 0.485), (0.098, 0.176, 0.211, 0.262)]}
+
+
+def nome_pezzo(o):
+    """Il nome del pezzo senza quello del materiale, che Sketchfab ci attacca dietro: in "..._Glass_UCB_Lights_and_Glass_0" le regole
+    leggevano "Lights" e i finestrini di dietro finivano nei fari."""
+    m = o.material_slots[0].material if o.material_slots else None
+    return o.name.split("_" + re.sub(r"\.\d+$", "", m.name))[0] if m else o.name
+
+
+def stoffa_e_luce(arr, atlante, stoffa):
+    """La texture degli interni è quasi nera: dietro a un vetro non si leggerebbe niente. Si aprono i toni scuri e si tingono i sedili."""
+    a = arr.copy()
+    c = np.clip(a[..., :3], 0, 1)
+    a[..., :3] = np.clip(c ** 0.72 * 1.12, 0, 1)
+    h, w = a.shape[:2]
+    for u0, v0, u1, v1 in SEDILI.get(atlante, []):
+        q = (slice(int(v0 * h), int(v1 * h)), slice(int(u0 * w), int(u1 * w)))
+        lum = c[q].mean(axis=2, keepdims=True)
+        # la grana e le cuciture del disegno restano: si allarga il contrasto attorno alla media
+        lum = np.clip(0.5 + (lum - np.median(lum)) * 4.5, 0.12, 1.0)
+        a[q][..., :3] = np.clip(lum * 1.5 * np.array(stoffa), 0, 1)
+    return a
+
+
+def ritaglia_atlante(objs, mat):
+    """Il quadrato più piccolo dell'atlante che contiene le UV di quei pezzi (lato 1/8, 1/4 o 1/2), con le UV rimesse a posto: la stessa
+    texture piccola si legge molto meglio. Ritorna (x0, y0, lato) in 0..1."""
+    giri = [(o.data.uv_layers.active.data, i) for o in objs for p in o.data.polygons
+            if o.material_slots[p.material_index].material == mat for i in p.loop_indices]
+    q = np.array([uv[i].uv[:] for uv, i in giri])
+    lo, hi = q.min(axis=0), q.max(axis=0)
+    if min(lo) < -1e-4 or max(hi) > 1 + 1e-4:
+        return 0.0, 0.0, 1.0
+    for lato in (0.125, 0.25, 0.5):
+        x0, y0 = (min(math.floor(v * 32 + 1e-3) / 32, 1 - lato) for v in lo)
+        if hi[0] <= x0 + lato + 1e-3 and hi[1] <= y0 + lato + 1e-3:
+            for uv, i in giri:
+                uv[i].uv = ((uv[i].uv[0] - x0) / lato, (uv[i].uv[1] - y0) / lato)
+            return x0, y0, lato
+    return 0.0, 0.0, 1.0
+
+
+def cielo_chiaro(o, mat):
+    """La stoffa del tetto vista da dentro: le facce degli interni che guardano in giù, in alto."""
+    me = o.data
+    cima = max(v.co.z for v in me.vertices)
+    me.materials.append(mat)
+    for p in me.polygons:
+        if p.normal.z < -0.7 and p.center.z > cima - 0.16 and p.area > 0.004:
+            p.material_index = len(me.materials) - 1
+
+
+def dividi_lati(o, nomi):
+    """Un pezzo solo coi vetri dei due fianchi diventa due: si rompono uno per volta."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    destra = [f for f in bm.faces if f.calc_center_median().x < 0]
+    if not destra or len(destra) == len(bm.faces):
+        bm.free()
+        return [o]
+    altro = o.copy()
+    altro.data = o.data.copy()
+    bpy.context.scene.collection.objects.link(altro)
+    fuori = []
+    for x, segno, nome in ((o, 1, nomi[0]), (altro, -1, nomi[1])):
+        b = bmesh.new()
+        b.from_mesh(x.data)
+        bmesh.ops.delete(b, geom=[f for f in b.faces if f.calc_center_median().x * segno < 0], context="FACES")
+        b.to_mesh(x.data)
+        b.free()
+        x.name = x.data.name = nome
+        fuori.append(x)
+    bm.free()
+    return fuori
 
 
 def regola(nome):
@@ -1085,8 +1172,19 @@ def costruisci(voce):
 
     # materiali del gioco al posto di quelli del modello
     cache = {}
-    def mat_gioco(src, forzato, con_texture=False):
+    chiaro = bool(voce.get("abitacolo"))
+    ritagli = {}
+    if chiaro:
+        for m in {s.material for o in objs for s in o.material_slots if s.material and materiale_gioco(s.material.name)[0] == "interni"}:
+            ritagli[m.name] = ritaglia_atlante([o for o in objs if any(s.material == m for s in o.material_slots)], m)
+
+    def mat_gioco(src, forzato, con_texture=False, ritaglio=None):
         nome, tiene = (forzato, con_texture) if forzato else materiale_gioco(src.name if src else "")
+        if chiaro:
+            if not forzato and src is not None and re.search(r"light", src.name, re.I) and not re.search(r"transp", src.name, re.I):
+                nome, tiene = "fanale", True                      # "Lights_and_Glass" sono i fari disegnati, non un vetro
+            nome = VETRO_CHIARO.get(nome, nome)
+            tiene = tiene or ritaglio is not None
         for pat, nuovo in voce.get("materiali", {}).items():      # nomi decisi per questo modello
             if src is not None and re.search(pat, src.name, re.I):
                 nome, tiene = nuovo, True
@@ -1097,11 +1195,18 @@ def costruisci(voce):
             img = cache.get("_targa_img")
             if img is None:
                 img = cache["_targa_img"] = salva_png(f"targa_{voce['id']}", targa_italiana(voce.get("targa", "LE" + voce["id"][-3:] + "GT")))
-        chiave = (nome, img.name if img else None)
+        chiave = (nome, img.name if img else None, *(ritaglio or ()))
         if chiave not in cache:
             ridotta = img
             if img is not None and nome != "targa":
-                px = riduci(pixel(img), voce.get("texture_px", TEX_PX))
+                px = pixel(img)
+                if chiaro and (nome == "interni" or ritaglio):
+                    if nome == "interni":
+                        px = stoffa_e_luce(px, re.sub(r"\.\d+$", "", src.name), voce.get("stoffa", STOFFA))
+                    x0, y0, lato = ritaglio or ritagli.get(src.name, (0, 0, 1))
+                    h, w = px.shape[:2]
+                    px = px[int(y0 * h):int((y0 + lato) * h), int(x0 * w):int((x0 + lato) * w)]
+                px = riduci(px, 512 if chiaro and nome in ("interni", "fanale") else voce.get("texture_px", TEX_PX))
                 if nome == "plastica_sotto":      # la texture delle fessure (GenMaskTrim) ha l'alfa quasi a zero:
                     px[..., 3] = 1.0              # con quello i pezzi neri uscirebbero trasparenti
                 if nome in voce.get("cancella", {}):
@@ -1122,15 +1227,17 @@ def costruisci(voce):
         elif m and "steering" not in o.name.lower() and "caliper" not in o.name.lower():
             pezzo, forzato = "Ruota:" + m.group(1).upper(), None
         else:
-            pezzo, forzato = regola(o.name)
+            pezzo, forzato = regola(nome_pezzo(o) if chiaro else o.name)
         proprio = next((v for pat, v in voce.get("pezzi", {}).items() if re.search(pat, o.name, re.I)), None)
         if proprio:                                 # vetrini di fari e fanali col disegno nella loro texture
             pezzo, forzato = proprio
         if pezzo is None:
             bpy.data.objects.remove(o, do_unlink=True)
             continue
+        disegno = chiaro and not proprio and re.search(COL_DISEGNO, nome_pezzo(o), re.I)
         for i, slot in enumerate(o.material_slots):
-            slot.material = mat_gioco(slot.material, forzato, bool(proprio))
+            rit = ritaglia_atlante([o], slot.material) if disegno and immagine_src(slot.material) else None
+            slot.material = mat_gioco(slot.material, forzato, bool(proprio), rit)
         gruppi.setdefault(pezzo, []).append(o)
 
     # ruote: i pezzi si raggruppano per posizione (non per nome: c'è chi chiama due ruote "RL"),
@@ -1170,9 +1277,14 @@ def costruisci(voce):
         resto = [x for x in lista if x not in gusci]
         o = unisci(resto or gusci, nome)
         if resto:
-            semplifica(o, {**BUDGET, **voce.get("budget", {})}.get("Ruota" if nome.startswith("Ruota") else nome, 10 ** 6))
+            semplifica(o, {**BUDGET, **(BUDGET_CHIARO if chiaro else {}), **voce.get("budget", {})}.get("Ruota" if nome.startswith("Ruota") else nome, 10 ** 6))
             if gusci:
                 o = unisci([o] + gusci, nome)
+        if chiaro and nome == "Interni":
+            cielo_chiaro(o, materiale("cielo_abitacolo", (0.50, 0.49, 0.46)))
+        if chiaro and nome == "Vetro_Lato2" and "Vetro_Lato3" not in gruppi:
+            finali += dividi_lati(o, ("Vetro_Lato2", "Vetro_Lato3"))
+            continue
         finali.append(o)
         if nome.startswith("Ruota") or nome == "Naspo":       # girano attorno al loro centro
             bpy.ops.object.select_all(action="DESELECT")

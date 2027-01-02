@@ -65,6 +65,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Trovato preparandola e corretto il 25/12/2026: accovacciati non si diventava più bassi. Da provare in gioco: passare sotto, ripararsi dietro un muretto, sparare da giù.
     Lo stesso giorno è stato tolto l'inceppo all'imbocco dei passaggi bassi (sotto i 2,1 m): da provare alle porte e sotto gli archi.
 
+- [ ] **Vetri e interni della Fiet Punta (406), campione per le altre auto**: fatti il 2/1/2027 guardando solo i render di Blender
+  - Da provare in Unity: i vetri si vedono trasparenti (anche di notte, con la pioggia e uno dietro l'altro), il riflesso non abbaglia, chi guida non esce dal tetto e non si vede lo scatto
+    a 40 m; salita e discesa; fari, frecce e stop accesi
+  - Lasciati da parte: i passeggeri non si vedono ancora, il volante non gira, il parabrezza crepato torna bianco e opaco
+
 ## 2. Cose da fare
 
 - [ ] **Rotonde e spartitraffico**: nelle strade quasi tutti quelli veri mancano (segnalato dall'utente il 31/12/2026)

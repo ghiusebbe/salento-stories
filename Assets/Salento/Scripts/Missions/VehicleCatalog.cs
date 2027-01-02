@@ -49,6 +49,8 @@ namespace Salento.Missions
         public float[] manubrio;   // moto: manopola destra, capo interno e capo esterno [x, y, z, x, y, z] in metri (Core/ManiManubrio.cs)
         public float[] pedane;     // moto: dove poggia la suola destra [x, y, z] in metri; la sinistra è allo specchio, o altre tre misure
         public float gambe;        // moto con la carena larga: di quanti gradi si aprono le ginocchia
+        // auto coi vetri trasparenti: "seat", "manubrio" (la corona del volante sotto la mano destra, da sopra a sotto) e "pedane" (sei misure) come le moto, e
+        public float schienale;    // di quanti gradi è inclinato indietro lo schienale
 
         public string DisplayName => string.IsNullOrEmpty(modello) ? marca : $"{marca} {modello}";
     }

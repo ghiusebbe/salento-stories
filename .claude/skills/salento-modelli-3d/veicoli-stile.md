@@ -37,6 +37,15 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   Le immagini finiscono in `Assets/Salento/Modelli/TextureVeicoli/<id>/`. Controlla con una foto **in gioco**.
   La costruzione del gioco lo rifà da sola per i modelli mai estratti o rifatti dopo l'estrazione (`Editor/TextureVeicoli.cs`),
   ma chi prova dall'editor senza costruire vede l'auto bianca finché non lancia il menu.
+  **Senza Unity (cloud)**: `blender -b --python Tools/texture_veicoli.py -- <id>` fa lo stesso. Se il modello era già estratto è obbligatorio: il `.meta`
+  tiene le immagini vecchie, che sulle UV nuove vanno fuori posto.
+- **Vetri trasparenti e interni** (`"abitacolo": true` nella voce; campione la 406, spiegato in `Docs/Salento/MODELLI.md`). Cose imparate:
+  - volante e plancia accartocciati → il Decimate degli interni era a 900 triangoli, tanto il vetro li copriva → con `abitacolo` il budget è 4600;
+  - fari neri e finestrini dietro che spariscono rompendo i fari → i nomi degli oggetti Sketchfab contengono il nome del materiale
+    (`..._Lights_and_Glass_0`) e finivano nel gruppo sbagliato → `nome_pezzo` toglie il materiale prima di smistare. Senza `abitacolo` il difetto c'è ancora;
+  - interni sfocati → l'atlante intero ridotto a 256 px → `ritaglia_atlante` tiene solo il quadrato usato;
+  - chi guida esce dal tetto → misura il cielo sopra il sedile e prova un personaggio **col cappello** (`carabiniere_01`): abbassa `seat` e aumenta `schienale`
+    (406: 21 gradi). Braccia e gambe distese a 0,80-0,92 della lunghezza; i conti sono gli stessi di `Tools/pilota_moto.py`.
 - **Poi rifai la versione da lontano**: `blender -b --python Tools/veicoli_lontani.py -- <id>` (anche nel cloud, senza id fa solo
   quelli cambiati). Oltre i 40 m il gioco mostra quella (`Resources/Salento/VeicoliLontani/<id>.bytes`): se resta vecchia, da
   lontano si vede un'altra auto. `Tools/validate_salento.py` avvisa. Per guardarla accanto all'auto intera, a 40 m e con le
