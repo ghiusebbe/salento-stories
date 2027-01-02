@@ -424,7 +424,7 @@ def f():
         t0, t1 = math.pi * (1 + (k + .07) / 8), math.pi * (1 + (k + .93) / 8)
         b = [(.10 * math.cos((t0 + t1) / 2), cy - .05 + .07 * math.sin((t0 + t1) / 2))] + [(q * .965 * math.cos(t0 + (t1 - t0) * j / 10), cy - .035 + .745 * math.sin(t0 + (t1 - t0) * j / 10)) for j in range(11)]
         sagomato([verso_su(raccorda(b + [b[0]], .02)[:-1])], .010, liscio((.96, .46, .05), .1, .9, .02), z + .004, .005)
-    zt = pannello(rett(2.10, .330, .10), liscio(col("crema"), .25, .6, .04), .016, z + .016, y=.330, orlo=liscio(col("bosco"), .3, .5, .04), filo=.018, smusso=.004)
+    zt = pannello(rett(2.10, .330, .10), liscio(col("crema"), .25, .6, .04), .016, z + .016, y=.330, orlo=liscio(col("bosco"), .3, .5, .04), largo=.018, smusso=.004)
     piatta("dello Sgabello", LOBSTER, 0, .335, zt, 1.80, .280, pittura("bosco", .03))
     sul_muro("colazioni", LOBSTER, -.480, -.330, .76, .170, pittura("bosco", .05))
     sul_muro("centrifugati", LOBSTER, .480, -.330, .78, .170, pittura("bosco", .05))
@@ -478,7 +478,7 @@ def f():
         tornito([(0, 0), (.090, .0), (.096, .05), (.07, .09), (0, .10)], ro, -.060 + s * .520, .480, .040, "Z", 30)
     mo = liscio(col("crema"), .15, .9, .02)
     sagomato([verso_su(curva([(1.00, -.34), (1.36, -.34), (1.33, -.48), (1.38, -.62), (1.28, -.70), (1.20, -.58), (1.14, -.52), (1.08, -.64), (1.00, -.60), (1.03, -.46)], True, 6))], .050, mo, .030, .022)
-    zt = pannello(rett(1.70, .300, .06), liscio(col("crema"), .2, .7, .04), .012, z, x=-.180, y=.050, orlo=ro, filo=.018, smusso=.003)
+    zt = pannello(rett(1.70, .300, .06), liscio(col("crema"), .2, .7, .04), .012, z, x=-.180, y=.050, orlo=ro, largo=.018, smusso=.003)
     piatta("OVER THE TAP", BEBAS, -.180, .050, zt, 1.56, .250, pittura("bordeaux", .03))
     sul_muro("pizze · rustici", BEBAS, -.300, -.340, 1.30, .190, pittura("bordeaux", .05))
     sul_muro("panzerotti", BEBAS, -.300, -.600, 1.00, .190, pittura("bosco", .05))
