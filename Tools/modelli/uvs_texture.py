@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 I disegni dei negozi Uvs (Tools/modelli/uvs.py), catena di vestiti per la famiglia: cartelli dei reparti, manifesti, scatole, cassa;
-pavimento di gres e pannelli del controsoffitto. Due fogli con le stesse caselle: quello di tutti e quello degli Uvs Kids (varianti.json).
+pavimento di gres e pannelli del controsoffitto. Due fogli con le stesse caselle: quello di tutti e quello degli Uvs Kids (varianti.py).
 Caratteri: Tools/caratteri (OFL).
 
     python3 Tools/modelli/uvs_texture.py     scrive Assets/Salento/Resources/Salento/Textures/props/uvs_*.png

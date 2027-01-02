@@ -1,7 +1,7 @@
 """
 Interno dei negozi Uvs (oggetto unico "uvs_interno"), la catena di vestiti per la famiglia: uno solo per tutti i paesi dove c'è, ci si entra a piedi
 dalla porta (World/StanzeVere.cs). Classico e chiaro: gres, controsoffitto, pareti bianche coi reparti uomo, donna, maglieria, cappotti
-e bambino, la cassa, due camerini. Vende solo vestiti (deciso dall'utente): niente casa, valigie o giocattoli. Gli Uvs Kids sono la stessa stanza con altri colori e cartelli (varianti.json).
+e bambino, la cassa, due camerini. Vende solo vestiti (deciso dall'utente): niente casa, valigie o giocattoli. Gli Uvs Kids sono la stessa stanza con altri colori e cartelli (varianti.py).
 Gli stand dei vestiti sono vuoti apposta: l'utente i vestiti li vuole fare in una sessione sua. Vanno appesi ad ASTE, GIOSTRA, CAPPOTTI e
 BIMBI, piegati sull'ISOLA e nelle caselle della maglieria (scaffale_maglie).
 

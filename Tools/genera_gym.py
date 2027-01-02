@@ -805,7 +805,7 @@ def camerino():
     with open(os.path.join(RIS, "personaggi.json"), encoding="utf-8") as f:
         catalogo = json.load(f)
     tutti = [p for p in catalogo["personaggi"] if p["model"]]                    # Uccio no: è di là coi suoi vestiti
-    passo, colonne = 1.83, 28
+    passo, colonne = 1.83, 30
     file = ((8.7, 0, 0, 0.06), (18.3, 180, 0, 0.06), (5, 0, passo / 2, 0.56), (22, 180, passo / 2, 0.56))      # v, verso, sfalsata, quota
     for v in (5, 22):
         s.scatola("cordolo", 30, v, 56, 0.5, 3.2, y=0.06)
@@ -813,7 +813,7 @@ def camerino():
         raise SystemExit(f"Camerino: {len(tutti)} personaggi, ma i posti sono {colonne * len(file)}: allunga le file")
     for i, p in enumerate(tutti):
         v, r, sfalsa, y = file[i // colonne]
-        u = 54.4 - (i % colonne) * passo + sfalsa
+        u = 56.2 - (i % colonne) * passo + sfalsa
         gym["persone"].append({"s": s.id, "model": p["model"], "p": s.pos(u, y, v), "r": r})
         nome = f'{p["nome"].split(" (")[0].split(" / ")[0]} {p["model"]}'
         h, avanti = min(0.2, (passo - 0.3) / (0.62 * len(nome))), 1 if r == 0 else -1

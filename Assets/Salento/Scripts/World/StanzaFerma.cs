@@ -11,6 +11,31 @@ namespace Salento.World
     /// </summary>
     public static class StanzaFerma
     {
+        // il negozio della catena (Tools/modelli/uvs.py); quelli da bambini hanno la stessa stanza
+        static readonly (Vector3 centro, Vector3 misure)[] s_uvs =
+        {
+            (new Vector3(-1.15f, 0.45f, -0.95f), new Vector3(1.5f, 0.9f, 0.95f)),                       // isola, a due piani
+            (new Vector3(1.35f, 0.875f, -1.25f), new Vector3(0.9f, 1.75f, 0.9f)),                       // giostra delle grucce
+            (new Vector3(-3.4f, 1.25f, -1.3f), new Vector3(0.41f, 2.5f, 2.3f)),                         // casellario della maglieria
+            (new Vector3(-3.34f, 1.25f, 0.55f), new Vector3(0.52f, 2.5f, 1.34f)),                       // cappotti: pedana e asta
+            (new Vector3(3.36f, 1.25f, -0.99f), new Vector3(0.48f, 2.5f, 2.72f)),                       // parete delle aste
+            (new Vector3(-2.125f, 0.5f, 1.925f), new Vector3(2.38f, 1f, 0.58f)),                        // banco
+            (new Vector3(-2.325f, 1.45f, 3.1f), new Vector3(2.25f, 0.6f, 0.4f)),                        // mensole dietro al banco
+            (new Vector3(-2.15f, 0.9f, -2.84f), new Vector3(1.1f, 1.8f, 0.5f)),                         // vetrina di sinistra: i due manichini
+            (new Vector3(2.75f, 0.55f, -2.88f), new Vector3(1.5f, 1.1f, 0.74f)),                        // angolo dei bambini
+            (new Vector3(0.685f, 1.1f, 2.65f), new Vector3(0.05f, 2.2f, 1.3f)),                         // camerini: le tre pareti
+            (new Vector3(2.13f, 1.1f, 2.65f), new Vector3(0.05f, 2.2f, 1.3f)),
+            (new Vector3(3.575f, 1.1f, 2.65f), new Vector3(0.05f, 2.2f, 1.3f)),
+            (new Vector3(2.13f, 2.41f, 2f), new Vector3(2.94f, 0.42f, 0.08f)),                          // cimasa
+            (new Vector3(1.01f, 1.1f, 2.07f), new Vector3(0.6f, 2.2f, 0.1f)),                           // tenda tirata da parte
+            (new Vector3(2.85f, 1.1f, 2.07f), new Vector3(1.4f, 2.2f, 0.1f)),                           // tenda chiusa
+            (new Vector3(1.835f, 0.245f, 2.95f), new Vector3(0.34f, 0.49f, 0.34f)),                     // sgabello del primo camerino
+            (new Vector3(2.05f, 0.23f, 0.95f), new Vector3(1.24f, 0.46f, 0.42f)),                       // panca
+            (new Vector3(0.34f, 0.45f, 3f), new Vector3(0.45f, 0.9f, 0.45f)),                           // pianta
+            (new Vector3(-0.72f, 0.16f, 2f), new Vector3(0.26f, 0.32f, 0.26f)),                         // cestino
+            (new Vector3(3.51f, 0.4f, 1.45f), new Vector3(0.18f, 0.8f, 0.66f)),                         // termosifone
+        };
+
         // centro e misure, nelle coordinate della stanza (x di lato, z verso il fondo): quelle di Tools/modelli/<nome>.py
         static readonly Dictionary<string, (Vector3 centro, Vector3 misure)[]> s_mobili = new Dictionary<string, (Vector3, Vector3)[]>
         {
@@ -74,6 +99,8 @@ namespace Salento.World
                 (new Vector3(-3.51f, 0.4f, 0.2f), new Vector3(0.18f, 0.8f, 0.62f)),                         // termosifone
                 (new Vector3(-3.41f, 0.68f, -3.02f), new Vector3(0.34f, 1.36f, 0.32f)),                     // distributore dell'acqua
             },
+            ["uvs"] = s_uvs,
+            ["uvs_kids"] = s_uvs,
         };
 
         static readonly Dictionary<string, (Transform stanza, PortaVera porta)> s_fatte = new Dictionary<string, (Transform, PortaVera)>();
