@@ -8,8 +8,6 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from shapely.geometry import Point, Polygon  # noqa: E402
-
 from insegne_officina import *  # noqa: E402,F403
 from insegne_sagome import *  # noqa: E402,F403
 
@@ -28,11 +26,22 @@ def al(s, x, y):
     return verso_su([(s * a, b) for a, b in zip(x, y)])
 
 
-def mozzo(a, mat, d, z, largo=0):
-    """Una sagoma di shapely coi morsi già tolti: tiene il pezzo più grande."""
-    a = a.buffer(largo)
-    a = max(a.geoms, key=lambda g: g.area) if hasattr(a, "geoms") else a
-    sagomato([verso_su(list(a.exterior.coords)[:-1])], d, mat, z, .008)
+def morsi(a, giri):
+    """La sagoma coi morsi tondi tolti dal bordo: giri [(x, y, raggio)]."""
+    a = fitto(verso_su(a), .012)
+    for x, y, q in giri:
+        giu = [math.hypot(px - x, py - y) < q for px, py in a]
+        if not any(giu) or all(giu):
+            continue
+        k = next(i for i in range(len(a)) if giu[i] and not giu[i - 1])
+        a, giu = a[k:] + a[:k], giu[k:] + giu[:k]
+        n = giu.index(False)
+        t0 = math.atan2(a[0][1] - y, a[0][0] - x)
+        t1 = math.atan2(a[n - 1][1] - y, a[n - 1][0] - x)
+        while t1 > t0:
+            t1 -= 2 * math.pi
+        a = [(x + q * math.cos(t0 + (t1 - t0) * i / 16), y + q * math.sin(t0 + (t1 - t0) * i / 16)) for i in range(17)] + a[n:]
+    return a
 
 
 @insegna("cutrofiano_fogrie")
@@ -45,15 +54,15 @@ def f():
     sagomato([verso_su([(-1.30, -.30), (-.74, -.30), (-.82, -.72), (-1.22, -.72)])], .110, tc, .012, .024)
     sagomato([rett(.680, .130, .02)], .130, tc, .012, .024, -1.020, -.270)
     fo = liscio((.07, .33, .09), .25, .7, .03)
-    q = curva([(-.58, .02), (-.50, .40), (-.10, .62), (.40, .64), (.92, .46), (1.28, .20), (1.47, -.04), (1.24, -.22), (.86, -.46), (.38, -.64), (-.10, -.60), (-.50, -.36)], True, 9)
-    a = Polygon(verso_su(q))
-    for x, y, g in ((.02, .58, 62), (.44, .60, 72), (.84, .46, 62), (1.16, .27, 50), (.02, -.58, -62), (.44, -.60, -72), (.84, -.44, -62), (1.14, -.27, -50)):
-        t = math.radians(g)
-        a = a.difference(Polygon(goccia(x + .10 * math.cos(t), y + .10 * math.sin(t), .32, .085, g + 180)))
-    z = .012
-    mozzo(a, fo, .050, z)
+    a = [ovale(.90, .40, 60, .9)]
+    for x, g, l in ((-.50, 118, .52), (-.14, 84, .60), (.26, 72, .62), (.64, 56, .60), (.92, 32, .56)):
+        for s in (-1, 1):
+            a.append(goccia(x - .30 * math.cos(math.radians(g)), s * .06, l + .10, .330, s * g))
+    a = [spostata(verso_su(p), .440, .0) if k == 0 else spostata(verso_su(p), .300, .0) for k, p in enumerate(a)]
+    a = [[(min(1.47, px), py) for px, py in p] for p in a]
+    sagomato([fusa(*a)], .050, fo, .012, .010)
     z = .0622
-    sagomato([riga([(-.66, .02), (1.36, -.03)], .020)], .006, liscio((.30, .56, .16), .3, .5, .02), z, .002)
+    sagomato([riga([(-.46, .01), (1.34, -.01)], .020)], .006, liscio((.30, .56, .16), .3, .5, .02), z, .002)
     piatta("Foglie", LOBSTER, .340, .200, z + .0005, 1.16, .330, pittura("crema", .03))
     piatta("fiori · piante", JOSEFINO, .360, -.190, z + .0005, 1.02, .140, pittura("giallo", .03), peso=700)
 
@@ -101,14 +110,10 @@ def f():
     """Gelateria: il biscotto gelato grande quanto la porta. I due morsi sono di chi assaggia soltanto."""
     strada((3.2, 1.45))
     bi = granuloso((.34, .17, .075), (.20, .09, .04), 20, .006, .7)
-    a = Polygon(rett(2.90, 1.24, .12))
-    for x, y, q in ((1.44, .60, .20), (1.22, .66, .17), (1.46, .36, .16)):
-        a = a.difference(Polygon(spostata(cerchio(q, 30), x, y)))
-    for x, y, q in ((-1.46, -.62, .18), (-1.26, -.66, .14)):
-        a = a.difference(Polygon(spostata(cerchio(q, 30), x, y)))
-    mozzo(a, bi, .040, .012, 0)
-    mozzo(a, liscio(tinta("#f6e3b4"), .25, .7, .02), .070, .052, -.030)
-    mozzo(a, bi, .040, .122, -.014)
+    a = morsi(rett(2.90, 1.24, .12), ((1.44, .60, .20), (1.22, .66, .17), (1.46, .36, .16), (-1.46, -.62, .18), (-1.26, -.66, .14)))
+    sagomato([a], .040, bi, .012, .008)
+    sagomato([largo_(a, -.030)], .070, liscio(tinta("#f6e3b4"), .25, .7, .02), .052, .008)
+    sagomato([largo_(a, -.014)], .040, bi, .122, .008)
     z = .1622
     for x in [-1.26 + .28 * k for k in range(10)]:
         for y in (-.50, .50):
@@ -310,12 +315,11 @@ def f():
     ba = liscio((.05, .22, .10), .25, .7, .04)
     sagomato([o], .060, ba, .012, .030)
     sc = [liscio(c, .18, .8, .04) for c in ((.10, .40, .16), (.15, .50, .20), (.07, .32, .13))]
-    P = Polygon(largo_(o, -.020))
     for j in range(9):
         y = .72 - .155 * j
         for i in range(-7, 8):
             x = .175 * i + (.0875 if j % 2 else 0)
-            if P.contains(Point(x, y)) and not (abs(x) < .84 and -.18 < y < .40):
+            if (x / 1.0) ** 2 + ((y - .10) / .56) ** 2 < 1 and not (abs(x) < .84 and -.18 < y < .40):
                 sagomato([spostata(verso_su([(-.090, .060), (.090, .060), (.080, -.030), (0, -.100), (-.080, -.030)]), x, y)], .016, sc[(i * 2 + j) % 3], .070 + .004 * j + .0006 * (i % 3), .005)
     z = pannello(rett(1.80, .600, .14), liscio(col("crema"), .2, .7, .04), .020, .112, y=.110, orlo=metallo("oro", .2), largo=.018, smusso=.004)
     piatta("Draghetto", OLEO, 0, .190, z, 1.52, .290, pittura("bordeaux", .03))
@@ -400,11 +404,8 @@ def f():
     """Animali: la pallina da tennis contesa. John ce l'ha in bocca, i nemici aspettano che si distragga."""
     strada((3.2, 1.1))
     pe = granuloso((.72, .82, .10), (.56, .68, .06), 40, .007, .95)
-    a = Polygon(cerchio(.500, 80))
-    for t in (200, 222, 244):
-        a = a.difference(Polygon(spostata(cerchio(.070, 20), .51 * math.cos(math.radians(t)), .51 * math.sin(math.radians(t)))))
-    b = [(x - .930, y) for x, y in list(a.exterior.coords)[:-1]]
-    z = pannello(verso_su(b), pe, .190, .012, smusso=.130)
+    b = morsi(spostata(cerchio(.500, 80), -.930, 0), [(-.930 + .51 * math.cos(math.radians(t)), .51 * math.sin(math.radians(t)), .070) for t in (200, 222, 244)])
+    z = pannello(b, pe, .190, .012, smusso=.130)
     bi = liscio(col("bianco"), .6, .2, .02)
     for s in (-1, 1):
         tubo([(-.930 + .36 * math.sin(u / 10 * 2.4 - 1.2) , s * (.44 - .24 * math.cos(u / 10 * 2.4 - 1.2)), .145 + .050 * math.cos(u / 10 * 2.4 - 1.2)) for u in range(11)], .016, bi)
