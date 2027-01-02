@@ -25,6 +25,7 @@ namespace Salento.World
         /// <summary>Si accorge di una cosa fra un attimo. resta: si ferma a guardarla (arrivando a 'vicino' metri), se no le dà un'occhiata.</summary>
         void Nota(Transform chi, Vector3 dove, float fra, float secondi, bool resta = false, float vicino = 0f, bool riprende = false)
         {
+            resta &= !m_riparo.HasValue && !SiBagna;              // sotto la pioggia non ci si ferma in mezzo alla strada
             if (Time.time < m_assisteFino && !resta) return;      // sta già guardando qualcosa di meglio
             m_fattoChi = chi;
             m_fattoDove = dove;

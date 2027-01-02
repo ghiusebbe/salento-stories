@@ -236,7 +236,7 @@ namespace Salento.World
         /// <summary>Con chi sta parlando; null se va per i fatti suoi.</summary>
         public Chiacchiera Chiacchiera;
         /// <summary>Cammina senza fretta: se qualcuno lo chiama si ferma.</summary>
-        public bool Libero => enabled && m_ped != null && Chiacchiera == null && !InFuga && Time.time >= m_pauseUntil && Time.time >= m_coverUntil && Time.time >= m_assisteFino
+        public bool Libero => enabled && m_ped != null && Chiacchiera == null && !InFuga && !m_riparo.HasValue && Time.time >= m_pauseUntil && Time.time >= m_coverUntil && Time.time >= m_assisteFino
             && !m_ped.IsDead && !m_ped.IsInCraft && !m_ped.ATerra && !m_ped.IsSwimming;
         static float s_lastFight;
         float m_lastHealth;
@@ -370,7 +370,8 @@ namespace Salento.World
 
             bool fleeing = Time.time < m_fleeUntil;
             Bada(fleeing);
-            if (Assiste(fleeing)) return;
+            bool alRiparo = Piove(fleeing);
+            if (Assiste(fleeing) || alRiparo) return;
 
             if (Chiacchiera != null)
             {
@@ -386,7 +387,7 @@ namespace Salento.World
 
             if (m_dest == null || Time.time > m_giveUpAt || Flat(m_dest.Value - transform.position).magnitude < 1.5f)
             {
-                if (m_dest != null && !fleeing && m_rng.NextDouble() < 0.35)
+                if (m_dest != null && !fleeing && !SiBagna && m_rng.NextDouble() < 0.35)
                 {
                     // si ferma un po': se passa qualcuno che conosce ci parla, se no telefono, braccia conserte, sigaretta, o guarda in giro
                     bool arrivato = Flat(m_dest.Value - transform.position).magnitude < 1.5f;
@@ -396,7 +397,7 @@ namespace Salento.World
                     m_dest = null;
                     Stand();
                     if (r < 0.5 && arrivato && Chiacchiera.Incontra(this, PedestrianManager.Passanti, m_lungo)) return;
-                    if (r < 0.8) m_ped.Gesto(s_pose[m_rng.Next(s_pose.Length)]);
+                    if (r < 0.8) m_ped.Gesto(ColOmbrello ? s_pose[0] : s_pose[m_rng.Next(s_pose.Length)]);      // con l'ombrello in mano, al massimo telefona
                     return;
                 }
                 PickDestination();
@@ -404,8 +405,10 @@ namespace Salento.World
 
             m_ped.IsTalking = false;
             Vector3 dir = m_dest.HasValue ? Scansa(m_ped.PathDirection(m_dest.Value)) : Vector3.zero;
-            m_ped.IsWalkOn = !fleeing;
-            m_ped.IsRunOn = fleeing;
+            bool fretta = !fleeing && SiBagna;
+            m_ped.IsWalkOn = !fleeing && !fretta;
+            m_ped.IsRunOn = fleeing || fretta;
+            if (fretta) m_ped.Frena(Trotta);
             m_ped.Movement = dir;
             m_ped.Heading = Vector3.zero;
         }

@@ -158,6 +158,9 @@ namespace Salento.World
                 m_lightningFlash = Mathf.MoveTowards(m_lightningFlash, 0f, Time.deltaTime * 4.5f);
         }
 
+        /// <summary>Quanto piove, da 0 a 1.</summary>
+        public static float Pioggia => Instance != null ? Instance.WeatherWeight(Weather.TemporaleEstivo) : 0f;
+
         float WeatherWeight(Weather w)
         {
             float a = m_fromWeather == w ? (1f - m_weatherBlend) : 0f;
