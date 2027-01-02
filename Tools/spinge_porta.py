@@ -42,7 +42,7 @@ def forma(nome):
 
 
 class Mano(L.Braccio):
-    def appoggia(self, W, P, punto, palmo, su, avanti):
+    def appoggia(self, W, P, punto, palmo, su, avanti, gomito=None):
         """Presa.Appoggia."""
         self.W, self.P = W, P
         self.posizioni()
@@ -56,7 +56,7 @@ class Mano(L.Braccio):
         d = min(np.linalg.norm(v), (l1 + l2) * 0.985)
         v = n(v)
         x = (l1 * l1 - l2 * l2 + d * d) / (2 * d)
-        fuori = n(piano(np.array([lato * 0.55 * avanti, -1, -0.25 * avanti]), v))
+        fuori = n(piano(np.array([lato * 0.55 * avanti, -1, -0.25 * avanti]) if gomito is None else gomito, v))
         piega, polso = s + v * x + fuori * np.sqrt(max(l1 * l1 - x * x, 0)), s + v * d
         self.gira(0, da_a(self.p(1) - s, piega - s))
         self.gira(1, da_a(self.p(2) - self.p(1), polso - self.p(1)))

@@ -298,6 +298,12 @@ namespace Salento.EditorTools
 
             var drive = State(sm, "Guida", Get("Driving_Loop", "Sitting_Idle_Loop"));
             var moto = State(sm, "Moto", Get("Sitting_Idle_Loop", "Driving_Loop"));
+            foreach (var (nome, clip) in new[] { ("Siede", "Sitting_Idle_Loop"), ("SiedeParla", "Sitting_Talking_Loop"), ("Raccoglie", "Fixing_Kneeling") })      // World/Scenetta.cs; anche Tools/stati_seduto.py
+            {
+                var siede = State(sm, nome, Get(clip, "Idle_Loop"));
+                siede.cycleOffsetParameterActive = true;
+                siede.cycleOffsetParameter = "CycleOffset";
+            }
             var dead = State(sm, "Morto", Get("Death01", "Idle_Loop"));
 
             // Transizioni Base Layer
@@ -347,10 +353,11 @@ namespace Salento.EditorTools
                 toMoto.AddCondition(AnimatorConditionMode.If, 0, "OnMoto");
             }
 
-            // due modi di morire: Morte 0 si accascia, 1 vola all'indietro (Hit_Knockback finisce a terra)
+            // tre modi di morire: Morte 0 si accascia, 1 vola all'indietro (Hit_Knockback finisce a terra), 2 cade in avanti (Tools/cade_avanti.py, che fa lo stesso stato)
             var deadBack = State(sm, "MortoIndietro", Get("Hit_Knockback", "Death01"));
+            var deadFront = State(sm, "MortoAvanti", Get("Cade_Avanti", "Death01"));
             int nMorte = 0;
-            foreach (var d in new[] { dead, deadBack })
+            foreach (var d in new[] { dead, deadBack, deadFront })
             {
                 var toDead = sm.AddAnyStateTransition(d);
                 toDead.hasExitTime = false;
@@ -403,6 +410,7 @@ namespace Salento.EditorTools
             Colpo("Entra", "Entra_Auto", drive, 0.95f);
             Colpo("Entra_Destra", "Entra_Auto_Destra", drive, 0.95f);
             Colpo("SaleMoto", "Sale_Moto", moto, 0.95f);
+            Colpo("RialzatiAvanti", "Rialzati_Avanti", move, 0.9f);      // da faccia in giù (Tools/cade_avanti.py rialzati, che fa lo stesso stato)
             Colpo("Atterrato", "Hit_Knockback", Colpo("Rialzati", "LayToIdle", move, 0.9f) ?? move, 0.97f);
 
             // I gesti (gesti.json): le clip non vengono da un FBX, le scrive Tools/gesti_rocketbox.py, che fa al controller queste stesse cose

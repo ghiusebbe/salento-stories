@@ -297,6 +297,28 @@ namespace Salento.Core
             }, 1);
         }
 
+        /// <summary>Qualche oliva che viene giù dal ramo battuto, da "punto" fino a terra, "sotto" metri più in basso.</summary>
+        public static void Olive(Vector3 punto, float sotto, int quante)
+        {
+            if (!Vicino(punto, 30f)) return;
+            Prepara();
+            float luce = Mathf.Lerp(1f, 0.30f, Mathf.Clamp01(Shader.GetGlobalFloat("_SalentoLampade"))), g = -Physics.gravity.y;
+            for (int i = 0; i < quante; i++)
+            {
+                Vector3 v = new Vector3(Random.Range(-0.9f, 0.9f), Random.Range(-0.6f, 0.5f), Random.Range(-0.9f, 0.9f));
+                float giu = Mathf.Max(0.3f, sotto + Random.Range(-0.5f, 0.6f));
+                bool viola = Random.value < 0.35f;
+                s_gocce.Emit(new ParticleSystem.EmitParams
+                {
+                    position = punto + Random.insideUnitSphere * 0.45f,
+                    velocity = v,
+                    startSize = Random.Range(0.022f, 0.032f),
+                    startLifetime = (v.y + Mathf.Sqrt(v.y * v.y + 2f * g * giu)) / g,
+                    startColor = viola ? new Color(0.20f * luce, 0.13f * luce, 0.18f * luce, 1f) : new Color(0.36f * luce, 0.42f * luce, 0.15f * luce, 1f),
+                }, 1);
+            }
+        }
+
         /// <summary>Cerchio che si allarga sull'acqua ferma dove cade qualcosa. grande = diametro finale in metri.</summary>
         public static void CerchioAcqua(Vector3 pos, float grande, Color luce)
         {

@@ -157,6 +157,7 @@ namespace Salento.World
         void Scoppia(Razzo r, float ora)
         {
             Effetti.ScoppioInCielo(r.a, r.raggio, r.tipo, r.c1, r.c2, r.scala);
+            SalentoWalker.Cielo(null, r.a, 9f, true);
             bool colpo = r.tipo == Effetti.Fuoco.Colpo;
             SalentoAtmosphere.Bagliore(colpo ? Color.white : r.c1, colpo ? 0.16f : 0.11f);
 

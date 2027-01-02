@@ -19,6 +19,19 @@ namespace Salento.World
         /// <summary>I pezzi, nell'ordine di MODULI in muretto_secco.py (è anche l'ordine delle caselle nella texture del
         /// nucleo). Le due lettere sono i giunti ai capi: si accostano solo capi uguali. "r" = mezzo crollato.</summary>
         static readonly string[] Pezzi = { "aa1", "ab1", "ac1", "bb1", "bc1", "cc1", "aa2", "ab2", "ac2", "bb2", "bc2", "cc2", "abr", "bcr", "acr", "bbr" };
+        internal static bool Rotto(int k) => Pezzi[k][2] == 'r';
+
+        /// <summary>Chi aggiusta un pezzo crollato: da che lato (x) non ci sono pietre per terra dove mettere i piedi, e quanto è alto il fondo del buco, lì nel mezzo.
+        /// Misurato sui modelli; falso per i pezzi ingombri da tutti e due i lati.</summary>
+        internal static bool Buco(in NucleiMuretti.Modulo m, out Vector3 lato, out float fondo)
+        {
+            string p = Pezzi[m.k];
+            float s = p == "abr" ? 1f : p == "acr" ? -1f : 0f, a = m.gradi * Mathf.Deg2Rad;
+            lato = new Vector3(Mathf.Cos(a), 0f, -Mathf.Sin(a)) * s;
+            fondo = (p == "abr" ? 0.72f : 0.64f) * m.alto / AltoRotto;
+            return s != 0f;
+        }
+
         /// <summary>I nomi di tutti i pezzi, testate comprese.</summary>
         internal static readonly string[] Nomi = System.Array.ConvertAll(new[] { "testa_1", "testa_2", "aa1", "ab1", "ac1", "bb1", "bc1", "cc1", "aa2", "ab2", "ac2", "bb2", "bc2", "cc2", "abr", "bcr", "acr", "bbr" }, p => "muretto_" + p);
         static readonly Color32[] Tinte = { new Color32(255, 255, 255, 255), new Color32(226, 228, 222, 255), new Color32(242, 226, 202, 255) };

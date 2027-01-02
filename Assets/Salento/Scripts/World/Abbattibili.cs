@@ -141,6 +141,18 @@ namespace Salento.World
             return c;
         }
 
+        /// <summary>Le panchine in piedi attorno a un punto. Ci si siede guardando verso Cross(destra, su).</summary>
+        public static void Panchine(Vector3 p, float raggio, List<Cosa> dentro)
+        {
+            dentro.Clear();
+            var c = CellaDi(p);
+            int r = Mathf.CeilToInt(raggio / Cella);
+            for (int x = -r; x <= r; x++)
+                for (int z = -r; z <= r; z++)
+                    if (s_celle.TryGetValue(new Vector2Int(c.x + x, c.y + z), out var l))
+                        foreach (var q in l) if (q.tipo == Tipo.Panchina && !q.giu && (q.piede - p).sqrMagnitude < raggio * raggio) dentro.Add(q);
+        }
+
         /// <summary>Una mesh unita da cui si possono ritagliare gli arredi (MeshBatcher.Arredi).</summary>
         public static void Unita(MeshFilter mf, Bounds bounds) => s_unite.Add((mf, bounds));
 

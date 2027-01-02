@@ -43,6 +43,8 @@ namespace Salento.Core
         /// <summary>Auto chiusa coi vetri trasparenti e le misure del posto di guida: chi guida si vede, ma resta al riparo nell'abitacolo.</summary>
         public bool VedeDentro { get; private set; }
         public bool GuidaInVista => ShowsDriver || VedeDentro;
+        /// <summary>Si vede anche chi siede accanto a chi guida: solo nelle auto (nell'Ape il posto è uno, nei bus lì non c'è il sedile).</summary>
+        public bool VedeAccanto => VedeDentro && HasDoors && Mathf.Abs(Seat.x) > 0.2f;
         public bool IsWrecked => Health <= 0;
         public bool IsBurning => m_explodeAt > 0f && !IsWrecked;   // pochi secondi per scendere prima del botto
         public bool IsDrifting { get; private set; }
@@ -303,6 +305,19 @@ namespace Salento.Core
         public void SwingDoor(bool driverSide = true, float hold = 0.9f)
         {
             if (m_parts != null && !IsWrecked) m_parts.Swing(driverSide, hold);
+        }
+
+        /// <summary>Il filo sotto del vetro davanti da quella parte, e da dove a dove va (z), nello spazio dell'auto. Falso se quel vetro non c'è.</summary>
+        public bool Finestrino(bool sinistra, out Vector3 soglia, out float dietro, out float davanti)
+        {
+            soglia = Vector3.zero; dietro = davanti = 0f;
+            return m_parts != null && m_parts.Finestrino(sinistra, out soglia, out dietro, out davanti);
+        }
+
+        /// <summary>Abbassa il vetro davanti da quella parte: 0 = chiuso, 1 = tutto dentro la portiera.</summary>
+        public void AbbassaVetro(bool sinistra, float quanto)
+        {
+            if (m_parts != null && !IsWrecked) m_parts.Abbassa(sinistra, quanto);
         }
 
         /// <summary>Spalanca o richiude tutti gli sportelli (vetrina dell'officina).</summary>
@@ -712,6 +727,7 @@ namespace Salento.Core
             if (hit > 6.5f)
             {
                 LastCrash = Time.time;
+                SalentoWalker.Incidente(transform.position, transform, Mathf.InverseLerp(6.5f, 18f, hit));
                 float dmgMult = ArmorLevel > 0 ? 0.65f : 1f;
                 var other = c.collider.GetComponentInParent<Car>();
                 Damage((hit - 6.5f) * 11f * dmgMult, other != null ? other.Driver : null);
@@ -728,6 +744,7 @@ namespace Salento.Core
             ped.Damage(hit * 6f, Driver, transform.position);
             SalentoChatter.SayHitByCar(ped);   // se è un passante ed è ancora in piedi, protesta
             Vector3 v = m_velPrima; v.y = 0f;
+            if (ped.IsDead) ped.Travolto(v);
             if (v.sqrMagnitude < 9f) return;   // auto quasi ferma (è lui che le è corso addosso): resta un ostacolo
             m_investito = true;
             // una persona non è un muro: botto più piano e un quarto del danno alla carrozzeria
@@ -738,7 +755,7 @@ namespace Salento.Core
             Vector3 lato = transform.right; lato.y = 0f;
             if (Vector3.Dot(ped.transform.position - transform.position, lato) < 0f) lato = -lato;
             ped.Spingi(lato.normalized + v.normalized * 0.4f, Mathf.Clamp(hit * 0.3f, 1.5f, 4f), 0.3f);
-            if (hit > 7f) ped.Abbatti();
+            if (hit > 7f) { ped.Abbatti(); ped.Travolto(v); }
             if (m_body != null)
             {
                 Ignora(col, true);
@@ -818,6 +835,7 @@ namespace Salento.Core
         public void HaAbbattuto(Vector3 punto, Vector3 verso, float forza, float duro, bool metallo)
         {
             SalentoAudio.PlayCrash(punto, Mathf.Clamp01((forza - 1f) / 20f) * (0.4f + duro));
+            if (forza > 7f && duro > 0.3f) SalentoWalker.Incidente(punto, transform, Mathf.InverseLerp(7f, 22f, forza));
             if (forza > 3f && Effetti.Vicino(punto)) Effetti.Impatto(punto, -verso, metallo);
             if (duro <= 0f || IsWrecked || Time.time < m_nextCrashDamage) return;
             m_nextCrashDamage = Time.time + 0.1f;
@@ -1048,6 +1066,7 @@ namespace Salento.Core
                         ped.Spingi(ped.transform.position - c, 2.4f * forte, 0.25f);
                         ped.Abbatti();
                     }
+                    ped.Scaraventato(c, (ripari ? 6.5f : 9f) * Mathf.Sqrt(forte) * (coperto ? 0.3f : 1f));
                     continue;
                 }
                 var car = col.GetComponentInParent<Car>();

@@ -25,6 +25,12 @@ namespace Salento.Core
         /// <summary>Cambia ogni volta che volante o mani si sono mossi.</summary>
         public int Conta { get; private set; }
 
+        /// <summary>Gradi del volante: positivi a destra.</summary>
+        public float Gradi => m_giro.Gradi;
+
+        /// <summary>La mano che sta facendo altro (0 destra, 1 sinistra; -1 nessuna): lo dice InViaggio, per il gomito fuori dal finestrino.</summary>
+        public int ManoVia { set => m_giro.Via = value; }
+
         /// <summary>Null se il modello non ha il volante a parte o non si sa com'è inclinato.</summary>
         public static Volante Attacca(Car car, Transform pezzo, float piantone)
         {

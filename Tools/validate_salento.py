@@ -824,7 +824,7 @@ def main():
         except json.JSONDecodeError as e:
             errors.append(f"frasi_salento.json: JSON non valido ({e})")
             fdata = {}
-        for cat in ("chiacchiere", "panico", "autoVicina", "urtato"):
+        for cat in ("chiacchiere", "panico", "autoVicina", "urtato", "spallata", "clacson", "incidente", "aerei", "fuochi"):
             if not fdata.get(cat):
                 errors.append(f"frasi_salento.json: categoria '{cat}' vuota o mancante")
 

@@ -21,6 +21,9 @@ namespace Salento.Core
 
         const float Poco = 30f, Pazienza = 0.3f; // per così pochi gradi in più non si cambia presa, se non dura: nello zig-zag le mani restano dove sono
 
+        /// <summary>La mano che in questo momento non è sul volante (0 destra, 1 sinistra), o -1: finché è via l'altra non si stacca.</summary>
+        public int Via = -1;
+
         /// <summary>Gradi del volante: positivi a destra.</summary>
         public float Gradi { get; private set; }
 
@@ -39,6 +42,7 @@ namespace Salento.Core
             m_a[0] = m_a[1] = Riposo;
             m_t[0] = m_t[1] = -1f;
             m_fermo = m_attesa = 0f;
+            Via = -1;
         }
 
         // girando a destra la mano destra scende e la sinistra sale
@@ -82,6 +86,7 @@ namespace Salento.Core
             bool serve = false;
             for (int i = 0; i < 2; i++)
             {
+                if (Via == 1 - i) continue;
                 float verso = Mathf.Sign(Segno(i) * manca), avanti = m_a[i] * verso;
                 if (fermo ? m_fermo < calma || Mathf.Abs(m_a[i] - Riposo) < 20f
                                  : avanti + Mathf.Abs(manca) < Fine) continue;     // ci arriva senza staccarsi
