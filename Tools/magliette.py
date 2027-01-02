@@ -176,6 +176,21 @@ def souvenir():
     return s.finita()
 
 
+# --- la linea nuova (negozio normale): oggi si vendono tinte unite, loghi piccoli, blocchi di colore, righe marinare, tessuti lavati.
+def scritta(testo, colore, car="Poppins-Medium", spazio=0, grasso=0, alta=1.):
+    s = Stampa(); s.riga(testo, 1400, 500, colore, car=car, spazio=spazio, grasso=grasso, alta=alta, larga=2300); return s.finita()
+
+
+def controra():
+    """La schiena: una parola grande, l'orario sotto e il paese. Le ore in cui al Salento non si chiama nessuno."""
+    s = Stampa(); c = (38, 64, 52)
+    s.riga("controra", 800, 600, c, car="PaytoneOne", larga=2500)
+    s.barra(150, 960, 2650, 976, c)
+    d = ImageDraw.Draw(s.im); f = ImageFont.truetype(os.path.join(QUI, "caratteri", "Poppins-Medium.ttf"), 190)
+    d.text((150, 1210), "14:00 - 17:00", font=f, fill=c + (255,), anchor="ls"); d.text((2650, 1210), "Galatina", font=f, fill=c + (255,), anchor="rs")
+    return s.finita()
+
+
 def forma(fbx):
     """Da modello in piedi, a braccia giu', a forma.npz: lato e altezza (decimi di millimetro) per ogni punto del busto, 1 ogni 4 pixel."""
     import fbx_corpo as F
@@ -242,8 +257,9 @@ def stoffa_e_rilievo(da):
 RIGHE = ((0, 44, (206, 84, 44)), (50, 88, (232, 160, 62)), (94, 122, (240, 208, 128)), (128, 150, (66, 142, 146)), (156, 170, (30, 62, 84)))
 
 
-def veste(pieghe, orlo, xx, base, bordo=None, melange=0., davanti=None, dietro=None, raglan=None, righe=None):
-    """davanti / dietro: (stampa, larga, quanto sotto il collo), in pixel: circa 11 per centimetro."""
+def veste(pieghe, orlo, xx, base, bordo=None, melange=0., davanti=None, dietro=None, raglan=None, righe=None,
+          marinare=None, sotto=None, fianchi=None, lavata=0., taschino=False):
+    """davanti / dietro: (stampa, larga, quanto sotto il collo[, spostata verso il cuore]), in pixel: circa 11 per centimetro."""
     yy = np.mgrid[0:N, 0:N][0]; torso = (xx > 640) & (xx < 1400)
     caso = np.random.default_rng(7); rum = lambda s: nd.gaussian_filter(caso.normal(0, 1, (N, N)).astype(np.float32), s)
     fino, fili = rum(.8), rum((.9, 4.5)) + .7 * rum((4, 1.)); fino /= fino.std(); fili /= fili.std()
@@ -255,24 +271,44 @@ def veste(pieghe, orlo, xx, base, bordo=None, melange=0., davanti=None, dietro=N
     for a, b, c in righe or ():                         # girano attorno al petto: davanti e dietro alla stessa distanza dall'ascella
         d = alto[1165, 1024] - alto                     # la stessa altezza tutto attorno
         alb[torso & (d >= a) & (d < b)] = np.array(c) / 255.
+    giu_ = alto[1165, 1024] - alto                          # pixel di stampa sotto l'ascella
+    ombra = np.ones((N, N), np.float32)
+    if marinare:                                        # righe da 1 cm ogni 2,6, dal petto in giu'; sulle maniche seguono il braccio
+        m = (torso & (giu_ > -45) & (np.mod(giu_ + 45, 29) < 11)) | (~torso & (yy > 985) & (yy < 1112) & (np.mod(yy - 985, 29) < 11))
+        alb[m] = marinare
+    if sotto:                                           # due colori a blocchi, con la cucitura
+        alb[torso & (giu_ > 40)] = sotto; ombra *= 1 - .35 * (torso & (np.abs(giu_ - 40) < 1.6))
+    if fianchi:                                         # maglia tecnica: pannelli ai lati e cucitura piatta
+        bordo_ = 214 + 14 * np.cos(giu_ / 90.) + .9 * np.clip(20 - giu_, 0, 60); alb[torso & (np.abs(lato) > bordo_) & (giu_ > -20)] = fianchi
+        ombra *= 1 - .3 * (torso & (np.abs(np.abs(lato) - bordo_) < 1.5) & (giu_ > -20))
+    if lavata:                                          # tinta in capo: chiazze larghe e creste scolorite
+        g = rum(26) ; g2 = rum(7); g = g / g.std() + .5 * g2 / g2.std()
+        alb *= (1 + lavata * g + 1.6 * lavata * np.clip(pieghe - 1, -.3, .3) / .15)[..., None]
+    if taschino:                                        # 10 x 11,5 cm, sul cuore, punta bassa; cuciture e ombra, niente colore diverso
+        u, w = lato - 92, alto[1042, 1024] - 92 - alto
+        fuori = np.maximum(np.maximum(np.abs(u) - 54, -w), w - 118 + np.abs(u) * .28) * np.where(yy >= 940, 1, np.nan)
+        fuori = np.where(torso & np.isfinite(fuori), fuori, 99.)
+        ombra *= 1 - .30 * np.exp(-(fuori / 1.6) ** 2) - .16 * np.exp(-((fuori - 3) / 4.) ** 2) * (w > 4)
+        ombra *= 1 - .22 * ((fuori < -5) & (fuori > -7)) - .22 * ((np.abs(w - 20) < 1.1) & (fuori < 0))
     alb *= (1 + .018 * fino + melange * fili)[..., None]
     for st, giu in ((davanti, False), (dietro, True)):
         if not st: continue
-        im, larga, y = st; h = larga * im.height / im.width; su = alto[905 if giu else 1042, 1024] - y
+        (im, larga, y), x0 = st[:3], (st[3:] or (0,))[0]; h = larga * im.height / im.width; su = alto[905 if giu else 1042, 1024] - y
         im = im.resize((larga * 3, round(h * 3)), Image.LANCZOS)
         p = np.pad(np.asarray(im, np.float32) / 255, ((9, 9), (9, 9), (0, 0))); p[..., :3] *= p[..., 3:]
         p = nd.gaussian_filter(p, (1, 1, 0))
-        z = torso & ((yy < 940) if giu else (yy >= 940)) & (np.abs(lato) < larga / 2 + 2) & (alto < su + 2) & (alto > su - h - 2)
-        q = np.stack([(su - alto[z]) * 3 + 8.5, (lato[z] + larga / 2) * 3 + 8.5])
+        z = torso & ((yy < 940) if giu else (yy >= 940)) & (np.abs(lato - x0) < larga / 2 + 2) & (alto < su + 2) & (alto > su - h - 2)
+        q = np.stack([(su - alto[z]) * 3 + 8.5, (lato[z] - x0 + larga / 2) * 3 + 8.5])
         p = np.stack([nd.map_coordinates(p[..., k], q, order=1) for k in range(4)], 1)
         usura = .97 * (1 - .10 * np.clip(np.abs(fino[z]) - 1.3, 0, 1))[:, None]     # lavata qualche volta
         alb[z] = alb[z] * (1 - p[:, 3:] * usura) + p[:, :3] * usura
     b = np.array(bordo or [x * .93 for x in base], np.float32) * (1 + .1 * np.sin(xx * 1.05))[..., None]
-    return np.clip((alb * (1 - orlo) + b * orlo) * (np.clip(pieghe, .25, 1.25) ** 1.15)[..., None], 0, 1)
+    return np.clip((alb * (1 - orlo) + b * orlo) * ombra[..., None] * (np.clip(pieghe, .25, 1.25) ** 1.15)[..., None], 0, 1)
 
 
 GIALLO = (.80, .80, .06)      # un bianco sopra .80 al sole si brucia e perde le pieghe
-MAGLIETTE = {
+# per il negozio dell'usato
+USATE = {
     "uccio_maglietta": lambda: dict(base=(.66, .665, .675), bordo=(.11, .17, .29), melange=.05, davanti=(college(), 372, 78)),
     "uccio_maglietta_palestra": lambda: dict(base=(.79, .79, .775), davanti=(palestra(), 305, 85)),
     "uccio_maglietta_festa": lambda: dict(base=GIALLO, davanti=(festa(), 290, 88), dietro=(staff(), 350, 185)),
@@ -283,6 +319,20 @@ MAGLIETTE = {
     "uccio_maglietta_concerto": lambda: dict(base=(.075, .075, .08), davanti=(concerto(), 300, 88), dietro=(date(), 320, 165)),
     "uccio_maglietta_souvenir": lambda: dict(base=(.79, .79, .78), bordo=(.16, .50, .52), davanti=(souvenir(), 295, 88)),
 }
+
+# per il negozio normale. CIELO e' la catena di abbigliamento del gioco.
+NUOVE = {
+    "uccio_maglietta_taschino": lambda: dict(base=(.80, .80, .79), bordo=(.77, .77, .76), taschino=True),
+    "uccio_maglietta_cielo": lambda: dict(base=(.07, .07, .075), davanti=(scritta("cielo", BIANCO, "Comfortaa-Bold"), 62, 85, 92)),
+    "uccio_maglietta_righe": lambda: dict(base=(.80, .785, .74), marinare=(.09, .13, .24)),
+    "uccio_maglietta_blocchi": lambda: dict(base=(.80, .77, .69), bordo=(.13, .26, .21), sotto=(.13, .26, .21)),
+    "uccio_maglietta_controra": lambda: dict(base=(.79, .75, .66), davanti=(scritta("controra", (38, 64, 52), "PaytoneOne"), 92, 88, 88), dietro=(controra(), 330, 165)),
+    "uccio_maglietta_lavata": lambda: dict(base=(.235, .24, .25), lavata=.045, davanti=(scritta("GALATINA", (150, 150, 148), "Montserrat", spazio=150, grasso=17), 170, 120)),
+    "uccio_maglietta_coordinate": lambda: dict(base=(.46, .52, .43), davanti=(scritta("40\u00b010'N  18\u00b010'E", (240, 236, 222)), 190, 120)),
+    "uccio_maglietta_tecnica": lambda: dict(base=(.10, .105, .115), fianchi=(.70, .80, .06), davanti=(scritta("cielo sport", (214, 236, 40), "Comfortaa-Bold"), 88, 85, 88)),
+    "uccio_maglietta_scirocco": lambda: dict(base=(.62, .25, .15), davanti=(scritta("SCIROCCO", (240, 228, 204), "Antonio-Bold", alta=1.7), 290, 95)),
+}
+MAGLIETTE = {**USATE, **NUOVE}
 
 
 def main():

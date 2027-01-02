@@ -16,7 +16,7 @@ Blender 5 con MPFB c'è solo sul PC dell'utente (vedi "Ambiente" in `SKILL.md`).
 - Dentro ci sono anche animali utili al Salento: asini, capre, galline, cani, mucche.
 - Uccio = `Male_Adult_20` (viso mediterraneo, felpa scura, jeans), circa 7k triangoli.
 - Vestiti di Uccio a pezzi (sopra, pantaloni, scarpe): `Tools/vestiti_uccio.py`, si guardano con `Tools/anteprima_vestiti.py`; magliette con `Tools/magliette.py`.
-  **Stampe**: non devono sembrare fatte dall'IA (utente, gennaio 2027). Ognuna copia un tipo di maglietta che esiste davvero (college, palestra, staff di festa, surf a righe, baseball, torneo, officina, concerto, souvenir), mai due volte lo stesso; uno o due colori pieni, scritte del posto; niente mascotte, retini, ombre o proverbi. Sulla schiena la stampa sta sotto le scapole, se no si piega. Bianco mai sopra 0,80: al sole si brucia.
+  **Stampe**: non devono sembrare fatte dall'IA (utente, gennaio 2027). Ognuna copia un tipo di maglietta che esiste davvero (college, palestra, staff di festa, surf a righe, baseball, torneo, officina, concerto, souvenir), mai due volte lo stesso; uno o due colori pieni, scritte del posto; niente mascotte, retini, ombre o proverbi. Due liste in `magliette.py`: `USATE` (stampe d'epoca, per il negozio dell'usato) e `NUOVE` (linea di oggi, per il negozio normale: tinte unite, loghi piccoli, righe). Le stampe cadono a piombo con `Tools/sorgenti/magliette/forma.npz`, non seguendo le UV; larghe al massimo 300 pixel, se no camminando si tirano verso le ascelle. Sulla schiena stanno sotto le scapole. Bianco mai sopra 0,80: al sole si brucia.
 - Procedura:
   1. Apri l'FBX in Blender e ricollega le immagini a `Textures/`, perché i percorsi puntano a una cartella interna di Microsoft.
   2. Salva il `.blend`.
