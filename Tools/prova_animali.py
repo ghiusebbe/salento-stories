@@ -14,7 +14,16 @@ sys.path.insert(0, QUI)
 import prova_movenze as P
 
 DATI = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento", "animali")
-NV = {"cane": 2209, "gatto": 2117}
+
+
+def vertici(nome):
+    """Quanti punti ha la pelle: si legge dal file (Core/Bestia.Conti.cs, Leggi)."""
+    b = open(os.path.join(DATI, nome + ".bytes"), "rb").read(); i = 5
+    for _ in range(b[4]):
+        i += 2 + b[i]
+    i += 28 * b[4]
+    return b[i] + 256 * b[i + 1]
+
 FPS = 30
 
 
@@ -69,7 +78,7 @@ def main():
     deve("in volo nemmeno", (dist[vola] < 0.25).mean() < 0.02, f"{(dist[vola] < 0.25).mean() * 100:.2f}% sotto i 25 cm")
 
     gira("cane", os.path.join(DATI, "cane.bytes"), os.path.join(d, "cane.f32"))
-    c = np.fromfile(os.path.join(d, "cane.f32"), np.float32).reshape(-1, 16 + 36 + NV["cane"] * 3)
+    c = np.fromfile(os.path.join(d, "cane.f32"), np.float32).reshape(-1, 16 + 36 + vertici("cane") * 3)
     t = np.arange(len(c)) / FPS
     print("cane (cammina, gira, 22-32 s il padrone è fermo, poi riparte, a 44 corre)")
     corda = np.linalg.norm(c[:, 8:11] - c[:, 11:14], axis=1)
@@ -84,11 +93,15 @@ def main():
     gv = np.abs(np.diff(np.unwrap(np.radians(c[:, 6])))) * FPS
     deve("non si gira a scatti", np.degrees(gv.max()) < 265, f"{np.degrees(gv.max()):.0f} gradi/s")
     pelle = c[:, 52:].reshape(len(c), -1, 3)
+    g = np.radians(c[:, 6]); dx, dz = c[:, 11] - c[:, 4], c[:, 13] - c[:, 5]       # la punta della corda, vista dal cane
+    punta = np.stack([dx * np.cos(g) - dz * np.sin(g), c[:, 12], dx * np.sin(g) + dz * np.cos(g)], 1)
+    aria = np.linalg.norm(pelle - punta[:, None], axis=2).min(1).max() * 100
+    deve("la corda è agganciata al collare", aria < 0.5, f"mai più di {aria:.1f} cm")
     sotto = np.percentile(pelle[:, :, 1], 1, axis=1)          # qualche punto della pancia o della coda schiacciato a terra non si vede
     deve("i piedi stanno a terra", np.abs(np.percentile(sotto, [3, 97])).max() < 0.07, f"fra {sotto.min():.3f} e {sotto.max():.3f} m")
 
     gira("bestia", os.path.join(DATI, "gatto.bytes"), os.path.join(d, "gatto.f32"), "seduto:3:1,passo:3:2,sdraiato:4:1,corsa:2:1.5,seduto:2:1")
-    g = np.fromfile(os.path.join(d, "gatto.f32"), np.float32).reshape(-1, NV["gatto"], 3)
+    g = np.fromfile(os.path.join(d, "gatto.f32"), np.float32).reshape(-1, vertici("gatto"), 3)
     salto = np.linalg.norm(np.diff(g, axis=0), axis=2).max() * FPS
     print("gatto")
     deve("passa da una mossa all'altra senza strappi", salto < 16, f"il punto più svelto va a {salto:.1f} m/s")

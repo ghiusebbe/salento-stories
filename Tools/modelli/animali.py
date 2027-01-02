@@ -435,6 +435,24 @@ def mantelli_gatto(a):
 
 
 # ------------------------------------------------------------------ cane
+NUCA = (0.560, 0.390)                       # dove il collare dipinto passa in cima al collo: y e z. Da qui in su la pelle segue solo l'osso "collo"
+ANELLO = (0.011, 0.0018)                    # raggio, e mezzo spessore del filo
+METALLO = 24                                # lato del quadratino di metallo nella texture da 512
+
+
+def anello(a):
+    """L'anello di metallo in cima al collare, dove si aggancia il guinzaglio: ritto, attraverso la fettuccia."""
+    r, f = ANELLO; n = 10; V = []; T = []
+    for i in range(n):
+        g = math.tau * i / n; su = np.array([math.sin(g), math.cos(g), 0]); c = np.array([0, NUCA[0] + r - 0.003, NUCA[1]]) + su * r
+        for x, z in ((1, 0), (0, 1), (-1, 0), (0, -1)): V.append(c + su * f * x + np.array([0, 0, f * z]))
+        for q in range(4): j, k = (i + 1) % n * 4, (q + 1) % 4; T += [(i * 4 + q, i * 4 + k, j + q), (i * 4 + k, j + k, j + q)]
+    V, T = np.array(V), np.array(T); c0 = np.array([0, NUCA[0] + r - 0.003, NUCA[1]]); t = T[0]; m = np.cross(V[t[1]] - V[t[0]], V[t[2]] - V[t[0]])
+    if m @ (V[t].mean(0) - c0 - (V[0] - c0) * r / np.linalg.norm(V[0] - c0)) < 0: T = T[:, ::-1]
+    o = len(a.V); B = np.zeros((len(V), 4), int); B[:] = a.corpo.di["collo"]; P = np.zeros((len(V), 4)); P[:, 0] = 1
+    a.V = np.vstack([a.V, V]); a.UV = np.vstack([a.UV, np.full((len(V), 2), -1.0)]); a.B = np.vstack([a.B, B]); a.P = np.vstack([a.P, P]); a.T.append(T + o); a.pezzi.append(("anello", 0, o, o + len(V)))
+
+
 def cane():
     g = Gltf("cane_lamps"); uso = [("Bone_01", "corpo", None), ("Pelvis_02", "bacino", "corpo"), ("Spine_03", "schiena", "bacino"), ("Chest_04", "petto", "schiena"), ("Neck_05", "collo", "petto"), ("Head_06", "testa", "collo"), ("Jaw_07", "bocca", "testa"), ("Ear.L_08", "orecchia_s", "testa"), ("Ear.R_09", "orecchia_d", "testa")]
     for s, n in (("s", ("UpperArm.L_010", "LowerArm.L_011", "Hand.L_012", "Finger.L_013")), ("d", ("UpperArm.R_014", "LowerArm.R_015", "Hand.R_00", "Finger.R_016"))): uso += [(n[0], "braccio_" + s, "petto"), (n[1], "avambraccio_" + s, "braccio_" + s), (n[2], "polso_" + s, "avambraccio_" + s), (n[3], "mano_" + s, "polso_" + s)]
@@ -442,6 +460,7 @@ def cane():
     uso += [("Tail1_017", "coda1", "bacino"), ("Tail2_018", "coda2", "coda1"), ("Tail3_019", "coda3", "coda2")]
     m = list(g.A)[0]; a = Animale(g, uso, 0.335, False, (m, 6.0)); W = g.mondo(*a.base); v = a.pos(g.pelle(W, g.P["Object_9"])); a.terra = v[:, 1].min(); a.dz = a.pos(W[g.nome["Spine_03"]][:3, 3])[2]
     a.monta([("Object_9", 2600, 0), ("Object_10", 0, 1)])
+    anello(a)
     def clip(t0, t1, fps, gira): n = max(2, round((t1 - t0) * fps)); return [a.posa(m, t0 + (t1 - t0) * i / (n if gira else n - 1)) for i in range(n)], (n if gira else n - 1) / (t1 - t0)
     zampe = ["mano_s", "mano_d", "piede_s", "piede_d"]
     p, f = clip(5.70, 8.20, 10, True); a.mossa("fermo", p, f); ferma = p[0]
@@ -463,7 +482,9 @@ def cane():
 
 
 def mantelli_cane(a):
-    lato = 512; im = np.asarray(a.g.immagine(0).convert("RGB").resize((lato, lato), Image.LANCZOS), float); M, C = sfondo(a.V, a.UV, a.T[0], lato); L = im @ [0.3, 0.59, 0.11]; pelo = (np.abs(im - [180, 150, 103]).max(2) < 62)   # non naso, collare, bocca, zampe sotto
+    lato = 512; im = np.asarray(a.g.immagine(0).convert("RGB").resize((lato, lato), Image.LANCZOS), float); M, C = sfondo(a.V, a.UV, a.T[0], lato); L = im @ [0.3, 0.59, 0.11]
+    q = METALLO; libero = next((x, y) for y in range(0, lato - q, 4) for x in range(0, lato - q, 4) if not C[y:y + q, x:x + q].any()); k = a.pezzi[-1]; a.UV[k[2]:k[3]] = (np.array(libero) + q / 2) / lato
+    pelo = (np.abs(im - [180, 150, 103]).max(2) < 62)   # non naso, collare, bocca, zampe sotto
     pelo = np.asarray(Image.fromarray((pelo * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)), float) / 255; ombra = np.clip(L / 150, 0.55, 1.25)
     c = a.rif; testa, petto, bacino = (c.p[c.di[x]] for x in ("testa", "petto", "bacino")); x, y, z = M[..., 0], M[..., 1], M[..., 2]; onda = rumore(M, 0.09, 3); fine = rumore(M, 0.012, 4)
     grana = (ombra * (1 + 0.06 * fine))[..., None]; fogli = {}
@@ -475,7 +496,7 @@ def mantelli_cane(a):
     focato = np.maximum.reduce([liscio((0.13 - y + 0.02 * onda) / 0.03), liscio((z - testa[2] - 0.09) / 0.03) * (y < testa[1] + 0.02), liscio((0.03 - np.hypot(np.abs(x) - 0.05, y - petto[1] + 0.05)) / 0.02) * (z > petto[2] + 0.06)])
     fogli["nero_focato"] = (misto(np.broadcast_to([44, 40, 40.0], im.shape), [152, 96, 54], focato), (46, 42, 42), None)
     for nome, (b, carta, _) in fogli.items():
-        b = misto(im, [0, 0, 0], np.zeros(pelo.shape)) * (1 - pelo[..., None]) + b * grana * pelo[..., None]; b[collare] = np.array(tinte[nome]) * (L[collare] / L[collare].mean())[:, None].clip(0.6, 1.5); png(allarga(b, C, 10), "cane_" + nome, 256)
+        b = misto(im, [0, 0, 0], np.zeros(pelo.shape)) * (1 - pelo[..., None]) + b * grana * pelo[..., None]; b[collare] = np.array(tinte[nome]) * (L[collare] / L[collare].mean())[:, None].clip(0.6, 1.5); b = allarga(b, C, 10); b[libero[1]:libero[1] + q, libero[0]:libero[0] + q] = (172, 172, 168); png(b, "cane_" + nome, 256)
     f = np.asarray(a.g.immagine(2).convert("RGBA").resize((128, 128), Image.LANCZOS), float).copy(); f[..., :3] = 255 * (0.82 + 0.18 * f[..., 3:] / 255); Image.fromarray(f.clip(0, 255).astype(np.uint8)).save(os.path.join(A, "cane_ciuffi.png"))
 
 
@@ -541,7 +562,7 @@ def piccione():
 
 if __name__ == "__main__":
     os.makedirs(A, exist_ok=True); g = gatto(); mantelli_gatto(g); g.scrivi("gatto", ("collo", g.rif.p[g.rif.di["collo"]]))
-    c = cane(); mantelli_cane(c); n = c.rif.di["collo"]; giro = c.V[:c.pezzi[0][3]]; vicini = giro[np.abs(giro[:, 2] - c.rif.p[n][2] - 0.045) < 0.03]; c.scrivi("cane", ("collo", np.array([0, vicini[:, 1].max(), c.rif.p[n][2] + 0.03])))
+    c = cane(); mantelli_cane(c); c.scrivi("cane", ("collo", np.array([0, NUCA[0] + 2 * ANELLO[0] - 0.003, NUCA[1]])))
     p = piccione()
     if len(sys.argv) > 2 and sys.argv[1] == "prova":
         import pickle
