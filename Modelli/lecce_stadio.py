@@ -582,43 +582,61 @@ def fianco(s, t, x=0.0, sotto=None, alto=0.95, n=None):
 
 
 def anello_alto():
+    """l'anello alto: davanti un camminamento piano con la ringhiera (alla quota dei boccaporti), poi le file di posti."""
     t = ALTO
     n = t[4]
+    zf, o0, o1 = fila(t, B0 - 1)[1], t[0], fila(t, B0)[0]
     for a, b, mat, tipo in intervalli(1):
         ss = tagli(a, b)
         palchi = TRIB[0] - 0.01 < a and b < TRIB[1] + 0.01
         cima = 16 if palchi else n
+        primo = B1 if tipo == "bocca" else B0
+        for m in (F, FAR):
+            m.striscia(PV, ss, [(o0, zf), (o1, zf)])
+            m.striscia(SO, ss, [(o1 + 0.12, zf - 0.3), (o0 - 0.22, zf - 0.3)])
+        U.striscia(ss, [(o0, zf), (o1, zf)], doppia=True)
+        gradinata(ss, t, None if tipo == "scala" else mat, range(primo, cima))
         if tipo == "bocca":
-            gradinata(ss, t, None, range(B0))
-            gradinata(ss, t, mat, range(B1, cima))
-            U.striscia(ss, rampa_urto(t, range(B0))[:3] + [fila(t, B0 - 1), (fila(t, B0)[0], fila(t, B0 - 1)[1])])
             U.striscia(ss, [(fila(t, B1)[0], fila(t, B1)[1] - t[3] - 0.14)] + rampa_urto(t, range(B1, n))[1:], doppia=True)
             boccaporto((a + b) / 2, t, a, b)
-        elif tipo == "scala":
-            gradinata(ss, t, None, range(cima))
-            scaletta(ss, t, range(cima))
-            U.striscia(ss, rampa_urto(t, range(n)), doppia=True)
         else:
-            gradinata(ss, t, mat, range(cima))
-            U.striscia(ss, rampa_urto(t, range(n)), doppia=True)
+            U.striscia(ss, rampa_urto(t, range(B0, n)), doppia=True)
+            if tipo == "scala":
+                scaletta(ss, t, range(B0, cima))
         if palchi:
             gradinata(ss, t, None, range(16, n), lontano=False)
-        parapetti(ss, t, mat)
-        # i cordoli dei gradoni sotto: la trave di bordo davanti
+        parapetti(ss, t, mat, zf)
+    for a, b in zip(TELAI, TELAI[1:]):                  # la ringhiera sul bordo
+        ss = tagli(a, b, 7, 4.5)
+        for x, y in zip(ss, ss[1:]):
+            piano((x + y) / 2, o0 - 0.11)
+            l = math.dist(Q(x, o0 - 0.11), Q(y, o0 - 0.11)) / 2 + 0.01
+            k = max(3, round(l / 0.16))
+            for h in (0.34, 1.08):
+                kit.box(RH, -l, l, zf + h, zf + h + 0.045, -0.025, 0.025)
+            for i in range(k):
+                c = -l + 2 * l * i / k
+                v = [(c - 0.011, -0.011), (c + 0.011, -0.011), (c, 0.013)]          # barre a tre facce: sono più di mille
+                kit.add(RH, [kit.P(x0, zf + h, d) for h in (0.3, 1.08) for x0, d in v], [[0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]])
+            FAR.quad(RH, [kit.P(-l, zf + 1.02, 0), kit.P(l, zf + 1.02, 0), kit.P(l, zf + 1.12, 0), kit.P(-l, zf + 1.12, 0)][::-1])
+            U.box(-l, l, zf, zf + 1.12, -0.05, 0.05)
     for s in (S_NE, S_SE):
         fianco(s, t, 0.14 if s == S_NE else -0.14)
     for s in TELAI:
         telaio(s)
 
 
-def parapetti(ss, t, mat):
-    """parapetto davanti (cemento, con la fascia) e dietro in cima, dipinto fuori di giallo o rosso come il settore."""
+def parapetti(ss, t, mat, zf=None):
+    """il bordo davanti (muretto di cemento, o cordolo basso sotto la ringhiera se c'è il camminamento a quota zf) e il parapetto dietro,
+    dipinto fuori di giallo o rosso come il settore."""
     o, z = t[0], t[1]
+    alto, piede = (zf + 0.3, zf) if zf else (z + 0.85, z)
+    sotto = zf - 0.55 if zf else z - 0.95
+    prof = [(o - 0.22, sotto), (o - 0.22, alto), (o, alto), (o, piede)]
     for m in (F, FAR):
-        m.striscia(GR, ss, [(o - 0.22, z - 0.95), (o - 0.22, z + 0.85), (o, z + 0.85), (o, z)][:3])
-        m.striscia(GR, ss, [(o, z + 0.85), (o, z)])
-        m.striscia(SO, ss, [(o + 0.15, z - 0.95), (o - 0.22, z - 0.95)])
-    U.striscia(ss, [(o - 0.22, z - 0.95), (o - 0.22, z + 0.85), (o, z + 0.85), (o, z)])
+        m.striscia(GR, ss, prof)
+        m.striscia(SO, ss, [(o + 0.15, sotto), (o - 0.22, sotto)])
+    U.striscia(ss, prof)
     o, z = fine(t), fila(t, t[4] - 1)[1]
     esterno = YE if mat == SG else M("fascia_rossa")
     for m in (F, FAR):
