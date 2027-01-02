@@ -162,6 +162,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
 | Abbazia di Santa Maria di Cerrate, fra Squinzano e Casalabate (ripresa da `abbazia-cerrate`, fermo dal 27/12: deciso dall'utente) | `cerrate_abbazia` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
+| Tutte le altre auto (49): vetri trasparenti, interni e chi guida, come la 406 (approvata dall'utente) | `410`, `436`, `408`, `404`, `543`, `401`, `419`, `547`, `546`, `402`, `412`, `429`, `427`, `428`, `529`, `479`, `516`, `403`, `474`, `407`, `426`, `422`, `466`, `492`, `550`, `540`, `425`, `423`, `549`, `467`, `400`, `445`, `405`, `551`, `424`, `411`, `566`, `421`, `585`, `507`, `580`, `413`, `451`, `541`, `409`, `414`, `415`, `420`, `544` | claude/happy-euler-xz2qmv | 2/1/2027 |
 
 ## Fatti
 
