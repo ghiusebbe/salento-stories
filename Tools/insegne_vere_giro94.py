@@ -75,7 +75,7 @@ def f():
     z = pannello(ovale(1.08, .310, 80), ro[0], .110, .020, x=-.240, y=.060, smusso=.060)
     tubo([(.84, .05, .060), (1.46, .02, .060)], .034, liscio(tinta("#f4ead2"), .7, .2, .02), morbido=False)
     piatta("L'Angelicata", LOBSTER, -.240, .070, z + .002, 1.66, .340, pittura("bordeaux", .02))
-    sul_muro("pasticciotti · dolci salentini", JOSEFINO, -.060, -.400, 2.30, .150, pittura("bosco", .05), peso=700)
+    sul_muro("pasticciotti · dolci salentini", JOSEFINO, -.060, -.418, 2.10, .120, pittura("bosco", .05), peso=700)
 
 
 @insegna("nardo_giungla")

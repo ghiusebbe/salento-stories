@@ -384,7 +384,7 @@ def f():
     sagomato([cerchio(.110, 40)], .010, fu, z + .070, .006, cx, cy)
     piatta("1", ALFA, cx, cy, z + .082, .10, .130, pittura("bordeaux", .02))
     piatta("FASCION", LIMELIGHT, .260, .030, z + .004, 1.36, .230, pittura("bordeaux", .02), grasso=.012, gradi=-5)
-    sul_muro("caffè in ghiaccio · panini", JOSEFINO, .260, -.530, 2.10, .180, pittura("bosco", .05), peso=700)
+    sul_muro("caffè in ghiaccio · panini", JOSEFINO, .060, -.540, 1.80, .160, pittura("bosco", .05), peso=700)
 
 
 @insegna("nardo_todos")

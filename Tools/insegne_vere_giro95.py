@@ -60,7 +60,7 @@ def f():
     zc = pannello(c, liscio(tinta("#5a2f18"), .22, .8, .04), .140, .040, x=.920, y=.030, gradi=-14, smusso=.080)
     p = spostata(curva([(-.40, .03), (-.20, -.06), (0, .0), (.20, .07), (.40, -.02)], False, 8), .920, .030, -14)
     tubo([(x, y, zc - .004 - .09 * ((x - .92) / .42) ** 2) for x, y in p], .022, liscio(tinta("#24100a"), .6, .3, 0))
-    piatta("Cibo Cafè", LILITA, -.660, .030, z + .002, 1.34, .225, pittura("bordeaux", .02))
+    piatta("Cibo Cafè", LILITA, -.740, .030, z + .002, 1.14, .180, pittura("bordeaux", .02))
     sul_muro("caffè · cornetti · pasticciotti", JOSEFINO, 0, -.500, 2.70, .190, pittura("bosco", .05), peso=700)
 
 
