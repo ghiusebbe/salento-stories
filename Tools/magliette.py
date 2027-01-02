@@ -112,7 +112,7 @@ def surf():
 def baseball():
     """Corsivo in salita con la coda sotto, e il numero piccolo a lato."""
     s = Stampa()
-    m = np.asarray(s.maschera("Galatina", 1200, 700, car="OleoScript-Bold", larga=2100), np.float32) / 255
+    m = np.asarray(s.maschera("Galatone", 1200, 700, car="OleoScript-Bold", larga=2100), np.float32) / 255
     c = Image.new("L", s.im.size, 0)
     su = [(2440 - 1830 * t, 1215 + 150 * math.sin(math.pi * min(1, t * .9)) + 60 * t) for t in np.linspace(0, 1, 60)]
     giu = [(x + 20, y + 14 + 92 * math.sin(math.pi * min(1, .12 + .88 * (1 - i / 59))) ** .8) for i, (x, y) in enumerate(su)]
@@ -126,7 +126,7 @@ def baseball():
 def torneo():
     s = Stampa()
     s.riga("TORNEO DI CALCETTO", 500, 250, BIANCO, car="Oswald", grasso=9, larga=2000)
-    s.riga("RIONI DI GALATINA", 800, 250, BIANCO, car="Oswald", grasso=9, larga=2000)
+    s.riga("RIONI DI ARADEO", 800, 250, BIANCO, car="Oswald", grasso=9, larga=2000)
     s.riga("ESTATE '94", 1200, 250, BIANCO, car="Oswald", grasso=13, larga=1500)
     return s.finita()
 
@@ -176,6 +176,176 @@ def souvenir():
     return s.finita()
 
 
+# --- i paesi grandi (almeno tre a testa) e quelli medi (una): ogni volta un tipo diverso, legato a una cosa vera del posto
+def colonna(colore, car, *righe):
+    """Righe centrate una sotto l'altra: (testo, linea di base, larghezza[, quanto ingrossare])."""
+    s = Stampa()
+    for t, b, larga, *g in righe: s.riga(t, b, 400, colore, car=car, larga=larga, grasso=(g or [0])[0])
+    return s
+
+
+def cartapesta():
+    """Lecce: il timbro tondo della bottega (quella del gioco)."""
+    s = Stampa(); c = (150, 62, 40); d = ImageDraw.Draw(s.im)
+    for a, w in ((1180, 40), (1110, 12), (640, 12)): d.ellipse((1400 - a, 1500 - a, 1400 + a, 1500 + a), outline=c + (255,), width=w)
+    s.riga("BOTTEGA DELLA", 1500 - 760, 290, c, car="Oswald", raggio=760, spazio=38, grasso=9)
+    s.riga("CARTAPESTA", 1500 + 975, 290, c, car="Oswald", raggio=-975, spazio=60, grasso=9)
+    s.riga("LECCE", 1640, 420, c, car="Oswald", grasso=13, larga=960)
+    return s.finita()
+
+
+def monumenti():
+    """Lecce: l'elenco con la e commerciale, da negozio di museo."""
+    s = Stampa(); f = ImageFont.truetype(os.path.join(QUI, "caratteri", "Poppins-Medium.ttf"), 300)
+    for i, t in enumerate(("Santa Croce&", "Porta Napoli&", "San Matteo&", "Sant'Oronzo.")): ImageDraw.Draw(s.im).text((300, 500 + i * 350), t, font=f, fill=(70, 52, 38, 255), anchor="ls")
+    return s.finita()
+
+
+def nardo():
+    """Il nome in verticale, lungo un fianco."""
+    s = Stampa(3600)
+    for i, l in enumerate("NARDÒ"): s.riga(l, 800 + i * 590, 600, (232, 226, 210), car="ArchivoBlack")
+    return s.finita()
+
+
+def selvaggio():
+    """Nardo': la maglietta del parco."""
+    c = (38, 82, 50); s = colonna(c, "Righteous", ("PORTOSELVAGGIO", 900, 2300), ("NARDÒ", 1560, 1300))
+    s.riga("PARCO NATURALE", 560, 210, c, car="Poppins-Medium", spazio=60, grasso=9)
+    for i, h in enumerate((44, 30, 18)): s.barra(250, 1010 + i * 62, 2550, 1010 + i * 62 + h, c)
+    return s.finita()
+
+
+def vela(dietro):
+    """Tricase Porto: la scuola di vela; dietro il numero della randa."""
+    c = (26, 48, 92)
+    if dietro: return colonna(c, "ArchivoBlack", ("ITA", 800, 1100), ("739", 1560, 1700)).finita()
+    s = colonna(c, "JosefinSans-SemiBold", ("SCUOLA VELA", 700, 2300, 15), ("TRICASE PORTO", 1130, 2300, 15))
+    s.barra(250, 780, 2550, 806, (190, 40, 44)); s.barra(250, 838, 2550, 864, c); return s.finita()
+
+
+def campo():
+    s = colonna(BIANCO, "LilitaOne", ("TRICASE", 1050, 2200), ("ESTATE 1989", 1380, 1700))
+    s.riga("CAMPO SCUOLA", 430, 300, BIANCO, car="LilitaOne", raggio=2600, spazio=24); return s.finita()
+
+
+def ciclisti():
+    """Casarano: la fascia sul petto delle maglie da corridore."""
+    s = Stampa(); c = (150, 26, 34)
+    s.riga("GRUPPO CICLISTICO", 500, 200, c, car="JosefinSans-SemiBold", grasso=11, larga=1900)
+    s.riga("CASARANO", 860, 300, c, car="ArchivoBlack", larga=2300); return s.finita()
+
+
+def scarpe():
+    """Casarano: il paese delle fabbriche di scarpe."""
+    c = (40, 44, 52); s = colonna(c, "Oswald", ("CALZATURIFICIO", 520, 2300, 9), ("CASARANO", 1010, 2300, 13), ("REPARTO SUOLE", 1330, 1500, 7))
+    ImageDraw.Draw(s.im).rectangle((130, 120, 2670, 1450), outline=c + (255,), width=30); return s.finita()
+
+
+def csrn():
+    return colonna((236, 232, 220), "Antonio-Bold", ("CSRN", 1300, 2300), ("CASARANO, LE", 1560, 1100)).finita()
+
+
+def est():
+    """Otranto: il comune piu' a est d'Italia."""
+    s = Stampa(); c = (206, 74, 40); s.riga("EST", 1500, 1000, c, car="ArchivoBlack", larga=2400)
+    s.riga("Otranto  18\u00b029' E", 1800, 200, c, car="Poppins-Medium", larga=2400); return s.finita()
+
+
+def sub(grande):
+    """Otranto: il centro immersioni, con la bandiera dei sub (rossa, diagonale bianca)."""
+    s = Stampa(); d = ImageDraw.Draw(s.im); d.rectangle((700, 200, 2100, 1150), fill=(196, 32, 40, 255))
+    d.polygon(((700, 200), (980, 200), (2100, 960), (2100, 1150), (1820, 1150), (700, 390)), fill=BIANCO + (255,))
+    if grande:
+        s.riga("OTRANTO", 1620, 400, BIANCO, car="ArchivoBlack", larga=2300); s.riga("CENTRO IMMERSIONI", 1880, 300, BIANCO, car="ArchivoBlack", larga=2300)
+    return s.finita()
+
+
+def maglie():
+    """Una maglia con scritto Maglie: fatta come l'etichetta cucita dentro."""
+    s = Stampa(); c = (30, 30, 32); ImageDraw.Draw(s.im).rectangle((300, 300, 2500, 1560), outline=c + (255,), width=26)
+    s.riga("MAGLIE", 820, 400, c, car="Poppins-Medium", grasso=17, larga=1800)
+    s.barra(500, 930, 2300, 942, c)
+    s.riga("100% COTONE", 1160, 200, c, car="CourierPrime", grasso=7, larga=1300); s.riga("LAVARE A 30\u00b0", 1400, 200, c, car="CourierPrime", grasso=7, larga=1300)
+    return s.finita()
+
+
+def autoscuola(dietro):
+    """Maglie: il regalo dell'autoscuola, dietro la P dei principianti."""
+    if dietro:
+        s = Stampa(); s.barra(700, 400, 2100, 2200, BIANCO); s.riga("P", 1870, 1750, NERO, car="ArchivoBlack"); return s.finita()
+    return colonna(BIANCO, "Overpass", ("AUTOSCUOLA", 500, 2300, 21), ("MAGLIE", 1000, 2300, 31), ("PATENTI A - B - C", 1260, 1900, 9)).finita()
+
+
+def nastro():
+    s = Stampa(); s.riga("MAGLIE   MAGLIE   MAGLIE   MAGLIE   MAGLIE", 500, 200, BIANCO, car="Poppins-Medium", grasso=3, larga=2760); return s.finita()
+
+
+def pallavolo():
+    """Copertino: nome sopra, numero grande col filo."""
+    s = colonna(BIANCO, "Graduate-Regular", ("COPERTINO", 560, 2300, 23), ("PALLAVOLO", 2060, 1500, 13))
+    s.filo("7", 1700, 900, BIANCO, (61, 111, 161), alta=1.1); return s.finita()
+
+
+def maturita(dietro):
+    """Copertino: la maglietta della quinta, dietro i nomi di tutti."""
+    c = (250, 214, 60)
+    if not dietro: return colonna(c, "TitanOne-Regular", ("QUINTA B", 700, 2300), ("MATURITÀ '97", 1120, 2300), ("COPERTINO", 1400, 1400)).finita()
+    s = colonna(c, "TitanOne-Regular", ("SIAMO FUORI!", 500, 2400)); f = ImageFont.truetype(os.path.join(QUI, "caratteri", "CaveatBrush.ttf"), 290)
+    for i, n in enumerate("Antonio Anna Cosimo Chiara Giuseppe Daniela Luigi Elisa Marco Lucia Pierpaolo Serena Salvatore Tiziana".split()):
+        ImageDraw.Draw(s.im).text((300 + (i % 2) * 1250, 860 + (i // 2) * 270), n, font=f, fill=BIANCO + (255,), anchor="ls")
+    return s.finita()
+
+
+def pesce():
+    """Gallipoli: l'etichetta piena, lettere a vuoto."""
+    s = Stampa(); s.barra(200, 300, 2600, 1200, (22, 72, 138))
+    s.riga("MERCATO DEL PESCE", 690, 300, BIANCO, car="Poppins-Medium", grasso=9, larga=2050)
+    s.riga("GALLIPOLI", 1050, 300, BIANCO, car="Poppins-Medium", grasso=9, larga=2050); return s.finita()
+
+
+def notte():
+    """Gallipoli: serate di fine anni '90."""
+    s = Stampa(); s.riga("Gallipoli", 800, 700, (240, 70, 150), car="MrDafoe", larga=2400)
+    s.riga("BY NIGHT", 1130, 200, (70, 214, 220), car="Audiowide", larga=1500); s.riga("ESTATE 99", 1370, 150, BIANCO, car="Audiowide", larga=1000); return s.finita()
+
+
+def kallipolis():
+    """Il nome greco di Gallipoli: la citta' bella."""
+    s = Stampa(); s.riga("KALLIPOLIS", 700, 400, BIANCO, car="Cinzel", larga=2500, grasso=9); s.riga("città bella", 1060, 200, BIANCO, car="Poppins-Medium", larga=1000); return s.finita()
+
+
+def banda(dietro):
+    """Squinzano: paese di bande da giro."""
+    o = (226, 178, 74)
+    if dietro: return colonna(o, "PlayfairDisplay-Bold", ("GRANCASSA", 900, 2300, 9)).finita()
+    s = colonna(o, "PlayfairDisplay-Bold", ("BANDA", 800, 1500, 9), ("CITTÀ DI SQUINZANO", 1150, 2000, 7)); s.barra(400, 890, 2400, 908, o); return s.finita()
+
+
+def vendemmia():
+    s = Stampa(); c = (104, 24, 46); s.riga("Vendemmia", 800, 600, c, car="Yesteryear", larga=2300)
+    s.riga("SALICE SALENTINO", 1160, 200, c, car="Oswald", grasso=7, larga=2000); s.riga("1998", 1480, 260, c, car="Oswald", spazio=40, grasso=9); return s.finita()
+
+
+def tennis():
+    return colonna((24, 84, 56), "DMSerifDisplay", ("CIRCOLO TENNIS", 500, 2000), ("Ugento", 1000, 1500)).finita()
+
+
+def volo():
+    """San Pancrazio: la vecchia pista dei bombardieri, scritta a mascherina."""
+    return colonna((222, 212, 178), "BlackOpsOne", ("CAMPO DI VOLO", 600, 2100), ("SAN PANCRAZIO", 950, 2400), ("1943", 1400, 1000)).finita()
+
+
+def cutrofiano():
+    """Il paese dei vasai: terracotta su terracotta."""
+    s = Stampa(); c = (226, 176, 142); s.riga("terra cotta", 700, 500, c, car="DMSerifDisplay", larga=2300)
+    s.riga("CUTROFIANO", 960, 150, c, car="Poppins-Medium", spazio=70); return s.finita()
+
+
+def leuca():
+    return colonna((240, 236, 222), "Poppins-Medium", ("leuca", 700, 1100), ("39\u00b048'N  18\u00b022'E", 1060, 2300)).finita()
+
+
 # --- la linea nuova (negozio normale): oggi si vendono tinte unite, loghi piccoli, blocchi di colore, righe marinare, tessuti lavati.
 def scritta(testo, colore, car="Poppins-Medium", spazio=0, grasso=0, alta=1.):
     s = Stampa(); s.riga(testo, 1400, 500, colore, car=car, spazio=spazio, grasso=grasso, alta=alta, larga=2300); return s.finita()
@@ -187,7 +357,7 @@ def controra():
     s.riga("controra", 800, 600, c, car="PaytoneOne", larga=2500)
     s.barra(150, 960, 2650, 976, c)
     d = ImageDraw.Draw(s.im); f = ImageFont.truetype(os.path.join(QUI, "caratteri", "Poppins-Medium.ttf"), 190)
-    d.text((150, 1210), "14:00 - 17:00", font=f, fill=c + (255,), anchor="ls"); d.text((2650, 1210), "Galatina", font=f, fill=c + (255,), anchor="rs")
+    d.text((150, 1210), "14:00 - 17:00", font=f, fill=c + (255,), anchor="ls"); d.text((2650, 1210), "Salento", font=f, fill=c + (255,), anchor="rs")
     return s.finita()
 
 
@@ -318,6 +488,22 @@ USATE = {
     "uccio_maglietta_officina": lambda: dict(base=(.10, .15, .27), davanti=(officina(False), 260, 100), dietro=(officina(True), 360, 180)),
     "uccio_maglietta_concerto": lambda: dict(base=(.075, .075, .08), davanti=(concerto(), 300, 88), dietro=(date(), 320, 165)),
     "uccio_maglietta_souvenir": lambda: dict(base=(.79, .79, .78), bordo=(.16, .50, .52), davanti=(souvenir(), 295, 88)),
+    "uccio_maglietta_cartapesta": lambda: dict(base=(.80, .76, .67), davanti=(cartapesta(), 250, 80)),
+    "uccio_maglietta_selvaggio": lambda: dict(base=(.72, .72, .60), davanti=(selvaggio(), 295, 90)),
+    "uccio_maglietta_rugby": lambda: dict(base=(.33, .06, .10), bordo=(.78, .77, .73), righe=[(a, a + 62, (200, 196, 184)) for a in range(-30, 700, 124)], davanti=(scritta("NARDÒ", (200, 196, 184), "Graduate-Regular", grasso=17), 86, 42, 72)),
+    "uccio_maglietta_vela": lambda: dict(base=(.55, .69, .80), davanti=(vela(False), 280, 95), dietro=(vela(True), 250, 180)),
+    "uccio_maglietta_campo": lambda: dict(base=(.78, .32, .06), davanti=(campo(), 290, 88)),
+    "uccio_maglietta_ciclisti": lambda: dict(base=(.13, .22, .46), righe=((-48, 48, (212, 208, 196)),), davanti=(ciclisti(), 250, 66)),
+    "uccio_maglietta_scarpe": lambda: dict(base=(.50, .56, .62), davanti=(scarpe(), 260, 90)),
+    "uccio_maglietta_sub": lambda: dict(base=(.05, .10, .17), davanti=(sub(False), 62, 85, 88), dietro=(sub(True), 290, 175)),
+    "uccio_maglietta_autoscuola": lambda: dict(base=(.62, .08, .09), davanti=(autoscuola(False), 280, 90), dietro=(autoscuola(True), 190, 175)),
+    "uccio_maglietta_pallavolo": lambda: dict(base=(.07, .20, .52), bordo=(.79, .79, .78), davanti=(pallavolo(), 230, 75)),
+    "uccio_maglietta_maturita": lambda: dict(base=(.24, .10, .40), davanti=(maturita(False), 285, 90), dietro=(maturita(True), 300, 170)),
+    "uccio_maglietta_notte": lambda: dict(base=(.07, .07, .08), davanti=(notte(), 300, 88)),
+    "uccio_maglietta_banda": lambda: dict(base=(.27, .05, .09), davanti=(banda(False), 285, 90), dietro=(banda(True), 300, 190)),
+    "uccio_maglietta_vendemmia": lambda: dict(base=(.74, .72, .66), melange=.025, davanti=(vendemmia(), 290, 90)),
+    "uccio_maglietta_tennis": lambda: dict(base=(.80, .80, .78), bordo=(.10, .33, .22), davanti=(tennis(), 105, 85, 82)),
+    "uccio_maglietta_volo": lambda: dict(base=(.25, .27, .17), davanti=(volo(), 290, 90)),
 }
 
 # per il negozio normale. CIELO e' la catena di abbigliamento del gioco.
@@ -327,10 +513,21 @@ NUOVE = {
     "uccio_maglietta_righe": lambda: dict(base=(.80, .785, .74), marinare=(.09, .13, .24)),
     "uccio_maglietta_blocchi": lambda: dict(base=(.80, .77, .69), bordo=(.13, .26, .21), sotto=(.13, .26, .21)),
     "uccio_maglietta_controra": lambda: dict(base=(.79, .75, .66), davanti=(scritta("controra", (38, 64, 52), "PaytoneOne"), 92, 88, 88), dietro=(controra(), 330, 165)),
-    "uccio_maglietta_lavata": lambda: dict(base=(.235, .24, .25), lavata=.045, davanti=(scritta("GALATINA", (150, 150, 148), "Montserrat", spazio=150, grasso=17), 170, 120)),
-    "uccio_maglietta_coordinate": lambda: dict(base=(.46, .52, .43), davanti=(scritta("40\u00b010'N  18\u00b010'E", (240, 236, 222)), 190, 120)),
+    "uccio_maglietta_lavata": lambda: dict(base=(.235, .24, .25), lavata=.045, davanti=(scritta("LECCE", (150, 150, 148), "Montserrat", spazio=260, grasso=17), 130, 120)),
+    "uccio_maglietta_coordinate": lambda: dict(base=(.46, .52, .43), davanti=(leuca(), 190, 120)),
     "uccio_maglietta_tecnica": lambda: dict(base=(.10, .105, .115), fianchi=(.70, .80, .06), davanti=(scritta("cielo sport", (214, 236, 40), "Comfortaa-Bold"), 88, 85, 88)),
     "uccio_maglietta_scirocco": lambda: dict(base=(.62, .25, .15), davanti=(scritta("SCIROCCO", (240, 228, 204), "Antonio-Bold", alta=1.7), 290, 95)),
+    "uccio_maglietta_monumenti": lambda: dict(base=(.72, .66, .54), davanti=(monumenti(), 230, 95)),
+    "uccio_maglietta_nardo": lambda: dict(base=(.10, .17, .15), davanti=(nardo(), 62, 75, -95)),
+    "uccio_maglietta_trecolori": lambda: dict(base=(.10, .15, .25), righe=((-400, 10, (26, 38, 64)), (10, 125, (206, 198, 178)), (125, 900, (164, 70, 44))), davanti=(scritta("tricase", (26, 38, 64), "Poppins-Medium", grasso=9), 92, 150, 78)),
+    "uccio_maglietta_csrn": lambda: dict(base=(.17, .22, .38), davanti=(csrn(), 250, 95)),
+    "uccio_maglietta_est": lambda: dict(base=(.80, .79, .76), davanti=(est(), 270, 95)),
+    "uccio_maglietta_etichetta": lambda: dict(base=(.78, .77, .74), davanti=(maglie(), 190, 95)),
+    "uccio_maglietta_nastro": lambda: dict(base=(.60, .62, .64), righe=((-24, 10, (30, 30, 34)),), davanti=(nastro(), 380, 92)),
+    "uccio_maglietta_tono": lambda: dict(base=(.20, .31, .22), davanti=(scritta("COPERTINO", (32, 52, 36), "ArchivoBlack", alta=1.5), 320, 95)),
+    "uccio_maglietta_pesce": lambda: dict(base=(.80, .80, .79), davanti=(pesce(), 210, 95)),
+    "uccio_maglietta_kallipolis": lambda: dict(base=(.09, .17, .36), davanti=(kallipolis(), 260, 105)),
+    "uccio_maglietta_cutrofiano": lambda: dict(base=(.50, .24, .15), lavata=.03, davanti=(cutrofiano(), 230, 105)),
 }
 MAGLIETTE = {**USATE, **NUOVE}
 
