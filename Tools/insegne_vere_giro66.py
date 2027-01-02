@@ -187,7 +187,7 @@ def f():
         ritaglia([spostata(rett(3.1, .110, 0), 0, .100 - .22 * k)], g, ro, z + .0010, d=.0008, bordo=-.012)
     scatola(2.96, .050, .100, stoffa("panna", .1, .05), 0, .205, .014, .018)
     zt = pannello(rett(2.20, .520, .03), pittura("crema", .05), .010, z + .002, y=-.130, smusso=.003)
-    piatta("Vecchia Trattoria", YESTER, 0, -.050, zt, 1.96, .290, pittura("bordeaux", .03), grasso=.010)
+    piatta("Vecchia Trattoria", YESTER, 0, -.050, zt, 1.96, .290, pittura("bordeaux", .03), grasso=.002)
     piatta("CUCINA SALENTINA", JOSEFINO, 0, -.310, zt, 1.56, .115, pittura("bosco", .03), peso=700)
     sagomato([verso_su(curva([(-1.16, .24), (-1.20, .36), (-.98, .50), (-.62, .50), (-.40, .36), (-.44, .24)], True, 8))], .100, granuloso((.66, .38, .14), (.46, .23, .07), 18, .008, .7), .020, .040)
     for k in range(3):
@@ -229,11 +229,11 @@ def f():
     """Ristorante: le due ali spiegate, penna per penna, e in mezzo solo il nome."""
     strada((3.2, 1.5))
     for s in (-1, 1):
-        for j, (n, l, w, c) in enumerate(((11, .78, .135, "bianco"), (9, .52, .125, "panna"), (7, .30, .115, "bianco"))):
+        for j, (n, l, w, c) in enumerate(((11, .66, .130, "bianco"), (9, .46, .120, "panna"), (7, .30, .115, "bianco"))):
             for k in range(n):
                 v = k / (n - 1)
-                g = math.radians(82 - 112 * v)
-                x0, y0 = .700 + .050 * math.sin(math.pi * v), .060 - .300 * v
+                g = math.radians(72 - 104 * v)
+                x0, y0 = .700 + .050 * math.sin(math.pi * v), .050 - .300 * v
                 q = l * (1 - .34 * v ** 1.5)
                 sagomato([ovale(q / 2, w / 2, 30)], .018, liscio(col(c), .4, .3, .04), .010 + .024 * j + .0022 * k, .006, s * (x0 + q * .5 * math.cos(g)), y0 + q * .46 * math.sin(g), s * math.degrees(g))
         tubo([(s * .700, .100, .090), (s * .740, -.060, .090), (s * .690, -.280, .080)], .050, liscio(col("bianco"), .4, .3, .04))
@@ -372,7 +372,7 @@ def f():
     sagomato([rett(.080, .640, .02)], .070, pittura("crema", .05), .012, .010, -1.010, 0)
     figura_("coffee-cup", -1.250, .020, zs, .300, pittura("crema", .04))
     piatta("La Palma", PACIFICO, -.180, .020, z, 1.14, .310, pittura("bordeaux", .03))
-    sul_muro("caffè · cornetti", OSWALD, -.340, -.430, 1.00, .110, pittura("bordeaux", .05))
+    sul_muro("caffè · cornetti", OSWALD, -.500, -.452, 1.00, .100, pittura("bordeaux", .05))
 
 
 @insegna("gallipoli_zuccherino_vita")
