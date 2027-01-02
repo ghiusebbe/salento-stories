@@ -112,7 +112,7 @@ def viso(x, y, passo, q, z, bocca="bordeaux", guarda=(0, 0), giu=None, largo=Non
 
 
 def scritta(fondo, bordo, font, nome, motto, x=.70, w=1.44, y=-.04, h=None, cn="crema", cm="giallo", fm=OSWALD, legno=False, z=.010, c2=None):
-    """La targa col nome (una riga, o due in una tupla) e il motto: misure già provate."""
+    """La targa col nome e il motto. NON usarla accanto a un pupazzetto: l'utente ha bocciato lo schema (insegne-vere.md, correzione 4)."""
     if isinstance(nome, str):
         k = (h or .88) / .88
         righe = ((nome, font, .110 * k, w - .24, .275 * k, cn), (motto, fm, -.232 * k, w - .30, .135 * k, cm))
