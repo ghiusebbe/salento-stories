@@ -42,26 +42,22 @@ def f():
 
 @insegna("tricase_nuovo_point_diffusione_prezi")
 def f():
-    """Gioielleria: la bilancina dell'orefice. Da una parte il brillante, dall'altra la piuma: pari."""
+    """Gioielleria: il segnaposto della mappa, d'oro e col brillante dentro. Siete qui, e pure il portafogli."""
     strada((3.2, 1.6))
-    ot = metallo("ottone", .14, .1, .2)
-    tubo([(-1.22, .600, .080), (0, .660, .080), (1.22, .600, .080)], .026, ot)
-    borchia(0, .690, .070, .050, ot)
-    z = pannello(rett(1.50, 1.120, .05), liscio(col("bordeaux"), .2, .7, .04), .050, .012, y=-.070, orlo=ot, largo=.018, smusso=.010)
-    piatta("NUOVO POINT", CINZEL, 0, .310, z, 1.28, .175, pittura("crema", .03), peso=900)
-    piatta("diffusione", LOBSTER, 0, .080, z, .90, .190, pittura("giallo", .03))
-    piatta("preziosi", LOBSTER, 0, -.170, z, .90, .220, pittura("giallo", .03))
-    piatta("oro · argento", JOSEFINO, 0, -.450, z, 1.10, .130, pittura("crema", .03), peso=700)
-    for s in (-1, 1):
-        x = s * 1.160
-        for d in (-.26, 0, .26):
-            tubo([(x, .600, .080), (x + d, -.300, .080)], .006, ot, morbido=False)
-        sagomato([verso_su([(x + .300 * math.cos(math.radians(180 + 6 * k)), -.300 + .170 * math.sin(math.radians(6 * k + 180))) for k in range(31)])], .090, ot, .030, .034)
-    di = liscio((.70, .90, .98), .02, 1., 0)
-    sagomato([verso_su([(-1.300, -.200), (-1.240, -.130), (-1.080, -.130), (-1.020, -.200), (-1.160, -.300)])], .060, di, .050, .018)
-    bi = liscio(col("bianco"), .7, .2, .02)
-    sagomato([goccia(.960, -.250, .420, .120, 24)], .014, bi, .060, .005)
-    tubo([(.93, -.262, .080), (1.34, -.082, .080)], .006, liscio(col("tortora"), .5, .3, 0), morbido=False)
+    oro = metallo("oro", .1, .05, .08)
+    cx, cy, q = -.980, .220, .500
+    a = [(cx + q * math.cos(math.radians(-32 + 244 * k / 50)), cy + q * math.sin(math.radians(-32 + 244 * k / 50))) for k in range(51)] + [(cx - .17, -.34), (cx, -.700), (cx + .17, -.34)]
+    sagomato([ovale(.340, .050, 50)], .020, liscio(col("bordeaux"), .2, .8, .03), .012, .006, cx, -.690)
+    z = pannello(verso_su(a), oro, .140, .014, smusso=.055)
+    zf = pannello([(x + cx, y + cy) for x, y in cerchio(.340, 70)], liscio(col("bordeaux"), .1, .9, .03), .006, z - .002, smusso=.002)
+    C = ["#eafaff", "#bfe6f5", "#ffffff", "#9fd3ea"]
+    p = [(-.150, .120), (.150, .120), (.250, .0), (0, -.240), (-.250, .0)]
+    m = [(-.090, .0), (.090, .0)]
+    for k, t in enumerate(((p[0], p[1], m[1], m[0]), (p[1], p[2], m[1]), (p[4], p[0], m[0]), (p[4], m[0], p[3]), (m[0], m[1], p[3]), (m[1], p[2], p[3]))):
+        sagomato([verso_su([(x + cx, y + cy + .030) for x, y in t])], .030 + .004 * (k % 3), liscio(tinta(C[k % 4]), .02, 1., 0), zf, .003)
+    scritta("NUOVO POINT", CINZEL, .560, .480, .012, 1.76, .220, liscio(col("bordeaux"), .2, .7, .04), d=.036, grasso=.006, smusso=.005)
+    scritta("diffusione preziosi", LOBSTER, .560, .110, .012, 1.76, .270, liscio(col("petrolio"), .2, .7, .04), d=.036, smusso=.005)
+    sul_muro("oro · argento", JOSEFINO, .560, -.290, 1.40, .180, pittura("bordeaux", .05), peso=700)
 
 
 @insegna("tricase_de_calbu")
