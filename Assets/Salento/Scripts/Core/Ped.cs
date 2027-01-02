@@ -376,7 +376,7 @@ namespace Salento.Core
             // il giocatore si riprende piano se per un po' nessuno lo tocca (il cibo resta il modo veloce)
             if (this == Instance && !IsDead && Health < MaxHealth && Time.time - m_ultimoDanno > AttesaRipresa)
                 Health = Mathf.Min(MaxHealth, Health + RipresaAlSecondo * Time.deltaTime);
-            if (IsDead || IsInCraft) return;
+            if (IsDead || IsInCraft) { m_andando = Vector3.zero; return; }
             if (m_cc != null && !m_cc.enabled) return;   // sta scavalcando un muretto
 
             var world = Salento.World.SalentoWorld.Instance;
@@ -396,6 +396,7 @@ namespace Salento.Core
                 ChiudiParacadute();
                 IsSwimming = true;
                 IsTalking = false;
+                m_andando = Vector3.zero;
                 float swimSpeed = move.sqrMagnitude < 0.01f ? 0f : (IsRunOn ? 3.4f : 2.1f);
                 float targetY = pelo - 1.12f + Mathf.Sin(Time.time * 2.2f) * 0.04f;
                 float dy = (targetY - transform.position.y) * Mathf.Clamp01(Time.deltaTime * 6f);
@@ -473,9 +474,19 @@ namespace Salento.Core
             else m_vy = Mathf.Max(m_vy + Physics.gravity.y * Time.deltaTime, -40f);   // velocità terminale
             if (m_paracadute) Paracadute();
             JumpRequested = false;
-            Vector3 prima = transform.position, passo = (move * speed + (Time.time < m_spintaFino ? m_spinta : Vector3.zero)) * Time.deltaTime;
+            Vector3 vuole = move * speed;
+            // chi gioca ha un peso: parte, frena e gira in qualche decimo. Gli altri, e le mosse comandate da una scena, come sempre
+            if (this != Instance || m_entering || stunned || m_vela != null) m_andando = vuole;
+            else
+            {
+                if (aTerra && vuole.sqrMagnitude < 0.01f && m_andando.sqrMagnitude > 0.5f && SulBordo()) m_andando = Vector3.zero;
+                m_andando = MovenzeConti.Slancio(m_andando, vuole, aTerra, m_urta ? Time.deltaTime * 4f : Time.deltaTime);
+                if (Time.frameCount <= m_frenaFino) m_andando = Vector3.ClampMagnitude(m_andando, m_frena);
+            }
+            Vector3 prima = transform.position, passo = (m_andando + (Time.time < m_spintaFino ? m_spinta : Vector3.zero)) * Time.deltaTime;
             m_cc.Move(passo + Vector3.up * (m_vy * Time.deltaTime));
             Sblocca(aTerra, passo, transform.position - prima);
+            m_urta = Flat(transform.position - prima).sqrMagnitude < 0.25f * passo.sqrMagnitude;     // contro un muro non si accumula slancio
             // coi piedi in acqua, fermo contro un gradino di roccia o un bordo: anche da lì ci si tira su
             if (aTerra && world != null && prima.y < pelo - 0.1f && move.sqrMagnitude > 0.01f && world.SullAcqua(prima, out _)
                 && Spinge(move * (speed * Time.deltaTime), transform.position - prima) && Appiglio(transform.position, move, pelo, out Vector3 appiglio))
@@ -494,9 +505,9 @@ namespace Salento.Core
 
             if (m_anim != null)
             {
-                float passoAnim = speed * move.magnitude;
+                float passoAnim = m_andando.magnitude;
                 if (m_andatura != null && !IsCrouching) passoAnim = m_andatura.Parametro(passoAnim / Ritmo);
-                if (m_animParams.Contains(P_Speed)) m_anim.SetFloat(P_Speed, passoAnim, 0.1f, Time.deltaTime);
+                if (m_animParams.Contains(P_Speed)) m_anim.SetFloat(P_Speed, passoAnim, this == Instance ? 0.05f : 0.1f, Time.deltaTime);
                 SetAnimBool(P_Swimming, false);
                 SetAnimBool(P_Aim, aiming);
                 SetAnimBool(P_Armed, armed);
@@ -506,6 +517,24 @@ namespace Salento.Core
                 if (m_animParams.Contains(P_Guardia)) m_anim.SetFloat(P_Guardia, guardia ? 1f : 0f, 0.1f, Time.deltaTime);
                 Attende(speed < 0.1f && !guardia && !IsCrouching && !IsTalking && !stunned && m_vy < 0.5f && m_airTime < 0.25f && !m_colTelefono && !FermoAModoSuo);
             }
+        }
+
+        Vector3 m_andando;
+        bool m_urta;
+        /// <summary>La velocità con cui sta camminando davvero (m/s, in piano): per chi gioca cresce e cala, non scatta.</summary>
+        public Vector3 Andando => m_andando;
+        /// <summary>Coi piedi per terra, in questo istante.</summary>
+        public bool Appoggiato => m_cc != null && m_cc.enabled && m_cc.isGrounded;
+        /// <summary>Quanto sta cadendo (negativa) o salendo, m/s.</summary>
+        public float Cadendo => m_vy;
+        /// <summary>In piedi, e il corpo lo muove lui: niente mezzi, mosse comandate, cadute o muretti da scavalcare.</summary>
+        public bool InPiedi => !IsDead && !IsInCraft && !IsSwimming && !m_entering && m_vela == null && Time.time >= m_stunUntil && m_cc != null && m_cc.enabled;
+
+        /// <summary>Sta scivolando in frenata verso un salto (un molo, un tetto): chi ha lasciato i comandi lì si ferma di colpo, non va giù.</summary>
+        bool SulBordo()
+        {
+            Vector3 avanti = transform.position + m_andando.normalized * (m_cc.radius + 0.25f) + Vector3.up * 0.4f;
+            return !Physics.Raycast(avanti, Vector3.down, 1.3f, ~0, QueryTriggerInteraction.Ignore);
         }
 
         /// <summary>Saltando contro un muretto basso (40-140 cm) ci sale sopra con le mani invece di sbatterci.</summary>

@@ -24,7 +24,11 @@ namespace Salento.Core
         public bool IsAiming { get; private set; }
         Ped m_ped;
 
-        void Awake() => m_ped = GetComponent<Ped>();
+        void Awake()
+        {
+            m_ped = GetComponent<Ped>();
+            if (GetComponent<Movenze>() == null) gameObject.AddComponent<Movenze>();     // il peso del corpo, i piedi sui gradini, lo sguardo
+        }
 
         void Update()
         {
@@ -143,7 +147,7 @@ namespace Salento.Core
 
             Vector3 f = cam.transform.forward; f.y = 0; f.Normalize();
             Vector3 r = cam.transform.right; r.y = 0; r.Normalize();
-            // Raw: a piedi si parte e ci si ferma subito, senza l'inerzia molle di GetAxis
+            // Raw: il comando arriva subito, senza la coda molle di GetAxis; il peso del corpo lo mette Ped (MovenzeConti.Slancio)
             var passo = Sbornia.Passi(Comandi.Cammina);
             m_ped.Movement = f * passo.y + r * passo.x;
             bool maniLibere = !RuotaAperta && !TelefonoAperto;

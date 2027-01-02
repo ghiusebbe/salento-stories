@@ -225,7 +225,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Colori come nel video di Milano**: 2/1/2027, chiesto: "voglio arrivare a questo livello", "anche il color grading è importante"
   - Fatto dal cloud, **da provare in Unity**: filtro colore rifatto (`PsxPost.shader`, numeri in `SalentoAtmosphere.ApplyLighting`), tarato su una copia in Blender delle luci del gioco alle 16, alle 18:30 e alle 22.
   - Da guardare: piazza chiara a mezzogiorno (non deve bruciarsi), tramonto, notte sotto i lampioni, un negozio illuminato di notte, temporale; se lo schermo diventa rosa o nero c'è un errore nello shader.
-  - Manca, visto nello stesso video: monumenti illuminati di notte, riflessi sull'asfalto, movimenti di Uccio (slancio, frenata, curve, piedi sui gradini, testa che guarda), scenette dei passanti.
+  - I colori l'utente li ha approvati sulle immagini il 2/1/2027. Manca, visto nello stesso video: monumenti illuminati di notte, riflessi sull'asfalto, scenette dei passanti.
+
+- [ ] **Movimenti di Uccio**: 2/1/2027, chiesto: "il livello di dettaglio, delle animazioni del video queste cose piccole", "passa ai movimenti di Uccio"
+  - Fatto dal cloud, **da provare in Unity**: `Core/Movenze.cs` (ossa) e `Core/Movenze.Conti.cs` (conti, provati con `Tools/prova_movenze.py`), slancio in `Ped.Update`. Solo chi gioca: passanti e nemici si muovono come prima.
+  - Da guardare: se i comandi restano pronti (numeri `Parte` e `Ferma`); scale di Gallipoli e Otranto, marciapiedi, sagrati, campagna in salita; fermarsi di corsa sul bordo di un molo; saltare e atterrare; mirare e sparare in corsa; spingere una porta; salire in auto; mangiare e telefonare camminando; la testa non deve girarsi durante le scene.
 
 ## 4. Chiarezza
 
