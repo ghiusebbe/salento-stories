@@ -96,7 +96,7 @@ def f():
     """Tabacchi: la rastrelliera di noce con cinque pipe in piedi, una diversa dall'altra."""
     strada((3.2, 1.6))
     no = vero("dark_wood", 1.1, tinge=(.26, .12, .05), forza=.5, luce=1.3)
-    sagomato([arcata(2.80, .860, .12)], .020, no, .010, .006, 0, .290)
+    sagomato([arcata(2.80, .800, .10)], .020, no, .010, .006, 0, .290)
     rad = [liscio(c, .15, .8, .05) for c in ((.28, .08, .03), (.16, .05, .025), (.42, .18, .06), (.10, .035, .02), (.50, .44, .34))]
     ne = liscio((.02, .02, .022), .1, .9, 0)
     for k in range(5):
