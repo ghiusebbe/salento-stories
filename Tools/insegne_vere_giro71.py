@@ -201,7 +201,7 @@ def f():
     for k in range(20):
         t = math.radians(18 * k + 9)
         piatta(str(k + 1), OSWALD, x + .525 * math.cos(t), y + .525 * math.sin(t), .0548, .07, .062, pittura("crema", .03), peso=700)
-    for fx, fy, g, c in ((-.170, .56, 34, "carminio"), (1.06, -.36, 24, "petrolio")):
+    for fx, fy, g, c in ((-.170, .525, 28, "carminio"), (1.06, -.36, 24, "petrolio")):
         t = math.radians(g)
         d = (math.cos(t), math.sin(t))
         P = lambda u, zz: (fx + d[0] * u, fy + d[1] * u, zz)
