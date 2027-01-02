@@ -274,18 +274,26 @@ def f():
 
 @insegna("tricase_neglo")
 def f():
-    """Boutique: il guanto lungo da sera, di raso. L'altro è rimasto in taxi, che è il posto dei guanti."""
-    strada((3.2, 1.3))
-    ra = liscio(col("viola"), .18, .8, .03)
-    p = [(-1.42, 0), (-1.42, .20), (-1.42, .34), (-.60, .27), (.20, .20), (.46, .24), (.66, .50), (.80, .54), (.84, .46), (.72, .26), (.78, .20), (1.30, .24), (1.38, .18), (1.30, .12), (.96, .09), (1.40, .08), (1.47, .01), (1.40, -.05), (.96, -.05), (1.34, -.10), (1.40, -.17), (1.32, -.22), (.94, -.18), (1.16, -.26), (1.20, -.33), (1.12, -.37), (.72, -.32), (.40, -.24), (.20, -.20), (-.60, -.28), (-1.42, -.34), (-1.42, -.20)]
-    a = verso_su(curva(p, True, 6))
-    z = pannello(a, ra, .100, .012, smusso=.034)
-    sagomato([rett(.080, .760, .03)], .120, liscio(col("crema"), .3, .6, .03), .011, .030, -1.420, 0)
-    for k in range(5):
-        borchia(-.02 + .090 * k, -.150 - .006 * k, z, .020, liscio(col("crema"), .05, 1., 0))
-    piatta("Neglo", PLAYBALL, -.560, .060, z + .002, 1.24, .320, pittura("crema", .03), grasso=.012)
-    piatta("moda", JOSEFINO, -.700, -.180, z + .002, .50, .110, pittura("giallo", .03), peso=700)
-    sul_muro("boutique", JOSEFINO, -.560, -.510, 1.10, .190, pittura("viola", .05), peso=700)
+    """Boutique: il manichino della sarta, con la fascia da miss. Era l'unica in gara, ma ha vinto con un certo distacco."""
+    strada((3.2, 1.6))
+    cx = -.960
+    le = vero("smoked_walnut_veneer", .5, luce=.7)
+    tubo([(cx, -.46, .060), (cx, -.72, .060)], .030, le, morbido=False)
+    sagomato([rett(.560, .060, .025)], .070, le, .012, .018, cx, -.735)
+    sagomato([rett(.130, .120, .03)], .080, le, .014, .030, cx, .640)
+    borchia(cx, .735, .050, .044, le)
+    m = [(.075, .60), (.100, .50), (.30, .43), (.405, .33), (.390, .18), (.345, .04), (.245, -.14), (.270, -.28), (.360, -.44), (.370, -.52)]
+    b = curva([(x, y) for x, y in m], False, 8)
+    a = verso_su([(cx + x, y) for x, y in b] + [(cx - x, y) for x, y in b[::-1]])
+    z = pannello(a, liscio(tinta("#262229"), .8, .15, .04), .110, .014, smusso=.060)
+    for y, w in ((-.140, .205), ):
+        tubo([(cx - w, y, z - .010), (cx, y - .012, z + .002), (cx + w, y, z - .010)], .006, liscio(col("fucsia"), .4, .5, 0))
+    fa = dentro([spostata(rett(1.50, .190, .004), cx, .130, -38)], largo_(a, -.016))
+    for p in (fa if isinstance(fa[0][0], (list, tuple)) else [fa]):
+        sagomato([verso_su(p)], .006, stoffa("fucsia", .05, .02), z + .001, .002)
+    piatta("MISS VETRINA", OSWALD, cx, .130, z + .009, .60, .080, pittura("crema", .02), peso=700, gradi=-38)
+    scritta("NEGLO", VAST, .640, .200, .012, 1.70, .420, liscio(col("fucsia"), .2, .7, .04), d=.040, smusso=.006)
+    sul_muro("moda", JOSEFINO, .640, -.290, .90, .220, pittura("notte", .05), peso=700)
 
 
 @insegna("tricase_droprist")
@@ -411,10 +419,10 @@ def f():
         d = .060 + .006 * (k % 3)
         sagomato([rett(w - .004, h, .004)], d, liscio(col(C[k]), .8, .2, .08), .012, .004, xc, .0 + h / 2 - .02)
         if k == 3:
-            sagomato([rett(.110, .190, .054)], .002, liscio((.06, .05, .05), .8, 0, 0), .012 + d, .0004, xc, .640)
+            sagomato([rett(.110, .190, .054)], .002, liscio((.06, .05, .05), .8, 0, 0), .012 + d, .0004, xc, .660)
         elif k % 2:
             sagomato([verso_su([(xc - w / 2 - .02, h - .02), (xc + w / 2 + .02, h - .02), (xc, h + .08)])], d + .010, liscio(col("terracotta"), .6, .3, .05), .012, .004)
-        for j in range(1 if h < .45 else 2):
+        for j in range(0 if k == 3 else 1 if h < .45 else 2):
             sagomato([rett(.060, .090, .004)], .002, liscio(tinta("#33566b"), .2, .8, 0), .012 + d, .0004, xc + .04 * (j - .5), h - .16 - .18 * j)
     tubo([(-.84, .300, .090), (-.66, .270, .094), (-.50, .290, .090)], .005, corda_((.9, .85, .7)))
     for k, c in enumerate(("carminio", "bianco", "azzurro")):

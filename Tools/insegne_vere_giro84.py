@@ -23,23 +23,21 @@ def verso_su(a):
 
 @insegna("tricase_tligel")
 def f():
-    """Pescheria: la cassetta di polistirolo col ghiaccio, e le code che escono. Dentro si sta freschi, ma stretti."""
-    strada((3.2, 1.5))
-    ac = [liscio(tinta(c), .15, .9, .03) for c in ("#5f8fa8", "#86aebd", "#47788f", "#c9755a")]
-    for k, (x, g, l, c) in enumerate(((-1.10, 104, .50, 0), (-.66, 84, .56, 1), (-.20, 98, .46, 3), (.24, 78, .58, 2), (.70, 94, .48, 0), (1.14, 72, .52, 1))):
-        t = math.radians(g)
-        q = lambda a, b: (x + a * math.cos(t) - b * math.sin(t), .06 + a * math.sin(t) + b * math.cos(t))
-        sagomato([verso_su(curva([q(0, .15), (q(l * .5, .10)), q(l * .82, .035), q(l * 1.16, .20), q(l * 1.04, 0), q(l * 1.16, -.20), q(l * .82, -.035), q(l * .5, -.10), q(0, -.15)], True, 7))], .070, ac[c], .016 + .004 * (k % 2), .026)
-    gh = [liscio(tinta(c), .03, 1., 0) for c in ("#dff2f8", "#c3e4ef", "#f2fbfd")]
-    r = random.Random(9)
-    for k in range(44):
-        x = -1.28 + 2.56 * ((k * .618) % 1)
-        sagomato([[(a + x, b + .150 + r.uniform(-.03, .09)) for a, b in poligono(r.choice((4, 5)), r.uniform(.055, .095), r.uniform(0, 90))]], .060, gh[k % 3], .070 + .002 * (k % 9), .016)
-    z = pannello(verso_su(raccorda([(-1.44, .140), (1.44, .140), (1.34, -.68), (-1.34, -.68), (-1.44, .140)], .06)[:-1]), granuloso((.97, .97, .96), (.86, .87, .88), 60, .006, .9), .150, .012, smusso=.030)
-    for s in (-1, 1):
-        sagomato([rett(.220, .080, .04)], .003, liscio((.55, .56, .58), .9, 0, 0), z - .002, .0008, s * 1.180, -.100)
-    piatta("TLIGEL", STAAT, 0, -.170, z + .002, 1.70, .360, pittura("blu", .04))
-    piatta("pesce fresco", JOSEFINO, 0, -.500, z + .002, 1.30, .165, pittura("carminio", .04), peso=700)
+    """Pescheria: il bastoncino di pesce impanato, lungo tre metri, e già morso. È l'unico pesce che i bambini riconoscono."""
+    strada((3.2, 1.2))
+    pa = granuloso((.93, .62, .22), (.70, .36, .09), 42, .016, .75)
+    bo = curva([(1.10, -.52), (1.16, -.38), (1.02, -.26), (1.08, -.12), (.92, .0), (1.04, .14), (.98, .28), (1.14, .38), (1.08, .52)], False, 7)
+    a = verso_su(raccorda([(-1.44, -.50), (-1.44, .50)], .01)[:0] + [(1.08, .50)] + [(-1.34, .50), (-1.41, .47), (-1.44, .40), (-1.44, -.40), (-1.41, -.47), (-1.34, -.50)] + [(x, max(-.50, min(.50, y))) for x, y in bo])
+    dietro = verso_su([(.60, .46), (1.24, .46), (1.30, .34), (1.18, .24), (1.26, .10), (1.12, -.02), (1.24, -.16), (1.18, -.30), (1.30, -.40), (1.24, -.47), (.60, -.47)])
+    sagomato([dietro], .090, granuloso((.97, .96, .91), (.88, .86, .78), 30, .010, .7), .012, .030)
+    for k in range(5):
+        sagomato([spostata(ovale(.110, .030, 20), 1.120 + .03 * (k % 2), .34 - .175 * k, 62 + 9 * (k % 3))], .020, liscio(tinta("#fffdf4"), .4, .5, 0), .094, .010)
+    z = pannello(a, pa, .130, .012, smusso=.045)
+    r = random.Random(4)
+    for k, (x, y) in enumerate(((1.34, .42), (1.42, .10), (1.36, -.24), (1.44, -.48), (1.30, -.53))):
+        sagomato([poligono(6, r.uniform(.022, .045), r.uniform(0, 60))], .030, pa, .012, .008, x, y)
+    scritta("TLIGEL", BOWLBY, -.240, .090, z - .012, 1.90, .400, liscio(col("blu"), .2, .8, .03), d=.034, smusso=.006)
+    scritta("pesce fresco", FREDOKA, -.240, -.290, z - .012, 1.40, .170, liscio(col("crema"), .2, .8, .03), d=.026, smusso=.003)
 
 
 @insegna("tricase_casdel_di_salve")
