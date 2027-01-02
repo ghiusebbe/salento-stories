@@ -14,15 +14,11 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as nd
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 BLU = (28, 44, 76)
-# id: stoffa, bordi (girocollo e maniche), melange, stampa (riga ad arco, riga sotto, inchiostro)
-MAGLIETTE = {
-    "uccio_maglietta": ((.60, .605, .615), (.11, .17, .29), .05, ("GALATINA", "SALENTO", BLU)),
-}
 N = 2048
 
 
@@ -32,7 +28,7 @@ def lettera(l, px, grasso, alta):
     w = f.getlength(l)
     im = Image.new("L", (int(w) + 200, px * 2), 0)
     ImageDraw.Draw(im).text((100, px * 1.5), l, font=f, fill=255, anchor="ls")
-    if grasso: im = im.filter(ImageFilter.MaxFilter(grasso | 1))
+    if grasso: im = Image.fromarray(nd.maximum_filter(np.asarray(im), grasso | 1))
     return im.resize((im.width, round(im.height * alta)), Image.LANCZOS), w, px * 1.5 * alta
 
 
@@ -54,6 +50,25 @@ def college(sopra, sotto, colore):
     t = Image.new("L", (2800, 1300), 0)
     riga(t, sopra, 464, 3500, 800, 44, 29)
     if sotto: riga(t, sotto, 184, 1e5, 1180, 68, 9)
+    im = Image.new("RGBA", t.size, colore + (0,))
+    im.putalpha(t)
+    return im.crop(t.getbbox())
+
+
+def contornata(sopra, sotto, colore):
+    """Lettere piene col filo attorno, come sulle felpe delle squadre: pieno, stacco di stoffa, contorno."""
+    strati = []
+    for g in (41, 79, 121):
+        t = Image.new("L", (2800, 1400), 0)
+        riga(t, sopra, 428, 3000, 860, 56, g)
+        strati.append(np.asarray(t, np.float32) / 255)
+    pieno, stacco, fuori = strati
+    lab, _ = nd.label(stacco < .5)                      # dentro G e A niente schegge di contorno: solo quello che tocca l'esterno
+    filo = np.minimum(fuori, 1 - stacco) * nd.binary_dilation(lab == lab[0, 0], iterations=3)
+    t = Image.fromarray((np.maximum(pieno, filo) * 255).astype(np.uint8))
+    riga(t, sotto, 300, 1e5, 1290, 48, 23)
+    d = ImageDraw.Draw(t)
+    for x in (660, 1880): d.rectangle((x, 1134, x + 260, 1162), fill=255)
     im = Image.new("RGBA", t.size, colore + (0,))
     im.putalpha(t)
     return im.crop(t.getbbox())
@@ -87,7 +102,7 @@ def stoffa_e_rilievo(da):
     return c, r, nd.gaussian_filter(st.astype(np.float32), .8)[..., None], pieghe, orlo[..., None], xx
 
 
-def veste(base, bordo, melange, stampa, pieghe, orlo, xx, larga=336, y0=1128):
+def veste(base, bordo, melange, stampa, pieghe, orlo, xx, larga=372, y0=1120):
     caso = np.random.default_rng(7); rum = lambda s: nd.gaussian_filter(caso.normal(0, 1, (N, N)).astype(np.float32), s)
     fino, fili = rum(.8), rum((.9, 4.5)) + .7 * rum((4, 1.))
     fino /= fino.std(); fili /= fili.std()
@@ -99,6 +114,14 @@ def veste(base, bordo, melange, stampa, pieghe, orlo, xx, larga=336, y0=1128):
     alb[z] = alb[z] * (1 - a) + p[..., :3] * a
     alb = alb * (1 - orlo) + np.array(bordo, np.float32) * (1 + .1 * np.sin(xx * 1.05))[..., None] * orlo
     return np.clip(alb * (np.clip(pieghe, .25, 1.25) ** 1.15)[..., None], 0, 1)
+
+
+# id: stoffa, bordi (girocollo e maniche), melange, stampa (riga ad arco, riga sotto, inchiostro)
+MAGLIETTE = {
+    # in attesa della scelta dell'utente: quella scelta diventa "uccio_maglietta"
+    "prova_a": ((.66, .665, .675), (.11, .17, .29), .05, (contornata, "GALATINA", "1793", BLU)),
+    "prova_b": ((.66, .665, .675), (.11, .17, .29), .05, (college, "GALATINA", "SALENTO", BLU)),
+}
 
 
 def main():
@@ -113,7 +136,7 @@ def main():
     pelle = np.clip(c * np.array([.8213, .7625, .7717], np.float32), 0, 1)      # il colore delle mani di Uccio
     for k in pos[1:] or MAGLIETTE:
         base, bordo, mel, scritta = MAGLIETTE[k]
-        s = college(*scritta)
+        s = scritta[0](*scritta[1:])
         if prova: s.save(prova)
         v = pelle * (1 - st) + veste(base, bordo, mel, s, pieghe, orlo, xx) * st
         d = os.path.join(fuori, k + "_tex"); os.makedirs(d, exist_ok=True)
