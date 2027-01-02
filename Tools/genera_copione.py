@@ -72,6 +72,7 @@ ATTIVITA = [
     ("tassista.json", "Tassista abusivo (Lecce)", "Uccio"),
     ("parcheggi.json", "Guerra dei parcheggi (Gallipoli)", "Uccio"),
     ("rapine.json", "Rapine ai negozi (Galatina, Nardò)", "Uccio"),
+    ("barbiere.json", "Il salone di Mesciu Rafeli, il barbiere (Galatina)", "Uccio"),
     ("cavallo_di_ritorno.json", "Cavallo di ritorno: i padroni delle auto", "Uccio"),
     ("briscola.json", "Briscola al tavolo", "Un compagno di tavolo, chiunque"),
     ("patrunu.json", "Patrunu al tavolo", "Un compagno di tavolo, chiunque"),
@@ -264,6 +265,9 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
   *s'à mpazzita* (la crema) · *Iu caccio sulu li rizzi* · *tèniti li tornanti?* · *fore de lu finestrinu* · *avìa dittu* ·
   *ammucciatu* · *zinzuli* · *pèndenu* · *se ne ole scire* · *Dàmme la manu, sù* · *Me sta faci diventare onestu* ·
   *se stutanu* · *scotu* («sciolto») · *se ne scìu* / *scìu a fatiare* · *fusciu* / *fusciutu* · *Lu libru de li piacìri* · *n'atra fiata*
+- **Il barbiere di Galatina (gen 2027):** *lu taju iu, de lu sessantunu* · *Ci t'à cumbinatu sta capu?* · *Statte fermu* · *la ricchia nu cresce n'addhra fiata* ·
+  *li fazzu troppu curti* · *nu viu nienti* / *la manu sape addù ae* · *li capiddhri crèscenu* · *Quasi comu a mie* · *nu scire contru a lu ventu* ·
+  *Te pozzu dare nu cunsiju* · *Lu specchiu nu se paca* · *ài chiantu* · *M'ìi tajatu la ricchia* · *ce aggiu tajare?*
 - **Lecce:** per «nessuno» i leccesi dicono *nisciunu* (scelta provvisoria) o *ceddi*?
 - **Riscrittura della storia (dic 2026), forme nuove:** *De aprile* · *Ce ài cumbinatu?* · *sta me minaccia* · *Sta cercu fatìa* ·
   *li lu devi tie* · *L'ànu misa stanotte* · *Ete quistu lu fattu* · *la carta la strazzu* / *Strazzu tre pagine* · *quiddhru ca cunza* ·

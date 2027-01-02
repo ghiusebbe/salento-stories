@@ -1,5 +1,5 @@
 {
-  "note": "Battute ambientali dei pedoni del Salento (data-driven, open source). Aggiungi o correggi frasi in dialetto senza toccare codice C#. Ogni categoria scatta in base al contesto: chiacchiere, sera, scirocco, pioggia, panico, autoVicina, urtato (quando un'auto li prende), ricercato, autoLusso, spiaggia (chi prende il sole o fa il bagno), mascherato (chi vede il giocatore col passamontagna).",
+  "note": "Battute ambientali dei pedoni del Salento (data-driven, open source). Aggiungi o correggi frasi in dialetto senza toccare codice C#. Ogni categoria scatta in base al contesto: chiacchiere, sera, scirocco, pioggia, panico, autoVicina, urtato (quando un'auto li prende), spallata (quando il giocatore gli corre addosso a piedi), ricercato, autoLusso, spiaggia (chi prende il sole o fa il bagno), mascherato (chi vede il giocatore col passamontagna).",
   "chiacchiere": [
     "Nu caffè in ghiacciu cu latte de mandorla!",
     "Ce cautu stamane! Se squaja puru la petra leccese.",
@@ -58,6 +58,34 @@
     "Sangu! Sta me dole tuttu... mo' te rumpu le corne!",
     "Ma va' cùrcate, tie e la machina toa!",
     "Fermate, pampasciune! Nu vidi ca stau quai?"
+  ],
+  "spallata": [
+    "Ohi! Addù vai cu tutta sta pressa?",
+    "Va chianu! Ci t'à criatu!",
+    "Ohi, pampasciune! Nu me vidi?",
+    "Fusci, fusci... ca ciuvieddhri sta te spetta!",
+    "Sinti pacciu?! M'ài tuzzatu!",
+    "Oh! E guarda addù metti li peti!",
+    "Spustate nu picca, no?"
+  ],
+  "clacson": [
+    "E cci soni? Nu simu surdi!",
+    "Mena, passa e nu sunare!",
+    "M'ài fattu zumpare! Ci t'à criatu!"
+  ],
+  "incidente": [
+    "Oimmena, ànu tuzzatu!",
+    "Ma sta gente la patente addù l'à pijata?!",
+    "S'à fattu male quarcunu?",
+    "Madonna mia, cci botta!"
+  ],
+  "aerei": [
+    "Guarda, l'aerei de la base!",
+    "Oh, e cci bassi ca sta passanu!"
+  ],
+  "fuochi": [
+    "Cci beddhri sti fochi!",
+    "Guarda quistu, guarda!"
   ],
   "ricercato": [
     "Sienti le sirene? Sta fusce de li Carabinieri!",

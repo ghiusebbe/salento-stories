@@ -13,15 +13,14 @@ sys.path.insert(0, QUI)
 import compila_csharp as cc
 
 CORE = os.path.join(os.path.dirname(QUI), "Assets", "Salento", "Scripts", "Core")
-_pronto = None
+_pronto = {}
 
 
-def prepara():
-    """Compila una volta sola; ritorna (dotnet, programma)."""
-    global _pronto
-    if _pronto:
-        return _pronto
-    tmp = tempfile.mkdtemp(prefix="salento_tubo_")
+def prepara(nome="Tubo"):
+    """Compila una volta sola Core/<nome>.cs e prova_<nome>.cs; ritorna (dotnet, programma, cartella)."""
+    if nome in _pronto:
+        return _pronto[nome]
+    tmp = tempfile.mkdtemp(prefix="salento_prova_")
     os.environ.setdefault("DOTNET_ROLL_FORWARD", "Major")
     dati = os.path.join(cc.CASA, "Editor", "Data")
     csc = cc.trova_csc(argparse.Namespace(csc=None, dotnet=None), dati)
@@ -29,14 +28,14 @@ def prepara():
     nucleo = os.path.join(dati, "Managed", "UnityEngine", "UnityEngine.CoreModule.dll")
     lib = [p for p in glob.glob(os.path.join(sdk, "*.dll")) if re.match(r"(System\.|mscorlib|netstandard|Microsoft\.CSharp)", os.path.basename(p)) and "Native" not in p]
     exe = os.path.join(tmp, "prova.dll")
-    if cc.compila("banco", csc, [os.path.join(CORE, "Tubo.cs"), os.path.join(QUI, "prova_tubo.cs")], lib + [nucleo], ["PROVA"], exe, ["-target:exe", "-optimize+"])[0]:
+    if cc.compila("banco", csc, [os.path.join(CORE, nome + ".cs"), os.path.join(QUI, "prova_" + nome.replace("Giro", "").lower() + ".cs")], lib + [nucleo], ["PROVA"], exe, ["-target:exe", "-optimize+"])[0]:
         sys.exit(1)
     shutil.copy(nucleo, tmp)
     v = os.path.basename(sdk)
     with open(os.path.join(tmp, "prova.runtimeconfig.json"), "w") as f:
         json.dump({"runtimeOptions": {"tfm": "net" + ".".join(v.split(".")[:2]), "framework": {"name": "Microsoft.NETCore.App", "version": v}}}, f)
-    _pronto = csc[0], exe, tmp
-    return _pronto
+    _pronto[nome] = csc[0], exe, tmp
+    return _pronto[nome]
 
 
 def gira(righe, prima=None):

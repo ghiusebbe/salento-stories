@@ -59,6 +59,9 @@ namespace Salento.Missions
         public List<string> caseMie = new List<string>();
         public string dormeA = "";
         public string uccioOutfit = "uccio";
+        // dal barbiere: il taglio e la barba che porta Uccio (barbiere.json), vuoto = come sempre
+        public string taglio = "", barba = "";
+        public int barbiereVolte;
         /// <summary>Con chi si gioca fuori dalle missioni: 0 = Uccio, 7 = Gino (dopo il finale).</summary>
         public int playerModel;
         public int equippedWeapon;

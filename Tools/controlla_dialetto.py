@@ -21,6 +21,7 @@ CAVALLO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "caval
 TASSISTA = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "tassista.json")
 PARCHEGGI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "parcheggi.json")
 RAPINE = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "rapine.json")
+BARBIERE = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "barbiere.json")
 TELEFONO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "telefono.json")
 MESSAGGI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "messaggi.json")
 
@@ -197,6 +198,10 @@ def main():
             for quando, righe in n["cassiera"].items():
                 if isinstance(righe, list):
                     battute(f"rapine:{n['id']}:{quando}", [l for r in righe for l in r.get("righe", [r])], "galatina")
+
+    if os.path.exists(BARBIERE):
+        for i, b in enumerate(json.load(open(BARBIERE, encoding="utf-8"))["battute"], 1):
+            battute(f"barbiere:{b['quando']}:{i}", b["righe"], "galatina")
 
     if os.path.exists(FRASI):
         d = json.load(open(FRASI, encoding="utf-8"))

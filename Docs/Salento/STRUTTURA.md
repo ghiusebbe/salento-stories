@@ -14,6 +14,7 @@ Assets/Salento/
   Resources/Salento/gym.json          ← le stanze di prova della Gym: pezzi, scritte, misure ed esito atteso (generato da Tools/genera_gym.py); gym_paesino.json è la sua stanza 8, nel formato di towns/; gym_scene.json ha le missioni finte dei suoi totem
   Resources/Salento/rilievo.bytes     ← quote del terreno (generato da Tools/genera_rilievo.py)
   Resources/Salento/suolo.bytes       ← uso del suolo (generato da Tools/genera_suolo.py)
+  Resources/Salento/animali/          ← gatto, cane, piccione, pecora e pastore tedesco: forme, mosse e mantelli (generati da Tools/modelli/animali.py e gregge.py)
   Resources/Salento/negozi.json       ← i locali (generato da Tools/genera_negozi.py)
   Resources/Salento/veicoli.json      ← nomi dei veicoli e quanto spesso compaiono parcheggiati
   Resources/Salento/personaggi.json   ← protagonista, vestiti, personaggi delle missioni, folla e corporature
@@ -38,6 +39,8 @@ Assets/Salento/
   Resources/Salento/parcheggi.json    ← la guerra dei parcheggi: dove sono, chi li tiene e chi ci metti tu, prezzi, incassi, ogni quanto arrivano i guai, battute
   Resources/Salento/case.json         ← le case da comprare: luogo, prezzo, porta, posto auto, e fino a che ora si dorme
   Resources/Salento/video_calcio.json ← che cosa si vede in ogni filmato di calcio della sala (lo scrive Tools/video_calcio.py)
+  Resources/Salento/barbiere.json     ← il barbiere: tagli e barbe con nome, prezzo e attrezzo, e quello che dice Mesciu Rafeli
+  Resources/Salento/Tagli/            ← i capelli e le barbe che Uccio porta (li scrive Tools/tagli_in_gioco.py)
   Resources/Salento/rapine.json       ← le rapine: i negozi, chi sta alla cassa e che cosa dice, quanti soldi e ogni quanto escono, l'allarme, il passamontagna, le telefonate della nonna
   Resources/Salento/segnali.json, stemmi_veicoli.json, pose_mare.json ← cartelli e scritte a terra (Tools/genera_segnali.py), dove va lo stemma su ogni veicolo (Tools/posa_stemmi.py), pose dei bagnanti (Tools/bagnanti.py): generati, non si toccano a mano
   Resources/Salento/Interno.shader    ← interni (casa, tabacchi, ferramenta, alimentari, radio, caserma, negozio di vestiti, sala slot, officina): luci e ombre già dipinte nella stanza (le calcola Tools/modelli/luce_cotta.py; nella caserma e nei negozi di vestiti luce_mappa.py, in un'immagine, con rilievo e riflessi)
@@ -60,7 +63,7 @@ Assets/Salento/
   Scripts/Geo/        lettura di world.json e proiezione delle coordinate
   Scripts/SalentoBootstrap.cs         avvio della scena "Salento" e punto di partenza
   Scripts/Editor/     menu "Salento" in Unity
-Modelli/               file .blend, script dei veicoli (veicoli.py; interni e vetri delle auto in abitacolo.py) e arredi CC0
+Modelli/               file .blend, script dei veicoli (veicoli.py; interni e vetri di auto, furgoni, camion, bus e Ape in abitacolo.py) e arredi CC0
 Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, roadmap (a che punto siamo), copione e voci
 ```
 
@@ -157,6 +160,9 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   togli_pezzo_fbx.py    toglie o accorcia un pezzo dentro un FBX, senza Blender
   guarda_interno.py     (con Blender) una stanza di Props vista come nel gioco, da un punto a scelta
   modelli/ferramenta.py (con Blender) l'interno della ferramenta di Galatina (la monta World/StanzaFerma.cs); etichette e cartelli: ferramenta_texture.py
+  modelli/barbiere.py (con Blender) il salone del barbiere di Galatina (--in-mano: forbici e macchinetta); mantella (stoffa simulata): barbiere_mantella.py; cartelli, foto e piastrelle: barbiere_texture.py
+  barbiere_divisa.py    la giacca chiara di Mesciu Rafeli, dalle texture di un anziano della folla
+  prova_barbiere.py     (con Blender) Mesciu Rafeli che taglia, con gli stessi conti di Missions/Barbiere.Scena.cs: numeri e immagini
   modelli/putea.py (con Blender) l'interno dell'alimentari di Nardò (lo monta Missions/Tabacchi.cs); etichette, cibi, legno e iuta: putea_texture.py
   modelli/radio.py, caserma.py, boutique.py, uvs.py (con Blender) gli interni di Radio Grecìa, della caserma di Galatina, del negozio Cielo e della catena Uvs (li monta World/StanzaFerma.cs); disegni: <nome>_texture.py; luce_mappa.py (luce, rilievo e riflessi) e stoffa.py (bandiere e tende che cadono davvero)
   modelli/varianti.py           la stessa stanza con altri colori e cartelli, senza rifarla (gli Uvs Kids): scrive Props/<variante>.json
@@ -171,7 +177,20 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   anteprima_sale_scende.py  le stesse mosse su un'auto vera, in immagini (Blender)
   prende_lancia.py      le mosse di chi prende la lancia dall'autopompa e la ripone (clip Prende_Lancia, Ripone_Lancia); tempi e percorsi li legge da Core/PrendeLancia.cs
   prova_tubo.py         il tubo del naspo mosso dal codice vero (Core/Tubo.cs), senza Unity: quanto si piega, quanto si allunga, e un disegno della passeggiata
+  prova_volante.py      volante e mani di chi guida mossi dal codice vero (Core/GiroVolante.cs), senza Unity: le mani non si incrociano, non si staccano insieme e non saltano
   spinge_porta.py       Uccio che spinge una porta, con gli stessi conti del gioco: controlla che il palmo resti sull'anta e che il corpo non la tocchi
+  cade_avanti.py        la caduta in avanti di chi è colpito alle spalle: clip e stato dell'animatore (--prova per guardarla); con "rialzati" la mossa di chi si rialza da faccia in giù
+  prova_fantoccio.py    i corpi che cadono coi conti veri (Core/Fantoccio.Conti.cs), senza Unity: spari, auto, scale, muro, scoppio, e chi si rialza; quanto entrano nel suolo, se tremano, quando si fermano
+  prova_movenze.py      Uccio e i passanti che corrono, frenano, salgono le scale, prendono colpi e spallate coi conti veri (Core/Movenze.Conti.cs), senza Unity: piedi nel suolo, scatti del bacino, vertici prima e dopo
+  prova_abitudini.py    il fiatone, l'equilibrio, la schiena al muro, la mano per il sole coi conti veri (Core/Abitudini.Conti.cs), senza Unity: mani che arrivano, polsi, corpo nel muro
+  prova_in_viaggio.py   chi sta in auto coi conti veri (Core/InViaggio.Conti.cs), con Blender: busto e testa mentre l'auto va, passeggero, gomito fuori; --controlla su tutte le auto, o i fotogrammi di una
+  prova_arnesi.py       chi spazza, suona la chitarra, sta in panchina, cammina col bastone o con la spesa, coi conti veri (Core/Arnese.Conti.cs), senza Unity: mani che arrivano, polsi, scatti; con --suono scrive la musica della chitarra in un wav
+  prova_animali.py      stormo di piccioni, cane al guinzaglio e gatto coi conti veri (Core/Stormo.Conti.cs, Cane.Conti.cs, Bestia.Conti.cs), senza Unity; con --suoni scrive i versi (Core/VersiAnimali.cs) in wav
+  prova_gregge.py       pecore e cane da pastore coi conti veri (Core/Gregge.Conti.cs), senza Unity
+  stati_seduto.py       gli stati "Siede" e "SiedeParla" nell'animatore dei personaggi
+  modelli/arnesi.py     le cose di chi vive in paese: scopa, bastone, chitarra con la custodia, sedia impagliata, buste della spesa
+  modelli/animali.py    gatto, cane e piccione del gioco dai modelli di Modelli/animali_esterni: forme, mantelli e mosse (Resources/Salento/animali/)
+  modelli/gregge.py     pecora e pastore tedesco, come sopra
   mangia_panino.py      Uccio che compra panino, pasticciotto o caffè e se lo manda giù, o se lo fa a casa con la moka, con gli stessi conti del gioco: controlla che le mani ci arrivino e non passino nel bancone
   anteprima_prende_lancia.py  le stesse mosse accanto all'autopompa vera, in immagini (Blender)
   corporature.py        le corporature di passanti, scagnozzi e carabinieri, senza Blender: la differenza fra due corpi MakeHuman portata sui vestiti come forma dell'FBX (Corpo_*), con pancia e grosso tarati su misure di persone vere (VERE); si rilancia dopo aver rifatto un passante
@@ -197,6 +216,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_telefono.py    il telefono di Uccio e di Gino: corpo, icone, facce tonde, sfondi (Resources/Salento/Hud)
   genera_tocco.py       i pulsanti dei comandi a tocco: disco, anello, pomello della leva e un simbolo per pulsante (Resources/Salento/Hud/tocco.png)
   ritratti_telefono.py  (con Blender) fotografa il volto dei personaggi per il telefono
+  barbe_capelli.py      (con Blender) tagli e barbe di Uccio, quelli del barbiere, in Modelli/barbiere/: viso rasato, cranio, peli dipinti e ciocche
+  anteprima_barbe.py    (con Blender) li fa vedere addosso a Uccio, dai file scritti: un taglio e una barba per riquadro
   pettorine.py          (con Blender) dipinge sui vestiti la pettorina dei parcheggiatori e la divisa del vigile
   vestiti_uccio.py      (con Blender) i vestiti di Uccio a pezzi: sopra, pantaloni, scarpe e giacche, dai corpi Rocketbox. Poi vestiti_fit.py (tagli della maglietta), vestiti_colori.py (colori), cappelli_occhiali.py, magliette.py (stampe); si guardano con anteprima_vestiti.py
   vestiti_strati.py     (con Blender) che cosa nascondere e far rientrare della maglia sotto ogni giacca, perché non si compenetrino; --prova conta i punti fuori in 22 pose
@@ -210,12 +231,13 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   veicoli_lontani.py    versione leggera di ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
   controlla_abitacolo.py cerca i buchi negli interni delle auto, guardando attraverso i vetri e da seduti (Blender)
   posto_guida.py        calcola dove sta seduto chi guida un'auto e lo scrive in veicoli.json (Blender)
+  gira_volante.py       chi guida mentre gira il volante, in un foglio o in una gif, e controllo che le braccia non si tocchino su nessun mezzo (Blender)
   foto_auto.py          foto di controllo delle auto, verniciate e come le disegna Unity (Blender)
   texture_veicoli.py    tira fuori le texture chiuse nell'FBX di un veicolo rifatto e le ricollega, senza aprire Unity (Blender)
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
   stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
   insegne_vere.py       le insegne dei negozi come le farebbe un artigiano, una funzione l'una (Blender)
-  insegne_vere_giro9.py, _giro10, _giro11, _giro12, _giro13, _giro14, _giro15, _giro16, _giro17, _giro18, _giro19, _giro20, _giro21, _giro22, _giro23, _giro24, _giro25, _giro26, _giro27, _giro28, _giro29, _giro30, _giro31, _giro32, _giro33, _giro34, _giro35, _giro36, _giro37, _giro38, _giro39, _giro40, _giro41, _giro42, _giro43, _giro44, _giro45, _giro46, _giro47, _giro48, _giro49, _giro50, _giro51, _giro55, _giro56, _giro57, _giro58, _giro59, _giro60, _giro61, _giro62, _giro63, _giro64, _giro65, _giro66, _giro67, _giro68, _giro69, _giro70, _giro71, _giro72, _giro73, _giro74, _giro75, _giro76, _giro77, _giro78, _giro79, _giro80, _giro81, _giro82, _giro83, _giro84, _giro85   le ultime 1405, da tutti i paesi: le nuove si aggiungono nell'ultimo
+  insegne_vere_giro9.py, _giro10, _giro11, _giro12, _giro13, _giro14, _giro15, _giro16, _giro17, _giro18, _giro19, _giro20, _giro21, _giro22, _giro23, _giro24, _giro25, _giro26, _giro27, _giro28, _giro29, _giro30, _giro31, _giro32, _giro33, _giro34, _giro35, _giro36, _giro37, _giro38, _giro39, _giro40, _giro41, _giro42, _giro43, _giro44, _giro45, _giro46, _giro47, _giro48, _giro49, _giro50, _giro51, _giro55, _giro56, _giro57, _giro58, _giro59, _giro60, _giro61, _giro62, _giro63, _giro64, _giro65, _giro66, _giro67, _giro68, _giro69, _giro70, _giro71, _giro72, _giro73, _giro74, _giro75, _giro76, _giro77, _giro78, _giro79, _giro80, _giro81, _giro82, _giro83, _giro84, _giro85, _giro86, _giro87, _giro88, _giro89, _giro90, _giro91, _giro92, _giro93, _giro94, _giro95, _giro96   le ultime 1624, da tutti i paesi: le nuove si aggiungono nell'ultimo
   insegne_vere_galatina.py, _lecce, _costa, _paesi   le altre, divise per zona
   insegne_sagome.py     sagome, colori e montaggi già pronti per scriverne una in poche righe
   insegne_rapide.py     gli stessi in forma ancora più corta: dischi, facce, tazze, targhe (da Casarano in poi)

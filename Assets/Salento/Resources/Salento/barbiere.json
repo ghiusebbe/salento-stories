@@ -1,0 +1,76 @@
+{
+  "note": "Il salone di Mesciu Rafeli (Missions/Barbiere.cs). id = i file in Resources/Salento/Tagli (li scrive Tools/tagli_in_gioco.py), vuoto = come sempre. con = l'attrezzo che tiene in mano: forbici o macchinetta. I prezzi sono quelli del listino appeso al muro (Tools/modelli/barbiere_texture.py): si cambiano insieme. {io} = chi gioca, {lui} = il barbiere.",
+  "luogo": "galatina_barbiere",
+  "modello": 966,
+  "nome": "Mesciu Rafeli",
+  "capelli": [
+    { "id": "",              "nome": "Come sempre",            "prezzo": 15, "con": "forbici",     "nota": "I capelli di Uccio, quelli di tutti i giorni." },
+    { "id": "zero",          "nome": "A zero",                 "prezzo": 8,  "con": "macchinetta", "nota": "Niente capelli, niente pensieri. D'estate ci vuole la crema solare." },
+    { "id": "macchinetta",   "nome": "Macchinetta",            "prezzo": 8,  "con": "macchinetta", "nota": "Un millimetro dappertutto. In quattro minuti hai finito." },
+    { "id": "buzzcut",       "nome": "Buzzcut",                "prezzo": 8,  "con": "macchinetta", "nota": "Corto e pari, sfumato ai lati. Rafeli lo chiama «militare»." },
+    { "id": "sfumatura",     "nome": "Sfumatura corta",        "prezzo": 15, "con": "macchinetta", "nota": "Corto sopra, cortissimo sotto. Quello che chiedono nove su dieci." },
+    { "id": "ciuffo",        "nome": "Ciuffo alto",            "prezzo": 25, "con": "forbici",     "nota": "Lati corti e ciuffo in piedi. Regge anche con lo scirocco." },
+    { "id": "riga",          "nome": "Riga di lato",           "prezzo": 15, "con": "forbici",     "nota": "Da matrimonio, da banca e da prima comunione." },
+    { "id": "indietro",      "nome": "Tutti indietro",         "prezzo": 15, "con": "forbici",     "nota": "Pettinati all'indietro, con mezzo barattolo di brillantina." },
+    { "id": "caschetto",     "nome": "Caschetto anni Sessanta","prezzo": 15, "con": "forbici",     "nota": "Il primo taglio che ha imparato Mesciu Rafeli. Ne va fiero." },
+    { "id": "ricci",         "nome": "Ricci",                  "prezzo": 25, "con": "forbici",     "nota": "Una testa di ricci folti. La permanente è compresa." },
+    { "id": "lunghi",        "nome": "Lunghi",                 "prezzo": 15, "con": "forbici",     "nota": "Fino alle spalle, spuntati appena." },
+    { "id": "codino",        "nome": "Codino",                 "prezzo": 15, "con": "forbici",     "nota": "Tirati indietro e legati con l'elastico." },
+    { "id": "cresta",        "nome": "Cresta",                 "prezzo": 25, "con": "macchinetta", "nota": "In chiesa si siedono due file più in là." },
+    { "id": "mullet",        "nome": "Mullet",                 "prezzo": 25, "con": "forbici",     "nota": "Corto davanti, lungo dietro." },
+    { "id": "mullet_lungo",  "nome": "Mullet lungo",           "prezzo": 25, "con": "forbici",     "nota": "Come il mullet, ma dietro arriva alle spalle." },
+    { "id": "wolfcut",       "nome": "Wolfcut corto",          "prezzo": 25, "con": "forbici",     "nota": "Scalato e spettinato apposta." },
+    { "id": "wolfcut_lungo", "nome": "Wolfcut lungo",          "prezzo": 25, "con": "forbici",     "nota": "Scalato, spettinato e lungo fino al collo." },
+    { "id": "stempiato",     "nome": "Stempiato",              "prezzo": 15, "con": "forbici",     "nota": "Vent'anni in più in un quarto d'ora." },
+    { "id": "riporto",       "nome": "Riporto",                "prezzo": 0,  "con": "forbici",     "nota": "Rafeli non si fa pagare: dice che è beneficenza." }
+  ],
+  "barbe": [
+    { "id": "",          "nome": "Senza barba",         "prezzo": 10, "con": "macchinetta", "nota": "Rasata, col dopobarba che brucia." },
+    { "id": "ombra",     "nome": "Barba di due giorni", "prezzo": 10, "con": "macchinetta", "nota": "Per chi vuole sembrare uno che ha avuto da fare." },
+    { "id": "corta",     "nome": "Barba corta",         "prezzo": 10, "con": "macchinetta", "nota": "Pari e curata, coi bordi fatti." },
+    { "id": "baffi",     "nome": "Baffi",               "prezzo": 8,  "con": "forbici",     "nota": "Folti, come si portavano in piazza negli anni Settanta." },
+    { "id": "manubrio",  "nome": "Baffi a manubrio",    "prezzo": 8,  "con": "forbici",     "nota": "Con le punte all'insù e la cera." },
+    { "id": "pizzetto",  "nome": "Pizzetto",            "prezzo": 10, "con": "forbici",     "nota": "Baffi e mento, le guance pulite." },
+    { "id": "mosca",     "nome": "Mosca",               "prezzo": 8,  "con": "forbici",     "nota": "Un ciuffetto sotto il labbro e basta." },
+    { "id": "basettoni", "nome": "Basettoni",           "prezzo": 10, "con": "forbici",     "nota": "Larghi, fino alla mascella." },
+    { "id": "piena",     "nome": "Barba piena",         "prezzo": 10, "con": "forbici",     "nota": "Folta e pareggiata con le forbici." },
+    { "id": "lunga",     "nome": "Barbone",             "prezzo": 10, "con": "forbici",     "nota": "Lungo fino al petto. Col brodo bisogna stare attenti." }
+  ],
+  "battute": [
+    { "quando": "prima", "righe": [
+      { "speaker": "{lui}", "text": "A zìuta lu taju iu, de lu sessantunu.", "it": "A tuo zio li taglio io, dal sessantuno." },
+      { "speaker": "{io}", "text": "Se vide.", "it": "Si vede." } ] },
+    { "quando": "saluta", "righe": [
+      { "speaker": "{lui}", "text": "Ci t'à cumbinatu sta capu?", "it": "Chi ti ha combinato questa testa?" },
+      { "speaker": "{io}", "text": "Tie, l'addhra fiata.", "it": "Tu, l'altra volta." } ] },
+    { "quando": "saluta", "righe": [
+      { "speaker": "{lui}", "text": "Assèttate. Ce facimu?", "it": "Siediti. Che facciamo?" } ] },
+    { "quando": "saluta", "righe": [
+      { "speaker": "{lui}", "text": "Ntorna tie? Mena, assèttate.", "it": "Di nuovo tu? Dai, siediti." } ] },
+    { "quando": "lavora", "righe": [
+      { "speaker": "{lui}", "text": "Statte fermu, ca la ricchia nu cresce n'addhra fiata.", "it": "Stai fermo, che l'orecchio non ricresce." } ] },
+    { "quando": "lavora", "righe": [
+      { "speaker": "{lui}", "text": "Mujèrama dice ca li fazzu troppu curti.", "it": "Mia moglie dice che li faccio troppo corti." },
+      { "speaker": "{lui}", "text": "Mujèrama tene li baffi.", "it": "Mia moglie ha i baffi." } ] },
+    { "quando": "lavora", "righe": [
+      { "speaker": "{lui}", "text": "Osci nu viu nienti. Ma la manu sape addù ae.", "it": "Oggi non vedo niente. Ma la mano sa dove va." },
+      { "speaker": "{io}", "text": "Mesciu Rafeli, l'occhiali.", "it": "Mesciu Rafeli, gli occhiali." } ] },
+    { "quando": "fatto", "righe": [
+      { "speaker": "{lui}", "text": "Fattu. Mo' pari nu cristianu.", "it": "Fatto. Ora sembri una persona." } ] },
+    { "quando": "fatto", "righe": [
+      { "speaker": "{lui}", "text": "Ete fattu. Ci nu te piace, li capiddhri crèscenu. Li sordi no.", "it": "È fatto. Se non ti piace, i capelli ricrescono. I soldi no." } ] },
+    { "quando": "fatto", "righe": [
+      { "speaker": "{lui}", "text": "Beddhru. Quasi comu a mie.", "it": "Bello. Quasi come me." } ] },
+    { "quando": "riporto", "righe": [
+      { "speaker": "{lui}", "text": "Stu riportu ete nu monumentu. Nu scire contru a lu ventu.", "it": "Questo riporto è un monumento. Non andare controvento." } ] },
+    { "quando": "nosordi", "righe": [
+      { "speaker": "{lui}", "text": "Senza sordi? Te pozzu dare nu cunsiju. Quiddhru nu se paca.", "it": "Senza soldi? Ti posso dare un consiglio. Quello non si paga." } ] },
+    { "quando": "guarda", "righe": [
+      { "speaker": "{lui}", "text": "Lu specchiu nu se paca. La seggia quasi.", "it": "Lo specchio non si paga. La sedia quasi." } ] },
+    { "quando": "gino", "righe": [
+      { "speaker": "{lui}", "text": "A tie no, Gino. L'addhra fiata ài chiantu.", "it": "A te no, Gino. L'altra volta hai pianto." },
+      { "speaker": "{io}", "text": "M'ìi tajatu la ricchia!", "it": "Mi avevi tagliato l'orecchio!" } ] },
+    { "quando": "lana", "righe": [
+      { "speaker": "{lui}", "text": "E ce aggiu tajare, la lana?", "it": "E che devo tagliare, la lana?" } ] }
+  ]
+}

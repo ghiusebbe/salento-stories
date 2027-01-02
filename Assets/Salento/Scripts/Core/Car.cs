@@ -27,6 +27,10 @@ namespace Salento.Core
         public Vector3 Seat { get; private set; }
         /// <summary>Moto: capi della manopola destra (6 misure, veicoli.json) che chi guida stringe; null se non si sa.</summary>
         public float[] Manubrio { get; private set; }
+        /// <summary>Il volante che gira, dove si vede (vetri trasparenti); se no null.</summary>
+        public Volante Volante { get; private set; }
+        /// <summary>Di quanti gradi sono sterzate le ruote davanti: positivi a destra.</summary>
+        public float Sterzata { get; private set; }
         public float[] Pedane { get; private set; }
         public float Gambe { get; private set; }
         public float Schienale { get; private set; }
@@ -39,6 +43,8 @@ namespace Salento.Core
         /// <summary>Auto chiusa coi vetri trasparenti e le misure del posto di guida: chi guida si vede, ma resta al riparo nell'abitacolo.</summary>
         public bool VedeDentro { get; private set; }
         public bool GuidaInVista => ShowsDriver || VedeDentro;
+        /// <summary>Si vede anche chi siede accanto a chi guida: solo nelle auto (nell'Ape il posto è uno, nei bus lì non c'è il sedile).</summary>
+        public bool VedeAccanto => VedeDentro && HasDoors && Mathf.Abs(Seat.x) > 0.2f;
         public bool IsWrecked => Health <= 0;
         public bool IsBurning => m_explodeAt > 0f && !IsWrecked;   // pochi secondi per scendere prima del botto
         public bool IsDrifting { get; private set; }
@@ -154,6 +160,7 @@ namespace Salento.Core
                 Gambe = s.gambe;
                 Schienale = s.schienale;
                 VedeDentro = !ShowsDriver && Manubrio != null && Looks.VetriChiari(m_visual);
+                if (VedeDentro) Volante = Volante.Attacca(this, Deep(m_visual, "Volante"), s.piantone);
                 if (!ShowsDriver && !VedeDentro)
                     Seat = new Vector3(-size.x * 0.2f, Seat.y, Seat.z);
             }
@@ -300,6 +307,19 @@ namespace Salento.Core
             if (m_parts != null && !IsWrecked) m_parts.Swing(driverSide, hold);
         }
 
+        /// <summary>Il filo sotto del vetro davanti da quella parte, e da dove a dove va (z), nello spazio dell'auto. Falso se quel vetro non c'è.</summary>
+        public bool Finestrino(bool sinistra, out Vector3 soglia, out float dietro, out float davanti)
+        {
+            soglia = Vector3.zero; dietro = davanti = 0f;
+            return m_parts != null && m_parts.Finestrino(sinistra, out soglia, out dietro, out davanti);
+        }
+
+        /// <summary>Abbassa il vetro davanti da quella parte: 0 = chiuso, 1 = tutto dentro la portiera.</summary>
+        public void AbbassaVetro(bool sinistra, float quanto)
+        {
+            if (m_parts != null && !IsWrecked) m_parts.Abbassa(sinistra, quanto);
+        }
+
         /// <summary>Spalanca o richiude tutti gli sportelli (vetrina dell'officina).</summary>
         public void SetDoorsOpen(bool open)
         {
@@ -388,7 +408,7 @@ namespace Salento.Core
 
             float speedRatio = Mathf.Clamp01(absSpeed / 44f);
             float maxSteerAtSpeed = Mathf.Lerp(m_maxSteer, Mathf.Max(5.8f, m_maxSteer * 0.20f), Mathf.Pow(speedRatio, 0.72f));
-            float steerAngle = m_steerCurrent * maxSteerAtSpeed;
+            float steerAngle = Sterzata = m_steerCurrent * maxSteerAtSpeed;
 
             // 2) Gestione pulita gas / freno ABS / retromarcia / hill-hold
             bool braking = (acc < -0.05f && speed > 0.65f) || (acc > 0.05f && speed < -0.65f);
@@ -707,6 +727,7 @@ namespace Salento.Core
             if (hit > 6.5f)
             {
                 LastCrash = Time.time;
+                SalentoWalker.Incidente(transform.position, transform, Mathf.InverseLerp(6.5f, 18f, hit));
                 float dmgMult = ArmorLevel > 0 ? 0.65f : 1f;
                 var other = c.collider.GetComponentInParent<Car>();
                 Damage((hit - 6.5f) * 11f * dmgMult, other != null ? other.Driver : null);
@@ -723,6 +744,7 @@ namespace Salento.Core
             ped.Damage(hit * 6f, Driver, transform.position);
             SalentoChatter.SayHitByCar(ped);   // se è un passante ed è ancora in piedi, protesta
             Vector3 v = m_velPrima; v.y = 0f;
+            if (ped.IsDead) ped.Travolto(v);
             if (v.sqrMagnitude < 9f) return;   // auto quasi ferma (è lui che le è corso addosso): resta un ostacolo
             m_investito = true;
             // una persona non è un muro: botto più piano e un quarto del danno alla carrozzeria
@@ -733,7 +755,7 @@ namespace Salento.Core
             Vector3 lato = transform.right; lato.y = 0f;
             if (Vector3.Dot(ped.transform.position - transform.position, lato) < 0f) lato = -lato;
             ped.Spingi(lato.normalized + v.normalized * 0.4f, Mathf.Clamp(hit * 0.3f, 1.5f, 4f), 0.3f);
-            if (hit > 7f) ped.Abbatti();
+            if (hit > 7f) { ped.Abbatti(); ped.Travolto(v); }
             if (m_body != null)
             {
                 Ignora(col, true);
@@ -813,6 +835,7 @@ namespace Salento.Core
         public void HaAbbattuto(Vector3 punto, Vector3 verso, float forza, float duro, bool metallo)
         {
             SalentoAudio.PlayCrash(punto, Mathf.Clamp01((forza - 1f) / 20f) * (0.4f + duro));
+            if (forza > 7f && duro > 0.3f) SalentoWalker.Incidente(punto, transform, Mathf.InverseLerp(7f, 22f, forza));
             if (forza > 3f && Effetti.Vicino(punto)) Effetti.Impatto(punto, -verso, metallo);
             if (duro <= 0f || IsWrecked || Time.time < m_nextCrashDamage) return;
             m_nextCrashDamage = Time.time + 0.1f;
@@ -1043,6 +1066,7 @@ namespace Salento.Core
                         ped.Spingi(ped.transform.position - c, 2.4f * forte, 0.25f);
                         ped.Abbatti();
                     }
+                    ped.Scaraventato(c, (ripari ? 6.5f : 9f) * Mathf.Sqrt(forte) * (coperto ? 0.3f : 1f));
                     continue;
                 }
                 var car = col.GetComponentInParent<Car>();
@@ -1093,7 +1117,7 @@ namespace Salento.Core
         public float mass, torque, maxSpeed, steer, wheelRadius, fwdGrip, sideGrip;
         public bool showsDriver;
         public float[] manubrio, pedane;
-        public float gambe, schienale;
+        public float gambe, schienale, piantone;
 
         public static VehicleSpec For(string kind, int model = 0)
         {
@@ -1118,6 +1142,7 @@ namespace Salento.Core
                 if (entry.pedane != null && entry.pedane.Length >= 3) spec.pedane = entry.pedane;
                 spec.gambe = entry.gambe;
                 spec.schienale = entry.schienale;
+                spec.piantone = entry.piantone;
             }
             return spec;
         }

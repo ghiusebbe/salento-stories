@@ -166,7 +166,7 @@ class Braccio:
         c = np.clip((d * d + l * l - r * r) / (2 * d * l), -0.5, 1)
         return -v * c + np.cross(attorno_a, v) * np.sqrt(1 - c * c)
 
-    def stringi(self, W, P, capo, punta, raggio, palmo, chiude):
+    def stringi(self, W, P, capo, punta, raggio, palmo, chiude, gomito=None):
         """Presa.Stringi. W e P: rotazioni e posizioni (nel mondo) delle ossa del braccio in un fotogramma; si cambiano sul posto."""
         self.W, self.P = W, P
         self.posizioni()
@@ -189,7 +189,7 @@ class Braccio:
             manca = np.linalg.norm(v) - d
             v = n(v)
             x = (l1 * l1 - l2 * l2 + d * d) / (2 * d)
-            fuori = n(su_piano(np.array([lato * 0.55, -1, -0.25]), v))
+            fuori = n(su_piano(np.array([lato * 0.55, -1, -0.25]) if gomito is None else gomito, v))
             piega = s + v * x + fuori * np.sqrt(max(l1 * l1 - x * x, 0))
             polso = s + v * d
             arriva = polso - piega

@@ -162,6 +162,7 @@ namespace Salento.Core
             Register("rifle",    () => SynthShot(0.28f, 180f, 45f, 0.95f, 11f));
             Register("spoletta", () => SynthTone(0.06f, 3100f, 2500f, 0.30f));
             Register("rimbalzo", () => SynthThud(0.07f, 430f, 190f, 0.55f));
+            Register("tonfo",    () => SynthThud(0.17f, 92f, 36f, 0.85f));
             Register("cannone",  () => SynthShot(0.24f, 125f, 34f, 1.00f, 15f));
             Register("punch",    () => SynthThud(0.11f, 130f, 42f, 0.75f));
             Register("bat",      () => SynthThud(0.15f, 190f, 65f, 0.85f));
@@ -185,6 +186,8 @@ namespace Salento.Core
             Register("posa",     () => SynthTocco(0.55f));
             Register("tonfo",    () => SynthThud(0.24f, 105f, 40f, 0.9f));
             Register("gesso",    () => SynthGesso(0.8f));
+            Register("forbici",  () => SynthForbici());
+            Register("macchinetta", () => SynthMacchinetta(1f));
             Register("russa",    () => SynthRussa(2));
             Register("leva",     () => SynthLeva());
             Register("rullo",    () => SynthThud(0.09f, 240f, 90f, 0.55f));
@@ -210,6 +213,10 @@ namespace Salento.Core
             Register("sirena_soccorso", () => SynthSirenaSoccorso());
             Register("jet",      () => SynthJetLoop(1.6f));
             Register("allarme",  () => SynthAllarmeLoop(4f));
+            Register("tuba",     () => MakeClip("tuba", VersiAnimali.Tuba(SampleRate)));
+            Register("ali",      () => MakeClip("ali", VersiAnimali.Ali(SampleRate)));
+            Register("miao",     () => MakeClip("miao", VersiAnimali.Miao(SampleRate)));
+            Register("abbaia",   () => MakeClip("abbaia", VersiAnimali.Abbaia(SampleRate)));
 
             m_engineSource.clip = GetClip("engine");
             m_skidSource.clip = GetClip("skid");
@@ -257,7 +264,11 @@ namespace Salento.Core
                 m_hornCooldown = Time.time + 0.45f;
                 // sui mezzi con la sirena quel tasto la accende e la spegne
                 if (ped.CurrentVehicle.TryGetComponent(out CarabinieriLightbar luci)) luci.Zitta = !luci.Zitta;
-                else PlayHorn(ped.CurrentVehicle.transform.position);
+                else
+                {
+                    PlayHorn(ped.CurrentVehicle.transform.position);
+                    SalentoWalker.Clacson(ped.CurrentVehicle, true);
+                }
             }
         }
 
@@ -466,6 +477,9 @@ namespace Salento.Core
             Instance?.Play3D("door", pos, 0.55f, UnityEngine.Random.Range(0.95f, 1.05f));
         }
 
+        /// <summary>Un attrezzo che lavora, lì dov'è: le forbici e la macchinetta del barbiere.</summary>
+        public static void PlayLavoro(string id, Vector3 pos) => Instance?.Play3D(id, pos, 0.5f, UnityEngine.Random.Range(0.95f, 1.06f));
+
         /// <summary>La porta di un locale: lo scatto della maniglia quando si apre, il colpo piano quando si richiude.</summary>
         public static void PlayAnta(Vector3 pos, bool apre)
         {
@@ -533,6 +547,12 @@ namespace Salento.Core
 
         /// <summary>La granata che batte per terra o contro un muro; forza in m/s.</summary>
         public static void PlayRimbalzo(Vector3 pos, float forza) => Instance?.Play3D("rimbalzo", pos, Mathf.Clamp(forza / 14f, 0.12f, 0.8f), UnityEngine.Random.Range(0.9f, 1.15f));
+
+        /// <summary>Un corpo che cade per terra.</summary>
+        public static void PlayTonfo(Vector3 pos, float volume) => Instance?.Play3D("tonfo", pos, volume, UnityEngine.Random.Range(0.88f, 1.1f));
+
+        /// <summary>Un animale: tuba, ali, miao, abbaia (VersiAnimali).</summary>
+        public static void PlayVerso(string che, Vector3 pos, float volume, float tono = 1f) => Instance?.Play3D(che, pos, volume, tono);
 
         /// <summary>Colpo di cannone che scoppia: da lontano non si sente, e allora non occupa una voce.</summary>
         public static void PlayScoppietto(Vector3 pos)
@@ -885,6 +905,45 @@ namespace Salento.Core
                     + (Mathf.Sin(t * 2f * Mathf.PI * 2850f) * 0.10f + Mathf.Sin(t * 2f * Mathf.PI * 4310f) * 0.06f) * Mathf.Exp(-t * 34f)) * gain, -1f, 1f);
             }
             return MakeClip("tocco", data);
+        }
+
+        /// <summary>Un colpo di forbici.</summary>
+        static AudioClip SynthForbici()
+        {
+            int n = Mathf.RoundToInt(0.16f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(61);
+            float prima = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate, r = (float)(rng.NextDouble() * 2.0 - 1.0), alto = r - prima;
+                prima = r;
+                // le lame che strisciano, poi il colpetto di quando si chiudono
+                float striscia = t < 0.075f ? Mathf.Sin(t / 0.075f * Mathf.PI) * 0.16f : 0f, dopo = t - 0.075f;
+                data[i] = alto * striscia;
+                if (dopo < 0f) continue;
+                float giu = Mathf.Exp(-dopo * 70f);
+                data[i] += (alto * 0.16f + Mathf.Sin(dopo * 2f * Mathf.PI * 4300f) * 0.20f + Mathf.Sin(dopo * 2f * Mathf.PI * 6900f) * 0.10f) * giu;
+            }
+            return MakeClip("forbici", data);
+        }
+
+        /// <summary>La macchinetta: il ronzio della corrente (100 Hz) e delle lame. Dura un secondo, coi capi sfumati: si rilancia uno sull'altro.</summary>
+        static AudioClip SynthMacchinetta(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(62);
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate, f = t * 2f * Mathf.PI * 100f, r = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (r - lp) * 0.35f;
+                float onda = Mathf.Sin(f) * 0.30f + Mathf.Sin(f * 2f) * 0.22f + Mathf.Sin(f * 3f + 0.6f) * 0.16f + Mathf.Sin(f * 5f) * 0.10f + Mathf.Sin(f * 9f) * 0.05f;
+                float lame = (r - lp) * 0.22f * (0.5f + 0.5f * Mathf.Sin(f));
+                data[i] = (onda + lame) * 0.45f * Mathf.Min(1f, Mathf.Min(t, dur - t) / 0.05f);
+            }
+            return MakeClip("macchinetta", data);
         }
 
         /// <summary>Il gesso sulla lavagna: qualche tratto svelto.</summary>

@@ -545,7 +545,7 @@ def autorimessa():
     grossi = [m for m in tutti if m not in auto and m not in piccoli]
     meta = (len(auto) + 1) // 2
     # fila, muso (v), verso, passo minimo fra due mezzi, da dove comincia (da levante)
-    for titolo, fila, muso, r, aria, da in (("Auto", auto[:meta], 42.0, 180, 1.85, 97), ("Auto", auto[meta:], 32.0, 0, 1.85, 97),
+    for titolo, fila, muso, r, aria, da in (("Auto", auto[:meta], 42.0, 180, 1.78, 97), ("Auto", auto[meta:], 32.0, 0, 1.78, 97),
                                             ("Furgoni, camion e corriere", grossi, 58.5, 180, 2.4, 80), ("Moto, Ape e trattore", piccoli, 11.0, 0, 2.2, 66)):
         v = 1 if r == 180 else -1                  # da che parte sta la coda
         lungo = max(a + b for _, _, _, a, b in fila)
@@ -1019,6 +1019,7 @@ def controlla():
             avvisi.append(f"in Weapons.cs nessun'arma arriva più a {d} m: rivedi il Poligono")
     tipi = re.search(r"enum ActivityType \{([^}]*)\}", att)
     tipi = {t.strip() for t in tipi.group(1).split(",")} if tipi else set()
+    tipi.discard("Barbiere")                       # si siede nella sua stanza a Galatina: fra i totem non ci sta
     for t in tipi ^ {id[1:] for id, _ in TOTEM if id.startswith(":")}:
         avvisi.append(f"attività {t}: c'è solo nel gioco o solo fra i totem della stanza Menu")
     return guai, avvisi

@@ -99,7 +99,7 @@ def luci(sc, eevee, largo):
     sc.view_settings.view_transform = "Standard"
 
 
-def foto(pm, clip, mid, cartella, viste, voce, vuota, largo, eevee, dove):
+def foto(pm, clip, mid, cartella, viste, voce, vuota, largo, eevee, dove, volante=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     bpy.ops.import_scene.fbx(filepath=os.path.join(cartella, mid + ".fbx"))
@@ -124,16 +124,28 @@ def foto(pm, clip, mid, cartella, viste, voce, vuota, largo, eevee, dove):
         materiale(m, TINTE[int(mid) % len(TINTE)])
     scocca = bpy.data.objects["Scocca"]
     p = np.array([(scocca.matrix_world @ v.co)[:] for v in scocca.data.vertices])
-    tetto = float(np.percentile(p[(abs(p[:, 0]) < 0.4) & (abs(p[:, 1]) < 0.6)][:, 2], 90))
+    tetto = 0 if volante else float(np.percentile(p[(abs(p[:, 0]) < 0.4) & (abs(p[:, 1]) < 0.6)][:, 2], 90))
     luci(sc, eevee, largo)
     cam = sc.camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     sc.collection.objects.link(cam)
     cam.data.clip_start = 0.03
+    tutto = [o.matrix_world @ Vector(c) for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("Scocca", "Paraurti")) for c in o.bound_box]
+    largo_mezzo, lungo = (max(abs(p[k]) for p in tutto) for k in (0, 1))
     righe = []
     for v in viste:
         da, verso, mm = Vector(VISTE[v][0]), Vector(VISTE[v][1]), VISTE[v][2]
-        da.z = tetto - 0.24 if v == "dentro" else da.z + (tetto - 1.41) * 0.9
-        verso.z += (tetto - 1.41) * 0.6
+        if volante:                                         # furgoni, camion, bus, Ape: le viste della cabina seguono il volante, quelle da fuori la lunghezza
+            passo = Vector((0, volante[1] + 0.35, volante[2] - 0.87))
+            if v == "dentro":                               # dalla testa di chi sta in mezzo: più indietro c'è la paratia
+                da, verso, mm = Vector((-0.12, min(volante[1] + 0.72, volante[11] - 0.12), min(volante[2] + 0.48, volante[12] + 0.06))), Vector((0.12, volante[1] - 0.5, volante[2] - 0.05)), 14
+            elif v in ("guida", "lato"):
+                da, verso = da + passo + Vector((largo_mezzo - 0.85, 0, 0)), verso + passo
+            else:
+                k = max(lungo / 2.1, max(p.z for p in tutto) / 1.6, 0.7)
+                da, verso = da * k, verso * k
+        else:
+            da.z = tetto - 0.24 if v == "dentro" else da.z + (tetto - 1.41) * 0.9
+            verso.z += (tetto - 1.41) * 0.6
         cam.location, cam.data.lens, cam.rotation_euler = da, mm, (verso - da).to_track_quat("-Z", "Y").to_euler()
         for o in bpy.data.objects:
             if o.type == "MESH":
@@ -165,11 +177,17 @@ def main():
     uscita, *ids = [x for x in a if not x.startswith("--")]
     with open(os.path.join(RISORSE, "veicoli.json"), encoding="utf-8-sig") as f:
         voci = {str(v["model"]): v for v in json.load(f)["veicoli"]}
+    with open(os.path.join(ROOT, "Modelli", "veicoli_posti.json"), encoding="utf-8") as f:
+        posti = json.load(f)
+    for x in [x for x in os.listdir(cartella) if x.startswith("posto_")]:       # le prove fatte con VEICOLI_OUT
+        with open(os.path.join(cartella, x), encoding="utf-8") as f:
+            posti.update(json.load(f))
+    volanti = {k: v["volante"] + (v.get("sedile") or []) for k, v in posti.items() if v}
     pm = pilota()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     clip = pm.clip_seduta()
     with tempfile.TemporaryDirectory() as dove:
-        tutte = [foto(pm, clip, i, cartella, viste, voci[i], vuota, largo, eevee, dove) for i in ids]
+        tutte = [foto(pm, clip, i, cartella, viste, voci[i], vuota, largo, eevee, dove, volanti.get(i) if voci[i].get("tipo", "auto") != "auto" else None) for i in ids]
     foglio = np.concatenate(tutte[::-1], axis=0)
     im = bpy.data.images.new("foglio", foglio.shape[1], foglio.shape[0])
     im.pixels.foreach_set(foglio.ravel())

@@ -16,7 +16,7 @@ from mathutils import Vector
 DATI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources", "Salento")
 
 
-def materiale(m):
+def materiale(m, mappa=None):
     k = bpy.data.materials.new(m["name"])
     k.use_nodes = True
     t, N = k.node_tree, k.node_tree.nodes
@@ -37,8 +37,22 @@ def materiale(m):
         im = N.new("ShaderNodeTexImage")
         im.image = bpy.data.images.load(file, check_existing=True)
         colore = per(im.outputs[0], colore)
-    luce = N.new("ShaderNodeVertexColor")
-    luce.layer_name = "luce"
+    if mappa:                                      # la luce nell'immagine della stanza (luce_mappa.py), con gli stessi conti dello shader
+        dove, im = N.new("ShaderNodeUVMap"), N.new("ShaderNodeTexImage")
+        dove.uv_map = "uv2"
+        im.image = bpy.data.images.load(os.path.join(DATI, "Textures", mappa + ".jpg"), check_existing=True)
+        im.image.colorspace_settings.name = "Non-Color"
+        t.links.new(dove.outputs[0], im.inputs[0])
+        luce = N.new("ShaderNodeGamma")
+        luce.inputs[1].default_value = 2.2
+        doppia = N.new("ShaderNodeVectorMath")
+        doppia.operation, doppia.inputs[1].default_value = "SCALE", (0, 0, 0)
+        doppia.inputs["Scale"].default_value = 2
+        t.links.new(im.outputs[0], doppia.inputs[0])
+        t.links.new(doppia.outputs[0], luce.inputs[0])
+    else:
+        luce = N.new("ShaderNodeVertexColor")
+        luce.layer_name = "luce"
     e, vuoto, mix, lato, esce = (N.new("ShaderNode" + n) for n in ("Emission", "BsdfTransparent", "MixShader", "NewGeometry", "OutputMaterial"))
     t.links.new(per(colore, luce.outputs[0]), e.inputs[0])
     t.links.new(lato.outputs["Backfacing"], mix.inputs[0])
@@ -51,12 +65,17 @@ def materiale(m):
 def carica(nome):
     d = json.load(open(os.path.join(DATI, "Props", nome + ".json"), encoding="utf-8"))
     mat = [materiale(m) for m in d["materials"]]
+    con_mappa = [materiale(m, d["mappa"]) for m in d["materials"]] if d.get("mappa") else mat
     for p in d["parts"]:
         v, f = p["v"], p["t"]
         me = bpy.data.meshes.new(nome)
         me.from_pydata([(v[i], v[i + 2], v[i + 1]) for i in range(0, len(v), 3)], [], [(f[i], f[i + 2], f[i + 1]) for i in range(0, len(f), 3)])
-        me.materials.append(mat[p["m"]])
+        me.materials.append((con_mappa if p.get("uv2") else mat)[p["m"]])
         me.uv_layers.new(name="uv")
+        if p.get("uv2"):
+            me.uv_layers.new(name="uv2")
+            for l, q in zip(me.loops, me.uv_layers["uv2"].data):
+                q.uv = p["uv2"][2 * l.vertex_index:2 * l.vertex_index + 2]
         me.color_attributes.new("luce", "FLOAT_COLOR", "CORNER")
         uv, luce = me.uv_layers["uv"], me.color_attributes["luce"]      # si prendono dopo: aggiungere uno strato sposta gli altri
         for l in me.loops:

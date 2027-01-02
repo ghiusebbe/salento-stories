@@ -150,6 +150,7 @@ namespace Salento.Missions
                     SalentoActivities.ActivityType.Bounty => "Le taglie del Maresciallo Greco",
                     SalentoActivities.ActivityType.Tabacchi => Rapine.Di(s.poi).banco.diario,
                     SalentoActivities.ActivityType.Casa => Case.Mia(MissionManager.Instance.Save, Case.Di(s.poi)) ? "Casa tua: si dorme, si salva, ci si cambia" : "In vendita a " + Hud.Euro(Case.Di(s.poi).prezzo) + ", col garage",
+                    SalentoActivities.ActivityType.Barbiere => "Tagli di capelli, baffi e barbe per Uccio",
                     SalentoActivities.ActivityType.Train => "In treno da un paese all'altro, pagando il biglietto",
                     _ => "Riparazioni, noleggio e modifiche"
                 };

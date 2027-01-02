@@ -50,6 +50,19 @@ namespace Salento.World
                 (new Vector3(-2.25f, 0.7f, -2.88f), new Vector3(0.52f, 1.4f, 0.52f)),      // bidone degli attrezzi
                 (new Vector3(1f, 0.25f, -3f), new Vector3(0.34f, 0.5f, 0.34f)),            // secchi
             },
+            ["barbiere"] = new[]
+            {
+                (new Vector3(-2.63f, 1.1f, 0.05f), new Vector3(0.34f, 2.2f, 3.12f)),       // mensola e specchi
+                (new Vector3(-1.25f, 0.55f, -0.85f), new Vector3(0.74f, 1.1f, 0.68f)),     // poltrone, e davanti le pedane
+                (new Vector3(-1.25f, 0.55f, 0.95f), new Vector3(0.74f, 1.1f, 0.68f)),
+                (new Vector3(-1.82f, 0.15f, -0.85f), new Vector3(0.4f, 0.3f, 0.42f)),
+                (new Vector3(-1.82f, 0.15f, 0.95f), new Vector3(0.4f, 0.3f, 0.42f)),
+                (new Vector3(2.5f, 0.43f, -0.8f), new Vector3(0.6f, 0.86f, 2.9f)),         // chi aspetta: sedie e tavolino
+                (new Vector3(1.5f, 0.49f, 1.975f), new Vector3(1.5f, 0.98f, 0.45f)),       // cassa
+                (new Vector3(1.5f, 0.47f, 3.12f), new Vector3(1.8f, 0.94f, 0.36f)),        // credenza
+                (new Vector3(-2.05f, 0.5f, 3.03f), new Vector3(0.64f, 1f, 0.6f)),          // lavatesta
+                (new Vector3(2.42f, 0.9f, -2.9f), new Vector3(0.36f, 1.8f, 0.36f)),        // appendiabiti
+            },
             ["radio"] = new[]
             {
                 (new Vector3(-1.1f, 0.4f, 0.43f), new Vector3(3.24f, 0.8f, 0.74f)),                         // banco della regia
@@ -118,6 +131,9 @@ namespace Salento.World
             porta.Posa(f.stanza);
             return true;
         }
+
+        /// <summary>La stanza con quel nome, se c'è già: le coordinate sono quelle del suo modello. null = chi gioca non è ancora passato di lì.</summary>
+        public static Transform Stanza(string nome) => s_fatte.TryGetValue(nome, out var f) ? f.stanza : null;
 
         /// <summary>Quel punto è dentro la stanza con quel nome?</summary>
         public static bool Dentro(string nome, Vector3 p)
