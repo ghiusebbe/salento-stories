@@ -71,7 +71,7 @@ def bersaglio(objs):
 # ---------------------------------------------------------------- mappa del fianco e solchi
 
 def mappa(mid):
-    objs = [o for o in costruisci(mid, False) if o.type == "MESH" and not o.name.startswith("Interni")]
+    objs = [o for o in costruisci(mid, False) if o.type == "MESH" and not o.name.startswith(("Interni", "Volante"))]
     albero, chi, vs = bersaglio(objs)
     vetri = [(o.matrix_world @ v.co) for o in objs if o.name in ("Vetro_Lato0", "Vetro_Lato1") for v in o.data.vertices]
     vetri = [v.y for v in vetri if v.x > 0] or [-0.6, 0.4]

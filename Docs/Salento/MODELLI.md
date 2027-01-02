@@ -582,10 +582,16 @@ Il lavoro dentro l'auto lo fa `Modelli/abitacolo.py`, con altri campi facoltativ
 | `rientra` | `false`: non spinge in dentro i fogli piatti che bucano la lamiera (541, dove farebbe danni) |
 
 Da solo, poi, dà un rovescio alle facce che attraverso i vetri si vedrebbero da dietro (Unity non le disegna: sarebbero buchi) e raddrizza le facce che
-prendono la luce al contrario. Dopo aver rifatto un'auto:
+prendono la luce al contrario.
+
+Il volante è un pezzo a sé, `Volante` (corona, razze e mozzo), col perno al centro della corona: può girare attorno al piantone, che sta sempre dritto
+davanti a chi guida e sale verso di lui di `"piantone"` gradi (in `veicoli.json`). Leve, piantone e cruscotto restano in `Interni`. Nel gioco per ora
+sta fermo: il movimento è un lavoro a parte.
+
+Dopo aver rifatto un'auto:
 
 ```bash
-blender -b --python Tools/posto_guida.py -- --scrivi 410         # dove sta seduto chi guida, scritto in veicoli.json (uno alla volta, non in parallelo)
+blender -b --python Tools/posto_guida.py -- --scrivi 410         # dove sta seduto chi guida, scritto in veicoli.json (uno alla volta, non in parallelo; la 413 è corretta a mano: non riscriverla)
 blender -b --python Tools/controlla_abitacolo.py -- 410          # buchi attraverso i vetri e da seduti, fogli che spuntano dalla carrozzeria
 blender -b --python Tools/foto_auto.py -- foto.png 410           # davanti, dietro, guidatore e interno come li disegna Unity
 ```

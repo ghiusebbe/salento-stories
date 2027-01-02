@@ -53,6 +53,8 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   - macchia scura su una faccia sola, uguale da ogni lato → normali al contrario → `raddrizza`;
   - testa nel tetto o braccia corte → sedile del modello troppo alto o lontano → `sedile_mosso`; schiena che esce dal sedile → il suo terzo numero (3-7 cm);
   - tubi in mezzo all'abitacolo → roll-bar di una versione da corsa o americana → `gabbia`;
+  - volante a spigoli o storto → semplificato insieme agli interni → `volante_a_parte` lo stacca **prima** di `semplifica`; se manca il pezzo `Volante`, nel
+    modello si chiama in un modo che `abitacolo.VOLANTE` non conosce ed è finito in `Scocca`;
   - una correzione automatica ne guasta altre → dopo ognuna si rifanno e si riguardano **tutte** le auto, prima e dopo, davanti, dietro e dentro;
   - volante e plancia accartocciati → il Decimate degli interni era a 900 triangoli, tanto il vetro li copriva → con `abitacolo` il budget è 4600;
   - fari neri e finestrini dietro che spariscono rompendo i fari → i nomi degli oggetti Sketchfab contengono il nome del materiale

@@ -4,7 +4,7 @@ Veicoli scaricati da Sketchfab (glTF, CC-BY 4.0) messi nel formato dei veicoli d
 Legge Modelli/veicoli_esterni.json e, per ogni modello, apre lo zip scaricato da Sketchfab
 (Modelli/veicoli_esterni/<zip>) e scrive Assets/Salento/Resources/Salento/Veicoli/<id>.fbx con:
   - i pezzi coi nomi che il gioco cerca (Core/Car.cs, Core/CarParts.cs, Core/Looks.cs):
-      Scocca, DettagliScocca, Interni, ParaurtiAnt, ParaurtiPost, FariAnt, FariPost, Targhe,
+      Scocca, DettagliScocca, Interni, Volante (auto coi vetri trasparenti, perno al centro), ParaurtiAnt, ParaurtiPost, FariAnt, FariPost, Targhe,
       Vetro_Parabrezza, Vetro_Lunotto, Vetro_Lato0..n, Ruota0..3 (0 davanti sinistra, 1 davanti destra,
       2 dietro sinistra, 3 dietro destra; origine al centro della ruota), Mod_Spoiler, Mod_Lampeggiante,
       Porta0/Porta1 (sportelli che si aprono, col loro vetro: Modelli/sportelli.py e sportelli.json);
@@ -1254,6 +1254,8 @@ def costruisci(voce):
             pezzo, forzato = "Ruota:" + m.group(1).upper(), None
         else:
             pezzo, forzato = regola(nome_pezzo(o) if chiaro else o.name)
+            if chiaro and abitacolo.VOLANTE.search(nome_pezzo(o)):
+                pezzo, forzato = "Interni", None               # certi volanti si chiamano solo "..._SW": finivano nella Scocca
         proprio = next((v for pat, v in voce.get("pezzi", {}).items() if re.search(pat, o.name, re.I)), None)
         if proprio:                                 # vetrini di fari e fanali col disegno nella loro texture
             pezzo, forzato = proprio
@@ -1302,6 +1304,10 @@ def costruisci(voce):
         gusci = [x for x in lista if re.search(r"interior_shell", x.name, re.I)] if pezzo == "Interni" else []
         resto = [x for x in lista if x not in gusci]
         o = unisci(resto or gusci, nome)
+        if chiaro and nome == "Interni" and POSTI.get(voce["id"]):      # prima di semplificare: la corona verrebbe a spigoli
+            volante = abitacolo.volante_a_parte(o, POSTI[voce["id"]]["volante"])
+            if volante is not None:
+                finali.append(volante)
         if resto:
             semplifica(o, {**BUDGET, **(BUDGET_CHIARO if chiaro else {}), **voce.get("budget", {})}.get("Ruota" if nome.startswith("Ruota") else nome, 10 ** 6))
             if gusci:

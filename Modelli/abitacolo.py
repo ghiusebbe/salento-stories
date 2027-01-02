@@ -380,6 +380,58 @@ def sedili(objs, nome_pezzo, mossa=None):
     return posto
 
 
+def volante_a_parte(interni, dati):
+    """Corona, razze e mozzo escono dagli interni e diventano il pezzo "Volante", col perno al centro della corona: in gioco gira attorno al
+    piantone ("piantone" in veicoli.json, gradi). Leve, piantone e cruscotto restano fermi. Le razze aperte di dietro hanno anche il rovescio:
+    girando si vedono da ogni parte."""
+    c, r, n = np.array(dati[:3]), dati[3], np.array(dati[4:]) / np.linalg.norm(dati[4:])
+    suoi, aperte = [], set()
+    for i in isole(interni):
+        q = i.punti - c
+        asse = q @ n
+        if np.linalg.norm(q - np.outer(asse, n), axis=1).max() > r + 0.03 or asse.min() < -0.13 or not -0.035 < asse.max() < 0.08:
+            continue
+        suoi += i.facce
+        lati = {}
+        for f in i.facce:
+            p = [tuple(np.round(interni.data.vertices[v].co, 4)) for v in interni.data.polygons[f].vertices]
+            for k in range(len(p)):
+                lati.setdefault(frozenset((p[k - 1], p[k])), []).append(f)
+        if any(len(x) == 1 for x in lati.values()):
+            aperte |= set(i.facce)
+    if not suoi:
+        return None
+    v = interni.copy()
+    v.data = interni.data.copy()
+    v.name = v.data.name = "Volante"
+    bpy.context.scene.collection.objects.link(v)
+    bm = bmesh.new()
+    bm.from_mesh(v.data)
+    bm.faces.ensure_lookup_table()
+    uv = bm.loops.layers.uv.active
+    for f in [bm.faces[k] for k in sorted(aperte)]:
+        nn = f.normal.copy()
+        nuova = bm.faces.new([bm.verts.new(x.co - nn * 0.0006) for x in reversed(f.verts)])
+        nuova.material_index = f.material_index
+        if uv:
+            for a, b in zip(nuova.loops, reversed(f.loops)):
+                a[uv].uv = b[uv].uv
+    tieni = set(suoi)
+    bmesh.ops.delete(bm, geom=[f for k, f in enumerate(list(bm.faces)) if k not in tieni and k < len(interni.data.polygons)], context="FACES")
+    bmesh.ops.delete(bm, geom=[x for x in bm.verts if not x.link_faces], context="VERTS")
+    bm.to_mesh(v.data)
+    bm.free()
+    togli(interni, suoi)
+    usati = {p.material_index for p in v.data.polygons}
+    for k in range(len(v.data.materials) - 1, -1, -1):
+        if k not in usati:
+            v.data.materials.pop(index=k)
+    v.data.transform(Matrix.Translation(-Vector(c)))
+    v.location = Vector(c)
+    print(f"[abitacolo] volante a parte: {sum(len(p.vertices) - 2 for p in v.data.polygons)} triangoli, {len(aperte)} facce col rovescio, piantone {math.degrees(math.asin(n[2])):.0f} gradi")
+    return v
+
+
 # ---- quello che si vede da dietro ---------------------------------------------------------------------------------------------------
 # Unity non disegna le facce viste da dietro: la lamiera senza fodera, dietro a un vetro trasparente, è un buco da cui si vede la strada.
 
@@ -553,7 +605,8 @@ def fodera_mancante(mesh, materiale):
         _, dietro = viste_da_dietro(mesh, 420, giro + 1)
         per = {}
         for (o, f) in {**dietro, **viste_da_dentro(mesh, 8000, giro + 1)[1]}:
-            per.setdefault(o, set()).add(f)
+            if o.name != "Volante":                        # il suo ce l'ha già: volante_a_parte
+                per.setdefault(o, set()).add(f)
         if not per:
             break
         for o, ff in per.items():

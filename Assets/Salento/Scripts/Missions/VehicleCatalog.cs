@@ -51,6 +51,7 @@ namespace Salento.Missions
         public float gambe;        // moto con la carena larga: di quanti gradi si aprono le ginocchia
         // auto coi vetri trasparenti: "seat", "manubrio" (la corona del volante sotto la mano destra, da sopra a sotto) e "pedane" (sei misure) come le moto, e
         public float schienale;    // di quanti gradi è inclinato indietro lo schienale
+        public float piantone;     // di quanti gradi sale verso chi guida l'asse del volante (0 = orizzontale): il pezzo "Volante" gira attorno a quello
 
         public string DisplayName => string.IsNullOrEmpty(modello) ? marca : $"{marca} {modello}";
     }
