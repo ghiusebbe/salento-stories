@@ -152,6 +152,12 @@ namespace Salento.Missions
         static void Colori(Rect r, int squadra) => Colori(r, MagliaDi(squadra), BordoDi(squadra));
         static void Colori(Rect r, Color32 maglia, Color32 bordo)
         {
+            float luce = ((Color)maglia).grayscale;
+            if (luce > 0.8f || luce < 0.2f)      // il bianco sulle righe bianche e il nero sui pannelli scuri sparirebbero: un filo grigio attorno
+            {
+                float f = Mathf.Max(1f, Mathf.Round(r.height * 0.05f));
+                Fondo(new Rect(r.x - f, r.y - f, r.width + 2f * f, r.height + 2f * f), new Color32(138, 142, 152, 255), 3f);
+            }
             Fondo(r, maglia, 2.5f);
             Fondo(new Rect(r.x, Mathf.Round(r.y + r.height * 0.36f), r.width, Mathf.Max(1f, Mathf.Round(r.height * 0.28f))), bordo);
         }

@@ -36,18 +36,18 @@ namespace Salento.Missions
         static readonly string[] EsitiLunghi = { "Vince la casa", "Pareggio", "Vince l'ospite", "Under 2,5", "Over 2,5", "Goal", "No goal" };
         // sigle da TV, nello stesso ordine di SalentoActivities.SquadreVirtuali
         static readonly string[] Sigle = { "GAL", "LEC", "GLP", "NAR", "MAG", "OTR", "TRI", "COP", "SOL", "CUT" };
-        // colori sociali inventati, stesso ordine: maglia, e bordo che in campo è il colore dei pantaloncini (li legge anche Tools/prova_diretta.py)
+        // colori sociali, quelli dei club veri (come stemmi e maglie di Uccio: Tools/magliette_gruppi.py), stesso ordine: maglia, e bordo che in campo è il colore dei pantaloncini (li legge anche Tools/prova_diretta.py)
         static readonly Color32[] Maglia =
         {
-            new Color32(196, 30, 42, 255), new Color32(238, 196, 28, 255), new Color32(214, 52, 40, 255), new Color32(128, 22, 44, 255),
-            new Color32(32, 140, 212, 255), new Color32(22, 66, 156, 255), new Color32(232, 112, 22, 255), new Color32(22, 128, 62, 255),
-            new Color32(112, 42, 142, 255), new Color32(36, 36, 40, 255),
+            new Color32(238, 238, 234, 255), new Color32(238, 196, 28, 255), new Color32(214, 52, 40, 255), new Color32(128, 22, 44, 255),
+            new Color32(178, 26, 32, 255), new Color32(22, 66, 156, 255), new Color32(28, 78, 160, 255), new Color32(22, 128, 62, 255),
+            new Color32(30, 30, 34, 255), new Color32(30, 104, 206, 255),
         };
         static readonly Color32[] Bordo =
         {
-            new Color32(255, 255, 255, 255), new Color32(200, 30, 40, 255), new Color32(240, 200, 30, 255), new Color32(255, 255, 255, 255),
-            new Color32(255, 255, 255, 255), new Color32(255, 220, 60, 255), new Color32(24, 24, 24, 255), new Color32(255, 255, 255, 255),
-            new Color32(255, 255, 255, 255), new Color32(240, 200, 30, 255),
+            new Color32(24, 24, 28, 255), new Color32(200, 30, 40, 255), new Color32(240, 200, 30, 255), new Color32(255, 255, 255, 255),
+            new Color32(246, 190, 48, 255), new Color32(255, 220, 60, 255), new Color32(206, 36, 46, 255), new Color32(200, 32, 42, 255),
+            new Color32(250, 200, 44, 255), new Color32(255, 255, 255, 255),
         };
 
         public enum Fase { Scommesse, Diretta, Risultati }

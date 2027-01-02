@@ -191,19 +191,19 @@ strisce = lambda w, c: lambda x, y, d: [(np.mod(x + w / 2, 2 * w) < w, f1(c))]
 righine = lambda p, w, c: lambda x, y, d: [(np.abs(np.mod(x + p / 2, p) - p / 2) < w / 2, f1(c))]
 banda = lambda a, b, c: lambda x, y, d: [((y > a) & (y < b), f1(c))]
 N_, B_ = NERO, BIANCO
-GRANATA, CELESTE, ARANCIO, PORPORA = (128, 22, 44), (40, 138, 206), (226, 108, 24), (112, 42, 142)
+GRANATA, ROSSOMA, ROSSOTR, ROSSOCO, BLU = (128, 22, 44), (168, 26, 32), (196, 34, 44), (188, 32, 42), (24, 66, 142)
 CALCIO = {
     # una V bianca sul petto
-    "galatina": lambda: divisa((188, 28, 40), B_, "10", stemma("galatina"), sponsor(B_, ("CAFFÈ QUINTA", 300)), lambda x, y, d: [((np.abs(y - 2 + np.abs(x) * .85) < 17) * d, f1(B_))], y=204, giu=30),
+    "galatina": lambda: divisa((206, 205, 201), N_, "10", stemma("galatina"), sponsor(N_, ("CAFFÈ QUINTA", 300)), lambda x, y, d: [((np.abs(y - 2 + np.abs(x) * .85) < 17) * d, f1(N_))], segno=N_, y=204, giu=30),
     "lecce": lambda: divisa((232, 190, 30), ROSSO, "9", stemma("lecce"), sponsor(ROSSO, ("SalentoBet", 360), car="Poppins-Medium"), segno=ROSSO, maniche=f1(ROSSO)),
     "gallipoli": lambda: divisa((204, 48, 38), ORO, "7", stemma("gallipoli"), sponsor(B_, ("Birra Ruffo", 520), car="Lobster-Regular", orlo=(150, 24, 24)), lambda x, y, d: [(np.abs(y - 105 + np.where(d, 1, -1) * x * 1.05) < 62, f1(ORO))], contorno=(150, 24, 24), larga=250),
     "nardo": lambda: divisa(GRANATA, B_, "4", stemma("nardo"), sponsor(GRANATA, ("LANCETTA", 360), car="Oswald"), banda(44, 120, B_), larga=180, y=180, contorno=GRANATA),
-    "maglie": lambda: divisa(CELESTE, NAVY, "8", stemma("maglie"), sponsor(NAVY, ("DAK", 600)), lambda x, y, d: [(np.where(d, x, -x) > 0, f1((232, 232, 228)))], segno=NAVY, larga=140, maniche=None),
+    "maglie": lambda: divisa(ROSSOMA, N_, "8", stemma("maglie"), sponsor(N_, ("DAK", 600)), lambda x, y, d: [(np.where(d, x, -x) > 0, f1((236, 178, 40)))], segno=N_, larga=140),
     "otranto": lambda: divisa((22, 62, 146), GIALLO, "11", stemma("otranto"), sponsor(GIALLO, ("CITRONA", 400), car="Righteous"), segno=GIALLO, righe=[(a, a + 44, (14, 40, 104)) for a in range(-240, 700, 88)], larga=220),
-    "tricase": lambda: divisa(ARANCIO, N_, "5", stemma("tricase"), sponsor(N_, ("CONAT", 400), car="RacingSansOne", fondo=ARANCIO), righine(44, 5, N_), segno=N_, larga=220, contorno=ARANCIO),
-    "copertino": lambda: divisa((20, 116, 58), B_, "6", stemma("copertino"), sponsor((14, 60, 34), ("EURONIX", 400), car="Audiowide", fondo=(232, 232, 226)), strisce(54, (232, 232, 226)), segno=(14, 60, 34), contorno=B_, larga=250),
-    "soleto": lambda: divisa(PORPORA, B_, "3", stemma("soleto"), sponsor(B_, ("UNIAUREO", 320), car="Poppins-Medium"), lambda x, y, d: [(np.clip((y - 60) / 330., 0, .8), (.14, .05, .22))]),
-    "cutrofiano": lambda: divisa((36, 36, 40), ORO, "1", stemma("cutrofiano"), sponsor(ORO, ("BANCA IMPOPOLARE", 225), ("PUGLIESE", 225), fondo=(36, 36, 40)), righine(56, 3.4, ORO), segno=ORO, contorno=(36, 36, 40)),
+    "tricase": lambda: divisa(BLU, ROSSOTR, "5", stemma("tricase"), sponsor(B_, ("CONAT", 400), car="RacingSansOne", fondo=BLU), lambda x, y, d: [(np.mod(y + 30, 124) < 62, f1(ROSSOTR))], larga=220, contorno=BLU),
+    "copertino": lambda: divisa((20, 108, 58), ROSSOCO, "6", stemma("copertino"), sponsor(B_, ("EURONIX", 400), car="Audiowide", fondo=(20, 108, 58)), strisce(54, ROSSOCO), contorno=(12, 62, 34), larga=250),
+    "soleto": lambda: divisa((34, 34, 38), ORO, "3", stemma("soleto"), sponsor(ORO, ("UNIAUREO", 320), car="Poppins-Medium"), lambda x, y, d: [(((y > 212) & (y < 240)) * d, f1(ROSSOTR)), (((y > 240) & (y < 268)) * d, f1(ORO))], segno=ORO),
+    "cutrofiano": lambda: divisa((28, 92, 186), B_, "1", stemma("cutrofiano"), sponsor((16, 52, 120), ("BANCA IMPOPOLARE", 225), ("PUGLIESE", 225)), lambda x, y, d: [(np.abs(x) < 105, f1((232, 232, 228)))], segno=(16, 52, 120), larga=190),
 }
 BASE = {
     "marinara": lambda: dict(fit="_lunga", base=(.80, .785, .74), marinare=(.09, .13, .24)), "lunga_blu": lambda: dict(fit="_lunga", base=(.09, .13, .23)), "lunga_grigia": lambda: dict(fit="_lunga", base=(.52, .525, .535), melange=.05),
