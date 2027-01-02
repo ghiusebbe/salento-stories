@@ -309,26 +309,4 @@ def f():
     figura_("daisy", .880, .060, z + .004, .230, pittura("giallo", .02), d=.016)
 
 
-@insegna("aradeo_budino_cafe")
-def f():
-    """Ristorante: il budino appena sformato, che ancora trema."""
-    strada((3.2, 1.65))
-    x = -.860
-    pannello(ovale(.620, .110, 50), pittura("bianco", .03, lucido=.9), .100, .010, x=x, y=-.640, smusso=.040)
-    bu = liscio((.88, .60, .22), .16, .9, .03)
-    a = gi(raccorda([(x, -.610), (x + .500, -.610), (x + .340, .360), (x - .340, .360), (x - .500, -.610), (x, -.610)], .12))
-    z = pannello(a, bu, .110, .020, smusso=.050)
-    for dx in (-.24, -.08, .08, .24):
-        tubo([(x + dx * 1.32, -.540, z - .012), (x + dx * 1.1, -.100, z + .001), (x + dx, .250, z - .004)], .008, liscio((.74, .46, .13), .16, .9, 0))
-    ca = liscio((.30, .095, .020), .06, 1., .02)
-    g = [(x - .370, .300), (x - .385, .150), (x - .330, .060), (x - .270, .150), (x - .200, .180), (x - .130, -.080), (x - .060, -.160), (x + .010, -.060), (x + .060, .160), (x + .140, .180), (x + .200, .040), (x + .260, -.030), (x + .320, .060), (x + .370, .170), (x + .365, .300), (x + .300, .400), (x, .430), (x - .300, .400)]
-    pannello(gi(curva(g, True, 5)), ca, .040, z - .018, smusso=.018)
-    pannello(poligono(30, .090), pittura("rosso", .03, lucido=.9), .080, .060, x=x, y=.470, smusso=.036)
-    tubo([(x, .540, .100), (x + .06, .680, .100), (x + .15, .720, .090)], .010, pittura("bosco", 0))
-    for s in (-1, 1):
-        for k in (0, 1):
-            tubo([(x + s * (.560 + .07 * k), .180, .020), (x + s * (.600 + .07 * k), .020, .020), (x + s * (.560 + .07 * k) + s * .03, -.140, .020)], .012, pittura("bordeaux", 0))
-    targa(.700, -.040, 1.44, .960, "petrolio", "crema", (("Budino", OLEO, .230, 1.10, .250, "crema"), ("Cafè", OLEO, -.040, None, .250, "giallo"), ("antipasti · primi · dolci", OLEO, -.330, 1.26, .100, "crema")))
-
-
 costruisci_tutte()
