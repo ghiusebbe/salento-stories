@@ -30,6 +30,8 @@ namespace Salento.World
             public float vita;
         }
 
+        static readonly List<Interno> s_tutti = new List<Interno>();
+        InternoData m_dati;
         readonly List<Posto> m_posti = new List<Posto>();
         readonly List<Light> m_luci = new List<Light>();
         float[] m_lontano;                  // distanza di ogni lampada dal giocatore, all'ultimo controllo
@@ -74,6 +76,29 @@ namespace Salento.World
             return true;
         }
 
+        /// <summary>Dove si serve (campo "servizio") e chi c'è dietro al banco adesso: la persona in piedi più vicina. Falso se manca l'uno o l'altra.</summary>
+        public static bool Servizio(PoiData poi, out Missions.AlBanco.Banco banco, out Ped chi)
+        {
+            banco = default;
+            chi = null;
+            if (poi?.interno == null || string.IsNullOrEmpty(poi.interno.servizio)) return false;
+            var io = s_tutti.Find(i => i != null && i.m_dati == poi.interno);
+            if (io == null) return false;
+            var n = Numeri(poi.interno.servizio, 4);
+            float pavimento = Pavimento(poi.interno, n[0], n[2] - 0.4f), vicino = 2f;
+            banco = new Missions.AlBanco.Banco
+            {
+                origine = io.transform.TransformPoint(new Vector3(n[0], pavimento, n[2])), verso = io.transform.rotation, alto = n[1] - pavimento, largo = n[3] - n[2]
+            };
+            foreach (var p in io.m_posti)
+            {
+                if (p.ped == null || p.seduto || p.ped.IsDead || p.ped.ATerra) continue;
+                float d = Vector2.Distance(new Vector2(p.dove.x, p.dove.z), new Vector2(n[0], n[3] + 0.3f));
+                if (d < vicino) { vicino = d; chi = p.ped; }
+            }
+            return chi != null;
+        }
+
         public static void Crea(Transform modello, InternoData dati)
         {
             if (!Application.isPlaying || dati == null || string.IsNullOrEmpty(dati.stanza)) return;
@@ -85,6 +110,8 @@ namespace Salento.World
 
         void Prepara(InternoData d)
         {
+            m_dati = d;
+            s_tutti.Add(this);
             string[] stanze = d.stanza.Split(';');
             for (int i = 0; i < stanze.Length; i++)
             {
@@ -262,6 +289,7 @@ namespace Salento.World
 
         void OnDestroy()
         {
+            s_tutti.Remove(this);
             foreach (var p in m_posti) Togli(p);
             SalentoAtmosphere.Interni.RemoveAll(x => x.t == transform);
         }

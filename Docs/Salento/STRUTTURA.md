@@ -168,7 +168,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   prende_lancia.py      le mosse di chi prende la lancia dall'autopompa e la ripone (clip Prende_Lancia, Ripone_Lancia); tempi e percorsi li legge da Core/PrendeLancia.cs
   prova_tubo.py         il tubo del naspo mosso dal codice vero (Core/Tubo.cs), senza Unity: quanto si piega, quanto si allunga, e un disegno della passeggiata
   spinge_porta.py       Uccio che spinge una porta, con gli stessi conti del gioco: controlla che il palmo resti sull'anta e che il corpo non la tocchi
-  mangia_panino.py      Uccio che prende il panino dal salumiere e se lo mangia, con gli stessi conti del gioco: controlla che le mani ci arrivino e non passino nel bancone
+  mangia_panino.py      Uccio che compra panino, pasticciotto o caffè e se lo manda giù, o se lo fa a casa con la moka, con gli stessi conti del gioco: controlla che le mani ci arrivino e non passino nel bancone
   anteprima_prende_lancia.py  le stesse mosse accanto all'autopompa vera, in immagini (Blender)
   corporature.py        le corporature di passanti, scagnozzi e carabinieri, senza Blender: la differenza fra due corpi MakeHuman portata sui vestiti come forma dell'FBX (Corpo_*), con pancia e grosso tarati su misure di persone vere (VERE); si rilancia dopo aver rifatto un passante
   anziani.py            gli anziani (passanti, nonna Tetta, zia Filomena, za' Nunziata, donna Cesira, cummare Ndata, mesciu Chiccu), in Blender: la testa di un modello vecchio davvero (Sketchfab, voci "teste" di folla_salento.json) fusa col collo di un corpo Rocketbox, bocca che si apre coi denti, occhiali rifatti, corpo da anziano, scarpe basse, gonna più lunga; dopo genera_folla_rocketbox.py e prima di corporature.py
@@ -204,7 +204,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
   stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
   insegne_vere.py       le insegne dei negozi come le farebbe un artigiano, una funzione l'una (Blender)
-  insegne_vere_giro9.py, _giro10, _giro11, _giro12, _giro13, _giro14, _giro15, _giro16, _giro17, _giro18, _giro19, _giro20, _giro21, _giro22, _giro23, _giro24, _giro25, _giro26, _giro27, _giro28, _giro29, _giro30, _giro31, _giro32, _giro33, _giro34, _giro35, _giro36, _giro37, _giro38, _giro39, _giro40, _giro41, _giro42, _giro43, _giro44, _giro45, _giro46, _giro47, _giro48, _giro49, _giro50, _giro51   le ultime 1277, da tutti i paesi: le nuove si aggiungono nell'ultimo
+  insegne_vere_giro9.py, _giro10, _giro11, _giro12, _giro13, _giro14, _giro15, _giro16, _giro17, _giro18, _giro19, _giro20, _giro21, _giro22, _giro23, _giro24, _giro25, _giro26, _giro27, _giro28, _giro29, _giro30, _giro31, _giro32, _giro33, _giro34, _giro35, _giro36, _giro37, _giro38, _giro39, _giro40, _giro41, _giro42, _giro43, _giro44, _giro45, _giro46, _giro47, _giro48, _giro49, _giro50, _giro51, _giro55, _giro56, _giro57, _giro58   le ultime 1405, da tutti i paesi: le nuove si aggiungono nell'ultimo
   insegne_vere_galatina.py, _lecce, _costa, _paesi   le altre, divise per zona
   insegne_sagome.py     sagome, colori e montaggi già pronti per scriverne una in poche righe
   insegne_rapide.py     gli stessi in forma ancora più corta: dischi, facce, tazze, targhe (da Casarano in poi)

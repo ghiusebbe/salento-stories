@@ -35,7 +35,7 @@ from negozio import (ALTA, BANCO_ALTO, BANCO_FONDO, BANCO_Y, CARTELLA_TEX, CARTE
                      cartello, quadro, scatola, tondo, tornito)
 
 SKETCHFAB = os.path.join(RADICE, "Tools", "ref_models", "sketchfab")
-SGABELLI = ((-2.15, 0.72), (-1.45, 0.66))
+SGABELLI = ((-2.5, 0.72), (2.42, 0.70))              # ai lati: davanti alla macchina del caffè ci si sta in piedi
 ALZA = 0.95                                 # quanto sale la volta sopra l'imposta
 # materiali vestiti alla fine con una texture ripetuta: metri per ripetizione
 VESTITI = {"noce": 1.1, "noce_scuro": 1.1, "intonaco": 2.6, "marmo": 1.3, "piastrelle": 0.6}
@@ -337,8 +337,8 @@ def bancone(M):
         for i in range(5):
             for j in range(3 if q < z + 0.1 else 2):
                 pasticciotto(M, vx - 0.22 + i * 0.11, my + (j - (1 if q < z + 0.1 else 0.5)) * 0.088, q + 0.006, math.pi / 2)
-    # al posto del bar: due caffè serviti, lo zucchero, i tovagliolini
-    for x in (-2.15, -1.5):
+    # al posto del bar: due caffè serviti, lo zucchero, i tovagliolini. Fra lo zucchero e la vetrinetta il marmo resta libero: lì si serve (Tabacchi.cs)
+    for x in (-2.15, -2.33):
         tazzina(M, x, y + 0.17, z)
     tornito("zuccheriera", [(0.05, 0), (0.06, 0.05), (0.05, 0.1), (0.02, 0.12), (0.001, 0.14)], M["acciaio"], T(-1.84, y + 0.26, z), 12)
     box("tovaglioli", (-2.48, y + 0.3, z), (0.13, 0.13, 0.1), M["acciaio"])
