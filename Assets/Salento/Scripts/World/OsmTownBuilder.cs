@@ -984,6 +984,7 @@ namespace Salento.World
                                         // è molto più bassa lì c'è un salto, non una strada)
                                         float sale = y0T + Vuoto(pd + kitOut * 0.3f);
                                         int gradini = inPiano || sale < 0.08f || sale > 0.9f ? 0 : Mathf.CeilToInt(sale / 0.17f);
+                                        if (sotto == 0 && gradini < 3) Soglie.Add(pd, kitOut);      // davanti può starci qualcuno (Scenetta)
                                         for (int q = 0; q < gradini; q++)
                                             mbStone.AddBox(pd + kitOut * (0.14f * (q + 1)) + Vector3.up * (y0T - sale - 0.1f),
                                                 new Vector3(1.5f + 0.12f * q, sale * (gradini - q) / gradini + 0.1f, 0.28f * (q + 1)), kitYaw);

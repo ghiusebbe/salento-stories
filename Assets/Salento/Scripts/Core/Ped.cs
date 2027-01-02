@@ -9,7 +9,7 @@ namespace Salento.Core
     /// Chi lo muove (PlayerController, SalentoWalker, PedAI) imposta solo Movement / IsRunOn / Heading.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public class Ped : MonoBehaviour
+    public partial class Ped : MonoBehaviour
     {
         /// <summary>Il personaggio del giocatore.</summary>
         public static Ped Instance { get; set; }
@@ -25,7 +25,10 @@ namespace Salento.Core
         public Aereo CurrentPlane { get; private set; }
         public bool IsInPlane => CurrentPlane != null;
         /// <summary>Su un mezzo qualsiasi: auto, barca o aereo.</summary>
-        public bool IsInCraft => IsInVehicle || IsInBoat || IsInPlane;
+        public bool IsInCraft => IsInVehicle || IsInBoat || IsInPlane || DaPasseggero;
+        Car m_portatoDa;
+        /// <summary>In auto accanto a chi guida (lo mette e lo toglie Passeggero).</summary>
+        public bool DaPasseggero => m_portatoDa != null && transform.parent == m_portatoDa.transform;
         public bool IsSwimming { get; private set; }
         public bool IsDead => Health <= 0;
 
@@ -256,13 +259,13 @@ namespace Salento.Core
 
         /// <summary>Fa partire uno stato del controller (pose da fermo o mosse: "Fuma", "Calcio", "Atterrato"...).
         /// ferma = secondi in cui non si muove da solo; dissolvenza = secondi per passare dalla posa di prima.</summary>
-        public void Gesto(string stato, float ferma = 0f, float dissolvenza = 0.15f)
+        public void Gesto(string stato, float ferma = 0f, float dissolvenza = 0.15f, float da = 0f)
         {
             m_stunUntil = Mathf.Max(m_stunUntil, Time.time + ferma);
             if (m_anim == null || !m_anim.HasState(0, Animator.StringToHash(stato))) return;
             if (stato == "Telefono" && GetComponent<Telefonino>() == null) gameObject.AddComponent<Telefonino>();
             SetAnimFloat(P_Speed, 0f);   // se no la velocità che cala lo riporta subito a camminare
-            m_anim.CrossFadeInFixedTime(stato, dissolvenza, 0);
+            m_anim.CrossFadeInFixedTime(stato, dissolvenza, 0, da);
         }
 
         float m_frena;
@@ -271,7 +274,7 @@ namespace Salento.Core
         public void Frena(float massimo) { m_frena = massimo; m_frenaFino = Time.frameCount + 1; }
 
         /// <summary>Le mani che non tengono niente: la destra ha l'arma o il telefono, e un'arma da fuoco può volerle tutte e due.</summary>
-        public bool DestraLibera => !m_colTelefono && !ColCibo && !AlTelefono && m_visualWeapon <= 0;
+        public bool DestraLibera => !m_colTelefono && !ColCibo && !AlTelefono && m_visualWeapon <= 0 && !(TryGetComponent<Arnese>(out var a) && a.InMano);
         public bool SinistraLibera => !Armato;
 
         const float Rilassa = 3f;          // secondi in guardia dopo l'ultimo colpo dato o preso
@@ -280,6 +283,10 @@ namespace Salento.Core
 
         /// <summary>Chi si batte sta in guardia: gambe larghe e bacino di tre quarti, come vogliono le clip di mira e di pugni. Dopo un po' si rilassa.</summary>
         public void InGuardia() => m_guardiaFino = Time.time + Rilassa;
+
+        public bool StaInGuardia => Time.time < m_guardiaFino;
+        /// <summary>Da fermo sta già facendo qualcosa per conto suo (Abitudini): niente gesti d'attesa sopra.</summary>
+        [System.NonSerialized] public bool PosaSua;
 
         /// <summary>Ha un'arma da fuoco in pugno: le braccia sono sue, i gesti non si vedrebbero.</summary>
         public bool Armato => Weapons.IsFirearm(Weapon) && !ManiLibere;
@@ -318,11 +325,17 @@ namespace Salento.Core
         string m_ultimaAttesa;
         static readonly int S_Piedi = Animator.StringToHash("A piedi");
 
-        /// <summary>Buttato a terra (mazzata, calcio, tirato giù dall'auto): cade e si rialza.</summary>
-        public void Abbatti()
+        /// <summary>Buttato a terra (mazzata, calcio, tirato giù dall'auto): cade e si rialza. inScena: con l'animazione, sempre uguale e sempre lì.</summary>
+        public void Abbatti(bool inScena = false)
         {
             // chi è già giù, o si è appena rialzato, non ricade: se no una mazza dopo l'altra lo terrebbe a terra per sempre
-            if (IsDead || IsInVehicle || Time.time < m_nonRicadeFino) return;
+            if (IsDead || IsInVehicle || InBalia || Time.time < m_nonRicadeFino) return;
+            if (!inScena && Stramazza(false))
+            {
+                RestaGiu();
+                if (Time.time - m_ultimoDanno < 0.1f) SpingiCorpo(95f);      // la botta che l'ha buttato giù
+                return;
+            }
             Gesto("Atterrato", TempoATerra);
             m_aTerraFino = Time.time + TempoATerra;
             m_nonRicadeFino = m_aTerraFino + TempoInPiedi;
@@ -376,7 +389,7 @@ namespace Salento.Core
             // il giocatore si riprende piano se per un po' nessuno lo tocca (il cibo resta il modo veloce)
             if (this == Instance && !IsDead && Health < MaxHealth && Time.time - m_ultimoDanno > AttesaRipresa)
                 Health = Mathf.Min(MaxHealth, Health + RipresaAlSecondo * Time.deltaTime);
-            if (IsDead || IsInCraft) return;
+            if (IsDead || IsInCraft) { m_andando = Vector3.zero; return; }
             if (m_cc != null && !m_cc.enabled) return;   // sta scavalcando un muretto
 
             var world = Salento.World.SalentoWorld.Instance;
@@ -396,6 +409,7 @@ namespace Salento.Core
                 ChiudiParacadute();
                 IsSwimming = true;
                 IsTalking = false;
+                m_andando = Vector3.zero;
                 float swimSpeed = move.sqrMagnitude < 0.01f ? 0f : (IsRunOn ? 3.4f : 2.1f);
                 float targetY = pelo - 1.12f + Mathf.Sin(Time.time * 2.2f) * 0.04f;
                 float dy = (targetY - transform.position.y) * Mathf.Clamp01(Time.deltaTime * 6f);
@@ -449,6 +463,8 @@ namespace Salento.Core
                 : m_andatura != null && !IsRunOn && IsWalkOn ? m_andatura.velocita * Ritmo
                 : IsRunOn ? runSpeed
                 : walkSpeed * (IsWalkOn ? 1f : 1.6f);
+            float corto = Movenze != null ? Movenze.Passo : 1f;      // sulle scale
+            speed *= corto;
             if (m_entering) speed = runSpeed * 0.8f;
             if (Time.frameCount <= m_frenaFino) speed = Mathf.Min(speed, m_frena);
             if (m_vela != null) speed = 7f;    // appeso al paracadute si va dove si vuole
@@ -473,9 +489,25 @@ namespace Salento.Core
             else m_vy = Mathf.Max(m_vy + Physics.gravity.y * Time.deltaTime, -40f);   // velocità terminale
             if (m_paracadute) Paracadute();
             JumpRequested = false;
-            Vector3 prima = transform.position, passo = (move * speed + (Time.time < m_spintaFino ? m_spinta : Vector3.zero)) * Time.deltaTime;
+            Vector3 vuole = move * speed;
+            // chi gioca ha un peso: parte, frena e gira in qualche decimo. I passanti anche, più piano. Chi si batte, e le mosse comandate da una scena, come sempre
+            bool passeggia = Passeggia && this != Instance;
+            if ((this != Instance && !passeggia) || m_entering || stunned || m_vela != null) m_andando = vuole;
+            else if (passeggia)
+            {
+                if (!IsRunOn && vuole.sqrMagnitude > 0.01f && Heading.sqrMagnitude < 0.01f) vuole *= MovenzeConti.MentreSiGira(Vector3.Angle(transform.forward, vuole));
+                m_andando = MovenzeConti.SlancioPassante(m_andando, vuole, IsRunOn, m_urta ? Time.deltaTime * 4f : Time.deltaTime);
+            }
+            else
+            {
+                if (aTerra && vuole.sqrMagnitude < 0.01f && m_andando.sqrMagnitude > 0.5f && SulBordo()) m_andando = Vector3.zero;
+                m_andando = MovenzeConti.Slancio(m_andando, vuole, aTerra, m_urta ? Time.deltaTime * 4f : Time.deltaTime);
+                if (Time.frameCount <= m_frenaFino) m_andando = Vector3.ClampMagnitude(m_andando, m_frena);
+            }
+            Vector3 prima = transform.position, passo = (m_andando + (Time.time < m_spintaFino ? m_spinta : Vector3.zero)) * Time.deltaTime;
             m_cc.Move(passo + Vector3.up * (m_vy * Time.deltaTime));
             Sblocca(aTerra, passo, transform.position - prima);
+            m_urta = Flat(transform.position - prima).sqrMagnitude < 0.25f * passo.sqrMagnitude;     // contro un muro non si accumula slancio
             // coi piedi in acqua, fermo contro un gradino di roccia o un bordo: anche da lì ci si tira su
             if (aTerra && world != null && prima.y < pelo - 0.1f && move.sqrMagnitude > 0.01f && world.SullAcqua(prima, out _)
                 && Spinge(move * (speed * Time.deltaTime), transform.position - prima) && Appiglio(transform.position, move, pelo, out Vector3 appiglio))
@@ -490,13 +522,17 @@ namespace Salento.Core
             Vector3 look = Heading.sqrMagnitude > 0.01f && !m_entering ? Heading : move;
             look.y = 0;
             if (look.sqrMagnitude > 0.01f)
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(look), 540f * Time.deltaTime);
+            {
+                m_volta = Vector3.zero;
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(look), (passeggia && !IsRunOn ? MovenzeConti.GiroPassante : 540f) * Time.deltaTime);
+            }
+            else if (m_volta.sqrMagnitude > 0.01f) Voltati();
 
             if (m_anim != null)
             {
-                float passoAnim = speed * move.magnitude;
+                float passoAnim = m_andando.magnitude / corto;     // passo più corto, stessa cadenza
                 if (m_andatura != null && !IsCrouching) passoAnim = m_andatura.Parametro(passoAnim / Ritmo);
-                if (m_animParams.Contains(P_Speed)) m_anim.SetFloat(P_Speed, passoAnim, 0.1f, Time.deltaTime);
+                if (m_animParams.Contains(P_Speed)) m_anim.SetFloat(P_Speed, passoAnim, this == Instance ? 0.05f : 0.1f, Time.deltaTime);
                 SetAnimBool(P_Swimming, false);
                 SetAnimBool(P_Aim, aiming);
                 SetAnimBool(P_Armed, armed);
@@ -504,8 +540,26 @@ namespace Salento.Core
                 SetAnimBool(P_Talking, IsTalking && speed < 0.1f);
                 bool guardia = armed || aiming || Time.time < m_guardiaFino;
                 if (m_animParams.Contains(P_Guardia)) m_anim.SetFloat(P_Guardia, guardia ? 1f : 0f, 0.1f, Time.deltaTime);
-                Attende(speed < 0.1f && !guardia && !IsCrouching && !IsTalking && !stunned && m_vy < 0.5f && m_airTime < 0.25f && !m_colTelefono && !FermoAModoSuo);
+                Attende(speed < 0.1f && !guardia && !IsCrouching && !IsTalking && !stunned && m_vy < 0.5f && m_airTime < 0.25f && !m_colTelefono && !Riprende && !PosaSua && !FermoAModoSuo);
             }
+        }
+
+        Vector3 m_andando;
+        bool m_urta;
+        /// <summary>La velocità con cui sta camminando davvero (m/s, in piano): per chi gioca cresce e cala, non scatta.</summary>
+        public Vector3 Andando => m_andando;
+        /// <summary>Coi piedi per terra, in questo istante.</summary>
+        public bool Appoggiato => m_cc != null && m_cc.enabled && m_cc.isGrounded;
+        /// <summary>Quanto sta cadendo (negativa) o salendo, m/s.</summary>
+        public float Cadendo => m_vy;
+        /// <summary>In piedi, e il corpo lo muove lui: niente mezzi, mosse comandate, cadute o muretti da scavalcare.</summary>
+        public bool InPiedi => !IsDead && !IsInCraft && !IsSwimming && !m_entering && m_vela == null && Time.time >= m_stunUntil && m_cc != null && m_cc.enabled;
+
+        /// <summary>Sta scivolando in frenata verso un salto (un molo, un tetto): chi ha lasciato i comandi lì si ferma di colpo, non va giù.</summary>
+        bool SulBordo()
+        {
+            Vector3 avanti = transform.position + m_andando.normalized * (m_cc.radius + 0.25f) + Vector3.up * 0.4f;
+            return !Physics.Raycast(avanti, Vector3.down, 1.3f, ~0, QueryTriggerInteraction.Ignore);
         }
 
         /// <summary>Saltando contro un muretto basso (40-140 cm) ci sale sopra con le mani invece di sbatterci.</summary>
@@ -531,13 +585,14 @@ namespace Salento.Core
         {
             if (m_cc != null) m_cc.enabled = false;
             Vector3 from = transform.position;
-            for (float t = 0f; t < 0.7f && !IsDead && !IsInCraft; t += Time.deltaTime)   // salito su un mezzo a metà salto: il posto lo decide il mezzo
+            for (float t = 0f; t < 0.7f && !IsDead && !IsInCraft && !InBalia; t += Time.deltaTime)   // salito su un mezzo a metà salto: il posto lo decide il mezzo
             {
                 float k = t / 0.7f;   // prima su (mani sul muretto), poi avanti
                 transform.position = new Vector3(Mathf.Lerp(from.x, dest.x, Mathf.SmoothStep(0, 1, (k - 0.3f) / 0.7f)),
                     Mathf.Lerp(from.y, dest.y, Mathf.SmoothStep(0, 1, k / 0.7f)), Mathf.Lerp(from.z, dest.z, Mathf.SmoothStep(0, 1, (k - 0.3f) / 0.7f)));
                 yield return null;
             }
+            if (InBalia) yield break;                       // l'hanno buttato giù a metà: dove va lo decide la caduta
             if (!IsDead && !IsInCraft) { transform.position = dest; if (m_cc != null) m_cc.enabled = true; }
             m_vy = -1f;
         }
@@ -592,10 +647,12 @@ namespace Salento.Core
             Health -= amount;
             m_ultimoDanno = Time.time;
             bool killed = Health <= 0f;
+            bool davanti = Accusa(amount, attacker, da, killed);
             WantedSystem.NotifyPedHarmed(this, attacker, killed);
             if (!killed)
             {
-                SetAnimTrigger(P_Hit);
+                if (InBalia) { if (!da.HasValue) SpingiCorpo(Mathf.Clamp(amount, 10f, 50f)); }
+                else if (davanti) SetAnimTrigger(P_Hit);      // la clip va solo all'indietro: a chi è preso alle spalle o di lato basta il corpo
                 return;
             }
             Health = 0;
@@ -603,15 +660,18 @@ namespace Salento.Core
             if (IsInBoat) ExitBoat();
             if (IsInPlane) ExitPlane();
             ChiudiParacadute();
-            StartCoroutine(Precipita());
+            bool inBalia = Stramazza(true);
+            if (inBalia && !da.HasValue) SpingiCorpo(Mathf.Clamp(amount * 1.3f, 22f, 80f));
+            if (!inBalia) StartCoroutine(Precipita());
             Movement = Vector3.zero;
             IsSwimming = false;
             IsTalking = false;
             Rialza();
             if (m_cc != null) m_cc.enabled = false;
-            if (m_anim != null && m_animParams.Contains(P_Dead))
+            if (inBalia) { }                                // non c'è animazione da far partire
+            else if (m_anim != null && m_animParams.Contains(P_Dead))
             {
-                SetAnimInt(P_Morte, Random.value < 0.5f ? 0 : 1);
+                SetAnimInt(P_Morte, ComeCade());
                 SetAnimBool(P_Aim, false);
                 SetAnimBool(P_Armed, false);
                 SetAnimBool(P_Dead, true);
@@ -894,6 +954,17 @@ namespace Salento.Core
             SetAnimBool(P_InCar, true);
             if (car.ShowsDriver) Gesto("SaleMoto");
             if (car.Manubrio != null) ManiManubrio.Attacca(this);   // mani sulle manopole, o sul volante
+            if (car.VedeDentro) InViaggio.Guida(this);
+        }
+
+        /// <summary>Seduto accanto a chi guida, in vista o no; null = è sceso.</summary>
+        public void ComePasseggero(Car car, bool seduto)
+        {
+            m_portatoDa = car;
+            var v = GetComponent<InViaggio>();
+            if (v != null) v.enabled = false;
+            SetAnimBool(P_OnMoto, seduto);
+            SetAnimBool(P_InCar, car != null);
         }
 
         /// <summary>Tira giù chi è al volante, se non è lui.</summary>
@@ -1082,6 +1153,7 @@ namespace Salento.Core
             if (!calmo || !car.HasDoors) SalentoAudio.PlayDoor(car.transform.position);
             if (!IsDead && !calmo) car.SwingDoor(true, 0.75f);
             float exitSpeed = Mathf.Abs(car.Speed);
+            Vector3 lanciato = car.transform.forward * (car.Speed * 0.85f);
             CurrentVehicle = null;
             if (car.Driver == this) car.Driver = null;
             car.accelerator = car.steering = 0;
@@ -1099,7 +1171,12 @@ namespace Salento.Core
             else if (calmo) SaleScende.Scende(this, car, sinistra, true);
             else if (!IsDead) Gesto("A piedi", exitSpeed > 9f ? 0f : 0.3f);   // in corsa, ribaltata o fra due muri: è già fuori
             // buttarsi giù da un mezzo lanciato fa male (oltre ~32 km/h)
-            if (this == Instance && !IsDead && exitSpeed > 9f) Damage((exitSpeed - 9f) * 3.5f, null);
+            if (exitSpeed > 4f) m_andando = lanciato;          // il corpo ha ancora la velocità del mezzo
+            if (this == Instance && !IsDead && exitSpeed > 9f)
+            {
+                Damage((exitSpeed - 9f) * 3.5f, null);
+                Abbatti();                                  // e rotola
+            }
         }
 
         // ------------------------------------------------------------------ barche

@@ -137,6 +137,16 @@ namespace Salento.World
                 }
         }
 
+        /// <summary>I pezzi di muretto già mezzi crollati entro raggio da p (Muretto: il nome finisce per "r").</summary>
+        internal static void Rotti(Vector3 p, float raggio, List<NucleiMuretti.Modulo> dentro)
+        {
+            dentro.Clear();
+            Cerca(p.x, p.z, raggio);
+            foreach (var b in s_trovati)
+                foreach (var m in b.moduli)
+                    if (Muretto.Rotto(m.k) && (m.x - p.x) * (m.x - p.x) + (m.z - p.z) * (m.z - p.z) < raggio * raggio) dentro.Add(m);
+        }
+
         // ---- l'urto
 
         static Vector3 s_c, s_v, s_avanti, s_destra;

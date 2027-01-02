@@ -11,7 +11,7 @@ namespace Salento.World
     /// lontano, quelli piccoli a ridosso; i collider (una mesh di scatole per zona) solo attorno al giocatore. I modelli
     /// sono in Resources/Salento/Props, fatti da Tools/modelli/campagna_arredi.py.
     /// </summary>
-    public class Colture : MonoBehaviour
+    public partial class Colture : MonoBehaviour
     {
         const float Zona = 160f;
         const int RaggioGrandi = 4, RaggioPiccoli = 2;   // zone attorno a quella della camera: 640 e 320 m

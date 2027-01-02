@@ -1,7 +1,7 @@
 {
   "note": "Il salone di Mesciu Rafeli (Missions/Barbiere.cs). id = i file in Resources/Salento/Tagli (li scrive Tools/tagli_in_gioco.py), vuoto = come sempre. con = l'attrezzo che tiene in mano: forbici o macchinetta. I prezzi sono quelli del listino appeso al muro (Tools/modelli/barbiere_texture.py): si cambiano insieme. {io} = chi gioca, {lui} = il barbiere.",
   "luogo": "galatina_barbiere",
-  "modello": 962,
+  "modello": 966,
   "nome": "Mesciu Rafeli",
   "capelli": [
     { "id": "",              "nome": "Come sempre",            "prezzo": 15, "con": "forbici",     "nota": "I capelli di Uccio, quelli di tutti i giorni." },

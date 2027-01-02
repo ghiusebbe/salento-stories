@@ -33,7 +33,7 @@ STANZE["putea_interno"] = {"porta": [("put_t_rovere" if m == "tab_t_noce" else m
 STANZE["radio_interno"] = {"porta": [("rad_blu_radio" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # blu
 STANZE["boutique_interno"] = {"porta": [("bou_petrolio" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # petrolio
 STANZE["barbiere_interno"] = {"porta": [("bar_bordo" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # bordò
-STANZE["uvs_interno"] = {"porta": [("uvs_blu" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # blu notte
+STANZE["uvs_interno"] = {"porta": [("uvs_ardesia" if m == "tab_t_noce" else m, dove) for m, dove in STANZE["tabacchi_interno"]["porta"]]}            # ardesia, come l'insegna
 
 
 def limiti(p):

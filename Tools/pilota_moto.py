@@ -183,13 +183,62 @@ def gamba(s, n, lato, appoggio, apri):
     return round(float(d / (l1 + l2)), 2), round(punta)
 
 
-def in_sella(s, sella, manubrio, gambe, pedane=None, schienale=0):
-    """ManiManubrio.Calcola. Restituisce i gradi del busto, quanto sono distese le braccia (1 = tese) e le due gambe."""
+def braccio(s, lato, capo, punta):
+    """ManiManubrio.Stringi: la mano (1 destra, -1 sinistra) stringe la barra che va da capo a punta. Restituisce quanto è disteso il braccio (1 = teso)."""
+    destra, su, avanti = np.eye(3)
+    n = ".R" if lato > 0 else ".L"
+
+    def lungo(a, b):
+        return np.linalg.norm(s.pos(b) - s.pos(a))
+    a, b, h, med = "DEF-upper_arm" + n, "DEF-forearm" + n, "DEF-hand" + n, "DEF-f_middle.01" + n
+    barra, centro, sp = norma(punta - capo), (capo + punta) / 2, s.pos(a).copy()
+    l1, l2, palmo_l = lungo(a, b), lungo(b, h), lungo(h, med)
+    arriva = centro - sp
+    for _ in range(3):
+        dita = norma(arriva - barra * (arriva @ barra))
+        palmo = lato * np.cross(dita, -barra)
+        v = centro - dita * palmo_l * 0.95 - palmo * SPESSORE - sp
+        d = min(np.linalg.norm(v), (l1 + l2) * 0.995)
+        v = norma(v)
+        x = (l1 * l1 - l2 * l2 + d * d) / (2 * d)
+        fuori = destra * lato * 0.55 - su - avanti * 0.25
+        piega = sp + v * x + norma(fuori - v * (fuori @ v)) * math.sqrt(max(l1 * l1 - x * x, 0))
+        polso = sp + v * d
+        arriva = polso - piega
+    s.punta(a, b, piega - sp)
+    s.punta(b, h, polso - s.pos(b))
+
+    def gira_mano():
+        f = s.pos(med) - s.pos(h)
+        return guarda(dita, palmo) @ guarda(f, lato * np.cross(f, nocche())).T
+
+    def nocche():
+        return s.pos("DEF-f_index.01" + n) - s.pos("DEF-f_pinky.01" + n)
+    asse = norma(polso - piega)
+    u, w = nocche(), gira_mano() @ nocche()
+    u, w = u - asse * (u @ asse), w - asse * (w @ asse)
+    s.gira(b, gira_asse(asse, math.degrees(math.atan2(np.cross(u, w) @ asse, u @ w)) * 0.5))
+    s.gira(h, gira_mano())
+    for dito in ("index", "middle", "ring", "pinky"):
+        o = [f"DEF-f_{dito}.0{k}{n}" for k in (1, 2, 3)]
+        for k, g in ((0, 40), (1, 115)):
+            s.punta(o[k], o[k + 1], dita * math.cos(math.radians(g)) + palmo * math.sin(math.radians(g)))
+        s.gira(o[2], gira_asse(np.cross(dita, palmo), 60))
+    o, sotto = [f"DEF-thumb.0{k}{n}" for k in (1, 2, 3)], dita * 0.95 + palmo * 0.25
+    s.punta(o[0], o[1], dita * 0.6 - barra * 0.45 + palmo * 0.65)
+    s.punta(o[1], o[2], sotto)
+    s.gira(o[2], da_a(sotto, dita - palmo))
+    return round(float(d / (l1 + l2)), 2)
+
+
+def in_sella(s, sella, manubrio, gambe, pedane=None, schienale=0, mani=None):
+    """ManiManubrio.Calcola; "mani" = le due barre da stringere, destra e sinistra, se il volante è girato (Volante.Stretta). Restituisce i gradi del busto, quanto sono distese le braccia (1 = tese) e le due gambe."""
     dove = np.array([sella[0], 0, 0.0])                  # in auto il posto non sta in mezzo: si lavora attorno a chi guida
     if dove[0]:
         manubrio = manubrio and [v - dove[k % 3] for k, v in enumerate(manubrio)]
         pedane = pedane and [v - dove[k % 3] for k, v in enumerate(pedane)]
-        esito = in_sella(s, [0, *sella[1:]], manubrio, gambe, pedane, schienale)
+        mani = mani and [[np.array(q, float) - dove for q in m] for m in mani]
+        esito = in_sella(s, [0, *sella[1:]], manubrio, gambe, pedane, schienale, mani)
         s.sposta(dove)
         return esito
     s.sposta(np.array(sella) + ANCHE - s.pos("DEF-hips"))
@@ -228,47 +277,10 @@ def in_sella(s, sella, manubrio, gambe, pedane=None, schienale=0):
         s.gira("DEF-" + osso, gira_asse(destra, gradi * parte))
     # braccia, mani e dita
     disteso = []
-    for lato, n in ((1, ".R"), (-1, ".L")):
-        a, b, h, med = "DEF-upper_arm" + n, "DEF-forearm" + n, "DEF-hand" + n, "DEF-f_middle.01" + n
+    for lato in (1, -1):
         spec = np.array([lato, 1, 1])
-        barra, centro, sp = norma((esterno - interno) * spec), m * spec, s.pos(a).copy()
-        l1, l2, palmo_l = lungo(a, b), lungo(b, h), lungo(h, med)
-        arriva = centro - sp
-        for _ in range(3):
-            dita = norma(arriva - barra * (arriva @ barra))
-            palmo = lato * np.cross(dita, -barra)
-            v = centro - dita * palmo_l * 0.95 - palmo * SPESSORE - sp
-            d = min(np.linalg.norm(v), (l1 + l2) * 0.995)
-            v = norma(v)
-            x = (l1 * l1 - l2 * l2 + d * d) / (2 * d)
-            fuori = destra * lato * 0.55 - su - avanti * 0.25
-            piega = sp + v * x + norma(fuori - v * (fuori @ v)) * math.sqrt(max(l1 * l1 - x * x, 0))
-            polso = sp + v * d
-            arriva = polso - piega
-        s.punta(a, b, piega - sp)
-        s.punta(b, h, polso - s.pos(b))
-
-        def gira_mano():
-            f = s.pos(med) - s.pos(h)
-            return guarda(dita, palmo) @ guarda(f, lato * np.cross(f, nocche())).T
-
-        def nocche():
-            return s.pos("DEF-f_index.01" + n) - s.pos("DEF-f_pinky.01" + n)
-        asse = norma(polso - piega)
-        u, w = nocche(), gira_mano() @ nocche()
-        u, w = u - asse * (u @ asse), w - asse * (w @ asse)
-        s.gira(b, gira_asse(asse, math.degrees(math.atan2(np.cross(u, w) @ asse, u @ w)) * 0.5))
-        s.gira(h, gira_mano())
-        for dito in ("index", "middle", "ring", "pinky"):
-            o = [f"DEF-f_{dito}.0{k}{n}" for k in (1, 2, 3)]
-            for k, g in ((0, 40), (1, 115)):
-                s.punta(o[k], o[k + 1], dita * math.cos(math.radians(g)) + palmo * math.sin(math.radians(g)))
-            s.gira(o[2], gira_asse(np.cross(dita, palmo), 60))
-        o, sotto = [f"DEF-thumb.0{k}{n}" for k in (1, 2, 3)], dita * 0.95 + palmo * 0.25
-        s.punta(o[0], o[1], dita * 0.6 - barra * 0.45 + palmo * 0.65)
-        s.punta(o[1], o[2], sotto)
-        s.gira(o[2], da_a(sotto, dita - palmo))
-        disteso.append(round(float(d / (l1 + l2)), 2))
+        capo, punta = mani[0 if lato > 0 else 1] if mani else (interno * spec, esterno * spec)
+        disteso.append(braccio(s, lato, np.array(capo, float), np.array(punta, float)))
     return gradi, disteso, piedi
 
 

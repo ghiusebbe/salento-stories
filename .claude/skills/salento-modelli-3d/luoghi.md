@@ -42,6 +42,7 @@ negli `arredi`, con la quota (quinto numero) negativa. Prova sempre con raggi da
   `visible_diffuse = False` prima di cuocere, se no macchiano il muro. Esempi: `casa_interno.py`, `tabacchi.py`.
 - Quadretti neri o sfarfallio agli angoli → facce sullo stesso piano una sull'altra → `_comune.stacca_piani()` prima di `dividi()`.
 - Buchi neri in un mobile o in un arco → facce girate al contrario (la cottura scrive i nomi in "QUASI TUTTI AL BUIO") → si inverte il verso.
+- Stessa bottega in più paesi (una catena) → non si rifà né si copia la stanza: `Tools/modelli/varianti.py` cambia solo colori e fogli dei cartelli (i due fogli hanno le stesse caselle). Esempio: `uvs_kids_interno`.
 - Pareti nude → due colori con zoccolo e fascia a stampino (`zoccolatura()` in `casa_interno.py`), quadri, mensole, tende.
 - La vetrina non resta grigia: dietro il vetro ci va la via (`Tools/modelli/tabacchi_strada.py`, una di giorno e una di notte).
 - Telo, mantella o coperta che sembra un lenzuolo rigido → forma calcolata a mano e colore unito. Si fa cadere una stoffa vera (`Tools/modelli/barbiere_mantella.py`: un minuto), coi vestiti possibili tutti insieme sotto; righe, orlo e ombre delle pieghe si disegnano sul telo steso, che fa da UV.

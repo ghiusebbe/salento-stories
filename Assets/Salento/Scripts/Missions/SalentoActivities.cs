@@ -605,7 +605,7 @@ namespace Salento.Missions
             StartCoroutine(Nero("Sei ore dopo", titolo, 360, () =>
             {
                 Sposta(SalentoWorld.Instance.FindFreeSpot(dove, 0.8f, 60f), verso);
-                Ped.Instance.Abbatti();
+                Ped.Instance.Abbatti(true);
             }, dove, battuta));
         }
 

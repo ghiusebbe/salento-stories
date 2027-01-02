@@ -14,10 +14,11 @@ namespace Salento.World
     {
         // tex (facoltativo): texture in Resources/Salento/Textures/<tex>; uv (facoltativo): coordinate texture per vertice
         // mappa, riflessi, stanza, lucido, rilievo, uv2 (facoltativi): gli interni con la luce in un'immagine (Tools/modelli/luce_mappa.py)
+        // come, cambia (facoltativi): la stessa stanza con altri colori e altri cartelli (Tools/modelli/varianti.py); dentro non c'è nessuna forma
         // luci (facoltativo): disegno in bianco dei vetri che di notte si accendono; celle = stanze per texture, accese = quante (0-1)
         [Serializable] class PropMat { public string name; public string tex; public bool cutout; public string luci; public List<float> celle = new List<float>(); public float accese = 0.35f; public List<float> color = new List<float>(); public List<float> lucido = new List<float>(); public string rilievo; }
         [Serializable] class PropPart { public int m; public List<float> v = new List<float>(); public List<float> n = new List<float>(); public List<float> uv = new List<float>(); public List<int> t = new List<int>(); public List<int> pietre = new List<int>(); public List<int> c = new List<int>(); public List<float> uv2 = new List<float>(); }
-        [Serializable] class PropJson { public List<PropMat> materials = new List<PropMat>(); public List<PropPart> parts = new List<PropPart>(); public List<float> box = new List<float>(); public List<float> luci = new List<float>(); public string mappa, riflessi; public List<float> stanza = new List<float>(); }
+        [Serializable] class PropJson { public List<PropMat> materials = new List<PropMat>(); public List<PropPart> parts = new List<PropPart>(); public List<float> box = new List<float>(); public List<float> luci = new List<float>(); public string mappa, riflessi; public List<float> stanza = new List<float>(); public string come; public List<PropMat> cambia = new List<PropMat>(); }
 
         class Part
         {
@@ -31,6 +32,7 @@ namespace Salento.World
             public int[] pietre;     // solo i muretti: quanti triangoli ha ogni pietra
             public Mesh mesh;        // per l'instancing, creata al primo uso
             public Bounds? ingombro; // calcolato una volta: lo chiede ogni albero, e sono mezzo milione
+            public Part Copia() => (Part)MemberwiseClone();
         }
 
         readonly Dictionary<string, List<Part>> m_props = new Dictionary<string, List<Part>>();
@@ -90,11 +92,15 @@ namespace Salento.World
         public static PropLibrary Load(SalentoMaterials mats)
         {
             var lib = new PropLibrary();
+            Texture2D Tex(string t) => string.IsNullOrEmpty(t) ? null : Resources.Load<Texture2D>("Salento/Textures/" + t);
+            var varianti = new List<(string nome, PropJson json)>();
+            var stanze = new Dictionary<string, PropJson>();
             foreach (var ta in Resources.LoadAll<TextAsset>("Salento/Props"))
             {
                 try
                 {
                     var json = JsonUtility.FromJson<PropJson>(ta.text);
+                    if (!string.IsNullOrEmpty(json.come)) { varianti.Add((ta.name, json)); continue; }
                     var parts = new List<Part>();
                     foreach (var p in json.parts)
                     {
@@ -115,9 +121,8 @@ namespace Salento.World
                         if (!string.IsNullOrEmpty(pm.luci) && pm.celle.Count == 2) mats.ConFinestre(mat, pm.luci, pm.celle[0], pm.celle[1], pm.accese);
                         bool inMappa = p.uv2.Count > 0 && p.uv2.Count / 2 == p.v.Count / 3, cotta = inMappa || p.c.Count > 0 && p.c.Count == p.v.Count;
                         if (cotta && !string.IsNullOrEmpty(json.mappa))
-                            mat = mats.Interno(ta.name, nome, color, string.IsNullOrEmpty(pm.tex) ? null : Resources.Load<Texture2D>("Salento/Textures/" + pm.tex),
-                                pm.lucido, string.IsNullOrEmpty(pm.rilievo) ? null : Resources.Load<Texture2D>("Salento/Textures/" + pm.rilievo), json.stanza);
-                        else if (cotta) mat = mats.Interno(nome, color, string.IsNullOrEmpty(pm.tex) ? null : Resources.Load<Texture2D>("Salento/Textures/" + pm.tex));
+                            mat = mats.Interno(ta.name, nome, color, Tex(pm.tex), pm.lucido, Tex(pm.rilievo), json.stanza);
+                        else if (cotta) mat = mats.Interno(nome, color, Tex(pm.tex));
                         var part = new Part
                         {
                             mat = mat,
@@ -148,7 +153,7 @@ namespace Salento.World
                         parts.Add(part);
                     }
                     lib.m_props[ta.name] = parts;
-                    if (!string.IsNullOrEmpty(json.mappa)) lib.m_mappe[ta.name] = (json.mappa, json.riflessi);
+                    if (!string.IsNullOrEmpty(json.mappa)) { lib.m_mappe[ta.name] = (json.mappa, json.riflessi); stanze[ta.name] = json; }
                     if (json.box != null && json.box.Count > 0) lib.m_scatole[ta.name] = json.box;
                     var luci = new Vector3[json.luci.Count / 3];
                     for (int i = 0; i < luci.Length; i++) luci[i] = new Vector3(json.luci[i * 3], json.luci[i * 3 + 1], json.luci[i * 3 + 2]);
@@ -158,6 +163,28 @@ namespace Salento.World
                 {
                     Debug.LogWarning($"[Salento] Oggetto '{ta.name}' non valido: {e.Message}");
                 }
+            }
+            foreach (var (nome, json) in varianti)
+            {
+                if (!stanze.TryGetValue(json.come, out var madre)) { Debug.LogWarning($"[Salento] '{nome}': la stanza '{json.come}' non c'è"); continue; }
+                // le forme e la luce sono le stesse, condivise: di suo la variante ha solo i materiali che cambiano
+                var parti = new List<Part>();
+                for (int i = 0; i < madre.parts.Count; i++)
+                {
+                    var p = lib.m_props[json.come][i].Copia();
+                    var pm = json.cambia.Find(x => x.name == madre.materials[madre.parts[i].m].name);
+                    if (pm != null)
+                    {
+                        var tinta = new Color(pm.color[0], pm.color[1], pm.color[2]);
+                        // schermi e cartelli accesi non hanno la luce della stanza: il nome comincia uguale, perché è dal nome che si accendono
+                        p.mat = p.luce != null ? mats.Interno(nome, pm.name, tinta, Tex(pm.tex), pm.lucido, Tex(pm.rilievo), madre.stanza) : mats.Get("prop_" + pm.name + "_" + nome, tinta, 0.1f, Tex(pm.tex));
+                    }
+                    parti.Add(p);
+                }
+                lib.m_props[nome] = parti;
+                lib.m_mappe[nome] = (madre.mappa, madre.riflessi);
+                lib.m_luci[nome] = lib.m_luci[json.come];
+                if (lib.m_scatole.TryGetValue(json.come, out var scatole)) lib.m_scatole[nome] = scatole;
             }
             return lib;
         }
@@ -227,7 +254,7 @@ namespace Salento.World
         const float TroncoSottile = 0.22f;
 
         /// <summary>Il tronco dell'albero (la prima parte del modello) diventa solido quando il giocatore è vicino.</summary>
-        static void Tronco(List<Part> parts, Vector3 pos, float scale)
+        static void Tronco(string name, List<Part> parts, Vector3 pos, float scale)
         {
             Bounds b = PartBounds(parts[0]);
             float r = Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.z) * scale * 0.6f, 0.15f, 0.6f);
@@ -235,7 +262,7 @@ namespace Salento.World
             float alto = Mathf.Max(b.size.y, 2.8f) * scale;
             // lecci giovani e palme sottili un'auto li butta giù; pini, ulivi e palme grosse no
             if (r <= TroncoSottile) Abbattibili.Add(Abbattibili.Tipo.Alberello, pos, r, alto, 0.3f, 0.3f);
-            else DettagliCampagna.AddTronco(Rilievo.Su(pos), r, alto);
+            else DettagliCampagna.AddTronco(Rilievo.Su(pos), r, alto, ulivo: name.StartsWith("ulivo_") && !name.Contains("secco"));
         }
 
         /// <summary>Copia disegnata in instancing (una mesh per materiale), con scala anche non uniforme. Gli alberi hanno
@@ -248,7 +275,7 @@ namespace Salento.World
             if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
             var trs = Matrix4x4.TRS(pos, Quaternion.Euler(0, yawDeg, 0), scale);
             foreach (var (mesh, mat) in merged) PropInstancer.Add(mesh, tinta != null ? tinta(mat) : mat, trs, drawDistance, ombre);
-            if (Albero(name)) Tronco(parts, pos, scale.x);
+            if (Albero(name)) Tronco(name, parts, pos, scale.x);
         }
 
         /// <summary>Una copia con la sua matrice (es. inclinata come il terreno): la quota la aggiunge il rilievo.</summary>
@@ -276,7 +303,7 @@ namespace Salento.World
         {
             if (!m_props.TryGetValue(name, out var parts)) return;
             Quaternion r = Quaternion.Euler(0, yawDeg, 0);
-            if (Albero(name) && !solid.HasCollider) Tronco(parts, pos, scale);
+            if (Albero(name) && !solid.HasCollider) Tronco(name, parts, pos, scale);
             foreach (var part in parts)
             {
                 var target = part.solid ? solid : deco;
@@ -335,7 +362,7 @@ namespace Salento.World
         /// <summary>Toglie tutte le copie di un proprietario (paese scaricato).</summary>
         public static void RemoveOwner(int owner)
         {
-            if (owner != 0) { DettagliCampagna.TogliTronchi(owner); Abbattibili.Dimentica(owner); CrolloMuretti.Dimentica(owner); }
+            if (owner != 0) { DettagliCampagna.TogliTronchi(owner); Abbattibili.Dimentica(owner); CrolloMuretti.Dimentica(owner); Soglie.Dimentica(owner); }
             if (s_inst == null || owner == 0) return;
             var via = new List<(Mesh, Material, Vector3Int, int, int)>();
             foreach (var kv in s_inst.m_batches)
