@@ -485,6 +485,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - le più alte (1,85-1,9 m) sui muri attorno ai 5 metri: L'Auretta, Manca Gel, Belle Parti, Il Chiostro delle Pizze, Colpo di Sole, Le Palmente, Teiera, Le Fornaie Belle.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
+  - Giri dal cinquantacinquesimo al cinquantottesimo, gennaio 2027 (`Tools/insegne_vere_giro55.py`, `_giro56.py`, `_giro57.py`, `_giro58.py`): **rifatte tutte le 128 di Otranto**, ognuna un oggetto diverso col nome sopra. Quelle di prima (pupazzetto più targa) le ha bocciate l'utente perché tutte identiche. Lo stesso schema c'è ancora in circa 470 insegne: Aradeo, Cutrofiano, Galatone, Copertino, Gallipoli, Maglie e Casarano (giri 37-51). **Non provate in gioco.** Da guardare:
+    - sui muri bassi (3,9-4,8 m), che non tocchino il tetto né la porta: Ai Bastioni, Borghese, EBT, Il Saraceno, Da Nonna Tina, Bianco, Di Bolina, Del Molo;
+    - quelle senza fondo, sul colore di quella casa: Il Ciclope, Controvento, Erre Due, Tower O'Clock, Summer, Idro, Edù, Moenia, La Polperia, Miramare;
+    - Bianco è quasi tutta bianca apposta: sul muro di calce si deve leggere lo stesso.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
   - Fatti il 24/12/2026 in una sessione cloud, **non provati in gioco**. Ora ogni paese ha il suo.
   - Da guardare: entrando la prima volta (o con una partita nuova) il logo esce in alto e si legge; alla stazione di Aradeo si vede fra le mete; Santa Caterina è una frazione, il suo esce passando da Santa Maria al Bagno.
