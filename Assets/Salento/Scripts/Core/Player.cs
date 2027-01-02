@@ -28,6 +28,7 @@ namespace Salento.Core
         {
             m_ped = GetComponent<Ped>();
             if (GetComponent<Movenze>() == null) gameObject.AddComponent<Movenze>();     // il peso del corpo, i piedi sui gradini, lo sguardo
+            if (GetComponent<Abitudini>() == null) gameObject.AddComponent<Abitudini>();     // il fiatone, l'equilibrio, il muro, il sole negli occhi
         }
 
         void Update()

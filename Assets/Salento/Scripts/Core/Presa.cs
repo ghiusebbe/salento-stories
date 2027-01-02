@@ -93,9 +93,9 @@ namespace Salento.Core
 
         /// <summary>
         /// La mano aperta appoggiata su una cosa piatta (una porta che si spinge). punto: dove tocca il centro del palmo; palmo: da che parte
-        /// guarda, cioè dove spinge; su: da che parte stanno le dita. Il resto come in Stringi.
+        /// guarda, cioè dove spinge; su: da che parte stanno le dita; versoGomito come in Stringi, e anche il resto.
         /// </summary>
-        public static void Appoggia(Transform[] o, int b, Vector3 punto, Vector3 palmo, Vector3 su, float peso, Transform io)
+        public static void Appoggia(Transform[] o, int b, Vector3 punto, Vector3 palmo, Vector3 su, float peso, Transform io, Vector3 versoGomito = default)
         {
             if (peso <= 0f) return;
             for (int i = 0; i < ManiManubrio.Braccio; i++) s_prima[i] = o[b + i].localRotation;
@@ -110,7 +110,7 @@ namespace Salento.Core
             float d = Mathf.Min(v.magnitude, (l1 + l2) * 0.985f);
             v.Normalize();
             float x = (l1 * l1 - l2 * l2 + d * d) / (2f * d);
-            Vector3 fuori = Vector3.ProjectOnPlane(io.right * (lato * 0.55f) - io.up - io.forward * 0.25f, v).normalized;
+            Vector3 fuori = Vector3.ProjectOnPlane(versoGomito.sqrMagnitude > 0.01f ? versoGomito : io.right * (lato * 0.55f) - io.up - io.forward * 0.25f, v).normalized;
             Vector3 piega = s + v * x + fuori * Mathf.Sqrt(Mathf.Max(l1 * l1 - x * x, 0f)), polso = s + v * d;
             Gira(spalla, Quaternion.FromToRotation(gomito.position - s, piega - s));
             Gira(gomito, Quaternion.FromToRotation(mano.position - gomito.position, polso - gomito.position));

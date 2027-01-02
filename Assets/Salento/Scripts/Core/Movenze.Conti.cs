@@ -60,6 +60,14 @@ namespace Salento.Core
         /// <summary>Le quote da cui ripartire: dopo uno spostamento lontano o quando torna in piedi.</summary>
         public void Azzera() { m_pronto = false; m_piega = m_piegaVel = m_botta = m_bottaVel = Vector3.zero; m_torce = m_torceVel = m_zoppo = m_zoppoVel = m_giu = m_giuVel = m_testaG = m_testaGVel = m_testaA = m_testaAVel = m_pende2 = m_scende = m_sposta[0] = m_sposta[1] = 0f; m_passo = 1f; }
 
+        /// <summary>Una posa che si somma a quella dell'animazione coi piedi fermi dove sono (Abitudini): bacino in metri (destra, su, avanti), il resto in gradi, in avanti o a destra.</summary>
+        public struct Atteggiamento
+        {
+            public Vector3 bacino, piede;      // piede: il sinistro, dove va la caviglia rispetto a chi sta in piedi
+            public float bacinoGradi, busto, petto, testa, lato, piedeGradi, piedePeso;
+        }
+        public Atteggiamento Posato;
+
         const float MollaBotta = 11f, SmorzaBotta = 0.5f, BottaMax = 34f;
         const float MollaZoppo = 16f, ZoppoGiu = 0.05f, ZoppoPende = 8f;
 
@@ -261,7 +269,7 @@ namespace Salento.Core
         /// </summary>
         public void Posa(Vector3[] p, Quaternion[] r, Vector3 piede, Vector3 avanti, Vector3 normaD, Vector3 normaS, float peso, float pende)
         {
-            Vector3 su = Vector3.up, destra = Vector3.Cross(su, avanti);
+            Vector3 su = Vector3.up, destra = Vector3.Cross(su, avanti), p0;
             for (int k = 0; k < 2; k++)
             {
                 int g = k == 0 ? GambaD : GambaS;
@@ -311,6 +319,18 @@ namespace Salento.Core
                 Gira(p, r, 3, Attorno(su, g * -0.6f));
             }
 
+            var at = Posato;
+            p0 = (destra * at.bacino.x + su * at.bacino.y + avanti * at.bacino.z) * peso;
+            if (p0.sqrMagnitude > 1e-8f) for (int i = 0; i < Quante; i++) p[i] += p0;
+            if (Mathf.Abs(at.bacinoGradi) > 0.05f) Gira(p, r, 0, Attorno(destra, at.bacinoGradi * peso));
+            if (Mathf.Abs(at.busto) + Mathf.Abs(at.lato) + Mathf.Abs(at.petto) + Mathf.Abs(at.testa) > 0.05f)
+            {
+                Gira(p, r, 1, Attorno(avanti, -at.lato * 0.5f * peso) * Attorno(destra, at.busto * 0.5f * peso));
+                Gira(p, r, 2, Attorno(avanti, -at.lato * 0.5f * peso) * Attorno(destra, (at.busto * 0.5f + at.petto) * peso));
+                Gira(p, r, 3, Attorno(avanti, at.lato * 0.5f * peso) * Attorno(destra, at.testa * 0.5f * peso));
+                Gira(p, r, 4, Attorno(avanti, at.lato * 0.3f * peso) * Attorno(destra, at.testa * 0.5f * peso));
+            }
+
             // 2. i piedi: dove li vuole l'animazione, ma alla quota del suolo che hanno sotto
             float scende = 0f;
             for (int k = 0; k < 2; k++)
@@ -333,6 +353,15 @@ namespace Salento.Core
                     Vector3 verso = m_primaPunta[k] - m_primaDove[k];
                     verso.y = 0f;
                     dove -= verso.normalized * (m_indietro[k] * peso);
+                }
+                if (k == 1 && at.piedePeso > 0f)
+                {
+                    // alzato contro il muro: ci arriva passando da un po' più avanti, non strisciando
+                    float w = at.piedePeso * peso;
+                    Vector3 la = piede + destra * at.piede.x + su * at.piede.y + avanti * at.piede.z;
+                    dove = Vector3.Lerp(dove, la, w) + avanti * (0.10f * 4f * w * (1f - w));
+                    m_primaR[k] = Attorno(destra, at.piedeGradi * w) * m_primaR[k];
+                    m_poggia[k] *= 1f - w;
                 }
                 m_primaP[k] = dove;
                 float lunga = Lunga(p, g), libera = Mathf.Max(lunga * 0.985f, Mathf.Min((m_primaP[k] - p[g]).magnitude, lunga * 0.999f));

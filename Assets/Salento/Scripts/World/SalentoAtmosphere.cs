@@ -172,6 +172,18 @@ namespace Salento.World
         static Vector4 Ora(Vector4 notte, Vector4 giorno, Vector4 tramonto, float day, float dusk)
             => Vector4.Lerp(Vector4.Lerp(notte, giorno, day), tramonto, dusk * 0.8f);
 
+        /// <summary>Gradi del sole sopra l'orizzonte; t = ora del giorno da 0 a 1.</summary>
+        static float Altezza(float t) => Mathf.Sin((t - 0.25f) * Mathf.PI * 2f) * 65f + 16f;
+
+        /// <summary>Da che parte sta il sole e quanto è alto (gradi). Falso se non si vede: notte, nuvole, al chiuso.</summary>
+        public bool SoleVivo(out Vector3 verso, out float alto)
+        {
+            float t = Hours / 24f;
+            alto = Altezza(t);
+            verso = Quaternion.Euler(alto, t * 360f + 180f, 0f) * Vector3.back;
+            return alto > 0f && !IsIndoors && WeatherWeight(Weather.Nuvoloso) + WeatherWeight(Weather.TemporaleEstivo) < 0.3f;
+        }
+
         void ApplyLighting()
         {
             var sun = RenderSettings.sun;
@@ -179,7 +191,7 @@ namespace Salento.World
             var cam = Camera.main;
 
             float t = Hours / 24f;
-            float elevation = Mathf.Sin((t - 0.25f) * Mathf.PI * 2f) * 65f + 16f;
+            float elevation = Altezza(t);
             float day = Mathf.Clamp01((elevation + 3f) / 20f);
             float dusk = Mathf.Clamp01(1f - Mathf.Abs(elevation - 4f) / 14f);
 

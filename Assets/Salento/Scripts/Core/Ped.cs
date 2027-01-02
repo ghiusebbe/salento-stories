@@ -281,6 +281,10 @@ namespace Salento.Core
         /// <summary>Chi si batte sta in guardia: gambe larghe e bacino di tre quarti, come vogliono le clip di mira e di pugni. Dopo un po' si rilassa.</summary>
         public void InGuardia() => m_guardiaFino = Time.time + Rilassa;
 
+        public bool StaInGuardia => Time.time < m_guardiaFino;
+        /// <summary>Da fermo sta già facendo qualcosa per conto suo (Abitudini): niente gesti d'attesa sopra.</summary>
+        [System.NonSerialized] public bool PosaSua;
+
         /// <summary>Ha un'arma da fuoco in pugno: le braccia sono sue, i gesti non si vedrebbero.</summary>
         public bool Armato => Weapons.IsFirearm(Weapon) && !ManiLibere;
 
@@ -533,7 +537,7 @@ namespace Salento.Core
                 SetAnimBool(P_Talking, IsTalking && speed < 0.1f);
                 bool guardia = armed || aiming || Time.time < m_guardiaFino;
                 if (m_animParams.Contains(P_Guardia)) m_anim.SetFloat(P_Guardia, guardia ? 1f : 0f, 0.1f, Time.deltaTime);
-                Attende(speed < 0.1f && !guardia && !IsCrouching && !IsTalking && !stunned && m_vy < 0.5f && m_airTime < 0.25f && !m_colTelefono && !Riprende && !FermoAModoSuo);
+                Attende(speed < 0.1f && !guardia && !IsCrouching && !IsTalking && !stunned && m_vy < 0.5f && m_airTime < 0.25f && !m_colTelefono && !Riprende && !PosaSua && !FermoAModoSuo);
             }
         }
 

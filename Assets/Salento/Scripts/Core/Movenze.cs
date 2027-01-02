@@ -38,6 +38,9 @@ namespace Salento.Core
         /// <summary>Sta muovendo il corpo in questo momento.</summary>
         public bool Attiva => enabled && m_intero && m_peso > 0.5f;
 
+        /// <summary>La posa delle piccole abitudini di chi gioca (Abitudini), sopra a tutto il resto.</summary>
+        public MovenzeConti.Atteggiamento Posato { set => m_conti.Posato = value; }
+
         /// <summary>Un colpo o una spallata (MovenzeConti.Botta).</summary>
         public void Botta(Vector3 verso, float forza, float gira) => m_conti.Botta(verso, forza, gira);
 

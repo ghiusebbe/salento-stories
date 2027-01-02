@@ -175,6 +175,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   cade_avanti.py        la caduta in avanti di chi è colpito alle spalle: clip e stato dell'animatore (--prova per guardarla); con "rialzati" la mossa di chi si rialza da faccia in giù
   prova_fantoccio.py    i corpi che cadono coi conti veri (Core/Fantoccio.Conti.cs), senza Unity: spari, auto, scale, muro, scoppio, e chi si rialza; quanto entrano nel suolo, se tremano, quando si fermano
   prova_movenze.py      Uccio e i passanti che corrono, frenano, salgono le scale, prendono colpi e spallate coi conti veri (Core/Movenze.Conti.cs), senza Unity: piedi nel suolo, scatti del bacino, vertici prima e dopo
+  prova_abitudini.py    il fiatone, l'equilibrio, la schiena al muro, la mano per il sole coi conti veri (Core/Abitudini.Conti.cs), senza Unity: mani che arrivano, polsi, corpo nel muro
   prova_arnesi.py       chi spazza, suona la chitarra, sta in panchina, cammina col bastone o con la spesa, coi conti veri (Core/Arnese.Conti.cs), senza Unity: mani che arrivano, polsi, scatti; con --suono scrive la musica della chitarra in un wav
   prova_animali.py      stormo di piccioni, cane al guinzaglio e gatto coi conti veri (Core/Stormo.Conti.cs, Cane.Conti.cs, Bestia.Conti.cs), senza Unity; con --suoni scrive i versi (Core/VersiAnimali.cs) in wav
   prova_gregge.py       pecore e cane da pastore coi conti veri (Core/Gregge.Conti.cs), senza Unity
