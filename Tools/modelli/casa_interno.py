@@ -441,11 +441,11 @@ def guscio(M):
         box("traversa", (xc, -Y - 0.18, z), (x1 - x0, 0.05, w), M["verde"])
     box("imbotte", (xc, -Y + 0.01, z1), (x1 - x0 + 0.2, 0.05, 0.1), M["conci"])
     box("davanzale", (xc, -Y - 0.06, z0 - 0.05), (x1 - x0 + 0.24, 0.34, 0.05), M["marmo"])
-    tende(M, xc, -Y + 0.1, x1 - x0 + 0.5, 2.5, 1.0, "quadretti")
+    tende(M, xc, -Y + 0.1, x1 - x0 + 0.5, 2.5, 1.0, "quadretti", 1)
 
 
-def tende(M, xc, y, larga, alto, lunga, mat):
-    """Due tende raccolte ai lati, a onde, appese al bastone (lungo x)."""
+def tende(M, xc, y, larga, alto, lunga, mat, verso=-1):
+    """Due tende raccolte ai lati, a onde, appese al bastone (lungo x). verso: da che parte sta chi le guarda, -1 = -y, 1 = +y (nel gioco si vedono da un lato solo)."""
     cilindro("bastone", (0, 0, 0), 0.014, larga + 0.2, M["ottone"], lati=8).data.transform(T(xc - larga / 2 - 0.1, y, alto, 0, math.pi / 2, 0))
     for s in (-1, 1):
         palla("pomolo", (xc + s * (larga / 2 + 0.12), y, alto), 0.03, M["ottone"], 1, 8, 5)
@@ -456,7 +456,7 @@ def tende(M, xc, y, larga, alto, lunga, mat):
             righe.append([bm.verts.new((xc + s * (larga / 2 - w * k * i / n), y + 0.028 * math.sin(i * 1.7) * (0.7 + 0.5 * (alto - z)), z)) for i in range(n + 1)])
         for a, b in zip(righe, righe[1:]):
             for i in range(n):
-                f = bm.faces.new((a[i], a[i + 1], b[i + 1], b[i])[::s])
+                f = bm.faces.new((a[i], a[i + 1], b[i + 1], b[i])[::-s * verso])
                 f.smooth = True
         me = bpy.data.meshes.new("tenda")
         bm.to_mesh(me)
