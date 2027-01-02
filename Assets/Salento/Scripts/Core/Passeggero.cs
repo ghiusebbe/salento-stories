@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Salento.Core
 {
-    /// <summary>Chi viaggia accanto al giocatore: sta dentro l'auto, nascosto come l'autista, e non fa niente finché non scende.</summary>
+    /// <summary>Chi viaggia accanto a chi guida. Nelle auto coi vetri trasparenti si vede, seduto (InViaggio); nelle altre, e dietro, resta nascosto.</summary>
     public static class Passeggero
     {
         /// <summary>A bordo. fila: 0 davanti, 1 dietro.</summary>
@@ -16,7 +16,10 @@ namespace Salento.Core
             p.transform.SetParent(car.transform, false);
             p.transform.localPosition = new Vector3(-car.Seat.x, car.Seat.y, car.Seat.z - (fila > 0 ? 0.9f : 0f));
             p.transform.localRotation = Quaternion.identity;
-            foreach (var r in p.GetComponentsInChildren<Renderer>()) r.enabled = false;
+            bool siVede = fila == 0 && car.VedeDentro;
+            p.ComePasseggero(car, siVede);
+            foreach (var r in p.GetComponentsInChildren<Renderer>()) r.enabled = siVede;
+            if (siVede) InViaggio.Accanto(p, car);
             SaleScende.RestaVisibile(p);   // se ci è salito dallo sportello, finché non si chiude
         }
 
@@ -25,6 +28,7 @@ namespace Salento.Core
         {
             var car = p.transform.parent;
             p.transform.SetParent(null, true);
+            p.ComePasseggero(null, false);
             var auto = car != null ? car.GetComponent<Car>() : null;
             bool sinistra = auto != null && !SaleScende.GuidaASinistra(auto);
             Vector3 accanto = Vector3.zero;

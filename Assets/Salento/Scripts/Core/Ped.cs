@@ -25,7 +25,10 @@ namespace Salento.Core
         public Aereo CurrentPlane { get; private set; }
         public bool IsInPlane => CurrentPlane != null;
         /// <summary>Su un mezzo qualsiasi: auto, barca o aereo.</summary>
-        public bool IsInCraft => IsInVehicle || IsInBoat || IsInPlane;
+        public bool IsInCraft => IsInVehicle || IsInBoat || IsInPlane || DaPasseggero;
+        Car m_portatoDa;
+        /// <summary>In auto accanto a chi guida (lo mette e lo toglie Passeggero).</summary>
+        public bool DaPasseggero => m_portatoDa != null && transform.parent == m_portatoDa.transform;
         public bool IsSwimming { get; private set; }
         public bool IsDead => Health <= 0;
 
@@ -951,6 +954,17 @@ namespace Salento.Core
             SetAnimBool(P_InCar, true);
             if (car.ShowsDriver) Gesto("SaleMoto");
             if (car.Manubrio != null) ManiManubrio.Attacca(this);   // mani sulle manopole, o sul volante
+            if (car.VedeDentro) InViaggio.Guida(this);
+        }
+
+        /// <summary>Seduto accanto a chi guida, in vista o no; null = è sceso.</summary>
+        public void ComePasseggero(Car car, bool seduto)
+        {
+            m_portatoDa = car;
+            var v = GetComponent<InViaggio>();
+            if (v != null) v.enabled = false;
+            SetAnimBool(P_OnMoto, seduto);
+            SetAnimBool(P_InCar, car != null);
         }
 
         /// <summary>Tira giù chi è al volante, se non è lui.</summary>

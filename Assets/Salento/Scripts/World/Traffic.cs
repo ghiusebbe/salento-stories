@@ -168,6 +168,9 @@ namespace Salento.World
                 var td = v.gameObject.AddComponent<TrafficDriver>();
                 td.Init(Network, da, a, driver, VehicleAI.DriverProfile.Random(m_rng), m_rng.Next());
                 m_cars.Add(td);
+                // ogni tanto non è solo: uno accanto, ma solo dove si vede dentro
+                if (!soccorso && v.VedeDentro && m_rng.Next(100) < InDue && Accompagnati() < InDueMax)
+                    InViaggio.DiPassaggio(v, CharacterCatalog.PickPedestrianModel(m_rng, driverModels), m_rng.Next());
                 if (soccorso)
                 {
                     v.gameObject.AddComponent<MezzoSoccorso>().Prepara(voce, driver);
@@ -180,6 +183,15 @@ namespace Salento.World
                 Debug.LogWarning("[Salento] Traffico: auto non creata: " + e.Message);
                 return null;
             }
+        }
+
+        const int InDue = 35, InDueMax = 5;      // auto su cento con qualcuno accanto a chi guida, e quante insieme al massimo
+
+        static int Accompagnati()
+        {
+            int n = 0;
+            foreach (var p in Ped.All) if (p != null && p.DaPasseggero) n++;
+            return n;
         }
 
         /// <summary>Uno per volta, e mai due di fila: un'ambulanza ogni tanto si nota, un corteo no.</summary>

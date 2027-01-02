@@ -300,6 +300,19 @@ namespace Salento.Core
             if (m_parts != null && !IsWrecked) m_parts.Swing(driverSide, hold);
         }
 
+        /// <summary>Il filo sotto del vetro davanti da quella parte, e da dove a dove va (z), nello spazio dell'auto. Falso se quel vetro non c'è.</summary>
+        public bool Finestrino(bool sinistra, out Vector3 soglia, out float dietro, out float davanti)
+        {
+            soglia = Vector3.zero; dietro = davanti = 0f;
+            return m_parts != null && m_parts.Finestrino(sinistra, out soglia, out dietro, out davanti);
+        }
+
+        /// <summary>Abbassa il vetro davanti da quella parte: 0 = chiuso, 1 = tutto dentro la portiera.</summary>
+        public void AbbassaVetro(bool sinistra, float quanto)
+        {
+            if (m_parts != null && !IsWrecked) m_parts.Abbassa(sinistra, quanto);
+        }
+
         /// <summary>Spalanca o richiude tutti gli sportelli (vetrina dell'officina).</summary>
         public void SetDoorsOpen(bool open)
         {
