@@ -298,7 +298,7 @@ namespace Salento.EditorTools
 
             var drive = State(sm, "Guida", Get("Driving_Loop", "Sitting_Idle_Loop"));
             var moto = State(sm, "Moto", Get("Sitting_Idle_Loop", "Driving_Loop"));
-            foreach (var (nome, clip) in new[] { ("Siede", "Sitting_Idle_Loop"), ("SiedeParla", "Sitting_Talking_Loop") })      // World/Scenetta.cs; anche Tools/stati_seduto.py
+            foreach (var (nome, clip) in new[] { ("Siede", "Sitting_Idle_Loop"), ("SiedeParla", "Sitting_Talking_Loop"), ("Raccoglie", "Fixing_Kneeling") })      // World/Scenetta.cs; anche Tools/stati_seduto.py
             {
                 var siede = State(sm, nome, Get(clip, "Idle_Loop"));
                 siede.cycleOffsetParameterActive = true;

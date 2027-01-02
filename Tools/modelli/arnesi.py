@@ -8,6 +8,11 @@ Le cose che la gente di paese tiene in mano (Core/Arnese.cs). Non vuole Blender:
     chitarra           classica; y verso la paletta, z dalla parte delle corde, zero al centro della buca
     chitarra_custodia  aperta per terra con gli spiccioli; z verso il coperchio, y in su
     sedia_paglia       la seggia impagliata che si porta fuori dalla porta; lo schienale a -z, zero a terra
+    zappa              manico di legno e lama; y lungo il manico dalla parte delle mani, la lama verso z, zero all'occhio del ferro
+    pertica            la canna lunga con cui si battono gli ulivi; zero in fondo, y verso la punta
+    rete_olive         la rete verde stesa sotto l'ulivo, con le olive cadute (texture sua, put_rete.png); y in su, zero a terra
+    carriola           piena di pietre; le stanghe verso -z, zero a terra
+    pietra_muro        una pietra del muretto a secco, zero al centro
     busta_1, busta_2   la spesa: sacchetto del supermercato, e di carta col pane; zero dove stringe la mano, pende in giu'
 
 Misure vere, in metri; una texture sola da 512.
@@ -25,7 +30,8 @@ L = 512
 RIQ = {"tavola": (0, 0, 208, 272), "fasce": (208, 0, 112, 136), "tastiera": (320, 0, 32, 272), "paletta": (352, 0, 48, 96), "legno": (400, 0, 112, 136),
        "saggina": (208, 136, 112, 136), "nero": (352, 96, 48, 176), "velluto": (400, 136, 112, 136), "metallo": (0, 272, 48, 48), "soldi": (48, 272, 64, 48),
        "plastica": (0, 320, 192, 192), "carta": (192, 320, 128, 192), "pane": (320, 320, 96, 96), "verdura": (416, 320, 96, 96), "osso": (112, 272, 48, 48),
-       "corde": (160, 272, 48, 48), "spago": (208, 272, 48, 48), "arancia": (256, 272, 48, 48), "paglia": (320, 416, 96, 96)}
+       "corde": (160, 272, 48, 48), "spago": (208, 272, 48, 48), "arancia": (256, 272, 48, 48), "paglia": (320, 416, 96, 96),
+       "pietra": (416, 416, 96, 96), "ruggine": (304, 272, 48, 48), "olive": (352, 272, 64, 48), "vernice": (416, 272, 48, 48), "ferro": (464, 272, 48, 48)}
 TAVOLA = (-0.190, 0.190, -0.335, 0.160)                     # che pezzo di chitarra copre il riquadro "tavola"
 
 
@@ -123,8 +129,67 @@ def texture():
     a = tinta((214, 178, 104), (150, 112, 54), 0.5 + 0.5 * np.sin(giri * 60) + (nuvole(w, h, 6, 6) - 0.5) * 0.6)
     a[np.abs(np.abs(u) - np.abs(v)) < 0.03] *= 0.7
     metti("paglia", a)
+    # la pietra leccese dei muretti, coi licheni; ferro, ruggine, vernice verde scrostata; un mucchio di olive
+    r = np.random.default_rng(21)
+    w, h = RIQ["pietra"][2:]
+    a = tinta((206, 196, 172), (158, 148, 126), nuvole(w, h, 14, 14) * 0.8 + nuvole(w, h, 4, 4) * 0.35 - 0.1)
+    a = np.where((nuvole(w, h, 11, 11) > 0.74)[..., None], a * 0.5 + np.array((120, 116, 100)) * 0.5, a)
+    a = np.where((nuvole(w, h, 9, 9) > 0.82)[..., None], a * 0.45 + np.array((196, 158, 74)) * 0.55, a)
+    metti("pietra", a * 0.92)
+    metti("ruggine", tinta((122, 74, 44), (84, 50, 34), nuvole(48, 48, 6, 6)))
+    metti("ferro", tinta((120, 120, 118), (74, 70, 66), nuvole(48, 48, 5, 9)))
+    k = nuvole(48, 48, 6, 6)
+    metti("vernice", np.where((k > 0.68)[..., None], np.array((116, 70, 42)), tinta((52, 92, 66), (36, 70, 50), nuvole(48, 48, 9, 9))))
+    metti("olive", mucchio(r, 64, 48, 150))
     out = Image.fromarray(np.clip(im, 0, 255).astype(np.uint8))
     out.save(os.path.join(RISORSE, "Textures", "props", "put_arnesi.png"), optimize=True)
+
+
+def mucchio(r, w, h, n, sfondo=(44, 50, 24)):
+    """Olive viste da sopra, una sull'altra: verdi, qualcuna gia' viola."""
+    a = np.zeros((h, w, 3)) + sfondo
+    X, Y = np.meshgrid(np.arange(w), np.arange(h))
+    for _ in range(n):
+        oliva(a, X, Y, r, r.uniform(0, w), r.uniform(0, h), 3.4)
+    return a
+
+
+def oliva(a, X, Y, r, cx, cy, lungo):
+    g, c = r.uniform(0, np.pi), np.array(((112, 126, 48), (134, 142, 62), (86, 98, 40), (72, 46, 58), (46, 34, 46))[r.integers(0, 5)], float)
+    u, v = (X - cx) * np.cos(g) + (Y - cy) * np.sin(g), -(X - cx) * np.sin(g) + (Y - cy) * np.cos(g)
+    d = np.hypot(u / lungo, v / (lungo * 0.68))
+    a[d < 1.18] *= 0.72
+    k = d < 1
+    a[k] = c * (1.12 - 0.5 * d[k][:, None] ** 2)
+    a[np.hypot(X - cx + lungo * 0.25, Y - cy + lungo * 0.25) < lungo * 0.22] += 45
+
+
+RETE, LATO_RETE = 5.6, 512
+
+
+def texture_rete():
+    """Maglia fitta verde, le pieghe, le foglie secche e le olive cadute (di piu' dove pende la chioma)."""
+    r = np.random.default_rng(33)
+    X, Y = np.meshgrid(np.arange(LATO_RETE), np.arange(LATO_RETE))
+    g = lambda p: np.asarray(Image.fromarray((r.random((LATO_RETE // p + 2,) * 2) * 255).astype(np.uint8)).resize((LATO_RETE,) * 2, Image.BICUBIC), float) / 255
+    a = np.array((40, 84, 46), float) + (g(60) - 0.5)[..., None] * 34 + (g(14) - 0.5)[..., None] * 16
+    a *= np.where((X % 4 == 0) | (Y % 4 == 0), 1.16, 0.90)[..., None]                       # la maglia
+    for _ in range(9):                                                                       # pieghe
+        q, c = r.uniform(0, np.pi), r.uniform(0.15, 0.85, 2) * LATO_RETE
+        d = (X - c[0]) * np.sin(q) - (Y - c[1]) * np.cos(q) + np.sin((X + Y) * 0.02 + q * 9) * 7
+        lungo = np.exp(-(((X - c[0]) * np.cos(q) + (Y - c[1]) * np.sin(q)) / 120) ** 2)
+        a *= (1 + 0.24 * lungo * (np.exp(-((d - 2) / 3) ** 2) - np.exp(-((d + 3) / 4) ** 2)))[..., None]
+    for _ in range(420):                                                                     # foglie d'ulivo
+        cx, cy, q, c = *r.uniform(0, LATO_RETE, 2), r.uniform(0, np.pi), ((122, 128, 84), (142, 126, 78), (92, 106, 66))[r.integers(0, 3)]
+        u, v = (X - cx) * np.cos(q) + (Y - cy) * np.sin(q), -(X - cx) * np.sin(q) + (Y - cy) * np.cos(q)
+        a[np.hypot(u / 2.9, v / 0.9) < 1] = c
+    for _ in range(900):
+        q, d = r.uniform(0, 2 * np.pi), abs(r.normal(0.27, 0.10)) * LATO_RETE
+        x, y = int(LATO_RETE / 2 + np.cos(q) * d), int(LATO_RETE / 2 + np.sin(q) * d)
+        if 3 < x < LATO_RETE - 4 and 3 < y < LATO_RETE - 4:
+            p = np.s_[y - 3:y + 4, x - 3:x + 4]
+            oliva(a[p], X[p], Y[p], r, x, y, 1.45)
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(RISORSE, "Textures", "props", "put_rete.png"), optimize=True)
 
 
 class Forma:
@@ -197,11 +262,13 @@ class Forma:
                 self.griglia(c + q * m, che, rovescia=s < 0)
         return self
 
-    def salva(self, nome):
+    def salva(self, nome, foglio="put_arnesi"):
         v, n, uv, t = np.concatenate(self.v), np.concatenate(self.n), np.concatenate(self.uv), np.concatenate(self.t)
-        d = {"materials": [{"name": "arnesi", "tex": "props/put_arnesi", "cutout": False, "color": [1, 1, 1]}],
+        verso = (np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]) * n[t].mean(1)).sum(1) > 0
+        assert verso.mean() > 0.9, nome + ": facce girate al contrario, in Unity si vedrebbe dall'interno"
+        d = {"materials": [{"name": "arnesi" if foglio == "put_arnesi" else foglio[4:], "tex": "props/" + foglio, "cutout": False, "color": [1, 1, 1]}],
              "parts": [{"m": 0, "v": [round(float(x), 5) for x in v.ravel()], "n": [round(float(x), 3) for x in n.ravel()],
-                        "uv": [round(float(x), 4) for x in uv.ravel()], "t": [int(x) for x in t[:, ::-1].ravel()]}]}      # Unity gira al contrario
+                        "uv": [round(float(x), 4) for x in uv.ravel()], "t": [int(x) for x in t.ravel()]}]}      # come gli altri pezzi in Props: (b-a) x (c-a) guarda fuori, con la normale
         json.dump(d, open(os.path.join(RISORSE, "Props", nome + ".json"), "w"), separators=(",", ":"))
         print(f"{nome:18s} {len(t):5d} triangoli, cm", np.round(np.ptp(v, axis=0) * 100).astype(int))
 
@@ -412,9 +479,113 @@ def busta_2():
     f.salva("busta_2")
 
 
+def zappa():
+    f = Forma()
+    f.tubo([(0, -0.045, 0), (0, 0.10, 0), (0, 0.55, 0.004), (0, 1.12, 0), (0, 1.16, 0), (0, 1.168, 0)], [0.0185, 0.0175, 0.0155, 0.0160, 0.0165, 0.010], "legno", 8)
+    f.tubo([(0, -0.030, 0), (0, 0.030, 0)], [0.027, 0.025], "ferro", 8)                                     # l'occhio
+    lama = [(0.018, 0.000, 0.022, 0.006), (0.050, -0.004, 0.055, 0.005), (0.078, -0.016, 0.120, 0.004), (0.084, -0.034, 0.185, 0.003), (0.080, -0.046, 0.218, 0.001)]      # mezza larghezza, y, z, mezzo spessore
+    for s, rov in ((1, True), (-1, False)):
+        f.griglia(np.array([[(-x, y + s * k, z), (0, y + s * k, z), (x, y + s * k, z)] for x, y, z, k in lama]), "ferro", rovescia=rov)
+    for s in (-1, 1):
+        f.griglia(np.array([[(s * x, y - k, z), (s * x, y + k, z)] for x, y, z, k in lama]), "ferro", rovescia=s > 0)
+    f.salva("zappa")
+
+
+def pertica():
+    f = Forma()
+    y = np.linspace(0, 2.8, 9)
+    f.tubo(np.c_[np.sin(y * 1.4) * 0.008, y, np.cos(y * 1.1) * 0.006 - 0.006], np.linspace(0.0175, 0.0095, 9), "legno", 7)
+    for q in (0.42, 0.95, 1.50, 2.05, 2.50):                                                                # i nodi
+        f.tubo([(np.sin(q * 1.4) * 0.008, q - 0.008, np.cos(q * 1.1) * 0.006 - 0.006), (np.sin(q * 1.4) * 0.008, q + 0.008, np.cos(q * 1.1) * 0.006 - 0.006)], 0.0205 - q * 0.0032, "legno", 7)
+    f.salva("pertica")
+
+
+def rete_olive():
+    """Stesa a terra, coi bordi storti e qualche piega; un mucchietto di olive gia' raccolte con le mani."""
+    f, n, r = Forma(), 17, np.random.default_rng(4)
+    k = np.linspace(-1, 1, n)
+    X, Z = np.meshgrid(k, k)
+    b = r.uniform(-1, 1, (n, n))
+    for _ in range(2):
+        b = (b + np.roll(b, 1, 0) + np.roll(b, -1, 0) + np.roll(b, 1, 1) + np.roll(b, -1, 1)) / 5
+    bordo = np.maximum(np.abs(X), np.abs(Z))
+    y = 0.028 + np.clip(b, -0.3, 0.6) * 0.07
+    y = np.where(bordo > 0.99, 0.010 + np.clip(b, 0, 1) * 0.03, y)
+    m = RETE / 2
+    P = np.stack([X * m * (1 + 0.05 * np.sin(Z * 5 + 1) + 0.03 * b), y, Z * m * (1 + 0.05 * np.sin(X * 4.3) - 0.03 * b)], 2)
+    RIQ["rete"] = (0, 0, LATO_RETE, LATO_RETE)
+    f.griglia(P, "rete", rovescia=True)
+    f.salva("rete_olive", "put_rete")
+
+
+def sasso(f, c, m, seme, che="pietra", giro=0.0):
+    """Una pietra sbozzata: una scatola con gli spigoli mangiati. m: misure intere."""
+    r, V = np.random.default_rng(seme), []
+    for y, k in ((-1, 0.80), (-0.62, 1.0), (0.55, 0.97), (1, 0.74)):
+        for i in range(10):
+            a = 2 * np.pi * i / 10
+            u, w = np.cos(a), np.sin(a)
+            q = 1 / max(abs(u), abs(w)) ** 0.72                                             # quasi quadrata
+            V.append((u * q * k * r.uniform(0.93, 1.06), y + r.uniform(-0.10, 0.10), w * q * k * r.uniform(0.93, 1.06)))
+    V = np.array(V) * np.array(m) / 2
+    V = V @ np.array([[np.cos(giro), 0, np.sin(giro)], [0, 1, 0], [-np.sin(giro), 0, np.cos(giro)]]) + c
+    P = V.reshape(4, 10, 3)
+    P = np.concatenate([np.repeat(P[:1].mean(1, keepdims=True), 10, 1), P, np.repeat(P[-1:].mean(1, keepdims=True), 10, 1)])
+    u0 = r.uniform(0, 0.3, 2)
+    for i in range(5):                                                                       # una fila per volta: fra una e l'altra c'e' lo spigolo
+        uv = np.stack([np.stack([u0[0] + np.abs(np.linspace(-1, 1, 11)) * 0.66, np.full(11, u0[1] + (i + j) * 0.12)], 1) for j in range(2)])
+        f.griglia(P[i:i + 2], che, uv=uv, chiuso=True, rovescia=True)
+
+
+def pietra_muro():
+    f = Forma()
+    sasso(f, np.zeros(3), (0.27, 0.15, 0.20), 3)
+    f.salva("pietra_muro")
+
+
+def cassa_olive():
+    """Una cassetta di legno piena d'olive: tre assi per lato, 46 x 32 x 25 cm."""
+    f = Forma()
+    for s in (-1, 1):
+        for y in (0.045, 0.125, 0.205):
+            f.scatola((0, y, s * 0.152), (0.46, 0.068, 0.011), "legno")
+            f.scatola((s * 0.222, y, 0), (0.011, 0.068, 0.294), "legno")
+        for z in (-1, 1):
+            f.scatola((s * 0.208, 0.125, z * 0.137), (0.020, 0.25, 0.020), "legno")
+    x, z = np.meshgrid(np.linspace(-0.216, 0.216, 5), np.linspace(-0.146, 0.146, 4))
+    f.griglia(np.stack([x, 0.205 + 0.040 * (1 - (x / 0.216) ** 2) * (1 - (z / 0.146) ** 2) + 0.006 * np.sin(x * 60 + z * 47), z], 2), "olive", rovescia=True)
+    f.salva("cassa_olive")
+
+
+def carriola():
+    f = Forma()
+    # la vasca: larga sopra, piu' alta davanti
+    giro = lambda y, x, za, zd: np.array([(-x, y, za), (0, y, za - 0.01), (x, y, za), (x, y, (za + zd) / 2), (x * 0.92, y, zd), (0, y, zd + 0.02), (-x * 0.92, y, zd), (-x, y, (za + zd) / 2)])
+    sopra, sotto = giro(0.56, 0.30, -0.36, 0.44), giro(0.28, 0.18, -0.20, 0.20)
+    sopra[3:, 1] += np.array([0.02, 0.05, 0.05, 0.05, 0.02])
+    f.griglia(np.stack([sotto, sopra]), "vernice", chiuso=True, rovescia=False, due=True)
+    f.griglia(np.stack([sotto, np.repeat(sotto.mean(0)[None], 8, 0)]), "vernice", chiuso=True, due=True)
+    f.tubo(np.concatenate([sopra, sopra[:1]]), 0.011, "ruggine", 5, tappi=False)
+    for s in (-1, 1):
+        f.tubo([(s * 0.05, 0.19, 0.58), (s * 0.15, 0.27, 0.22), (s * 0.20, 0.33, -0.20), (s * 0.27, 0.52, -0.62), (s * 0.28, 0.56, -0.86)], 0.0155, "ferro", 7)
+        f.tubo([(s * 0.28, 0.557, -0.76), (s * 0.28, 0.562, -0.875)], 0.020, "nero", 7)
+        f.tubo([(s * 0.19, 0.32, -0.14), (s * 0.24, 0.015, -0.30)], 0.012, "ferro", 6)
+        f.tubo([(s * 0.24, 0.012, -0.34), (s * 0.24, 0.012, -0.22)], 0.012, "ferro", 6)
+    f.tubo([(-0.24, 0.10, -0.255), (0.24, 0.10, -0.255)], 0.008, "ferro", 5)
+    f.tubo([(-0.065, 0.19, 0.58), (0.065, 0.19, 0.58)], 0.010, "ferro", 6)
+    a = np.linspace(0, 2 * np.pi, 15)
+    f.tubo(np.c_[a * 0, 0.19 + np.sin(a) * 0.145, 0.58 + np.cos(a) * 0.145], 0.044, "nero", 7, tappi=False)
+    f.griglia(np.stack([np.c_[np.full(15, x), 0.19 + np.sin(a) * q, 0.58 + np.cos(a) * q] for x, q in ((0.022, 0.0), (0.022, 0.115), (-0.022, 0.115), (-0.022, 0.0))]), "ruggine", due=True)
+    r = np.random.default_rng(12)
+    for i, (x, y, z) in enumerate([(-0.12, 0.49, -0.17), (0.12, 0.49, -0.15), (-0.13, 0.50, 0.07), (0.12, 0.50, 0.09), (0.0, 0.51, 0.27), (-0.09, 0.61, -0.12), (0.11, 0.61, -0.04), (-0.02, 0.62, 0.14), (0.0, 0.725, -0.15)]):
+        sasso(f, (x, y, z), (r.uniform(0.20, 0.235), r.uniform(0.12, 0.15), r.uniform(0.16, 0.20)), 40 + i, giro=r.uniform(-0.3, 0.3))
+    f.salva("carriola")
+
+
 def main():
     texture()
-    for q in (scopa, bastone, sedia_paglia, chitarra, custodia, busta_1, busta_2):
+    texture_rete()
+    for q in (scopa, bastone, sedia_paglia, chitarra, custodia, busta_1, busta_2, zappa, pertica, rete_olive, cassa_olive, carriola, pietra_muro):
         q()
 
 

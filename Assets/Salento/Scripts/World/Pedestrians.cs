@@ -139,6 +139,7 @@ namespace Salento.World
                 var w = m_peds[i];
                 if (w == null) { m_peds.RemoveAt(i); continue; }
                 float lontano = Vector3.Distance(w.transform.position, focus);
+                if (w.Scenetta != null && w.Scenetta.InCampagna) lontano -= 50f;      // in aperta campagna si vede più in là
                 if (lontano > Troppo || (lontano > Lontano && !IsVisible(w.transform.position)))
                 {
                     Destroy(w.gameObject);
@@ -147,6 +148,7 @@ namespace Salento.World
             }
 
             Scenetta.Riordina(focus);
+            if (Scenetta.CercaCampagna(focus, m_rng, buio, s_coiMezzi)) return;
             // solo in paese (in campagna non c'è nessuno a passeggio)
             var town = world.GetNearestTown(focus, out _);
             if (town == null || world.FuoriPaese(town, focus) > 30f) return;
@@ -239,7 +241,7 @@ namespace Salento.World
         public Ped Ped => m_ped;
         /// <summary>Con chi sta parlando; null se va per i fatti suoi.</summary>
         public Chiacchiera Chiacchiera;
-        /// <summary>La scena di paese in cui sta (seduto in panchina, a spazzare, a suonare); null se va per i fatti suoi.</summary>
+        /// <summary>La scena in cui sta (seduto in panchina, a spazzare, a suonare, nei campi); null se va per i fatti suoi.</summary>
         public Scenetta Scenetta;
         /// <summary>Il cane che porta al guinzaglio; null se non ce l'ha.</summary>
         public Guinzaglio Cane;
@@ -345,7 +347,7 @@ namespace Salento.World
             }
             if (Time.time < m_coverUntil) { Stand(); return; }
             m_lastHealth = m_ped.Health;
-            if (Scenetta != null && Scenetta.Segui(this)) return;      // seduto, a spazzare, a suonare
+            if (Scenetta != null && Scenetta.Segui(this)) return;      // seduto, a spazzare, a suonare, nei campi
 
             // schivata e protesta se un'auto veloce sfiora il pedone
             if (Time.time >= m_nextCarCheck)

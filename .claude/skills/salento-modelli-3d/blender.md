@@ -37,3 +37,5 @@ Leggilo quando scrivi o correggi uno script `bpy`, o quando uno script funziona 
   pannello degli attrezzi di officina e ferramenta) né i pezzi nascosti alla resa che però vengono esportati (la sfera `Icosphere` che l'importatore glTF lascia
   nell'origine). Prima di consegnare guarda il JSON esportato, da vicino e parete per parete: `"$B" -b --python Tools/guarda_interno.py -- <nome> <immagine.png> <da> <verso> [lente]`.
 - `negozio.tornito` chiude sempre capo e fondo con un tondo: un anello (setaccio, ghiera) esce tappato. Profilo dall'esterno verso l'interno, e via le facce coi molti lati (`ferramenta.anello`).
+- **JSON di `Props/` scritto da uno script `python3`**: oggetto che in Unity si vede dall'interno → triangoli girati → `(b-a) x (c-a)`, coi numeri del JSON, deve puntare
+  dalla stessa parte della normale. L'anteprima in Blender scambia y e z e fa sembrare giusto quello sbagliato: mettici accanto un pezzo che nel gioco si vede bene (un muretto).

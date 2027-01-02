@@ -14,7 +14,7 @@ Assets/Salento/
   Resources/Salento/gym.json          ← le stanze di prova della Gym: pezzi, scritte, misure ed esito atteso (generato da Tools/genera_gym.py); gym_paesino.json è la sua stanza 8, nel formato di towns/; gym_scene.json ha le missioni finte dei suoi totem
   Resources/Salento/rilievo.bytes     ← quote del terreno (generato da Tools/genera_rilievo.py)
   Resources/Salento/suolo.bytes       ← uso del suolo (generato da Tools/genera_suolo.py)
-  Resources/Salento/animali/          ← gatto, cane e piccione: forme, mosse e mantelli (generati da Tools/modelli/animali.py)
+  Resources/Salento/animali/          ← gatto, cane, piccione, pecora e pastore tedesco: forme, mosse e mantelli (generati da Tools/modelli/animali.py e gregge.py)
   Resources/Salento/negozi.json       ← i locali (generato da Tools/genera_negozi.py)
   Resources/Salento/veicoli.json      ← nomi dei veicoli e quanto spesso compaiono parcheggiati
   Resources/Salento/personaggi.json   ← protagonista, vestiti, personaggi delle missioni, folla e corporature
@@ -177,9 +177,11 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   prova_movenze.py      Uccio e i passanti che corrono, frenano, salgono le scale, prendono colpi e spallate coi conti veri (Core/Movenze.Conti.cs), senza Unity: piedi nel suolo, scatti del bacino, vertici prima e dopo
   prova_arnesi.py       chi spazza, suona la chitarra, sta in panchina, cammina col bastone o con la spesa, coi conti veri (Core/Arnese.Conti.cs), senza Unity: mani che arrivano, polsi, scatti; con --suono scrive la musica della chitarra in un wav
   prova_animali.py      stormo di piccioni, cane al guinzaglio e gatto coi conti veri (Core/Stormo.Conti.cs, Cane.Conti.cs, Bestia.Conti.cs), senza Unity; con --suoni scrive i versi (Core/VersiAnimali.cs) in wav
+  prova_gregge.py       pecore e cane da pastore coi conti veri (Core/Gregge.Conti.cs), senza Unity
   stati_seduto.py       gli stati "Siede" e "SiedeParla" nell'animatore dei personaggi
   modelli/arnesi.py     le cose di chi vive in paese: scopa, bastone, chitarra con la custodia, sedia impagliata, buste della spesa
   modelli/animali.py    gatto, cane e piccione del gioco dai modelli di Modelli/animali_esterni: forme, mantelli e mosse (Resources/Salento/animali/)
+  modelli/gregge.py     pecora e pastore tedesco, come sopra
   mangia_panino.py      Uccio che compra panino, pasticciotto o caffè e se lo manda giù, o se lo fa a casa con la moka, con gli stessi conti del gioco: controlla che le mani ci arrivino e non passino nel bancone
   anteprima_prende_lancia.py  le stesse mosse accanto all'autopompa vera, in immagini (Blender)
   corporature.py        le corporature di passanti, scagnozzi e carabinieri, senza Blender: la differenza fra due corpi MakeHuman portata sui vestiti come forma dell'FBX (Corpo_*), con pancia e grosso tarati su misure di persone vere (VERE); si rilancia dopo aver rifatto un passante

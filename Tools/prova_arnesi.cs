@@ -30,7 +30,7 @@ static class Prova
             {
                 c.Lavora = n[4] > 0.5f; c.Battito = n[5];
                 c.Avanza(n[0], V(1));
-                Console.WriteLine($"{c.Piega} {c.Torce} {c.Pende} {c.Capo}");
+                Console.WriteLine($"{c.Piega} {c.Torce} {c.Pende} {c.Capo} {(c.Carica ? 1 : 0)}");
                 continue;
             }
             c.Posa(new ArneseConti.Corpo { spallaD = V(1), spallaS = V(4), testa = V(7), anche = V(10), manoD = V(13), braccio = n[16] }, n[0]);

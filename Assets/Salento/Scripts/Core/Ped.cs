@@ -256,13 +256,13 @@ namespace Salento.Core
 
         /// <summary>Fa partire uno stato del controller (pose da fermo o mosse: "Fuma", "Calcio", "Atterrato"...).
         /// ferma = secondi in cui non si muove da solo; dissolvenza = secondi per passare dalla posa di prima.</summary>
-        public void Gesto(string stato, float ferma = 0f, float dissolvenza = 0.15f)
+        public void Gesto(string stato, float ferma = 0f, float dissolvenza = 0.15f, float da = 0f)
         {
             m_stunUntil = Mathf.Max(m_stunUntil, Time.time + ferma);
             if (m_anim == null || !m_anim.HasState(0, Animator.StringToHash(stato))) return;
             if (stato == "Telefono" && GetComponent<Telefonino>() == null) gameObject.AddComponent<Telefonino>();
             SetAnimFloat(P_Speed, 0f);   // se no la velocità che cala lo riporta subito a camminare
-            m_anim.CrossFadeInFixedTime(stato, dissolvenza, 0);
+            m_anim.CrossFadeInFixedTime(stato, dissolvenza, 0, da);
         }
 
         float m_frena;

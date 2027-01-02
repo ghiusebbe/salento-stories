@@ -32,7 +32,7 @@ namespace Salento.World
         bool m_cambiato;
 
         // tronchi di tutta la mappa per cella (piede, raggio, altezza, paese che li ha messi); collider solo nelle celle vive
-        static readonly Dictionary<Vector2Int, List<(Vector3 piede, float r, float h, int owner, Abbattibili.Cosa cosa)>> s_tronchi = new Dictionary<Vector2Int, List<(Vector3, float, float, int, Abbattibili.Cosa)>>();
+        static readonly Dictionary<Vector2Int, List<(Vector3 piede, float r, float h, int owner, Abbattibili.Cosa cosa, bool ulivo)>> s_tronchi = new Dictionary<Vector2Int, List<(Vector3, float, float, int, Abbattibili.Cosa, bool)>>();
         static DettagliCampagna s_inst;
         readonly Dictionary<Vector2Int, GameObject> m_solidi = new Dictionary<Vector2Int, GameObject>();
 
@@ -40,13 +40,28 @@ namespace Salento.World
 
         /// <summary>Un tronco solido: capsula verticale dal piede (alla quota vera).</summary>
         /// <param name="cosa">se c'è, è un palo che un'auto può buttare giù (Abbattibili)</param>
-        public static void AddTronco(Vector3 piede, float raggio, float altezza, Abbattibili.Cosa cosa = null)
+        public static void AddTronco(Vector3 piede, float raggio, float altezza, Abbattibili.Cosa cosa = null, bool ulivo = false)
         {
             if (!Application.isPlaying) return;
             var k = CellaDi(piede);
-            if (!s_tronchi.TryGetValue(k, out var l)) s_tronchi[k] = l = new List<(Vector3, float, float, int, Abbattibili.Cosa)>();
-            l.Add((piede, raggio, altezza, PropInstancer.Owner, cosa));
+            if (!s_tronchi.TryGetValue(k, out var l)) s_tronchi[k] = l = new List<(Vector3, float, float, int, Abbattibili.Cosa, bool)>();
+            l.Add((piede, raggio, altezza, PropInstancer.Owner, cosa, ulivo));
             if (s_inst != null) s_inst.Butta(k);   // cella già viva (paese caricato dopo): si rifà
+        }
+
+        /// <summary>I tronchi attorno a un punto: in x e z il piede, in y il raggio. ulivi: solo gli ulivi sani.</summary>
+        internal static void Tronchi(Vector3 p, float raggio, bool ulivi, List<Vector3> dentro)
+        {
+            dentro.Clear();
+            Vector2Int a = CellaDi(p - new Vector3(raggio, 0f, raggio)), b = CellaDi(p + new Vector3(raggio, 0f, raggio));
+            for (int x = a.x; x <= b.x; x++)
+                for (int z = a.y; z <= b.y; z++)
+                    if (s_tronchi.TryGetValue(new Vector2Int(x, z), out var l))
+                        foreach (var t in l)
+                        {
+                            float dx = t.piede.x - p.x, dz = t.piede.z - p.z;
+                            if (dx * dx + dz * dz < raggio * raggio && (t.ulivo || !ulivi) && (t.cosa == null || !t.cosa.giu)) dentro.Add(new Vector3(t.piede.x, t.r, t.piede.z));
+                        }
         }
 
         /// <summary>Via i tronchi di un paese scaricato.</summary>

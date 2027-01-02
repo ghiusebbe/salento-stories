@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
-using System.Text;
 using Salento.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -14,47 +12,15 @@ namespace Salento.World
     public class Piccioni
     {
         // ---------------------------------------------------------------- le forme
-        class Mossa { public Mesh[] forme; public bool gira; public float alSecondo, velocita; }
-        static readonly Dictionary<string, Mossa> s_mosse = new Dictionary<string, Mossa>();
-        static readonly HashSet<string> s_volo = new HashSet<string>();
+        static readonly Dictionary<string, FormePronte.Mossa> s_mosse = new Dictionary<string, FormePronte.Mossa>();
         static bool s_letto;
 
         static bool Pronti()
         {
             if (s_letto) return s_mosse.Count > 0;
             s_letto = true;
-            var f = Resources.Load<TextAsset>("Salento/animali/piccione");
-            if (f == null) return false;
-            using var r = new BinaryReader(new MemoryStream(f.bytes));
-            if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "PICC") return false;
-            int corpi = r.ReadByte();
-            for (int c = 0; c < corpi; c++)
-            {
-                int nv = r.ReadUInt16(), nt = r.ReadUInt16();
-                var uv = new Vector2[nv];
-                for (int i = 0; i < nv; i++) uv[i] = new Vector2(r.ReadSingle(), r.ReadSingle());
-                var t = new int[nt * 3];
-                for (int i = 0; i < t.Length; i++) t[i] = r.ReadUInt16();
-                int mosse = r.ReadByte();
-                for (int m = 0; m < mosse; m++)
-                {
-                    string nome = Encoding.UTF8.GetString(r.ReadBytes(r.ReadByte()));
-                    var x = new Mossa { gira = r.ReadByte() != 0, alSecondo = r.ReadSingle(), velocita = r.ReadSingle() };
-                    x.forme = new Mesh[r.ReadUInt16()];
-                    for (int k = 0; k < x.forme.Length; k++)
-                    {
-                        var p = new Vector3[nv];
-                        var n = new Vector3[nv];
-                        for (int i = 0; i < nv; i++) p[i] = new Vector3(r.ReadInt16(), r.ReadInt16(), r.ReadInt16()) * 0.0001f;
-                        for (int i = 0; i < nv; i++) n[i] = new Vector3(r.ReadSByte(), r.ReadSByte(), r.ReadSByte()).normalized;
-                        x.forme[k] = new Mesh { name = "piccione_" + nome + k, vertices = p, normals = n, uv = uv, triangles = t };
-                        x.forme[k].UploadMeshData(true);
-                    }
-                    s_mosse[nome] = x;
-                    if (c == 1) s_volo.Add(nome);
-                }
-            }
-            return true;
+            foreach (var corpo in FormePronte.Leggi("piccione")) foreach (var m in corpo) s_mosse[m.Key] = m.Value;      // a terra e in volo
+            return s_mosse.Count > 0;
         }
 
         // ---------------------------------------------------------------- gli stormi
@@ -79,7 +45,7 @@ namespace Salento.World
         static int Massimo => Cellulare.Attivo ? 1 : 3;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Azzera() { s_mosse.Clear(); s_volo.Clear(); s_letto = false; }
+        static void Azzera() { s_mosse.Clear(); s_letto = false; }
 
         static bool Giorno()
         {

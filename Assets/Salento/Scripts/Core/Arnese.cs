@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Salento.Core
 {
     /// <summary>
-    /// Quello che un passante ha in mano o su cui si appoggia: scopa, chitarra, bastone, busta della spesa. Le pose le decide ArneseConti, le mani le chiude
+    /// Quello che un passante ha in mano o su cui si appoggia: scopa, chitarra, bastone, busta della spesa, zappa, pertica, pietre. Le pose le decide ArneseConti, le mani le chiude
     /// Presa, sopra l'animazione che c'è. Serve anche a chi sta seduto a mani vuote, per girare la testa (da seduti Movenze non lavora).
     /// </summary>
     [DefaultExecutionOrder(44)]      // dopo Movenze e Corpo, prima dell'ombrello: con la busta a destra, quello sta a sinistra
@@ -12,7 +12,7 @@ namespace Salento.Core
     {
         const float Vicino = 32f;                    // più in là mani e schiena non si vedono: la cosa resta dov'era
         const float GiraTesta = 62f;
-        static readonly string[] s_modelli = { null, "scopa", "chitarra", "bastone", "busta_1", null };
+        static readonly string[] s_modelli = { null, "scopa", "chitarra", "bastone", "busta_1", null, "zappa", "pertica", "pietra_muro" };
         static readonly string[] s_nomi = { "DEF-spine.001", "DEF-spine.002", "DEF-spine.003", "DEF-neck", "DEF-head", "DEF-hips" };
         const int Collo = 3, Testa = 4, Anche = 5, Braccia = 5;      // m_ossa: le prime cinque le muove, poi le due braccia; le anche le legge e basta
 
@@ -31,11 +31,22 @@ namespace Salento.Core
         Vector3 m_posaDove;
         Quaternion m_posaGiro;
         float m_posa = -1f;
+        Pose m_posata;
+        bool m_haPosato;
 
         public ArneseConti.Cosa Che => m_conti.Che;
         /// <summary>Ha in mano qualcosa.</summary>
         public bool InMano => m_cosa != null;
         public bool Lavora { set => m_conti.Lavora = value; }
+        /// <summary>Vero nel fotogramma in cui la zappa entra nella terra o la pertica batte sul ramo.</summary>
+        public bool Colpito => m_conti.Colpito;
+        public float Voltato => m_conti.Voltato;
+        /// <summary>Le pietre: dove le posa, nel sistema di chi le porta.</summary>
+        public Vector3 PosaLi { get => m_conti.PosaLi; set => m_conti.PosaLi = value; }
+        /// <summary>Ha appena posato una pietra: dove l'ha lasciata. Lo dice una volta sola.</summary>
+        public bool HaPosato(out Pose dove) { dove = m_posata; bool si = m_haPosato; m_haPosato = false; return si; }
+        /// <summary>La punta della cosa che ha in mano (della pertica: dove tocca i rami).</summary>
+        public Vector3 Punta(float alta) => m_cosa != null ? m_cosa.TransformPoint(0f, alta, 0f) : transform.position;
         /// <summary>Il guinzaglio: dove sta il collare. Dà il punto della maniglia da cui parte la corda.</summary>
         public Vector3 Corda(Vector3 collare)
         {
@@ -65,6 +76,8 @@ namespace Salento.Core
             if (fatto.HasValue) { a.m_cosa = fatto.Value.oggetto; a.m_ingombro = fatto.Value.bounds; }
             else if (che == ArneseConti.Cosa.Guinzaglio) { a.m_cosa = Guinzaglio.Maniglia(ped.transform); a.m_ingombro = default; }
             else a.m_conti.Che = ArneseConti.Cosa.Niente;
+            if (che == ArneseConti.Cosa.Pietra && a.m_cosa != null) a.m_cosa.gameObject.SetActive(false);
+            a.m_haPosato = false;
             a.m_peso = 1f;
             a.m_posa = -1f;
             a.enabled = true;
@@ -81,7 +94,7 @@ namespace Salento.Core
             if (m_cosa == null) return;
             var c = m_cosa;
             m_cosa = null;
-            bool corda = m_conti.Che == ArneseConti.Cosa.Guinzaglio;      // il guinzaglio se lo trascina il cane
+            bool corda = m_conti.Che == ArneseConti.Cosa.Guinzaglio || !c.gameObject.activeSelf;      // il guinzaglio se lo trascina il cane; una pietra che non ha ancora preso non c'è
             m_conti.Che = ArneseConti.Cosa.Niente;
             if (corda || Ped.Instance == null || (Ped.Instance.transform.position - transform.position).sqrMagnitude > 60f * 60f) { Destroy(c.gameObject); return; }
             c.SetParent(null, true);
@@ -101,7 +114,7 @@ namespace Salento.Core
         /// <summary>La appoggia con calma da qualche parte e se ne va. La riprende chi distrugge quello che torna.</summary>
         public Transform Appoggia(Vector3 dove, Quaternion giro)
         {
-            if (m_cosa == null) return null;
+            if (m_cosa == null || !m_cosa.gameObject.activeSelf) return null;
             m_via = m_cosa;
             m_cosa = null;
             m_via.SetParent(null, true);
@@ -158,7 +171,14 @@ namespace Salento.Core
             }
             if (m_cosa == null) return;
             m_conti.Posa(m_corpo, dt);
-            m_cosa.SetPositionAndRotation(transform.TransformPoint(m_conti.Dove), Quaternion.LookRotation(transform.TransformDirection(m_conti.Davanti), transform.TransformDirection(m_conti.Su)));
+            var qui = new Pose(transform.TransformPoint(m_conti.Dove), Quaternion.LookRotation(transform.TransformDirection(m_conti.Davanti), transform.TransformDirection(m_conti.Su)));
+            if (m_conti.Che == ArneseConti.Cosa.Pietra && m_cosa.gameObject.activeSelf != m_conti.Carica)
+            {
+                // la pietra c'è solo mentre la porta: quella posata resta al muretto (la tiene chi ha messo su la scena)
+                if (!m_conti.Carica) { m_posata = new Pose(m_cosa.position, m_cosa.rotation); m_haPosato = true; }
+                m_cosa.gameObject.SetActive(m_conti.Carica);
+            }
+            m_cosa.SetPositionAndRotation(qui.position, qui.rotation);
             if (!vicino) return;
             Mano(m_conti.Destra, 0);
             Mano(m_conti.Sinistra, ManiManubrio.Braccio);

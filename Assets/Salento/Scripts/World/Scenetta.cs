@@ -9,10 +9,11 @@ namespace Salento.World
     /// La vita di paese: i vecchi sulla panchina, chi spazza davanti alla porta, chi si mette fuori con la sedia, chi suona la chitarra in piazza. Sono
     /// passanti come gli altri (SalentoWalker) che per adesso stanno lì: se qualcuno spara scappano, se piove se ne vanno, se li prendi a botte reagiscono.
     /// Poche e ognuna alle sue ore; li crea PedestrianManager dove non si vede, in più rispetto all'affluenza. Nessun oggetto in scena tranne le cose.
+    /// Chi lavora nei campi è in Scenetta.Campagna.cs.
     /// </summary>
-    public class Scenetta
+    public partial class Scenetta
     {
-        enum Tipo { Panchina, Scopa, Sedia, Chitarra }
+        enum Tipo { Panchina, Scopa, Sedia, Chitarra, Ulivi, Zappa, Muretto, Gregge }
 
         class Uno
         {
@@ -22,6 +23,11 @@ namespace Salento.World
             public Arnese arnese;
             public string gesto;
             public float occhi, via;            // quando guarda altrove; quando se ne va per la pioggia
+            // chi lavora nei campi (Scenetta.Campagna)
+            public Vector3 meta, lungo, attorno;
+            public float cambia, scade, fatti;
+            public int colpi;
+            public bool lavora, va;
         }
 
         static readonly List<Scenetta> s_tutte = new List<Scenetta>();
@@ -271,12 +277,13 @@ namespace Salento.World
             if (u == null) return false;
             if (u.ped.ATerra || u.ped.IsInCraft || (m_panchina != null && m_panchina.giu)) { Lascia(w, true); return false; }
             // piove: uno per volta si alzano e vanno
-            if (u.via <= 0f && SalentoAtmosphere.Pioggia > 0.12f) u.via = Time.time + Random.Range(0.8f, 5f);
+            if (u.via <= 0f && m_tipo != Tipo.Gregge && (SalentoAtmosphere.Pioggia > 0.12f || (InCampagna && FineGiornata()))) u.via = Time.time + Random.Range(0.8f, 5f);
             if (u.via > 0f && Time.time >= u.via) { Lascia(w, false); return false; }
 
             w.Stand();
             if (Time.time >= u.occhi) Guarda(u);
             if (m_tipo == Tipo.Scopa) Ramazza(u);
+            if (InCampagna && !Campagna(u)) return false;
             if (m_frame == Time.frameCount) return true;
             m_frame = Time.frameCount;
             if (m_tipo == Tipo.Panchina && m_chi.Count > 1) Parlano();
@@ -288,6 +295,7 @@ namespace Salento.World
         void Guarda(Uno u)
         {
             if (m_tipo == Tipo.Scopa && m_lavora) { u.occhi = Time.time + 1f; u.ped.Guarda(u.w.transform.position + u.w.transform.forward * 0.9f + Vector3.up * 0.2f, 1.2f); return; }
+            if (InCampagna && Occupato(u)) return;
             var io = Ped.Instance;
             Vector3 qui = u.w.transform.position;
             float quanto = Random.Range(2f, 4.5f);
@@ -396,9 +404,9 @@ namespace Salento.World
         {
             u.w.Scenetta = null;
             u.ped.IsTalking = false;
-            if (u.corpo != null) Object.Destroy(u.corpo);
-            bool seduto = m_tipo != Tipo.Scopa;
-            if (seduto)
+            bool seduto = u.corpo != null, basso = seduto || u.gesto == "Raccoglie";
+            if (seduto) Object.Destroy(u.corpo);
+            if (basso)
             {
                 u.ped.Petto = 1.05f;
                 if (!u.ped.IsDead && !u.ped.IsInCraft)
@@ -412,6 +420,7 @@ namespace Salento.World
             {
                 u.arnese.Seduto = false;
                 if (fuga) u.arnese.Molla();
+                else if (InCampagna) PosaATerra(u);
                 else if (m_tipo == Tipo.Scopa || m_tipo == Tipo.Chitarra)
                 {
                     // la scopa contro il muro di casa, la chitarra contro la sedia
@@ -422,7 +431,7 @@ namespace Salento.World
                     if (o != null) m_cose.Add(o.gameObject);
                 }
             }
-            if (!fuga) u.w.Riparte(seduto ? 0.7f : 0.3f);
+            if (!fuga) u.w.Riparte(basso ? 0.7f : 0.3f);
         }
 
         /// <summary>Toglie chi non c'è più, e le cose di una scena finita quando nessuno le vede.</summary>
@@ -431,6 +440,7 @@ namespace Salento.World
             for (int i = s_tutte.Count - 1; i >= 0; i--)
             {
                 var s = s_tutte[i];
+                s.Mezzo();
                 for (int k = s.m_chi.Count - 1; k >= 0; k--)
                 {
                     var u = s.m_chi[k];
@@ -438,8 +448,10 @@ namespace Salento.World
                     else if (u.ped.IsDead) s.Lascia(u.w, true);
                 }
                 if (s.m_chi.Count > 0) continue;
-                float d = Vector3.Distance(s.m_dove, focus);
-                if (s.m_cose.Count > 0 && d < 150f && (d < 25f || PedestrianManager.SiVede(s.m_dove))) continue;
+                Vector3 dove = s.m_gregge != null ? s.m_gregge.Centro : s.m_dove;
+                float d = Vector3.Distance(dove, focus);
+                if ((s.m_cose.Count > 0 || s.m_gregge != null) && d < (s.InCampagna ? 200f : 150f) && (d < 25f || PedestrianManager.SiVede(dove) || (s.m_gregge != null && s.m_gregge.Visto()))) continue;
+                s.ViaCampagna();
                 foreach (var o in s.m_cose) if (o != null) Object.Destroy(o);
                 s_tutte.RemoveAt(i);
             }

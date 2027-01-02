@@ -3,7 +3,7 @@ Chi spazza, chi suona, chi sta seduto col bastone, chi cammina col bastone o con
 (Core/Arnese.Conti.cs, compilato qui) sulle clip e sui personaggi veri, senza Unity. Le mani le chiude la stessa Presa di Tools/prende_lancia.py.
 
     bash Tools/librerie_unity.sh                          # una volta per sessione
-    python3 Tools/prova_arnesi.py [uscita.npz] [scena]    # scopa, riposo, chitarra, panchina, sedia, bastone, busta, guinzaglio, parla (senza nome: tutte)
+    python3 Tools/prova_arnesi.py [uscita.npz] [scena]    # scopa, riposo, chitarra, panchina, sedia, bastone, busta, guinzaglio, parla, zappa, pertica, pietra (senza nome: tutte)
     python3 Tools/prova_arnesi.py --suono chitarra.wav    # la musica di Core/SuonoChitarra.cs
 
 Stampa di quanto una mano non arriva a quello che deve stringere, quanto si piega il polso e quanto si sposta da un fotogramma all'altro.
@@ -22,7 +22,7 @@ import prende_lancia as L
 import prova_movenze as P
 
 FPS = 30
-COSE = ("", "scopa", "chitarra", "bastone", "busta_1", "")
+COSE = ("", "scopa", "chitarra", "bastone", "busta_1", "", "zappa", "pertica", "pietra_muro")
 SCHIENA = ("DEF-spine.001", "DEF-spine.002", "DEF-spine.003")
 LAVORO = lambda t: t < 99
 # chi, cosa, seduto, clip da fermo (None = cammina), velocità, secondi, quando lavora
@@ -35,6 +35,9 @@ SCENE = {
     "parla": ("folla_anziano_01", 0, 1, "Sitting_Talking_Loop", 0.0, 2.9, LAVORO),
     "bastone": ("folla_anziano_03", 3, 0, None, 0.95, 3.0, LAVORO),
     "busta": ("folla_anziana_03", 4, 0, None, 1.3, 3.0, LAVORO),
+    "zappa": ("folla_anziano_03", 6, 0, None, 0.0, 8.0, lambda t: t < 6),
+    "pertica": ("folla_uomo_03", 7, 0, None, 0.0, 8.0, lambda t: t < 6),
+    "pietra": ("folla_anziano_02", 8, 0, None, 0.0, 15.0, lambda t: t < 9),
     "guinzaglio": ("folla_uomo_03", 5, 0, None, 1.25, 6.0, LAVORO),
 }
 VECCHIO = {0: "Andatura_vecchio_Fermo_Loop", 1: "Andatura_vecchio_Passo_Loop"}
@@ -69,14 +72,17 @@ def scena(nome, banco):
     fermo = F.Clip(clip) if clip else None
     banco("nuovo", cosa, seduto)
     bracci = mani_prima = None
+    ha = []
     pelle, pose, fuori, storto, scatti = [], [], {}, {}, {}
+    perde = []
     for i in range(round(secondi * FPS)):
         t, dt = i / FPS, 1 / FPS
         rot, pos = fermo.a(t % fermo.fine) if fermo else u.posa(vel, dt, 0)
         io = np.array([0, 0, vel * t])
         X = u.mondo(rot, pos, np.zeros(3), 0.0)
         sk = Schel(u, X)
-        piega, torce, pende, capo = banco("avanza", dt, 0, 0, vel, lavora(t), t / 0.172)
+        piega, torce, pende, capo, carica = banco("avanza", dt, 0, 0, vel, lavora(t), t / 0.172)
+        ha.append(carica if nome == "pietra" else 1)
         for o in SCHIENA:                                            # un terzo per vertebra
             q = asse(torce / 3, (0, 1, 0)) @ asse(piega / 3, (1, 0, 0)) @ asse(-pende / 3, (0, 0, 1))
             X = segue(sk, u.c.ordine, X, {o: (X[o][0], q @ X[o][1])})
@@ -91,6 +97,7 @@ def scena(nome, banco):
             b = L.Braccio(sk, s)
             W, Q = {o: X[o][1].copy() for o in X}, {o: X[o][0].copy() for o in X}
             manca = b.stringi(W, Q, m[0:3], m[3:6], m[12], m[6:9], m[13], m[9:12] if np.abs(m[9:12]).sum() > 0.01 else None)
+            perde.append((i, s, manca))
             X = segue(sk, u.c.ordine, X, {o: (Q[o], W[o]) for o in b.o})
             fuori[s], storto[s] = max(fuori.get(s, 0), manca), max(storto.get(s, 0), b.storto)
             p = Q[b.o[2]] + io
@@ -103,7 +110,8 @@ def scena(nome, banco):
         x = np.cross(r[3:6], r[6:9])
         pose.append(np.stack([r[0:3] + io, x, r[3:6], r[6:9]]))
     print(f"{nome:9s} {chi:18s} non arriva cm {({k: round(float(v) * 100, 1) for k, v in fuori.items()})}  polso gradi {({k: round(float(v)) for k, v in storto.items()})}  mano m/s {({k: round(float(v), 1) for k, v in scatti.items()})}")
-    return dict(p=np.array(pelle), o=np.array(pose), nome=COSE[cosa], chi=chi)
+    if os.environ.get("DOVE"): print([(i, s, round(float(m) * 100)) for i, s, m in perde if m > 0.02][::4])
+    return dict(ha=np.array(ha), p=np.array(pelle), o=np.array(pose), nome=COSE[cosa], chi=chi)
 
 
 def main():

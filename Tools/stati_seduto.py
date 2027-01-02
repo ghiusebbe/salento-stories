@@ -1,6 +1,6 @@
 """
-Aggiunge a Personaggio.controller gli stati "Siede" e "SiedeParla" (chi sta su una panchina o su una sedia in paese: World/Scenetta.cs), con le clip
-Sitting_Idle_Loop e Sitting_Talking_Loop che ci sono gia'. Gli stessi stati li fa Editor/PersonaAnimator.cs. Si puo' rilanciare: non raddoppia.
+Aggiunge a Personaggio.controller gli stati "Siede" e "SiedeParla" (chi sta su una panchina o su una sedia in paese) e "Raccoglie" (in ginocchio a cogliere
+le olive: World/Scenetta.cs), con le clip Sitting_Idle_Loop, Sitting_Talking_Loop e Fixing_Kneeling che ci sono gia'. Gli stessi stati li fa Editor/PersonaAnimator.cs. Si puo' rilanciare: non raddoppia.
 
     python3 Tools/stati_seduto.py
 """
@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gesti_rocketbox as G
 import sale_scende as S
 
-STATI = {"Siede": "Sitting_Idle_Loop", "SiedeParla": "Sitting_Talking_Loop"}
+STATI = {"Siede": "Sitting_Idle_Loop", "SiedeParla": "Sitting_Talking_Loop", "Raccoglie": "Fixing_Kneeling"}
 
 
 def main():

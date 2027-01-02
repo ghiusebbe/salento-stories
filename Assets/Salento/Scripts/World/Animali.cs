@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Salento.World
 {
     /// <summary>
-    /// Gli animali dei paesi: i piccioni in piazza (Piccioni) e i gatti sui muretti e accanto alle porte (Gatto). I cani li portano i passanti (Guinzaglio).
+    /// Gli animali dei paesi: i piccioni in piazza (Piccioni) e i gatti sui muretti e accanto alle porte (Gatto). I cani li portano i passanti (Guinzaglio), le pecore il pastore (Gregge).
     /// Pochi, attorno a chi gioca; nascono e spariscono dove non si vede. Sta insieme a PedestrianManager.
     /// </summary>
     public class Animali : MonoBehaviour
@@ -35,12 +35,13 @@ namespace Salento.World
         {
             if (s_inst == null) return;
             s_inst.m_piccioni.Spavento(dove, raggio);
+            Gregge.Spavento(dove, raggio);
             foreach (var g in s_inst.m_gatti) if (g != null && (g.transform.position - dove).sqrMagnitude < raggio * raggio * 0.3f) g.Spavento(dove);
             foreach (var g in Guinzaglio.Tutti) if ((g.DoveCane - dove).sqrMagnitude < raggio * raggio * 0.3f) g.Spavento(dove);
         }
 
-        void OnEnable() { s_inst = this; Inquadratura.Disegna(m_piccioni.Disegna); }
-        void OnDisable() { Inquadratura.Togli(m_piccioni.Disegna); if (s_inst == this) s_inst = null; }
+        void OnEnable() { s_inst = this; Inquadratura.Disegna(m_piccioni.Disegna); Inquadratura.Disegna(Gregge.Disegna); }
+        void OnDisable() { Inquadratura.Togli(m_piccioni.Disegna); Inquadratura.Togli(Gregge.Disegna); if (s_inst == this) s_inst = null; }
 
         void Update()
         {
@@ -48,6 +49,7 @@ namespace Salento.World
             var io = Ped.Instance;
             if (world == null || !world.IsBuilt || io == null || Time.deltaTime <= 0f) return;
             m_piccioni.Passo(Time.deltaTime);
+            Gregge.Passo(Time.deltaTime);
             if (Time.time < m_cerca) return;
             m_cerca = Time.time + 0.9f;
             Vector3 focus = io.transform.position;

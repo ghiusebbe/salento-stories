@@ -3,12 +3,12 @@ using UnityEngine;
 namespace Salento.Core
 {
     /// <summary>
-    /// Come si muove chi ha qualcosa in mano: la scopa, la chitarra, il bastone, la busta della spesa. Conti puri, nel sistema di chi la tiene (x a destra,
+    /// Come si muove chi ha qualcosa in mano: la scopa, la chitarra, il bastone, la busta della spesa, la zappa, la pertica delle olive, le pietre del muretto. Conti puri, nel sistema di chi la tiene (x a destra,
     /// y in su, z avanti, coi piedi nello zero): li usa Arnese e li prova Tools/prova_arnesi.py. Le forme sono in Tools/modelli/arnesi.py: le misure vanno insieme.
     /// </summary>
     public class ArneseConti
     {
-        public enum Cosa { Niente, Scopa, Chitarra, Bastone, Busta, Guinzaglio }
+        public enum Cosa { Niente, Scopa, Chitarra, Bastone, Busta, Guinzaglio, Zappa, Pertica, Pietra }
 
         /// <summary>Quello che una mano stringe (Presa.Stringi).</summary>
         public struct Mano { public Vector3 capo, punta, palmo, gomito; public float raggio, chiude, peso; }
@@ -29,7 +29,15 @@ namespace Salento.Core
         /// <summary>Guinzaglio: verso dove tira il cane, e quanto (0-1 di lunghezza).</summary>
         public Vector3 Tira;
 
+        /// <summary>Pietra: dove la prende (in cima alla carriola) e dove la posa (sul muretto), nel suo sistema mentre le ha davanti: fra una e l'altro si volta (Voltato).</summary>
+        public Vector3 Prende = new Vector3(0f, 0.81f, 0.43f), PosaLi = new Vector3(0f, 0.90f, 0.52f);
+
         // quello che esce
+        /// <summary>Pietra: ne ha una in mano. Zappa e pertica: falso, tranne nell'istante del colpo.</summary>
+        public bool Carica { get; private set; }
+        public bool Colpito { get; private set; }
+        /// <summary>Pietra: quanto è girato verso la carriola (0 = verso il muretto, 1 = tutto).</summary>
+        public float Voltato { get; private set; }
         public float Piega, Torce, Pende;          // il busto, in gradi: avanti, verso destra, verso la spalla destra
         public float Capo;                         // la testa, in gradi, avanti
         public Vector3 Dove, Su, Davanti;          // la cosa: dov'è il suo zero, il suo asse y, il suo asse z
@@ -53,6 +61,16 @@ namespace Salento.Core
         // ---- guinzaglio
         Vector3 m_tira;
 
+        // ---- zappa
+        public const float Zappata = 2.0f;         // un colpo: su, giù, tira
+        const float ManicoZappa = 1.16f, LamaZappa = 0.215f;
+        // ---- pertica
+        public const float Battuta = 0.85f;
+        const float ManicoPertica = 2.8f;
+        // ---- pietra
+        public const float GiroPietra = 7.5f;      // prenderla, posarla, assestarla, tornare
+        const float Afferra = 0.10f, Arriva = 0.40f, Molla = 0.68f;
+
         static float Liscio(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
         static Vector3 Mezzo(Vector3 a, Vector3 b, float k) => a + (b - a) * k;
         static Vector3 Piano(Vector3 v, Vector3 n) => (v - n * Vector3.Dot(v, n)).normalized;
@@ -61,6 +79,7 @@ namespace Salento.Core
         public void Avanza(float dt, Vector3 vel)
         {
             m_t += dt;
+            Colpito = false;
             Piega = Torce = Pende = Capo = 0f;
             switch (Che)
             {
@@ -84,6 +103,9 @@ namespace Salento.Core
                     if (Seduto) { Piega = 10f + Mathf.Sin(m_t * 1.1f) * 0.6f; Capo = -7f; }
                     else { Piega = 5f; Pende = 4f; Pianta(dt, vel); }      // ci si appoggia
                     break;
+                case Cosa.Zappa: BustoZappa(dt); break;
+                case Cosa.Pertica: BustoPertica(dt); break;
+                case Cosa.Pietra: BustoPietra(dt); break;
                 case Cosa.Busta:
                     Pende = 2.5f;                  // il peso tira da quella parte
                     break;
@@ -100,6 +122,9 @@ namespace Salento.Core
                 case Cosa.Chitarra: Chitarra(c, dt); break;
                 case Cosa.Bastone: if (Seduto) BastoneSeduto(c); else BastoneInPiedi(c); break;
                 case Cosa.Busta: Busta(c, dt); break;
+                case Cosa.Zappa: Zappa(c); break;
+                case Cosa.Pertica: Pertica(c); break;
+                case Cosa.Pietra: Pietra(c); break;
                 case Cosa.Guinzaglio: Guinzaglio(c, dt); break;
             }
         }
@@ -221,6 +246,130 @@ namespace Salento.Core
             Su = Piano(Vector3.up, Davanti);
             Destra = Impugna(p, Davanti, 0.009f, new Vector3(-1f, -0.15f, 0f));
         }
+
+        // ---------------------------------------------------------------- zappa
+        /// <summary>f: a che punto è il colpo. su: quanto è alzata (0-1); giu: quanto è nella terra (0-1); tira: quanto l'ha tirata a sé (0-1).</summary>
+        void FaseZappa(out float su, out float giu, out float tira)
+        {
+            float f = m_t / Zappata % 1f;
+            su = f < 0.42f ? Liscio(f / 0.42f) : f < 0.58f ? 1f - Mathf.Pow((f - 0.42f) / 0.16f, 2f) : 0f;      // giù accelera: pesa
+            giu = f < 0.55f ? 1f - Liscio(f / 0.12f) : Liscio((f - 0.55f) / 0.03f);
+            tira = f < 0.42f ? 1f - Liscio(f / 0.3f) : Liscio((f - 0.68f) / 0.30f);
+        }
+
+        void BustoZappa(float dt)
+        {
+            m_lavora = Mathf.MoveTowards(m_lavora, Lavora ? 1f : 0f, dt / 0.9f);
+            float w = Liscio(m_lavora), f = m_t / Zappata % 1f;
+            FaseZappa(out float su, out _, out float tira);
+            Colpito = Lavora && f >= 0.58f && f - dt / Zappata < 0.58f;
+            Piega = Mathf.Lerp(7f, Mathf.Lerp(37f - tira * 5f, 15f, su), w);
+            Pende = (1f - w) * 2f;
+            Capo = w * (4f - 10f * su);
+        }
+
+        void Zappa(in Corpo c)
+        {
+            FaseZappa(out float su, out float giu, out float tira);
+            float w = Liscio(m_lavora);
+            Vector3 s = (c.spallaD + c.spallaS) * 0.5f;
+            // il mezzo fra le due mani: in basso davanti alle ginocchia, e alzata davanti al petto
+            Vector3 m = s + Mezzo(new Vector3(0.02f, -0.34f, Mathf.Lerp(0.17f, -0.02f, tira)), new Vector3(0.05f, -0.17f, 0.34f), su);
+            float occhio = Mathf.Lerp(Mathf.Lerp(0.17f, 0.11f, giu), s.y + 0.16f, su);             // a che altezza sta il ferro
+            const float Fin = ManicoZappa - 0.19f;
+            float seno = Mathf.Clamp((m.y - occhio) / Fin, -0.95f, 0.95f), coseno = Mathf.Sqrt(1f - seno * seno);
+            Vector3 dir = new Vector3(-0.05f, seno, -coseno).normalized;
+            // si riposa: il ferro a terra, dritta davanti, le mani una sull'altra in cima
+            Vector3 terra = new Vector3(0.10f, LamaZappa * 0.3f, 0.36f), alta = new Vector3(0.02f, terra.y + ManicoZappa * 0.985f, 0.24f);
+            Su = Mezzo((alta - terra).normalized, dir, w).normalized;
+            Vector3 cima = Mezzo(terra + (alta - terra).normalized * ManicoZappa, m + dir * 0.19f, w);
+            Dove = cima - Su * ManicoZappa;
+            Davanti = Piano(Mezzo(new Vector3(0.3f, 0f, -1f), new Vector3(0f, -1f, -0.4f), w), Su);      // la lama guarda in basso, verso di lui
+            Sinistra = Impugna(cima - Su * 0.06f, Su, 0.0155f, Mezzo(new Vector3(0.9f, 0f, -0.35f), new Vector3(0.75f, -0.5f, -0.3f), w));
+            Destra = Impugna(cima - Su * Mathf.Lerp(0.16f, 0.36f, w), -Su, 0.0155f, Mezzo(new Vector3(-0.9f, 0f, -0.35f), new Vector3(-0.75f, 0.45f, 0.3f), w));
+            if (w < 0.5f) Destra = Impugna(cima - Su * Mathf.Lerp(0.16f, 0.36f, w), Su, 0.0155f, Destra.palmo);
+        }
+
+        // ---------------------------------------------------------------- pertica
+        /// <summary>Quanto è abbassata la punta (gradi): un colpo secco, e il rimbalzo.</summary>
+        float Batte()
+        {
+            float f = m_t / Battuta % 1f;
+            return f < 0.55f ? -5f * Liscio(f / 0.55f) : f < 0.72f ? Mathf.Lerp(-5f, 8f, Mathf.Pow((f - 0.55f) / 0.17f, 1.6f)) : Mathf.Lerp(8f, 0f, Liscio((f - 0.72f) / 0.28f));
+        }
+
+        void BustoPertica(float dt)
+        {
+            m_lavora = Mathf.MoveTowards(m_lavora, Lavora ? 1f : 0f, dt / 1.1f);
+            float w = Liscio(m_lavora), f = m_t / Battuta % 1f;
+            Colpito = Lavora && f >= 0.72f && f - dt / Battuta < 0.72f;
+            Piega = w * (-4f + Mathf.Max(0f, Batte()) * 0.35f);
+            Torce = w * Lato() * 0.5f;
+            Capo = -24f * w;                        // guarda su, fra i rami
+        }
+
+        /// <summary>Verso dove batte: ogni pochi colpi si sposta un po' di lato.</summary>
+        float Lato() => Mathf.Sin(m_t * 0.43f) * 13f + Mathf.Sin(m_t * 0.19f + 1f) * 9f;
+
+        void Pertica(in Corpo c)
+        {
+            float w = Liscio(m_lavora), giu = (27f + Batte() + Mathf.Sin(m_t * 0.31f) * 4f) * Mathf.Deg2Rad, lato = Lato() * Mathf.Deg2Rad;
+            Vector3 dir = new Vector3(Mathf.Sin(lato) * Mathf.Sin(giu), Mathf.Cos(giu), Mathf.Cos(lato) * Mathf.Sin(giu));
+            Vector3 destra = (c.spallaD + c.spallaS) * 0.5f + new Vector3(0.04f, -0.07f - Mathf.Max(0f, Batte()) * 0.006f, 0.33f);
+            // in riposo è piantata a terra di fianco, come un bastone alto
+            Vector3 terra = new Vector3(0.17f, 0f, 0.33f), ritta = new Vector3(-0.03f, 1f, -0.02f).normalized;
+            Su = Mezzo(ritta, dir, w).normalized;
+            Dove = Mezzo(terra, destra - dir * 0.66f, w);
+            Davanti = Piano(Vector3.forward, Su);
+            Destra = Impugna(Dove + Su * Mathf.Lerp(1.26f, 0.66f, w), Su, 0.0165f, Mezzo(new Vector3(-0.8f, 0f, 0.3f), new Vector3(-0.75f, 0.1f, 0.5f), w));
+            Sinistra = Impugna(Dove + Su * Mathf.Lerp(1.10f, 0.26f, w), Su, 0.0165f, Mezzo(new Vector3(0.9f, 0f, 0.2f), new Vector3(0.9f, 0.1f, -0.1f), w));
+        }
+
+        // ---------------------------------------------------------------- pietra
+        void BustoPietra(float dt)
+        {
+            // finisce il giro che ha cominciato, poi si ferma con le mani libere
+            float f = m_t / GiroPietra % 1f;
+            bool gira = f - dt / GiroPietra < 0f;
+            m_lavora = Mathf.MoveTowards(m_lavora, Lavora || m_lavora > 0f && Carica ? 1f : 0f, dt / 0.8f);
+            if (!Lavora && gira) m_t -= dt;
+            if (!Lavora && f > Molla && f < 1f && m_lavora <= 0f) { m_t -= dt; f = m_t / GiroPietra % 1f; }
+            Carica = (Lavora || m_lavora > 0f) && f >= Afferra * 0.6f && f < Molla && m_lavora > 0.5f;
+            float w = Liscio(m_lavora), k = Portata(f);
+            Voltato = w * (1f - k);
+            float a = Mathf.Atan2(Prende.x, Prende.z) * Mathf.Rad2Deg, b = Mathf.Atan2(PosaLi.x, PosaLi.z) * Mathf.Rad2Deg;
+            float su = Mathf.Sin(k * Mathf.PI);
+            Torce = w * Mathf.Lerp(Mathf.Min(a, 40f), b * 0.6f, k);
+            Piega = w * (Mathf.Lerp(66f, Mathf.Lerp(54f, 36f, (PosaLi.y - 0.6f) / 0.35f), k) - 32f * su);
+            Capo = w * 6f;
+            Colpito = Carica && f > Arriva + 0.06f && Mathf.Repeat(f * GiroPietra, 0.55f) < dt;      // la assesta
+        }
+
+        /// <summary>0: sulla carriola; 1: sul muretto.</summary>
+        static float Portata(float f) => f < Afferra ? 0f : f < Arriva ? Liscio((f - Afferra) / (Arriva - Afferra)) : f < Molla + 0.05f ? 1f : 1f - Liscio((f - Molla - 0.05f) / (0.95f - Molla));
+
+        void Pietra(in Corpo c)
+        {
+            float f = m_t / GiroPietra % 1f, k = Portata(f), w = Liscio(m_lavora), su = Mathf.Sin(k * Mathf.PI);
+            Vector3 p = Mezzo(Prende, PosaLi, k);
+            p.y += su * 0.16f;
+            p -= new Vector3(p.x, 0f, p.z).normalized * (su * 0.16f);      // la porta vicino alla pancia
+            if (f > Arriva + 0.06f && f < Molla) { float q = Mathf.Repeat(f * GiroPietra, 0.55f) / 0.55f; p += new Vector3(Mathf.Sin(q * Giro) * 0.008f, Mathf.Max(0f, Mathf.Sin(q * Giro)) * 0.010f, 0f); }
+            float vuote = f >= Molla ? Liscio((f - Molla) / 0.06f) : f < Afferra * 0.6f ? 1f - Liscio(f / (Afferra * 0.6f)) : 0f;
+            Dove = p;
+            Su = Vector3.up;
+            float gira = Mathf.Lerp(Mathf.Atan2(Prende.x, Prende.z), Mathf.Atan2(PosaLi.x, PosaLi.z) * 0.4f, k);
+            Davanti = new Vector3(Mathf.Sin(gira), 0f, Mathf.Cos(gira));
+            Vector3 destra = Vector3.Cross(Su, Davanti);
+            // le mani ai due lati, sotto; vuote si allargano e salgono un po'
+            float largo = MezzaPietra + vuote * 0.05f;
+            Vector3 mani = p + Su * (-0.005f + vuote * 0.05f) - Davanti * 0.02f;
+            Destra = Impugna(mani + destra * largo, Davanti, 0.018f, (-destra + Su * 0.55f).normalized);
+            Sinistra = Impugna(mani - destra * largo, Davanti, 0.018f, (destra + Su * 0.55f).normalized);
+            Destra.chiude = Sinistra.chiude = 0.55f;
+            Destra.peso = Sinistra.peso = w;
+        }
+        public const float MezzaPietra = 0.135f;
 
         // ---------------------------------------------------------------- busta della spesa
         void Busta(in Corpo c, float dt)
