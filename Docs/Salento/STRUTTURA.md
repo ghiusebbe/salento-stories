@@ -60,7 +60,7 @@ Assets/Salento/
   Scripts/Geo/        lettura di world.json e proiezione delle coordinate
   Scripts/SalentoBootstrap.cs         avvio della scena "Salento" e punto di partenza
   Scripts/Editor/     menu "Salento" in Unity
-Modelli/               file .blend, script dei veicoli (veicoli.py) e arredi CC0
+Modelli/               file .blend, script dei veicoli (veicoli.py; interni e vetri delle auto in abitacolo.py) e arredi CC0
 Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, roadmap (a che punto siamo), copione e voci
 ```
 
@@ -204,6 +204,10 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_texture_suoli.py  strade, pavimenti, muretti a secco, tufo, pietra leccese, tetti e prato, con il rilievo
   genera_calendario_officina.py  disegna il calendario appeso nell'officina (texture props/off_calendario.png)
   veicoli_lontani.py    versione leggera di ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
+  controlla_abitacolo.py cerca i buchi negli interni delle auto, guardando attraverso i vetri e da seduti (Blender)
+  posto_guida.py        calcola dove sta seduto chi guida un'auto e lo scrive in veicoli.json (Blender)
+  foto_auto.py          foto di controllo delle auto, verniciate e come le disegna Unity (Blender)
+  texture_veicoli.py    tira fuori le texture chiuse nell'FBX di un veicolo rifatto e le ricollega, senza aprire Unity (Blender)
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
   stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
   insegne_vere.py       le insegne dei negozi come le farebbe un artigiano, una funzione l'una (Blender)

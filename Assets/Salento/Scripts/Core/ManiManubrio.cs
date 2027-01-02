@@ -7,7 +7,8 @@ namespace Salento.Core
     /// qualsiasi, con le mani sulle ginocchia e i piedi per terra: qui si china il busto quanto serve, si piegano braccia e
     /// gambe e si chiudono le dita. Le misure ("seat", "manubrio", "pedane", "gambe") sono in veicoli.json. La posa si calcola una volta per moto e personaggio, poi ogni
     /// fotogramma si rimette sopra l'animazione. La stessa matematica, in Python, è in Tools/pilota_moto.py (anteprime).
-    /// Si aggiunge da solo in Ped.EnterVehicle.
+    /// Sulle auto coi vetri trasparenti (Car.VedeDentro) fa lo stesso col volante: "manubrio" è la corona sotto la mano destra, da sopra a
+    /// sotto, e "schienale" inclina il busto indietro. Si aggiunge da solo in Ped.EnterVehicle.
     /// </summary>
     public class ManiManubrio : MonoBehaviour
     {
@@ -46,6 +47,9 @@ namespace Salento.Core
         Vector3 m_anche;
         bool m_complete;                          // lo scheletro ha tutte le ossa
         float m_peso;
+        Renderer[] m_pelle;                       // in auto: da lontano non si disegna (lì i vetri tornano scuri, AutoLontana)
+        bool m_lontano;
+        float m_guarda;
 
         public static void Attacca(Ped ped)
         {
@@ -54,17 +58,37 @@ namespace Salento.Core
             m.m_ped = ped;
             m.m_car = null;
             m.m_peso = 0f;
+            m.m_guarda = 0f;
             m.enabled = true;
         }
 
-        void OnDisable() => Lascia();
+        void OnDisable()
+        {
+            Lontano(false);
+            Lascia();
+        }
+
+        void Lontano(bool si)
+        {
+            if (m_lontano == si) return;
+            m_lontano = si;
+            if (si) m_pelle = GetComponentsInChildren<Renderer>(true);
+            if (m_pelle != null) foreach (var r in m_pelle) if (r != null) r.forceRenderingOff = si;
+            if (!si) m_pelle = null;
+        }
 
         void LateUpdate()
         {
             var car = m_ped != null ? m_ped.CurrentVehicle : null;
             if (car == null || car.Manubrio == null) { enabled = false; return; }
+            if (car.VedeDentro && Time.time >= m_guarda)
+            {
+                m_guarda = Time.time + 0.25f;
+                var cam = Camera.main;
+                Lontano(cam != null && (cam.transform.position - transform.position).sqrMagnitude > AutoLontana.Distanza * AutoLontana.Distanza);
+            }
             if (m_anim == null || m_anim != m_ped.Animatore) Prendi(m_ped.Animatore);   // anche dopo un cambio di vestito
-            if (!m_complete) return;
+            if (!m_complete || m_lontano) return;
 
             bool seduto = m_anim.GetCurrentAnimatorStateInfo(0).shortNameHash == s_moto && !m_anim.IsInTransition(0);
             m_peso = Mathf.MoveTowards(m_peso, seduto ? 1f : 0f, Time.deltaTime * 5f);
@@ -147,6 +171,12 @@ namespace Salento.Core
             {
                 Gira(m_ossa[GambaD], Quaternion.AngleAxis(car.Gambe, su));    // carene larghe: ginocchia più aperte
                 Gira(m_ossa[GambaS], Quaternion.AngleAxis(-car.Gambe, su));
+            }
+            if (car.Schienale > 0f)               // appoggiato allo schienale, con la testa dritta
+            {
+                Gira(m_ossa[1], Quaternion.AngleAxis(-car.Schienale, destra));
+                Gira(m_ossa[3], Quaternion.AngleAxis(car.Schienale * 0.5f, destra));
+                Gira(m_ossa[4], Quaternion.AngleAxis(car.Schienale * 0.4f, destra));
             }
             Busto((interno + esterno) / 2f, destra);
             Mano(Corpo, 1f, interno, esterno, destra, su, avanti);
