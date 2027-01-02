@@ -163,6 +163,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 |---|---|---|---|
 | Abbazia di Santa Maria di Cerrate, fra Squinzano e Casalabate (ripresa da `abbazia-cerrate`, fermo dal 27/12: deciso dall'utente) | `cerrate_abbazia` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
 | Uccio: vestiti a pezzi (sopra, pantaloni, scarpe) e magliette con stampe | `vestiti_uccio` | claude/eager-johnson-1rj6er | 2/1/2027 |
+| Stadio Via del Mare, Lecce | `lecce_stadio` | claude/gracious-clarke-7obvmm | 2/1/2027 |
 
 ## Fatti
 
@@ -730,6 +731,23 @@ Carmiano e Monteruga: un modello solo per tutte; quella di San Pancrazio, 40.416
 Da non fare: statue e busti di persone vere, cantine e tenute con un marchio, chiese moderne.
 
 Con le tre torri a nord (Specchiolla, Rinalda e Chianca di Lecce, già fatte) sono 107.
+
+### Stadi (chiesti dall'utente il 2/1/2027)
+
+Uno per volta. Punti da OpenStreetMap; "dentro" vuol dire dentro il cerchio del paese, in scala vera: gli altri vanno messi fuori, lungo la strada.
+In gioco niente squadre vere: i nomi delle squadre sono quelli inventati (Lupi Lecce, Nardò Granata, Gallipoli Mare...).
+
+| Paese | Stadio | Punto (lat, lon) | Dove cade | Note |
+|---|---|---|---|---|
+| Lecce | Via del Mare | 40.36511, 18.20841 | 240 m fuori dal paese, verso San Cataldo | il più grande: due anelli, pista d'atletica; in lavorazione |
+| Nardò | Giovanni Paolo II | 40.18363, 18.03587 | dentro | oggi solo il campo |
+| Casarano | Giuseppe Capozza | 40.01458, 18.15545 | dentro | oggi solo il campo |
+| Galatina | Stadio comunale | 40.17928, 18.18616 | fuori, verso Soleto | |
+| Gallipoli | Antonio Bianco | 40.04625, 18.00746 | fuori | |
+| Copertino | Guido Vantaggiato | 40.27953, 18.06601 | fuori | |
+| Galatone | Stadio comunale | 40.15653, 18.07244 | fuori | |
+| Tricase | San Vito | 39.93457, 18.34387 | fuori | |
+| Squinzano | Santo De Ventura | 40.44436, 18.03427 | fuori | |
 
 ### Torri costiere, tutte (chieste dall'utente il 25/12/2026)
 
