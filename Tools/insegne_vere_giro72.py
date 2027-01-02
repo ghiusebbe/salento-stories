@@ -301,7 +301,7 @@ def f():
         sagomato([rett(.004, .880, .001)], .0004, pittura((.75, .48, .38), 0), z, .0001, -1.26 + .165 * k, .070)
     for y in (.44, .25, -.16, -.34):
         sagomato([rett(2.28, .004, .001)], .0005, pittura((.75, .48, .38), 0), z, .0001, -.28, y)
-    piatta("Franco", PLAYFAIR, -.950, .235, z + .0005, .86, .290, pittura("bordeaux", .03), peso=900)
+    piatta("Franco", PLAYFAIR, -.880, .235, z + .0005, .86, .290, pittura("bordeaux", .03), peso=900)
     piatta("e Sincero", PLAYFAIR, .220, .235, z + .0005, 1.04, .290, pittura("bordeaux", .03), peso=900)
     p = [(-1.42, -.120), (-.90, -.120), (-.87, -.05), (-.84, -.20), (-.81, -.120), (.90, -.120)]
     for a, e in zip(p, p[1:]):
