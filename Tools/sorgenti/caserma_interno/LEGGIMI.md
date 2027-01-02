@@ -1,0 +1,11 @@
+# Caserma dei Carabinieri di Galatina, interno (`caserma_interno`)
+
+La stanza dietro il portone di `caserma_cc_galatina`. L'edificio fuori viene dalle fonti di `caserme.json`; **l'interno è inventato**: nessuna foto o pianta di una caserma vera.
+
+- Script: `Tools/modelli/caserma.py` (Blender 4.4), anteprime in `Docs/Salento/modelli/caserma_interno_*.png`. Disegni: `caserma_texture.py` (`Textures/props/cas_*.png`).
+- Estintore: Poly Haven, CC0 (`korean_fire_extinguisher_01`). Il resto è modellato nello script.
+- Persone, lampade, bacheca (`banco`) e punto in cui ci si sveglia dopo un arresto (`cella`): campo `interno` in `Tools/sorgenti/caserme.json`, che passa in `world.json` con `caserme.py caserma_cc_galatina`.
+- Misure stimate: stanza 7,2 x 6,6 m, pavimento 35 cm sopra la strada, sui gradini del modello.
+- Pezzi che tornano in tutti gli interni (grane, prese, interruttori, cavi, maniglie, orologi): `Tools/modelli/finiture.py` e `finiture_texture.py`.
+- Guscio, lampade e materiali di base: `negozio.py` e `tabacchi.py`. Porta: `ingresso_caserma` e `anta_caserma` in `ingressi.py`.
+- In gioco la monta `World/StanzaFerma.cs`: gli ingombri dei mobili stanno lì e si cambiano insieme allo script.

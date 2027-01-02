@@ -147,7 +147,7 @@ strumenti che qui non ci sono (Unity CLI, Cinemachine, AudioMixer, Input System,
   saltare i dettagli oltre una distanza, invece di aggiungere LOD a ognuno.
 - **Collisioni**: nei modelli importati `MeshCollider` solo su mesh semplici (`_collider`; la geometria generata ha già un `MeshCollider` per blocco, messo da `MeshBatcher`); arredi piccoli senza collisione o con
   `BoxCollider`. Mai collider sulla mesh dettagliata di una chiesa.
-- **Texture**: ≤ 256 px per i materiali generati, mipmap attive. Personaggi: 512 per volti e vestiti di chi parla, 256 per folla,
+- **Texture**: ≤ 256 px per i materiali generati, mipmap attive; negli interni 512, e 2048 x 1024 per i fogli dei cartelli (`props/*_fogli.png`, grandi anche sul telefono). Personaggi: 512 per volti e vestiti di chi parla, 256 per folla,
   rilievi e riflessi (lo impone `PersonaAnimator.LatoTexture` all'importazione, i PNG restano grandi).
 - **Instancing**: chi disegna tante copie con `RenderMeshInstanced` passa da `World/Inquadratura.cs` (`Disegna` in `OnEnable`, poi `Zona`, `Vede`, `Scegli`): Unity scarta una chiamata intera, mai una copia, e decidere in `Update` usa la telecamera del fotogramma prima. Chi fa ombra da vicino non si scarta.
 - **Copie nascoste**: `NavMeshPath.corners`, `Mesh.vertices`, `Renderer.materials` e simili danno un array nuovo a ogni lettura: si legge una volta e si tiene.

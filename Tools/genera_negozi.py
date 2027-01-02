@@ -157,6 +157,13 @@ def draw_icon(d, kind, cx, cy, fg, bg):
         d.polygon([(cx - 40, cy - 85), (cx - 95, cy - 50), (cx - 70, cy - 10), (cx - 50, cy - 25), (cx - 50, cy + 85),
                    (cx + 50, cy + 85), (cx + 50, cy - 25), (cx + 70, cy - 10), (cx + 95, cy - 50), (cx + 40, cy - 85),
                    (cx, cy - 60)], fill=fg)
+    elif kind == "microfono":
+        d.rounded_rectangle([cx - 34, cy - 105, cx + 34, cy + 10], 34, fill=fg)
+        for y in (-62, -36):
+            d.rectangle([cx - 34, cy + y - 4, cx + 34, cy + y + 4], fill=bg)
+        d.arc([cx - 58, cy - 62, cx + 58, cy + 54], 0, 180, fill=fg, width=12)
+        d.rectangle([cx - 6, cy + 48, cx + 6, cy + 88], fill=fg)
+        d.rectangle([cx - 42, cy + 84, cx + 42, cy + 98], fill=fg)
     elif kind == "regalo":
         d.rectangle([cx - 75, cy - 30, cx + 75, cy + 85], fill=fg)
         d.rectangle([cx - 85, cy - 55, cx + 85, cy - 25], fill=fg)
@@ -269,7 +276,7 @@ def real_shops(osm_path, lat0, lon0, cos0):
 
 ICONS = ["tazza", "piatto", "pozzo", "campana", "dolce", "pane", "formaggio", "bottiglia", "cono", "T", "giornale",
          "frutta", "fiamma", "forbici", "libro", "rocchetto", "anello", "maglia", "regalo", "matita", "borsa", "pizza",
-         "telefono", "boccale", "casa", "occhiali", "zampa", "carrello", "goccia", "auto", "treno"]
+         "telefono", "boccale", "casa", "occhiali", "zampa", "carrello", "goccia", "auto", "treno", "microfono"]
 
 
 def draw_icon_atlas(path):
@@ -595,6 +602,13 @@ def process(spec_path, osm_path, out_all):
         else:
             poi.update(sign_fields(n))
         out.append(poi)
+
+    # i locali in cui si entra: la stanza e chi ci sta (World/StanzeVere.cs, Interno.cs) passano come sono scritti in negozi_<paese>.json
+    stanze = {n["id"]: {k: n[k] for k in ("stanza", "interno") if k in n} for n in spec["negozi"]}
+    for poi in out:
+        for k in ("stanza", "interno"):
+            poi.pop(k, None)
+        poi.update(stanze[poi["id"]])
 
     print(f"{spec['town']:13s} {len(out):4d} locali su {len(spec['negozi'])}" + (f", {len(out) - len(fermi)} spostati" if "--fermi" in sys.argv else ""))
     out_all += out
