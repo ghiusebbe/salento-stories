@@ -200,10 +200,10 @@ def f():
     telo(.470, .220, 2.60, "giallo", "arancio", .04)
     telo(.670, .170, 2.40, "rosa", "carminio", -.05)
     telo(-.060, .820, 2.76, "petrolio", "crema")
-    zt = pannello(rett(1.94, .640, .04), liscio(col("crema"), .8, .1, .02), .012, .128, y=-.060, smusso=.003)
-    cuciti(largo_(rett(1.94, .640, .04), -.030), pittura("carminio", .02), zt + .001, .055, .005)
-    piatta("Marù", PACIFICO, 0, .030, zt + .001, 1.20, .400, pittura("carminio", .02))
-    piatta("lavanderia · stireria", JOSEFINO, 0, -.295, zt + .001, 1.50, .125, pittura("petrolio", .02), peso=700)
+    zt = pannello(rett(1.94, .700, .04), liscio(col("crema"), .8, .1, .02), .012, .128, y=-.060, smusso=.003)
+    cuciti([(a, b - .060) for a, b in largo_(rett(1.94, .700, .04), -.030)], pittura("carminio", .02), zt + .001, .055, .005)
+    piatta("Marù", PACIFICO, 0, .050, zt + .001, 1.20, .360, pittura("carminio", .02))
+    piatta("lavanderia · stireria", JOSEFINO, 0, -.255, zt + .001, 1.50, .115, pittura("petrolio", .02), peso=700)
 
 
 @insegna("tricase_intino_gastronomia")

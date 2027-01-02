@@ -292,7 +292,7 @@ def f():
     for p in (fa if isinstance(fa[0][0], (list, tuple)) else [fa]):
         sagomato([verso_su(p)], .006, stoffa("fucsia", .05, .02), z + .001, .002)
     piatta("MISS VETRINA", OSWALD, cx, .130, z + .009, .60, .080, pittura("crema", .02), peso=700, gradi=-38)
-    scritta("NEGLO", VAST, .640, .200, .012, 1.70, .420, liscio(col("fucsia"), .2, .7, .04), d=.040, smusso=.006)
+    scritta("NEGLO", ABRIL, .640, .200, .012, 1.70, .420, liscio(col("fucsia"), .2, .7, .04), d=.040, smusso=.006)
     sul_muro("moda", JOSEFINO, .640, -.290, .90, .220, pittura("notte", .05), peso=700)
 
 
@@ -413,13 +413,13 @@ def f():
     r = random.Random(12)
     C = ("crema", "ocra", "rosa", "bianco", "salmone", "crema", "tortora", "ocra")
     x = -1.16
-    for k, (w, h) in enumerate(((.30, .36), (.28, .52), (.32, .40), (.24, .86), (.34, .46), (.28, .60), (.32, .38), (.24, .30))):
+    for k, (w, h) in enumerate(((.30, .36), (.28, .52), (.32, .40), (.24, .74), (.34, .46), (.28, .60), (.32, .38), (.24, .30))):
         xc = x + w / 2
         x += w
         d = .060 + .006 * (k % 3)
         sagomato([rett(w - .004, h, .004)], d, liscio(col(C[k]), .8, .2, .08), .012, .004, xc, .0 + h / 2 - .02)
         if k == 3:
-            sagomato([rett(.110, .190, .054)], .002, liscio((.06, .05, .05), .8, 0, 0), .012 + d, .0004, xc, .660)
+            sagomato([rett(.110, .190, .054)], .002, liscio((.06, .05, .05), .8, 0, 0), .012 + d, .0004, xc, .580)
         elif k % 2:
             sagomato([verso_su([(xc - w / 2 - .02, h - .02), (xc + w / 2 + .02, h - .02), (xc, h + .08)])], d + .010, liscio(col("terracotta"), .6, .3, .05), .012, .004)
         for j in range(0 if k == 3 else 1 if h < .45 else 2):
