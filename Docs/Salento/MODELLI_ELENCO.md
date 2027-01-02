@@ -162,6 +162,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
 | Abbazia di Santa Maria di Cerrate, fra Squinzano e Casalabate (ripresa da `abbazia-cerrate`, fermo dal 27/12: deciso dall'utente) | `cerrate_abbazia` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
+| Milano '95: vetri trasparenti e interni rifatti (campione per tutte le auto) | `406` | claude/happy-euler-xz2qmv | 2/1/2027 |
 
 ## Fatti
 
