@@ -159,7 +159,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   togli_pezzo_fbx.py    toglie o accorcia un pezzo dentro un FBX, senza Blender
   guarda_interno.py     (con Blender) una stanza di Props vista come nel gioco, da un punto a scelta
   modelli/ferramenta.py (con Blender) l'interno della ferramenta di Galatina (la monta World/StanzaFerma.cs); etichette e cartelli: ferramenta_texture.py
-  modelli/barbiere.py (con Blender) il salone del barbiere di Galatina (--in-mano: forbici e macchinetta); mantella: barbiere_mantella.py; cartelli, foto e piastrelle: barbiere_texture.py
+  modelli/barbiere.py (con Blender) il salone del barbiere di Galatina (--in-mano: forbici e macchinetta); mantella (stoffa simulata): barbiere_mantella.py; cartelli, foto e piastrelle: barbiere_texture.py
   barbiere_divisa.py    la giacca chiara di Mesciu Rafeli, dalle texture di un anziano della folla
   prova_barbiere.py     (con Blender) Mesciu Rafeli che taglia, con gli stessi conti di Missions/Barbiere.Scena.cs: numeri e immagini
   modelli/putea.py (con Blender) l'interno dell'alimentari di Nardò (lo monta Missions/Tabacchi.cs); etichette, cibi, legno e iuta: putea_texture.py

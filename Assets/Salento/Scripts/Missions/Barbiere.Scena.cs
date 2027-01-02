@@ -162,7 +162,7 @@ namespace Salento.Missions
             if (m_arnese != null) m_arnese.transform.SetPositionAndRotation(dove, Quaternion.LookRotation(asse, -palmo));
 
             var io = m_io.transform;
-            SpingePorta.Di(m_lui).Tocca(1, m_io.Occhi + io.right * 0.165f - io.forward * 0.115f - su * 0.20f, avanti * 0.15f - su, 1f);
+            SpingePorta.Di(m_lui).Tocca(1, m_io.Occhi + io.right * 0.165f - io.forward * 0.115f - su * 0.172f, avanti * 0.15f - io.right * 0.35f - su, 1f);      // sulla stoffa, che lì pende in fuori
         }
 
         // ------------------------------------------------------------------ le ciocche che cadono
@@ -215,8 +215,8 @@ namespace Salento.Missions
                 Vector3 p = c.t.position + c.va * dt, fuori = p - collo;
                 float alto = p.y - m_stanza.position.y;
                 fuori.y = 0f;
-                // la mantella è quasi un cono, dal collo alle ginocchia
-                float largo = alto > 0.4f && alto < 1.34f ? Mathf.Lerp(0.46f, 0.12f, Mathf.InverseLerp(0.5f, 1.34f, alto)) : 0f;
+                // la mantella è quasi un cono, dal collo alle ginocchia, con le spalle tonde
+                float largo = alto > 0.33f ? Mathf.Max(0f, Mathf.Min(0.72f - 0.405f * alto, (1.36f - alto) * 2.2f)) : 0f;
                 if (fuori.magnitude < largo) p += (fuori.sqrMagnitude > 1e-5f ? fuori.normalized : m_io.transform.right) * (largo - fuori.magnitude);
                 if (p.y <= terra)
                 {

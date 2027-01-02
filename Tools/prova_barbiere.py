@@ -4,7 +4,7 @@ mani messe dagli stessi conti di Missions/Barbiere.Scena.cs, Core/Spuntino.cs e 
 e lunghezza del braccio si leggono dal codice: cambiati lì, si rilancia e si guarda.
 
     python3 Tools/prova_barbiere.py                                   solo i numeri: quanto la mano resta lontana, quanto si piega il polso
-    blender -b -t 2 --python Tools/prova_barbiere.py -- <file.png> <secondi> [barba] [macchinetta] [lato|gioco|faccia]
+    blender -b -t 2 --python Tools/prova_barbiere.py -- <file.png> <secondi> [barba] [macchinetta] [lato|gioco|faccia|mano|dietro]
 
 "gioco" è la telecamera della scena, "faccia" quella di quando si sceglie. uccio.fbx e folla_anziano_03.fbx sono in Git LFS.
 """
@@ -74,8 +74,8 @@ def lavora(t, barba, macchinetta, occhi, bocca):
     giro = lambda w: w @ lui.gira.T
     manca, polso = lui.stringi(lui.sua(dove), giro(asse), giro(palmo), 0.021 if macchinetta else 0.014, 1, 1)
     sin = SP.Mano(lui.c, "L")
-    spalla_sua = occhi + DESTRA * 0.165 - AVANTI * 0.115 - su * 0.20
-    manca2 = sin.appoggia(lui.W, lui.P, lui.sua(spalla_sua), np.array([0, -1, 0.15]), su + np.array([1.0, 0, 0]) * 0.25, 1)
+    spalla_sua = occhi + DESTRA * 0.165 - AVANTI * 0.115 - su * 0.172
+    manca2 = sin.appoggia(lui.W, lui.P, lui.sua(spalla_sua), giro(n(av * 0.15 - DESTRA * 0.35 - su)), su + np.array([1.0, 0, 0]) * 0.25, 1)
     for o in sin.o:
         lui.rel[o] = (lui.W[lui.c.su[o]].T @ lui.W[o], lui.rel[o][1])
         lui.toccate.add(o)
@@ -88,12 +88,12 @@ def scatto(a):
     from mathutils import Matrix, Vector
     file, t, barba, macch = os.path.abspath(a[0]), float(a[1]), "barba" in a, "macchinetta" in a
     v, occhi, bocca = seduto()
-    vista = next((k for k in ("lato", "faccia", "gioco") if k in a), "gioco")
+    vista = next((k for k in ("lato", "faccia", "mano", "dietro", "gioco") if k in a), "gioco")
     testa = occhi - AVANTI * 0.03
     da, verso = {"gioco": (testa + AVANTI * 1.0 - DESTRA * 0.62 + su * 0.06, testa + DESTRA * 0.16 - su * 0.03), "lato": (testa + AVANTI * 1.1 + DESTRA * 1.5 + su * 0.25, testa + DESTRA * 0.25 - su * 0.3),
-                 "faccia": (testa + AVANTI * 0.9 + DESTRA * 0.3, testa - su * 0.03)}[vista]
+                 "faccia": (testa + AVANTI * 0.9 + DESTRA * 0.3, testa - su * 0.03), "mano": (testa + AVANTI * 0.75 + DESTRA * 0.55 + su * 0.12, testa + DESTRA * 0.17 - su * 0.16), "dietro": (testa - AVANTI * 1.25 - DESTRA * 0.5 + su * 0.3, testa - su * 0.35)}[vista]
     dati = lambda p: ",".join("%.3f" % x for x in p)
-    campo = {"gioco": 46, "lato": 46, "faccia": 34}[vista]
+    campo = {"gioco": 46, "lato": 46, "faccia": 34, "mano": 34, "dietro": 50}[vista]
     lente = 18 / (np.tan(np.radians(campo / 2)) * 1.6)
     sys.argv = ["x", "--", "barbiere_interno", file, dati(da), dati(verso), "%.2f" % lente]
     testo = open(os.path.join(QUI, "guarda_interno.py"), encoding="utf-8").read().replace("bpy.ops.render.render(write_still=True)", "")
@@ -111,6 +111,11 @@ def scatto(a):
             b = m.node_tree.nodes["Principled BSDF"]
             b.inputs["Base Color"].default_value = (*(x ** 2.2 for x in next(x["color"] for x in c if x["name"] == o.data.materials[0].name.split(".")[0])), 1)
             b.inputs["Roughness"].default_value = 0.85
+            tex = next(x.get("tex") for x in c if x["name"] == o.data.materials[0].name.split(".")[0])
+            if tex:
+                im = m.node_tree.nodes.new("ShaderNodeTexImage")
+                im.image = bpy.data.images.load(os.path.join(g["DATI"], "Textures", tex + ".png"), check_existing=True)
+                m.node_tree.links.new(im.outputs[0], b.inputs["Base Color"])
             o.data.materials[0] = m
             o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
             if nome != "barbiere_mantella":
@@ -127,7 +132,7 @@ def scatto(a):
         return m
     posa("barbiere_mantella", matrice(SEDILE * [1, 0, 1], DESTRA, su, AVANTI))
     corpi = [("uccio", v)]
-    if vista != "faccia":
+    if vista not in ("faccia", "dietro"):
         lui, dove, asse, palmo, _ = lavora(t, barba, macch, occhi, bocca)
         c = F.Corpo(os.path.join(F.PERSONAGGI, "folla_anziano_03.fbx"))
         for o in lui.toccate:

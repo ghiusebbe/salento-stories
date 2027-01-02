@@ -44,6 +44,7 @@ negli `arredi`, con la quota (quinto numero) negativa. Prova sempre con raggi da
 - Buchi neri in un mobile o in un arco → facce girate al contrario (la cottura scrive i nomi in "QUASI TUTTI AL BUIO") → si inverte il verso.
 - Pareti nude → due colori con zoccolo e fascia a stampino (`zoccolatura()` in `casa_interno.py`), quadri, mensole, tende.
 - La vetrina non resta grigia: dietro il vetro ci va la via (`Tools/modelli/tabacchi_strada.py`, una di giorno e una di notte).
+- Telo, mantella o coperta che sembra un lenzuolo rigido → forma calcolata a mano e colore unito. Si fa cadere una stoffa vera (`Tools/modelli/barbiere_mantella.py`: un minuto), coi vestiti possibili tutti insieme sotto; righe, orlo e ombre delle pieghe si disegnano sul telo steso, che fa da UV.
 - Oggetto che in gioco guarda al contrario, ma nell'anteprima era giusto → `esporta_prop` porta +Y di Blender in +z di Unity: il davanti di quello che si indossa o si impugna va verso +Y. Si vede solo ricaricando il JSON accanto a una persona (`Tools/prova_barbiere.py`, `guarda_interno.py`).
 - Pianta con le foglie color vaso, poltrona di pelle color legno → un arredo scaricato con più materiali: `esporta_prop` ne tiene uno → passa da
   `N.dividi()` prima di esportare. Nelle anteprime di Blender non si vede: si vede con `Tools/guarda_interno.py`.

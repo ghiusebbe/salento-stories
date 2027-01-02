@@ -1,11 +1,15 @@
 """
-La mantella del barbiere (Props/barbiere_mantella.json), quella che Mesciu Rafeli mette a chi si siede (Missions/Barbiere.cs). Non è una simulazione: è il
-telo più basso che sta sopra a Uccio seduto, con tutti i suoi vestiti insieme, e ai braccioli della poltrona; poi cade dritto e fa le pieghe. Così copre
-mani, cappucci e colletti e non si buca con nessun abito. La posa è quella del gioco (posa_carte.json, Core/PosaCarte.cs).
+La mantella del barbiere (Props/barbiere_mantella.json), quella che Mesciu Rafeli mette a chi si siede (Missions/Barbiere.cs). È una stoffa vera: un telo
+tagliato tondo, col buco per il collo, lasciato cadere (simulazione di Blender) sulla poltrona e su Uccio seduto con TUTTI i suoi vestiti addosso insieme,
+così non si buca con nessun abito. (Chiesto dall'utente: "il telo addosso è brutto": quello calcolato a tavolino sembrava un lenzuolo rigido.) La posa è
+quella del gioco (posa_carte.json, Core/PosaCarte.cs). Le righine, il ricamo e le ombre delle pieghe stanno in Textures/props/barbiere_mantella.png, disegnate
+sul telo steso.
 
 Origine: a terra, al centro del sedile; chi è seduto guarda +z di Unity (+Y di Blender). Alzata = quanto la poltrona è più alta di una sedia da 45 cm.
 
-    blender -b --python Tools/modelli/barbiere_mantella.py [-- --scatto file.png]      servono gli uccio*.fbx veri (git lfs pull)
+    blender -b --python Tools/modelli/barbiere_mantella.py -- --cade <telo.npz>        la caduta, un minuto; servono gli uccio*.fbx veri (git lfs pull)
+    blender -b --python Tools/modelli/barbiere_mantella.py -- --cuci <telo.npz> <cartella>     collare, ombre, esportazione
+    python3 Tools/modelli/barbiere_mantella.py --tinge <cartella>                      la texture (pillow)
 """
 import glob
 import json
@@ -13,25 +17,32 @@ import math
 import os
 import sys
 
-import bmesh
-import bpy
 import numpy as np
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [QUI, os.path.join(QUI, "..")]
-import _comune  # noqa: E402
-import fbx_corpo as FC  # noqa: E402
-from _comune import esporta_prop, materiale, nuova_scena, srgb  # noqa: E402
 
 ALZATA, ANCHE = 0.10, 0.3315                       # come in Missions/Barbiere.cs e in PosaCarte
-PASSO, LATO = 0.01, 0.75                           # la griglia del telo visto dall'alto
-GIRI, ANELLI = 84, 40                              # spicchi e passi lungo la caduta
-LUNGA = 0.98                                       # dal collo all'orlo
-COLLO = (0.0, 0.112)                               # x, z del centro del collo
-LISCIO = 0.10                                      # il telo non scende nei vuoti più stretti del doppio
+COLLO = 0.112                                      # quanto il collo sta davanti al centro del sedile
+SPICCHI, PASSO, FOTOGRAMMI = 96, 0.021, 125
+MEZZO = 1.13                                       # la texture copre il telo steso da -MEZZO a +MEZZO
+LATO = 2048
+PANNA, BORDO = (236, 229, 212), (118, 30, 42)
+
+
+def piano(z):
+    """L'altezza del collare: alto dietro, basso sotto il mento (z = quanto davanti al collo)."""
+    return 1.305 - 0.6 * z
+
+
+def orlo(a):
+    """Quanto è lungo il telo dal centro del collo: più lungo davanti, corto dietro, dove si appoggia allo schienale."""
+    d = math.cos(a)
+    return 0.90 + 0.20 * max(0, d) ** 2 - 0.30 * max(0, -d) ** 1.2
 
 
 def corpi():
+    import fbx_corpo as FC
     d = json.load(open(os.path.join(FC.PERSONAGGI, "..", "posa_carte.json"), encoding="utf-8"))
     rot = {o: d["rot"][i * 4:i * 4 + 4] for i, o in enumerate(d["ossa"])}
     pos = {o: d["pos"][i * 3:i * 3 + 3] for i, o in enumerate(d["ferme"])}
@@ -40,198 +51,261 @@ def corpi():
         yield c, c.posa(rot, pos) + [0, ALZATA, ANCHE]
 
 
-def griglia(punti):
-    n = int(2 * LATO / PASSO) + 1
-    h = np.full((n, n), -1.0)
-    i = np.round((punti[:, 0] + LATO) / PASSO).astype(int)
-    j = np.round((punti[:, 2] + LATO) / PASSO).astype(int)
-    ok = (i >= 0) & (j >= 0) & (i < n) & (j < n)
-    np.maximum.at(h, (i[ok], j[ok]), punti[ok, 1])
-    return h
-
-
-def sposta(h, di, dj, vuoto):
-    o = np.full_like(h, vuoto)
-    n = h.shape[0]
-    o[max(di, 0):n + min(di, 0), max(dj, 0):n + min(dj, 0)] = h[max(-di, 0):n + min(-di, 0), max(-dj, 0):n + min(-dj, 0)]
-    return o
-
-
-def telo(h):
-    """Chiude i vuoti stretti (fra le gambe, fra braccia e fianchi) con una palla, poi limita la pendenza: dai bordi cade quasi dritto."""
-    k = int(LISCIO / PASSO)
-    palla = [(a, b, math.sqrt(LISCIO ** 2 - (a * a + b * b) * PASSO ** 2)) for a in range(-k, k + 1) for b in range(-k, k + 1) if (a * a + b * b) * PASSO ** 2 <= LISCIO ** 2]
-    su = np.full_like(h, -9.0)
-    for a, b, z in palla:
-        su = np.maximum(su, sposta(h, a, b, -9) + z)
-    giu = np.full_like(h, 9.0)
-    for a, b, z in palla:
-        giu = np.minimum(giu, sposta(su, a, b, 9) - z)
-    h = giu
-    h = np.maximum.reduce([sposta(h, a, b, -9) for a in range(-2, 3) for b in range(-2, 3) if a * a + b * b <= 5])      # due centimetri di agio sui fianchi
-    for _ in range(80):                            # pendenza massima 5: un passo alla volta, nelle otto direzioni
-        prima = h
-        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
-            h = np.maximum(h, sposta(h, a, b, -9) - 5 * PASSO * math.hypot(a, b))
-        if np.abs(h - prima).max() < 1e-4:
-            break
-    for _ in range(5):
-        h = np.maximum(h, sum(sposta(h, a, b, -1) for a in (-1, 0, 1) for b in (-1, 0, 1)) / 9)
-    return h
-
-
-def leggi(h, x, z):
-    u, w = (x + LATO) / PASSO, (z + LATO) / PASSO
-    n = h.shape[0] - 2
-    i, j = min(max(int(u), 0), n), min(max(int(w), 0), n)
-    a, b = min(max(u - i, 0), 1), min(max(w - j, 0), 1)
-    return (h[i, j] * (1 - a) + h[i + 1, j] * a) * (1 - b) + (h[i, j + 1] * (1 - a) + h[i + 1, j + 1] * a) * b
+def abito(c):
+    return c.m == next(i for i, m in enumerate(c.mat) if "body" in m)
 
 
 def densi(v, t):
-    """Tanti punti su ogni triangolo: la griglia non deve avere buchi."""
+    """Tanti punti su ogni triangolo."""
     a, b, c = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]
-    out = []
-    for u in np.linspace(0, 1, 7):
-        for w in np.linspace(0, 1 - u, 7):
-            out.append(a * u + b * w + c * (1 - u - w))
-    return np.concatenate(out)
+    return np.concatenate([a * u + b * w + c * (1 - u - w) for u in np.linspace(0, 1, 7) for w in np.linspace(0, 1 - u, 7)])
 
 
-def costruisci():
-    h = None
-    pelle = []
+def sedia():
+    """La poltrona del salone, già girata verso +Y."""
+    import bpy
+    from mathutils import Matrix
+    from barbiere import poltrona, tavolozza
+    prima = set(bpy.data.objects)
+    poltrona(tavolozza(), 0, 0, False)
+    bpy.context.view_layer.update()
+    for o in set(bpy.data.objects) - prima:
+        if o.type == "MESH":
+            o.data.transform(Matrix.Rotation(-math.pi / 2, 4, "Z") @ o.matrix_world)
+            o.matrix_world = Matrix.Identity(4)
+            yield o
+
+
+def collare(pelle, vesti):
+    """Il raggio del collo, spicchio per spicchio: a filo della pelle e dei colletti (i cappucci restano sotto il telo)."""
+    def raggio(p, a, massimo):
+        r = p - [0, 0, COLLO]
+        h = np.hypot(r[:, 0], r[:, 2])
+        q = (abs(p[:, 1] - piano(r[:, 2])) < 0.014) & (h < massimo) & (r[:, 0] * math.sin(a) + r[:, 2] * math.cos(a) > 0.97 * h)
+        return h[q].max() if q.any() else 0
+    r = np.array([max(raggio(pelle, a, 0.086), raggio(vesti, a, 0.077), 0.06) + 0.005 for a in np.arange(SPICCHI) * math.tau / SPICCHI])
+    for _ in range(8):
+        media = (np.roll(r, 1) + r + np.roll(r, -1)) / 3
+        r = 0.3 * np.maximum(r, media) + 0.7 * media
+    return r
+
+
+def cade(file):
+    import bpy
+    from mathutils import Vector
+    from mathutils.geometry import delaunay_2d_cdt
+    from _comune import nuova_scena
+    nuova_scena()
+    scena = bpy.context.scene
+    v, t, pelle, vesti = [], [], [], []
+    for o in list(sedia()):
+        if o.name.split(".")[0] in ("schienale", "sedile", "dorso", "bracciolo", "fianco", "bracciolo_cuscino", "telaio", "base", "colonna"):
+            o.data.calc_loop_triangles()
+            t += [tuple(i + len(v) for i in q.vertices) for q in o.data.loop_triangles]
+            v += [tuple(q.co) for q in o.data.vertices]
+        bpy.data.objects.remove(o)
+    for c, p in corpi():
+        q = abito(c)
+        t += [tuple(int(i) + len(v) for i in k) for k in c.t[q]]
+        v += [(x, z, y) for x, y, z in p]
+        vesti.append(densi(p, c.t[q]))
+        pelle.append(densi(p, c.t[~q]))
+    me = bpy.data.meshes.new("sotto")
+    me.from_pydata(v, [], t)
+    sotto = bpy.data.objects.new("sotto", me)
+    scena.collection.objects.link(sotto)
+    r0 = collare(np.concatenate(pelle), np.concatenate(vesti))
+    print("COLLO cm", (r0 * 100).round(1)[::8])
+
+    # il telo steso, a triangoli sparsi: con una griglia le pieghe seguirebbero le righe
+    giri = np.arange(SPICCHI) * math.tau / SPICCHI
+    no = int(math.tau / PASSO)
+    punti = [(r * math.sin(a), r * math.cos(a)) for a, r in zip(giri, r0)] + [(orlo(a) * math.sin(a), orlo(a) * math.cos(a)) for a in np.arange(no) * math.tau / no]
+    caso = np.random.default_rng(3)
+    for k, y in enumerate(np.arange(-1.3, 1.3, PASSO * 0.866)):
+        for x in np.arange(-1.3, 1.3, PASSO):
+            p, q = x + (k + 1) % 2 * PASSO / 2 + caso.normal(0, PASSO * 0.06), y + caso.normal(0, PASSO * 0.06)
+            a, h = math.atan2(p, q), math.hypot(p, q)
+            if np.interp(a % math.tau, np.r_[giri, math.tau], np.r_[r0, r0[0]]) + PASSO * 0.5 < h < orlo(a) - PASSO * 0.6:
+                punti.append((p, q))
+    lati = [(i, (i + 1) % SPICCHI) for i in range(SPICCHI)] + [(SPICCHI + i, SPICCHI + (i + 1) % no) for i in range(no)]
+    steso, _, facce, *_ = delaunay_2d_cdt([Vector(p) for p in punti], lati, [], 0, 1e-6)
+    facce = [f for f in facce if not all(i < SPICCHI for i in f)]
+    steso = np.array([tuple(p) for p in steso])
+    me = bpy.data.meshes.new("telo")
+    me.from_pydata([(x, y + COLLO, 1.42) for x, y in steso], [], [tuple(f) for f in facce])
+    telo = bpy.data.objects.new("telo", me)
+    scena.collection.objects.link(telo)
+    telo.shape_key_add(name="Basis")                # parte steso sopra le spalle; il collo scende al suo posto e tutto il resto cade
+    s = telo.shape_key_add(name="giu")
+    for i in range(SPICCHI):
+        s.data[i].co = (steso[i][0], steso[i][1] + COLLO, piano(steso[i][1]))
+    for k, f in ((0, 1), (1, 18)):
+        s.value = k
+        s.keyframe_insert("value", frame=f)
+    telo.vertex_groups.new(name="fermi").add(list(range(SPICCHI)), 1, "REPLACE")
+    sotto.modifiers.new("urto", "COLLISION")
+    u = sotto.collision
+    u.thickness_outer, u.thickness_inner, u.cloth_friction, u.use_culling = 0.008, 0.1, 5, False
+    m = telo.modifiers.new("stoffa", "CLOTH")
+    c, k = m.settings, m.collision_settings
+    c.quality, c.mass, c.air_damping = 10, 0.3, 1.5
+    c.tension_stiffness = c.compression_stiffness = 60
+    c.shear_stiffness, c.bending_stiffness = 6, 0.04
+    c.tension_damping = c.compression_damping = 5
+    c.bending_damping = 0.2
+    c.vertex_group_mass, c.pin_stiffness = "fermi", 5
+    k.collision_quality, k.distance_min, k.use_self_collision, k.self_distance_min, k.self_friction = 4, 0.006, True, 0.005, 5
+    m.point_cache.frame_start, m.point_cache.frame_end = 1, FOTOGRAMMI
+    scena.frame_end = FOTOGRAMMI
+    prima = co = None
+    for f in range(1, FOTOGRAMMI + 1):
+        scena.frame_set(f)
+        if f % 25 == 0:
+            e = telo.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+            co = np.empty(len(e.vertices) * 3, "f")
+            e.vertices.foreach_get("co", co)
+            co = co.reshape(-1, 3)
+            print("CADE", f, "più basso", co[:, 2].min().round(3), "si muove di", "-" if prima is None else np.abs(co - prima).mean().round(4), flush=True)
+            prima = co
+    np.savez(file, co=co, steso=steso, facce=np.array([list(f) for f in facce]), r0=r0)
+
+
+def cuci(file, cartella):
+    import bpy
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    import _comune
+    from _comune import esporta_prop, materiale, nuova_scena, srgb
+    d = np.load(file)
+    co, steso, facce, r0 = d["co"].astype(float), d["steso"], d["facce"], d["r0"]
+    lati = np.unique(np.sort(np.concatenate([facce[:, [0, 1]], facce[:, [1, 2]], facce[:, [2, 0]]]), 1), axis=0)
+    bordo = np.zeros(len(co), bool)                # l'orlo si liscia solo lungo sé stesso, se no resta a dentini
+    bordo[SPICCHI:SPICCHI + int(math.tau / PASSO)] = True
+    for peso in (0.5, -0.2, 0.5, -0.2):                       # via il tremolio, senza stringere le pieghe
+        somma, n = np.zeros_like(co), np.zeros(len(co))
+        for a, b in (lati.T, lati.T[::-1]):
+            q = ~bordo[a] | bordo[b]
+            np.add.at(somma, a[q], co[b[q]])
+            np.add.at(n, a[q], 1)
+        co[SPICCHI:] += peso * (somma / n[:, None] - co)[SPICCHI:]
+    nuova_scena()
+    M = {"telo": materiale("mantella_telo", srgb(*PANNA)), "bordo": materiale("mantella_bordo", srgb(*BORDO)), "carta": materiale("mantella_carta", srgb(246, 246, 242))}
+    M["telo"]["tex"] = "props/barbiere_mantella"
+
+    def oggetto(nome, v, f, mat, uv=None):
+        me = bpy.data.meshes.new(nome)
+        me.from_pydata([tuple(map(float, p)) for p in v], [], [tuple(map(int, q)) for q in f])
+        me.polygons.foreach_set("use_smooth", [True] * len(f))
+        me.materials.append(mat)
+        if uv is not None:
+            u = me.uv_layers.new(name="uv")
+            for l, q in zip(me.loops, u.data):
+                q.uv = uv[l.vertex_index]
+        o = bpy.data.objects.new(nome, me)
+        _comune._collega(o)
+        return o
+    uv = steso / (2 * MEZZO) + 0.5
+    telo = oggetto("telo", co, facce, M["telo"], uv)
+    if sum(p.normal.z * p.area for p in telo.data.polygons) < 0:
+        facce = facce[:, ::-1]
+        bpy.data.objects.remove(telo)
+        telo = oggetto("telo", co, facce, M["telo"], uv)
+
+    # quanti triangoli di ogni vestito bucano il telo
+    albero = BVHTree.FromPolygons([tuple(p) for p in co], [tuple(map(int, f)) for f in facce])
     for c, v in corpi():
-        corpo = c.t[c.m == next(i for i, m in enumerate(c.mat) if "body" in m)]
-        g = griglia(densi(v, corpo))
-        h = g if h is None else np.maximum(h, g)
-        pelle.append(v[np.unique(c.t[c.m == next(i for i, m in enumerate(c.mat) if "head" in m)])])
-    pelle = np.concatenate(pelle)
-    for s in (-1, 1):                              # braccioli e fianchi della poltrona (barbiere.py)
-        x, z = np.meshgrid(np.arange(0.245, 0.331, 0.01) * s, np.arange(-0.2, 0.235, 0.01))
-        h = np.maximum(h, griglia(np.c_[x.ravel(), np.full(x.size, 0.815), z.ravel()]))
-    h = telo(h)
-    righe = []
-    for k in range(GIRI):
-        a = k * math.tau / GIRI                    # 0 = davanti
-        sx, sz = math.sin(a), math.cos(a)
-        # il collare: su un piano inclinato, alto dietro, a filo della pelle
-        rel = pelle - [COLLO[0], 0, COLLO[1]]
-        r = np.hypot(rel[:, 0], rel[:, 2])
-        piano = 1.302 - 0.5 * rel[:, 2]
-        vicino = (np.abs(pelle[:, 1] - piano) < 0.022) & (r < 0.1) & ((rel[:, 0] * sx + rel[:, 2] * sz) > 0.9 * r)
-        r0 = (r[vicino].max() if vicino.any() else 0.058) + 0.007
-        righe.append((a, sx, sz, r0))
-    r0 = np.array([q[3] for q in righe])
-    for _ in range(6):
-        r0 = np.maximum(r0, (np.roll(r0, 1) + r0 + np.roll(r0, -1)) / 3) * 0.5 + 0.5 * (np.roll(r0, 1) + r0 + np.roll(r0, -1)) / 3
-    punti = []
-    for (a, sx, sz, _), rr in zip(righe, r0):
-        alto = 1.302 - 0.5 * rr * sz
-        prof = [(rr + 0.001, alto + 0.012), (rr + 0.004, alto - 0.010)]
-        q, y = rr + 0.012, alto - 0.018
-        while q < 0.62:                            # la caduta, dal collare in fuori
-            cima = leggi(h, COLLO[0] + q * sx, COLLO[1] + q * sz) + 0.013
-            prof.append((q, max(min(y, max(cima, y - 0.05)), cima, 0.06)))
-            y = prof[-1][1]
-            q += 0.004
-        p = np.array(prof[2:])
-        s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
-        dietro = 0.5 - 0.5 * math.cos(a)           # 1 = alla schiena: lì finisce dentro lo schienale
-        lunga = LUNGA - 0.42 * max(0.0, (dietro - 0.55) / 0.45)
-        colonna = prof[:2]
-        for i in range(ANELLI):
-            f = lunga * (i / (ANELLI - 1)) ** 1.05
-            q, y = np.interp(f, s, p[:, 0]), np.interp(f, s, p[:, 1])
-            pend = np.interp(f + 0.02, s, p[:, 1]) - np.interp(max(f - 0.02, 0), s, p[:, 1])
-            cade = min(1, abs(pend) / 0.036)       # le pieghe: dove il telo pende, sempre più fonde verso l'orlo
-            q += cade * max(0, f - 0.2) * (0.026 * (1 + math.sin(a * 13 + 0.7 * math.sin(a * 3))) + 0.012 * (1 + math.sin(a * 22 + 1.3)))
-            y += (1 - cade) * 0.0035 * math.sin(a * 17 + f * 9)
-            colonna.append((q, y))
-        punti.append([(COLLO[0] + q * sx, y, COLLO[1] + q * sz) for q, y in colonna])
-    p = np.array(punti)
-    p[:, 2:] = (np.roll(p, 1, 0) + 2 * p + np.roll(p, -1, 0))[:, 2:] / 4      # via i gradini fra uno spicchio e l'altro
-    return p
+        t = c.t[abito(c)]
+        print("BUCHI", c.nome, len(albero.overlap(BVHTree.FromPolygons([tuple(p) for p in v[:, [0, 2, 1]]], [tuple(map(int, f)) for f in t]))))
+
+    # le ombre fra le pieghe, col corpo sotto
+    c, v = next(x for x in corpi() if x[0].nome == "uccio")
+    sotto = [oggetto("sotto", v[:, [0, 2, 1]], c.t, M["carta"])] + list(sedia())
+    s = bpy.context.scene
+    s.render.engine, s.cycles.samples, s.render.bake.margin = "CYCLES", 48, 8
+    s.world = s.world or bpy.data.worlds.new("w")
+    s.world.light_settings.distance = 0.25
+    im = bpy.data.images.new("ombre", 1024, 1024)
+    prova = bpy.data.materials.new("ombre")
+    prova.use_nodes = True
+    n = prova.node_tree.nodes.new("ShaderNodeTexImage")
+    n.image = im
+    prova.node_tree.nodes.active = n
+    telo.data.materials[0] = prova
+    bpy.ops.object.select_all(action="DESELECT")
+    telo.select_set(True)
+    bpy.context.view_layer.objects.active = telo
+    bpy.ops.object.bake(type="AO")
+    im.filepath_raw, im.file_format = os.path.join(cartella, "ombre.png"), "PNG"
+    im.save()
+    telo.data.materials[0] = M["telo"]
+    for o in sotto:
+        bpy.data.objects.remove(o)
+
+    # il rovescio, solo vicino all'orlo: due millimetri sotto, se no le due facce sfarfallano
+    norm = np.array([tuple(q.normal) for q in telo.data.vertices])
+    fuori = np.array([orlo(math.atan2(x, y)) - math.hypot(x, y) for x, y in steso])
+    giu = facce[(fuori[facce] < 0.34).all(1)][:, ::-1]
+    usati, giro = np.unique(giu, return_inverse=True)
+    oggetto("rovescio", (co - norm * 0.002)[usati], giro.reshape(-1, 3), M["telo"], uv[usati])
+
+    # il collarino cucito, e la striscia di carta che ci spunta da dentro
+    a = np.arange(SPICCHI) * math.tau / SPICCHI
+
+    def anello(nome, profilo, mat):
+        p = []
+        for fuori, alto in profilo:
+            r = r0 + fuori
+            z = r * np.cos(a)
+            p.append(np.c_[r * np.sin(a), z + COLLO, piano(r0 * np.cos(a)) + alto])
+        f = [(k * SPICCHI + i, k * SPICCHI + (i + 1) % SPICCHI, (k + 1) * SPICCHI + (i + 1) % SPICCHI, (k + 1) * SPICCHI + i) for k in range(len(profilo) - 1) for i in range(SPICCHI)]
+        o = oggetto(nome, np.concatenate(p), [q[::-1] for q in f], mat)
+        q = o.data.polygons[0]
+        if (q.center - Vector((0, COLLO, q.center.z))).dot(q.normal) < 0:
+            o.data.flip_normals()
+    anello("collarino", [(0.006, -0.012), (0.0095, -0.006), (0.0075, 0.006), (0.005, 0.015), (0.002, 0.0175), (-0.001, 0.015), (-0.001, -0.012)], M["bordo"])
+    anello("carta", [(0.0005, 0.010), (-0.001, 0.0225), (-0.002, 0.0225), (-0.003, 0.0)], M["carta"])
+    esporta_prop("barbiere_mantella")
 
 
-def mesh(M, punti):
-    """Blender: x, z, y, come legge esporta_prop. Collare e orlo bordò, in un oggetto loro (l'esportazione tiene un materiale per oggetto)."""
-    bm = bmesh.new()
-    n = punti.shape[1]
-    v = [[bm.verts.new((x, z, y)) for x, y, z in col] for col in punti]
-    for k in range(GIRI):
-        a, b = v[k], v[(k + 1) % GIRI]
-        for i in range(n - 1):
-            f = bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
-            f.smooth, f.material_index = True, 1 if i < 2 or i == n - 2 else 0
-    me = bpy.data.meshes.new("mantella")
-    bm.normal_update()
-    if sum(f.normal.z for f in bm.faces) < 0:
-        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
-    rovescio = bmesh.ops.duplicate(bm, geom=bm.faces[:])["geom"]
-    rf = [g for g in rovescio if isinstance(g, bmesh.types.BMFace)]
-    bmesh.ops.reverse_faces(bm, faces=rf)
-    via = [f for f in rf if max(q.co.z for q in f.verts) > 0.72]
-    bmesh.ops.delete(bm, geom=via, context="FACES")
-    bm.normal_update()
-    for q in {q for f in rf if f.is_valid for q in f.verts}:      # due millimetri sotto: se no le due facce sfarfallano
-        q.co += q.normal * 0.002
-    bm.normal_update()
-    bm.to_mesh(me)
-    bm.free()
-    for k, nome in enumerate(("telo", "bordo")):
-        q = me.copy()
-        b = bmesh.new()
-        b.from_mesh(q)
-        bmesh.ops.delete(b, geom=[f for f in b.faces if f.material_index != k], context="FACES")
-        for f in b.faces:
-            f.material_index = 0
-        b.to_mesh(q)
-        b.free()
-        q.materials.append(M[nome])
-        _comune._collega(bpy.data.objects.new("mantella", q))
+def tinge(cartella):
+    """Cotone panna a righine bordò, l'orlo cucito, il ricamo sul petto; sopra, le ombre fra le pieghe."""
+    from PIL import Image, ImageDraw, ImageFilter
+    from radio_texture import S, USCITA, scrivi
+    im = Image.new("RGB", (LATO, LATO), PANNA)
+    d = ImageDraw.Draw(im)
+    metro = LATO / (2 * MEZZO)
+    chiaro = tuple(round(0.45 * a + 0.55 * b) for a, b in zip(BORDO, PANNA))
+    for k in range(-20, 21):
+        x = LATO / 2 + k * 0.058 * metro
+        d.rectangle([x - 3.5, 0, x + 3.5, LATO], fill=chiaro)
+        d.rectangle([x + 9, 0, x + 10.5, LATO], fill=chiaro)
+    y, x = np.mgrid[0:LATO, 0:LATO]
+    x, y = (x - LATO / 2) / metro, (LATO / 2 - y) / metro
+    giri = np.linspace(-math.pi, math.pi, 1441)
+    fascia = np.hypot(x, y) > np.interp(np.arctan2(x, y), giri, [orlo(a) for a in giri]) - 0.024
+    im.paste(BORDO, mask=Image.fromarray((fascia * 255).astype(np.uint8)))
+    dentro = [(LATO / 2 + metro * r * math.sin(a), LATO / 2 - metro * r * math.cos(a)) for a in np.linspace(0, math.tau, 721) for r in (orlo(a) - 0.032,)]
+    for k in range(0, 720, 2):                     # la cucitura
+        d.line(dentro[k:k + 2], fill=(190, 176, 152), width=2)
+    # il ricamo: a sinistra di chi lo porta (x negative), visto da chi lo guarda
+    w, h = 170, 92
+    t = Image.new("RGB", (w * S, h * S), PANNA)
+    q = ImageDraw.Draw(t)
+    q.rectangle([2 * S, 2 * S, (w - 2) * S, (h - 2) * S], outline=BORDO, width=2 * S)
+    scrivi(q, w / 2, 24, "SALONE", "Limelight.ttf", 19, BORDO, w - 40)
+    scrivi(q, w / 2, 56, "Mesciu Rafeli", "Lobster-Regular.ttf", 31, BORDO, w - 20)
+    t = t.resize((w, h), Image.LANCZOS).rotate(180)
+    im.paste(t, (int(LATO / 2 - 0.115 * metro - w / 2), int(LATO / 2 - 0.30 * metro - h / 2)))
+    trama = np.random.default_rng(5).normal(0, 1, (LATO, LATO))
+    trama = (np.roll(trama, 1, 0) + trama + np.roll(trama, -1, 0)) * 1.1 + (np.roll(trama, 1, 1) + trama + np.roll(trama, -1, 1)) * 1.1
+    ombre = Image.open(os.path.join(cartella, "ombre.png")).convert("L").filter(ImageFilter.GaussianBlur(1.5)).resize((LATO, LATO), Image.BICUBIC)
+    o = np.asarray(ombre, float)[..., None] / 255
+    o = 0.42 + 0.58 * np.clip(o / 0.92, 0, 1) ** np.array([0.9, 1.0, 1.1])      # le ombre della stoffa sono calde, mai nere
+    c = (np.asarray(im, float) + trama[..., None]) * o
+    Image.fromarray(np.clip(c, 0, 255).astype(np.uint8)).save(os.path.join(USCITA, "barbiere_mantella.png"), optimize=True)
 
 
 if __name__ == "__main__":
-    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    nuova_scena()
-    M = {"telo": materiale("mantella_telo", srgb(232, 226, 210)), "bordo": materiale("mantella_bordo", srgb(112, 26, 36))}
-    p = costruisci()
-    mesh(M, p)
-    print("MANTELLA alta", p[..., 1].min().round(3), p[..., 1].max().round(3), "larga", p[..., 0].min().round(3), p[..., 0].max().round(3), "z", p[..., 2].min().round(3), p[..., 2].max().round(3))
-    esporta_prop("barbiere_mantella")
-    if "--scatto" in args:
-        for c, v in corpi():
-            if c.nome not in args:
-                continue
-            me = bpy.data.meshes.new("corpo")
-            me.from_pydata([(x, z, y) for x, y, z in v], [], [tuple(t) for t in c.t.tolist()])
-            for f in me.polygons:
-                f.use_smooth = True
-            me.materials.append(materiale("corpo", srgb(90, 130, 190)))
-            _comune._collega(bpy.data.objects.new("corpo", me))
-        from barbiere import poltrona, tavolozza
-        poltrona(tavolozza(), 0, 0, False)
-        for o in bpy.data.objects:                 # la poltrona guarda -x: qui +Y
-            if o.name.split(".")[0] not in ("mantella", "corpo") and o.type == "MESH":
-                o.data.transform(__import__("mathutils").Matrix.Rotation(-math.pi / 2, 4, "Z"))
-        from mathutils import Vector
-        s = bpy.context.scene
-        s.render.engine = "BLENDER_EEVEE_NEXT"
-        s.world = s.world or bpy.data.worlds.new("w")
-        s.world.use_nodes = True
-        s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.35, 0.36, 0.4, 1)
-        for d, e in (((0.6, -0.5, -1), 3.0), ((-0.8, -0.4, -0.5), 1.0)):
-            l = bpy.data.objects.new("sole", bpy.data.lights.new("sole", "SUN"))
-            l.data.energy, l.rotation_euler = e, Vector(d).to_track_quat("-Z", "Y").to_euler()
-            s.collection.objects.link(l)
-        cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-        s.collection.objects.link(cam)
-        s.camera, cam.data.lens = cam, 40
-        s.render.resolution_x, s.render.resolution_y = 560, 640
-        base = args[args.index("--scatto") + 1]
-        for k, da in enumerate(((-0.5, 1.9, 1.6), (1.5, 0.9, 1.3), (-1.2, -1.5, 1.7))):
-            cam.location = da
-            cam.rotation_euler = (Vector((0, 0.1, 0.9)) - Vector(da)).to_track_quat("-Z", "Y").to_euler()
-            s.render.filepath = base.replace(".png", f"_{k}.png")
-            bpy.ops.render.render(write_still=True)
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    {"--cade": cade, "--cuci": cuci, "--tinge": tinge}[args[0]](*args[1:])
