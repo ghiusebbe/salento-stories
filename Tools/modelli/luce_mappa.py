@@ -42,7 +42,9 @@ def lucida(M, altri=None):
 
 
 def _grande(o):
-    if o.name.startswith(("presidente_cornice", "presidente_filo", "presidente_fondo")):     # grandi ma a fasce di 1 cm: nell'immagine un punto le copre intere e vengono nere
+    if o.name.startswith(("presidente_cornice", "presidente_filo", "presidente_fondo", "metro")):     # grandi ma a fasce di 1-2 cm: nell'immagine un punto le copre intere e vengono nere
+        return False
+    if len(o.data.polygons) > 150 and sum(f.area for f in o.data.polygons) < 0.0012 * len(o.data.polygons):      # piante e arredi fitti: lo stesso
         return False
     if len(o.data.polygons) > 600:                                    # le stoffe: fitte abbastanza per i vertici, e nell'immagine andrebbero in mille pezzetti
         return False

@@ -9,7 +9,9 @@ spigoli smussati, venature e pennellate al posto delle tinte piatte, e i pezzi p
 I pezzi (presa, interruttore, canalina, vite, cerniera, maniglia, orologio, termosifone...) si danno con il punto e il verso in cui guardano
 ("-y", "+y", "-x", "+x"). Le due grane le scrive finiture_texture.py (fin_legno.png, fin_vernice.png: quasi bianche, il colore lo dà la tinta).
 """
+import json
 import math
+import os
 
 import bmesh
 import bpy
@@ -240,3 +242,40 @@ def tenda(nome, a, b, y, z0, z1, mat, onde=8, apre=0.05):
     bm.free()
     me.materials.append(mat)
     return _collega(bpy.data.objects.new(nome, me))
+
+
+def tenda_vera(mat, cartella, quale, a, largo, y, z, anelli, telo, alta, seme):
+    """La tenda arricciata sugli anelli e lasciata cadere (stoffa.py): da x = a, larga "largo", gli anelli all'altezza z; telo = quanta stoffa c'è.
+    Il calcolo resta in sorgenti/<cartella>/tenda_<quale>.json: per rifarla si cancella il file. Dice dove sono gli anelli."""
+    file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sorgenti", cartella, f"tenda_{quale}.json")
+    if not os.path.exists(file):
+        import stoffa
+        righe = stoffa.tenda(anelli=anelli, l=telo, h=alta, largo=largo, seme=seme)
+        json.dump([[[round(float(v), 4) for v in q] for q in r] for r in righe], open(file, "w"), separators=(",", ":"))
+    righe = [[Vector(p) for p in riga] for riga in json.load(open(file))]
+    m, n = len(righe) - 1, len(righe[0]) - 1
+    bm = bmesh.new()
+    lay = bm.loops.layers.uv.new()
+    for lato in (1, -1):
+        g = []
+        for j in range(m + 1):
+            riga = []
+            for i in range(n + 1):
+                u = righe[j][min(n, i + 1)] - righe[j][max(0, i - 1)]
+                v = righe[min(m, j + 1)][i] - righe[max(0, j - 1)][i]
+                riga.append(bm.verts.new(righe[j][i] + u.cross(v).normalized() * 0.002 * lato + Vector((a, y, z))))
+            g.append(riga)
+        for j in range(m):
+            for i in range(n):
+                for q in (((j, i), (j, i + 1), (j + 1, i + 1)), ((j, i), (j + 1, i + 1), (j + 1, i))):
+                    q = q if lato == 1 else q[::-1]
+                    f = bm.faces.new([g[c][d] for c, d in q])
+                    f.smooth = True
+                    for lo, (c, d) in zip(f.loops, q):
+                        lo[lay].uv = (d / n * 1.5 * 3, c / m * 2.0 * 3)
+    me = bpy.data.meshes.new("tenda")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    _collega(bpy.data.objects.new("tenda", me))
+    return [a + largo * q / (anelli - 1) for q in range(anelli)]

@@ -15,7 +15,6 @@ Convenzioni (come tabacchi.py): origine al centro del pavimento, porta a -Y. In 
     blender -b -t 4 --python Tools/modelli/uvs.py                    # esporta e fa le anteprime
     blender -b -t 4 --python Tools/modelli/uvs.py -- --piccole -v1   # solo la prima veduta, in fretta
 """
-import json
 import math
 import os
 import random
@@ -453,40 +452,8 @@ TENDE = ("aperta", "chiusa")
 
 
 def tenda(M, quale, a, b, aperta, y, z):
-    """La tenda arricciata sugli anelli e lasciata cadere (stoffa.py). Per rifarla si cancella il file. Dice dove sono gli anelli."""
-    import stoffa
-    file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sorgenti", "uvs_interno", f"tenda_{quale}.json")
-    largo, anelli = (b - a) * aperta, 8 if aperta < 0.8 else 10
-    if not os.path.exists(file):
-        righe = stoffa.tenda(anelli=anelli, l=1.25 if aperta < 0.8 else 1.75, h=2.0, largo=largo, seme=1 if aperta < 0.8 else 4)
-        json.dump([[[round(float(v), 4) for v in q] for q in r] for r in righe], open(file, "w"), separators=(",", ":"))
-    righe = [[Vector(p) for p in riga] for riga in json.load(open(file))]
-    m, n = len(righe) - 1, len(righe[0]) - 1
-    bm = bmesh.new()
-    lay = bm.loops.layers.uv.new()
-    for lato in (1, -1):
-        g = []
-        for j in range(m + 1):
-            riga = []
-            for i in range(n + 1):
-                u = righe[j][min(n, i + 1)] - righe[j][max(0, i - 1)]
-                v = righe[min(m, j + 1)][i] - righe[max(0, j - 1)][i]
-                riga.append(bm.verts.new(righe[j][i] + u.cross(v).normalized() * 0.002 * lato + Vector((a, y, z))))
-            g.append(riga)
-        for j in range(m):
-            for i in range(n):
-                for q in (((j, i), (j, i + 1), (j + 1, i + 1)), ((j, i), (j + 1, i + 1), (j + 1, i))):
-                    q = q if lato == 1 else q[::-1]
-                    f = bm.faces.new([g[c][d] for c, d in q])
-                    f.smooth = True
-                    for lo, (c, d) in zip(f.loops, q):
-                        lo[lay].uv = (d / n * 1.5 * 3, c / m * 2.0 * 3)
-    me = bpy.data.meshes.new("tenda")
-    bm.to_mesh(me)
-    bm.free()
-    me.materials.append(M["stoffa_ardesia"])
-    _comune._collega(bpy.data.objects.new("tenda", me))
-    return [a + largo * q / (anelli - 1) for q in range(anelli)]
+    """Dice dove sono gli anelli."""
+    return F.tenda_vera(M["stoffa_ardesia"], "uvs_interno", quale, a, (b - a) * aperta, y, z, 8 if aperta < 0.8 else 10, 1.25 if aperta < 0.8 else 1.75, 2.0, 1 if aperta < 0.8 else 4)
 
 
 def camerini(M):
