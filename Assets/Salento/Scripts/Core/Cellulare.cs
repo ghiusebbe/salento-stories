@@ -39,6 +39,9 @@ namespace Salento.Core
         /// <summary>Lampioni che fanno luce vera attorno a chi gioca (gli altri restano accesi ma non illuminano).</summary>
         public static int Lampioni => Attivo ? 3 : 6;
 
+        /// <summary>A quante persone vicine si muove anche il corpo sopra l'animazione (World/Vicini.cs); le altre hanno l'animazione e basta.</summary>
+        public static int Corpi => Attivo ? 4 : 12;
+
         /// <summary>Passanti attorno a chi gioca quando un centro è pieno (World/Affluenza.cs dice quando).</summary>
         public static int Passanti => Attivo ? 30 : 34;
 

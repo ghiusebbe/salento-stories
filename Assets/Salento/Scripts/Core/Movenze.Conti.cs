@@ -12,11 +12,20 @@ namespace Salento.Core
         const float Parte = 14f, Ferma = 20f, InAria = 8f;      // alla corsa in 4 decimi, fermo in meno di 3: si sente il peso ma i comandi restano pronti
 
         /// <summary>La velocità di adesso, che insegue quella voluta. Vale per partire, fermarsi e cambiare direzione.</summary>
-        public static Vector3 Slancio(Vector3 ora, Vector3 vuole, bool aTerra, float dt)
+        public static Vector3 Slancio(Vector3 ora, Vector3 vuole, bool aTerra, float dt, float parte = Parte, float ferma = Ferma)
         {
             bool frena = Vector3.Dot(vuole, ora) < 0.25f * ora.sqrMagnitude;
-            return Vector3.MoveTowards(ora, vuole, (!aTerra ? InAria : frena ? Ferma : Parte) * dt);
+            return Vector3.MoveTowards(ora, vuole, (!aTerra ? InAria : frena ? ferma : parte) * dt);
         }
+
+        /// <summary>Lo stesso per chi passeggia: parte e si ferma in un passo, non in un istante; chi scappa fa più in fretta.</summary>
+        public static Vector3 SlancioPassante(Vector3 ora, Vector3 vuole, bool fugge, float dt)
+            => fugge ? Slancio(ora, vuole, true, dt, 9f, 11f) : Slancio(ora, vuole, true, dt, 3.2f, 4f);
+
+        /// <summary>Quanto cammina mentre si gira (0-1), dai gradi che gli mancano: chi deve tornare indietro prima si volta e poi va.</summary>
+        public static float MentreSiGira(float gradi) => Mathf.Clamp01((115f - gradi) / 65f);
+        /// <summary>Gradi al secondo con cui si volta chi passeggia.</summary>
+        public const float GiroPassante = 210f;
 
         // ------------------------------------------------ il corpo
         /// <summary>Le ossa, nell'ordine delle tabelle qui sotto: dal bacino in su, poi le gambe (destra, sinistra).</summary>
@@ -43,10 +52,30 @@ namespace Salento.Core
         float m_corpo, m_corpoVel;        // quota del suolo "sotto il bacino", nel mondo
         readonly float[] m_piede = new float[2], m_poggia = { 1f, 1f }, m_indietro = new float[2];
         bool m_pronto, m_aTerra = true;
+        Vector3 m_botta, m_bottaVel;      // un colpo preso: gradi, dalla parte in cui lo butta
+        float m_torce, m_torceVel;        // e di quanto gira la spalla
+        float m_zoppo, m_zoppoVel;
         float m_testaG, m_testaGVel, m_testaA, m_testaAVel;
 
         /// <summary>Le quote da cui ripartire: dopo uno spostamento lontano o quando torna in piedi.</summary>
-        public void Azzera() { m_pronto = false; m_piega = m_piegaVel = Vector3.zero; m_giu = m_giuVel = m_testaG = m_testaGVel = m_testaA = m_testaAVel = 0f; }
+        public void Azzera() { m_pronto = false; m_piega = m_piegaVel = m_botta = m_bottaVel = Vector3.zero; m_torce = m_torceVel = m_zoppo = m_zoppoVel = m_giu = m_giuVel = m_testaG = m_testaGVel = m_testaA = m_testaAVel = 0f; }
+
+        const float MollaBotta = 11f, SmorzaBotta = 0.5f, BottaMax = 34f;
+        const float MollaZoppo = 16f, ZoppoGiu = 0.05f, ZoppoPende = 8f;
+
+        /// <summary>Un colpo o una spallata. verso: dove lo butta (in piano); forza: più o meno i gradi di busto; gira: + la spalla destra va indietro.</summary>
+        public void Botta(Vector3 verso, float forza, float gira)
+        {
+            verso.y = 0f;
+            verso = verso.normalized;
+            m_bottaVel += verso * (forza * MollaBotta * 1.8f);         // con questa molla il picco è circa "forza"
+            m_bottaVel = Vector3.ClampMagnitude(m_bottaVel, BottaMax * MollaBotta * 1.8f);
+            m_torceVel = Mathf.Clamp(m_torceVel + gira * MollaBotta * 1.8f, -900f, 900f);
+            m_giuVel -= Mathf.Min(forza * 0.035f, 1f);
+        }
+
+        /// <summary>Quanto zoppica, da 0 a 1, sulla gamba sinistra.</summary>
+        public float Zoppica;
 
         static void Molla(ref float x, ref float v, float meta, float forza, float smorza, float dt)
         {
@@ -83,6 +112,10 @@ namespace Salento.Core
                 Molla(ref m_giu, ref m_giuVel, giu, MollaGinocchia, SmorzaGinocchia, h);
                 Molla(ref m_testaG, ref m_testaGVel, guardaG, GiraTesta, 1f, h);
                 Molla(ref m_testaA, ref m_testaAVel, guardaA, GiraTesta, 1f, h);
+                Molla(ref m_botta.x, ref m_bottaVel.x, 0f, MollaBotta, SmorzaBotta, h);
+                Molla(ref m_botta.z, ref m_bottaVel.z, 0f, MollaBotta, SmorzaBotta, h);
+                Molla(ref m_torce, ref m_torceVel, 0f, MollaBotta, SmorzaBotta, h);
+                Molla(ref m_zoppo, ref m_zoppoVel, Zoppica * Mathf.Clamp01(m_poggia[1] - m_poggia[0]), MollaZoppo, 0.9f, h);
             }
             m_giu = Mathf.Clamp(m_giu, -GiuMax, 0.03f);
 
@@ -139,7 +172,7 @@ namespace Salento.Core
             }
 
             // 1. il bacino: su e giù col suolo e con le ginocchia, poi tutto il corpo pende attorno ai piedi
-            float alza = (m_corpo - piede.y + m_giu) * peso;
+            float alza = (m_corpo - piede.y + Mathf.Max(m_giu - ZoppoGiu * m_zoppo, -GiuMax)) * peso;
             for (int i = 0; i < Quante; i++) p[i].y += alza;
             Vector3 perno = piede + su * alza;
             float gradi = m_piega.magnitude * peso * pende;
@@ -153,6 +186,27 @@ namespace Salento.Core
                 Gira(p, r, 1, Attorno(asse, -gradi * 0.15f));
                 Gira(p, r, 3, Attorno(asse, -gradi * 0.25f));
                 Gira(p, r, 4, Attorno(asse, -gradi * 0.3f));
+            }
+
+            // il colpo piega il busto e fa girare la spalla; il bacino cede un po' e la testa arriva dopo. Chi zoppica si butta sulla gamba che fa male
+            Vector3 pari = m_botta - destra * (ZoppoPende * m_zoppo);
+            gradi = Mathf.Min(pari.magnitude, BottaMax) * peso;
+            if (gradi > 0.05f)
+            {
+                Vector3 verso = pari.normalized;
+                asse = Vector3.Cross(su, verso).normalized;
+                for (int i = 0; i < Quante; i++) p[i] += verso * (gradi * 0.0022f);
+                Gira(p, r, 1, Attorno(asse, gradi * 0.45f));
+                Gira(p, r, 2, Attorno(asse, gradi * 0.55f));
+                Gira(p, r, 3, Attorno(asse, gradi * -0.25f));
+                Gira(p, r, 4, Attorno(asse, gradi * -0.35f));
+            }
+            if (Mathf.Abs(m_torce) > 0.05f)
+            {
+                float g = Mathf.Clamp(m_torce, -50f, 50f) * peso;
+                Gira(p, r, 1, Attorno(su, g * 0.4f));
+                Gira(p, r, 2, Attorno(su, g * 0.6f));
+                Gira(p, r, 3, Attorno(su, g * -0.6f));
             }
 
             // 2. i piedi: dove li vuole l'animazione, ma alla quota del suolo che hanno sotto
@@ -237,9 +291,10 @@ namespace Salento.Core
             Vector3 v = dove - p[g];
             float d = Mathf.Clamp(v.magnitude, Mathf.Abs(l1 - l2) + 0.02f, (l1 + l2) * 0.999f);
             v = v.normalized;
-            Vector3 fuori = Vector3.ProjectOnPlane(p[g + 1] - p[g], v);
-            if (fuori.sqrMagnitude < 0.0004f) fuori += Vector3.ProjectOnPlane(avanti, v) * 0.02f;      // gamba quasi dritta: il ginocchio va avanti
-            fuori = fuori.normalized;
+            // da che parte piega il ginocchio si legge sulla gamba dell'animazione e si gira con lei: col piede molto più in alto, se no, finirebbe sotto
+            Vector3 prima = (p[g + 2] - p[g]).normalized, fuori = Vector3.ProjectOnPlane(p[g + 1] - p[g], prima);
+            if (fuori.sqrMagnitude < 0.0036f) fuori += Vector3.ProjectOnPlane(avanti, prima) * 0.06f;  // gamba quasi dritta: il ginocchio va avanti
+            fuori = Vector3.ProjectOnPlane(Da(prima, v) * fuori, v).normalized;
             float x = (l1 * l1 - l2 * l2 + d * d) / (2f * d);
             Vector3 ginocchio = p[g] + v * x + fuori * Mathf.Sqrt(Mathf.Max(l1 * l1 - x * x, 0f));
             dove = p[g] + v * d;

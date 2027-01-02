@@ -1,5 +1,5 @@
 // Fa girare Core/Movenze.Conti.cs fuori da Unity: lo usa Tools/prova_movenze.py, che ci parla una riga per volta.
-// V: dt, voluta(3), a terra -> velocità(3).   A: dt, quota, spinta(3), frenata, cade, a terra, suolo destro e sinistro, e davanti alle punte, testa di lato e in su.
+// V: dt, voluta(3), a terra, 0 Uccio / 1 passante / 2 passante che scappa -> velocità(3).   B: zoppica, botta (verso(3), forza, torsione), spinta in più(3).   A: dt, quota, spinta(3), frenata, cade, a terra, suolo destro e sinistro, e davanti alle punte, testa di lato e in su.
 // P: piede(3), avanti(3), norma destra(3) e sinistra(3), peso, quanto pende, poi 13 ossa (posizione e rotazione) -> le 13 ossa corrette.
 using System;
 using System.Globalization;
@@ -23,8 +23,14 @@ static class Prova
             Vector3 V(int i) => new Vector3(r[i], r[i + 1], r[i + 2]);
             if (riga[0] == 'V')
             {
-                vel = MovenzeConti.Slancio(vel, V(1), r[4] > 0.5f, r[0]);
+                vel = r[5] > 0.5f ? MovenzeConti.SlancioPassante(vel, V(1), r[5] > 1.5f, r[0]) : MovenzeConti.Slancio(vel, V(1), r[4] > 0.5f, r[0]);
                 Console.WriteLine(vel.x + " " + vel.y + " " + vel.z);
+            }
+            else if (riga[0] == 'B')
+            {
+                conti.Zoppica = r[0];
+                if (r[4] > 0f) { conti.Botta(V(1), r[4], r[5]); vel += V(6); }
+                Console.WriteLine("ok");
             }
             else if (riga[0] == 'A')
             {

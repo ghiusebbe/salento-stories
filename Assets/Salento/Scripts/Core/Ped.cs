@@ -9,7 +9,7 @@ namespace Salento.Core
     /// Chi lo muove (PlayerController, SalentoWalker, PedAI) imposta solo Movement / IsRunOn / Heading.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public class Ped : MonoBehaviour
+    public partial class Ped : MonoBehaviour
     {
         /// <summary>Il personaggio del giocatore.</summary>
         public static Ped Instance { get; set; }
@@ -475,8 +475,14 @@ namespace Salento.Core
             if (m_paracadute) Paracadute();
             JumpRequested = false;
             Vector3 vuole = move * speed;
-            // chi gioca ha un peso: parte, frena e gira in qualche decimo. Gli altri, e le mosse comandate da una scena, come sempre
-            if (this != Instance || m_entering || stunned || m_vela != null) m_andando = vuole;
+            // chi gioca ha un peso: parte, frena e gira in qualche decimo. I passanti anche, più piano. Chi si batte, e le mosse comandate da una scena, come sempre
+            bool passeggia = Passeggia && this != Instance;
+            if ((this != Instance && !passeggia) || m_entering || stunned || m_vela != null) m_andando = vuole;
+            else if (passeggia)
+            {
+                if (!IsRunOn && vuole.sqrMagnitude > 0.01f && Heading.sqrMagnitude < 0.01f) vuole *= MovenzeConti.MentreSiGira(Vector3.Angle(transform.forward, vuole));
+                m_andando = MovenzeConti.SlancioPassante(m_andando, vuole, IsRunOn, m_urta ? Time.deltaTime * 4f : Time.deltaTime);
+            }
             else
             {
                 if (aTerra && vuole.sqrMagnitude < 0.01f && m_andando.sqrMagnitude > 0.5f && SulBordo()) m_andando = Vector3.zero;
@@ -501,7 +507,11 @@ namespace Salento.Core
             Vector3 look = Heading.sqrMagnitude > 0.01f && !m_entering ? Heading : move;
             look.y = 0;
             if (look.sqrMagnitude > 0.01f)
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(look), 540f * Time.deltaTime);
+            {
+                m_volta = Vector3.zero;
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(look), (passeggia && !IsRunOn ? MovenzeConti.GiroPassante : 540f) * Time.deltaTime);
+            }
+            else if (m_volta.sqrMagnitude > 0.01f) Voltati();
 
             if (m_anim != null)
             {
@@ -621,10 +631,11 @@ namespace Salento.Core
             Health -= amount;
             m_ultimoDanno = Time.time;
             bool killed = Health <= 0f;
+            bool davanti = Accusa(amount, attacker, da, killed);
             WantedSystem.NotifyPedHarmed(this, attacker, killed);
             if (!killed)
             {
-                SetAnimTrigger(P_Hit);
+                if (davanti) SetAnimTrigger(P_Hit);      // la clip va solo all'indietro: a chi è preso alle spalle o di lato basta il corpo
                 return;
             }
             Health = 0;

@@ -16,6 +16,8 @@ namespace Salento.Core
         public List<string> panico = new List<string>();
         public List<string> autoVicina = new List<string>();
         public List<string> urtato = new List<string>();
+        /// <summary>Uccio gli è corso addosso a piedi.</summary>
+        public List<string> spallata = new List<string>();
         public List<string> ricercato = new List<string>();
         public List<string> autoLusso = new List<string>();
         public List<string> spiaggia = new List<string>();
@@ -76,7 +78,7 @@ namespace Salento.Core
         public int PhraseCount =>
             (m_data?.chiacchiere?.Count ?? 0) + (m_data?.sera?.Count ?? 0)
             + (m_data?.scirocco?.Count ?? 0) + (m_data?.pioggia?.Count ?? 0)
-            + (m_data?.panico?.Count ?? 0) + (m_data?.autoVicina?.Count ?? 0) + (m_data?.urtato?.Count ?? 0)
+            + (m_data?.panico?.Count ?? 0) + (m_data?.autoVicina?.Count ?? 0) + (m_data?.urtato?.Count ?? 0) + (m_data?.spallata?.Count ?? 0)
             + (m_data?.ricercato?.Count ?? 0) + (m_data?.autoLusso?.Count ?? 0) + (m_data?.spiaggia?.Count ?? 0);
 
         /// <summary>Propaga il panico di uno sparo ai pedoni (SalentoWalker) e al traffico (VehicleAI) vicini (con cooldown anti-spam).</summary>
@@ -139,6 +141,7 @@ namespace Salento.Core
             if (Instance != null && ped != null && !ped.IsDead) Instance.Say(ped.transform, ped, frase, 3f, true);
         }
 
+        public static void DiceSpallata(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.spallata)); }
         public static void DiceMascherato(Ped ped) { if (Instance != null) Dice(ped, Instance.Pick(Instance.m_data.mascherato)); }
 
         void Update()

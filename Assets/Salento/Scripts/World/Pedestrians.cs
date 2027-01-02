@@ -127,6 +127,7 @@ namespace Salento.World
             Vector3 focus = player.transform.position;
             Attorno = focus;
             s_coiMezzi = player.IsInCraft;
+            Vicini.Scegli(focus);
 
             for (int i = m_peds.Count - 1; i >= 0; i--)
             {
@@ -219,7 +220,7 @@ namespace Salento.World
     }
 
     /// <summary>Passeggiata di un pedone: meta sul marciapiede, pausa, nuova meta.</summary>
-    public class SalentoWalker : MonoBehaviour
+    public partial class SalentoWalker : MonoBehaviour
     {
         Ped m_ped;
         System.Random m_rng;
@@ -307,7 +308,8 @@ namespace Salento.World
                 w.Stand();
                 p.IsTalking = false;
                 Vector3 to = Flat(pos - p.transform.position);
-                if (to.sqrMagnitude > 0.01f) p.transform.rotation = Quaternion.LookRotation(to);
+                p.VoltaVerso(to);
+                p.Guarda(a != null ? a.transform : b.transform, 6f);
                 p.Gesto("Guarda");
             }
         }
@@ -362,6 +364,7 @@ namespace Salento.World
             }
 
             bool fleeing = Time.time < m_fleeUntil;
+            Bada(fleeing);
 
             if (Chiacchiera != null)
             {
@@ -394,7 +397,7 @@ namespace Salento.World
             }
 
             m_ped.IsTalking = false;
-            Vector3 dir = m_dest.HasValue ? m_ped.PathDirection(m_dest.Value) : Vector3.zero;
+            Vector3 dir = m_dest.HasValue ? Scansa(m_ped.PathDirection(m_dest.Value)) : Vector3.zero;
             m_ped.IsWalkOn = !fleeing;
             m_ped.IsRunOn = fleeing;
             m_ped.Movement = dir;

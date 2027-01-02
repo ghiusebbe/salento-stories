@@ -5,8 +5,8 @@ namespace Salento.Core
     /// <summary>
     /// Il peso del corpo di chi gioca, sopra l'animazione che c'è: si butta in avanti quando parte, indietro quando frena, di lato in curva; piega le
     /// ginocchia quando atterra; mette ogni piede alla quota del gradino o del marciapiede che ha sotto; volta la testa dove guarda la visuale o
-    /// verso chi gli passa vicino. I conti sono in Movenze.Conti.cs e si provano senza Unity (Tools/prova_movenze.py). La velocità che cresce e
-    /// cala la tiene Ped (<see cref="Ped.Andando"/>). Lo aggiunge PlayerController.
+    /// verso chi gli passa vicino; accusa colpi e spallate dalla parte giusta e zoppica se è ferito. I conti sono in Movenze.Conti.cs e si provano senza Unity (Tools/prova_movenze.py). La velocità che cresce e
+    /// cala la tiene Ped (<see cref="Ped.Andando"/>). Lo aggiunge PlayerController; ai passanti e agli altri, finché sono vicini, World/Vicini.cs.
     /// </summary>
     [DefaultExecutionOrder(-30)]      // prima di chi mette le mani da qualche parte (Corpo, SpingePorta, Spuntino, Telefonino)
     public class Movenze : MonoBehaviour
@@ -30,7 +30,16 @@ namespace Salento.Core
         Ped m_chi, m_ultimo;                                   // chi sta guardando, e chi ha già guardato
         float m_chiFino, m_prossimo, m_ultimoFino;
 
-        void Awake() => m_ped = GetComponent<Ped>();
+        void Awake() { m_ped = GetComponent<Ped>(); m_ped.Movenze = this; }
+
+        /// <summary>Spento, torna piano all'animazione e poi si ferma: serve per chi si allontana.</summary>
+        public bool Acceso { get => m_acceso; set { m_acceso = value; if (value) enabled = true; } }
+        bool m_acceso = true;
+        /// <summary>Sta muovendo il corpo in questo momento.</summary>
+        public bool Attiva => enabled && m_intero && m_peso > 0.5f;
+
+        /// <summary>Un colpo o una spallata (MovenzeConti.Botta).</summary>
+        public void Botta(Vector3 verso, float forza, float gira) => m_conti.Botta(verso, forza, gira);
 
         void LateUpdate()
         {
@@ -51,21 +60,22 @@ namespace Salento.Core
             if ((io - m_dove).sqrMagnitude > 9f) { m_conti.Azzera(); m_velPrima = vel; }       // spostato da una scena o da un taxi
             m_dove = io;
 
-            bool inPiedi = m_ped.InPiedi && !PlayerController.Seduto, aTerra;
+            bool gioca = m_ped == Ped.Instance, inPiedi = m_ped.InPiedi && m_acceso && !(gioca && PlayerController.Seduto), aTerra;
             // scendendo una scala il controller si stacca per qualche fotogramma a ogni gradino: non è un salto
             m_aria = m_ped.Appoggiato ? 0f : m_aria + dt;
             aTerra = m_aria <= 0f || (m_aria < 0.14f && m_ped.Cadendo < 0.5f);
             m_peso = inPiedi ? Mathf.MoveTowards(m_peso, 1f, dt * 5f) : Mathf.MoveTowards(m_peso, 0f, dt * 9f);
-            if (m_peso <= 0f) { m_conti.Azzera(); m_velPrima = vel; m_cadeva = 0f; return; }
+            if (m_peso <= 0f) { m_conti.Azzera(); m_velPrima = vel; m_cadeva = 0f; if (!m_acceso) enabled = false; return; }
 
             bool mira = m_ped.Heading.sqrMagnitude > 0.01f;
             m_pende = Mathf.MoveTowards(m_pende, mira || m_ped.Armato ? 0.35f : 1f, dt * 4f);  // chi punta un'arma tiene il busto fermo
             Vector3 spinta = (vel - m_velPrima) / dt;
             m_velPrima = vel;
+            m_conti.Zoppica = m_ped.Ferito;
             m_conti.Frenata = vel.sqrMagnitude > 0.01f ? Mathf.Max(0f, -Vector3.Dot(spinta, vel.normalized)) : 0f;
 
             float suoloD = Suolo(MovenzeConti.GambaD, io, out Vector3 normaD, out float puntaD), suoloS = Suolo(MovenzeConti.GambaS, io, out Vector3 normaS, out float puntaS);
-            Guarda(mira, dt, out float lato, out float alto);
+            Guarda(gioca, mira, dt, out float lato, out float alto);
             m_conti.Avanza(dt, io.y, spinta, m_cadeva, aTerra, suoloD, suoloS, puntaD, puntaS, lato, alto);
             m_cadeva = m_ped.Cadendo;
 
@@ -128,12 +138,21 @@ namespace Salento.Core
         }
 
         /// <summary>Di quanti gradi voltare la testa: verso chi gli passa vicino, se no dove guarda la visuale.</summary>
-        void Guarda(bool mira, float dt, out float lato, out float alto)
+        void Guarda(bool gioca, bool mira, float dt, out float lato, out float alto)
         {
             lato = alto = 0f;
             bool libera = !mira && !PlayerController.CutsceneActive && !PlayerController.TelefonoAperto && !m_ped.ColCibo && !m_ped.Basso;
             m_sguardo = Mathf.MoveTowards(m_sguardo, libera ? 1f : 0f, dt * 3f);
             if (m_sguardo <= 0f) { m_chi = null; return; }
+            if (!gioca)
+            {
+                // gli altri guardano solo quello che qualcuno gli ha detto di guardare (Ped.Guarda)
+                if (m_ped.Sguardo(out Vector3 verso)) Gradi(verso, out lato, out alto);
+                if (Mathf.Abs(lato) > Dietro) lato = alto = 0f;
+                lato = Mathf.Clamp(lato, -GiraMax, GiraMax) * m_sguardo;
+                alto = Mathf.Clamp(alto, -25f, 45f) * m_sguardo;
+                return;
+            }
             Curiosa();
             if (m_chi != null)
             {

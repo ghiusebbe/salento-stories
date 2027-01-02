@@ -3,7 +3,7 @@ Uccio che parte, corre, curva, frena, salta e sale le scale, senza Unity: i cont
 le clip quelle di Personaggi/Clip mescolate come in "A piedi". Il controller di Unity è imitato: una palla da 30 cm che rotola sui gradini.
 
     bash Tools/librerie_unity.sh                         # una volta per sessione
-    python3 Tools/prova_movenze.py [uscita.npz] [scena]  # scene: corsa, scale, fermo, salto (senza nome: tutte, solo i numeri)
+    python3 Tools/prova_movenze.py [uscita.npz] [scena]  # scene: corsa, scale, fermo, salto, passante, urto, colpi, zoppo (senza nome: tutte, solo i numeri)
 
 Stampa quanto i piedi entrano nel suolo o restano per aria e quanto scatta il bacino, prima e dopo. Nel file: vertici di Uccio (x a destra, y su,
 z avanti), con e senza le movenze. uccio_jeans.fbx è in Git LFS.
@@ -75,14 +75,28 @@ SCENE = {
     "scale": (scala, [(0, 0, 0, 0, 0), (0.4, 0, CAMMINA, 0, 0), (5.0, 0, 0, 0, 0), (5.6, 0, 0, 0, 0)]),
     "fermo": (scala, [(0, 0, CAMMINA, 0, 0), (1.55, 0, 0, 0, 0), (2.4, 0, 0, 0, 60), (3.6, 0, 0, 0, -50), (4.8, 0, 0, 0, 0), (5.4, 0, 0, 0, 0)]),
     "salto": (piano, [(0, 0, 0, 0, 0), (0.3, 0, CORRE, 0, 0), (1.0, 0, CORRE, 1, 0), (1.1, 0, CORRE, 0, 0), (2.6, 0, 0, 0, 0), (3.4, 0, 0, 0, 0)]),
+    # i passanti: il loro slancio, il loro modo di camminare
+    "passante": (scala, [(0, 0, 0, 0, 0), (0.4, 0, 1.12, 0, 0), (5.6, 0, 1.12, 0, 40), (6.6, 0, 0, 0, 40), (7.6, 180, 1.12, 0, 0), (9.2, 180, 0, 0, 0), (10.0, 180, 0, 0, 0)]),
+    "urto": (piano, [(0, 0, 0, 0, 0), (1.2, 0, 0, 0, -55), (3.2, 0, 0, 0, -55), (3.3, 0, 1.12, 0, 0), (5.0, 0, 0, 0, 0)]),
+    "colpi": (piano, [(0, 0, 0, 0, 0), (6.0, 0, 0, 0, 0)]),
+    "zoppo": (piano, [(0, 0, 0, 0, 0), (0.3, 0, CAMMINA, 0, 0), (2.8, 0, CORRE, 0, 0), (4.8, 0, 0, 0, 0), (5.6, 0, 0, 0, 0)]),
+}
+TASCHE = {0: "Andatura_tasche_Fermo_Loop", 1: "Andatura_tasche_Passo_Loop"}
+# chi è, che slancio ha (0 Uccio, 1 passante), quanto zoppica, che botte prende: istante, verso in gradi, forza, torsione, spinta m/s
+TIPO = {
+    "passante": dict(chi="folla_uomo_03", slancio=1, clip=TASCHE, soglia=1.12),
+    "urto": dict(chi="folla_uomo_03", slancio=1, clip=TASCHE, soglia=1.12, botte=[(0.9, 70, 17, -24, 1.9)]),
+    "colpi": dict(botte=[(0.5, 180, 22, 18, 0.5), (1.9, 90, 22, -14, 0.5), (3.3, 0, 24, 0, 0.7), (4.7, 225, 30, 30, 1.0)]),
+    "zoppo": dict(zoppica=1.0),
 }
 
 
 class Uccio:
     SOGLIE = [(0.0, "Gesto_Fermo_Loop"), (1.6, "Walk_Loop"), (3.2, "Jog_Fwd_Loop"), (5.5, "Sprint_Loop")]
 
-    def __init__(self):
-        self.c = F.Corpo(os.path.join(F.PERSONAGGI, "uccio_jeans.fbx"))
+    def __init__(self, chi="uccio_jeans", clip={}, soglia=1.6):
+        self.SOGLIE = [(soglia if i == 1 else s, clip.get(i, n)) for i, (s, n) in enumerate(self.SOGLIE)]
+        self.c = F.Corpo(os.path.join(F.PERSONAGGI, chi + ".fbx"))
         self.clip = [(s, F.Clip(n)) for s, n in self.SOGLIE]
         self.aria = F.Clip("Jump_Loop") if os.path.exists(os.path.join(F.PERSONAGGI, "Clip", "Jump_Loop.anim")) else None
         self.fase = 0.0
@@ -135,6 +149,8 @@ def quat(R):
 
 def gira(nome, cosa, uccio, movenze, vertici):
     suolo, guida = SCENE[nome]
+    tipo = TIPO.get(nome, {})
+    passante, botte = tipo.get("slancio", 0), list(tipo.get("botte", []))
     b = Banco(cosa)
     dt, T = 1 / FPS, guida[-1][0]
     io, giro, vel, prima = np.array([0.0, 0, 0]), 0.0, np.zeros(3), np.zeros(3)
@@ -148,7 +164,14 @@ def gira(nome, cosa, uccio, movenze, vertici):
         verso = np.radians(verso)
         vuole = np.array([np.sin(verso), 0, np.cos(verso)]) * v
         terra = inaria == 0
-        vel = b("V", dt, vuole, terra) if movenze else vuole
+        if passante and movenze and v:                        # prima si volta, poi va (MovenzeConti.MentreSiGira)
+            e = np.degrees(abs((verso - giro + np.pi) % (2 * np.pi) - np.pi))
+            vuole = vuole * np.clip((115 - e) / 65, 0, 1)
+        if movenze:
+            botta = botte.pop(0) if botte and t >= botte[0][0] else None
+            d = [0, 0, 0] if not botta else np.array([np.sin(np.radians(botta[1])), 0, np.cos(np.radians(botta[1]))])
+            b("B", tipo.get("zoppica", 0), d, *(botta[2:4] if botta else (0, 0)), np.array(d) * (botta[4] if botta else 0))
+        vel = b("V", dt, vuole, terra, passante) if movenze else vuole
         spinta, prima = (vel - prima) / dt, vel
         if terra:
             vy = 5.2 if salto and not salta else -1.0
@@ -167,7 +190,8 @@ def gira(nome, cosa, uccio, movenze, vertici):
             io[1], inaria = y, inaria + dt
         if v:
             e = (verso - giro + np.pi) % (2 * np.pi) - np.pi
-            giro += np.clip(e, -np.radians(540) * dt, np.radians(540) * dt)
+            g = np.radians(210 if passante and movenze else 540) * dt
+            giro += np.clip(e, -g, g)
         # Animator.SetFloat con smorzamento
         voluta = np.linalg.norm(vel)
         sp += (voluta - sp) * (1 - np.exp(-dt / (0.05 if movenze else 0.1) * 2))
@@ -227,8 +251,9 @@ def gira(nome, cosa, uccio, movenze, vertici):
 def main():
     uscita = sys.argv[1] if len(sys.argv) > 1 else None
     scene = [sys.argv[2]] if len(sys.argv) > 2 else list(SCENE)
-    cosa, u, tutto = prepara(), Uccio(), {}
+    cosa, tutto = prepara(), {}
     for s in scene:
+        u = Uccio(**{k: v for k, v in TIPO.get(s, {}).items() if k in ("chi", "clip", "soglia")})
         for m in (False, True):
             tutto[("dopo" if m else "prima")] = gira(s, cosa, u, m, bool(uscita))[0]
     if uscita:
