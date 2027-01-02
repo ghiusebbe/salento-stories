@@ -70,7 +70,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     a 40 m; salita e discesa; fari, frecce e stop accesi
   - Da provare anche la fluidità nel traffico: i modelli delle auto pesano in tutto 90 MB, prima 55; furgoni, camion, bus e Ape 26, prima 15
   - Da provare sui mezzi alti: si sale e si scende dalla cabina di camion e bus (i bus non hanno sportelli che si aprono) e dall'Ape, dove si guida in mezzo
-  - Lasciati da parte: i passeggeri non si vedono ancora, il volante non gira, il parabrezza crepato torna bianco e opaco
+  - Lasciati da parte: i passeggeri non si vedono ancora, il parabrezza crepato torna bianco e opaco
+
+- [ ] **Mani che girano il volante** (`Volante.cs`, `GiroVolante.cs`): fatte il 2/1/2027, provate col codice vero ma fuori da Unity (`Tools/prova_volante.py`, `Tools/gira_volante.py`)
+  - Da provare in Unity: il volante gira dalla parte giusta (a destra in senso orario, visto da chi guida) e attorno al suo centro; le mani ci restano attaccate; in città, a colpi di
+    tastiera, non sembrano nervose; il traffico in curva; Ape e autobus; si sale e si scende col volante girato
 
 ## 2. Cose da fare
 

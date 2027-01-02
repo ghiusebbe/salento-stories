@@ -589,14 +589,15 @@ Da solo, poi, dà un rovescio alle facce che attraverso i vetri si vedrebbero da
 prendono la luce al contrario.
 
 Il volante è un pezzo a sé, `Volante` (corona, razze e mozzo), col perno al centro della corona: può girare attorno al piantone, che sta sempre dritto
-davanti a chi guida e sale verso di lui di `"piantone"` gradi (in `veicoli.json`). Leve, piantone e cruscotto restano in `Interni`. Nel gioco per ora
-sta fermo: il movimento è un lavoro a parte.
+davanti a chi guida e sale verso di lui di `"piantone"` gradi (in `veicoli.json`). Leve, piantone e cruscotto restano in `Interni`. Nel gioco
+lo gira `Core/Volante.cs`, con le mani di chi guida; senza il pezzo `Volante` o senza `"piantone"` resta fermo, con le mani ferme.
 
 Dopo aver rifatto un'auto o un altro mezzo:
 
 ```bash
 blender -b --python Tools/posto_guida.py -- --scrivi 410         # dove sta seduto chi guida, scritto in veicoli.json (uno alla volta, non in parallelo; la 413 è corretta a mano: non riscriverla)
 blender -b --python Tools/controlla_abitacolo.py -- 410          # buchi attraverso i vetri e da seduti, fogli che spuntano dalla carrozzeria
+blender -b --python Tools/gira_volante.py -- --controlla 410     # girando il volante le braccia non si toccano e ci arrivano
 blender -b --python Tools/foto_auto.py -- foto.png 410           # davanti, dietro, guidatore e interno come li disegna Unity
 ```
 

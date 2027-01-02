@@ -27,6 +27,10 @@ namespace Salento.Core
         public Vector3 Seat { get; private set; }
         /// <summary>Moto: capi della manopola destra (6 misure, veicoli.json) che chi guida stringe; null se non si sa.</summary>
         public float[] Manubrio { get; private set; }
+        /// <summary>Il volante che gira, dove si vede (vetri trasparenti); se no null.</summary>
+        public Volante Volante { get; private set; }
+        /// <summary>Di quanti gradi sono sterzate le ruote davanti: positivi a destra.</summary>
+        public float Sterzata { get; private set; }
         public float[] Pedane { get; private set; }
         public float Gambe { get; private set; }
         public float Schienale { get; private set; }
@@ -154,6 +158,7 @@ namespace Salento.Core
                 Gambe = s.gambe;
                 Schienale = s.schienale;
                 VedeDentro = !ShowsDriver && Manubrio != null && Looks.VetriChiari(m_visual);
+                if (VedeDentro) Volante = Volante.Attacca(this, Deep(m_visual, "Volante"), s.piantone);
                 if (!ShowsDriver && !VedeDentro)
                     Seat = new Vector3(-size.x * 0.2f, Seat.y, Seat.z);
             }
@@ -388,7 +393,7 @@ namespace Salento.Core
 
             float speedRatio = Mathf.Clamp01(absSpeed / 44f);
             float maxSteerAtSpeed = Mathf.Lerp(m_maxSteer, Mathf.Max(5.8f, m_maxSteer * 0.20f), Mathf.Pow(speedRatio, 0.72f));
-            float steerAngle = m_steerCurrent * maxSteerAtSpeed;
+            float steerAngle = Sterzata = m_steerCurrent * maxSteerAtSpeed;
 
             // 2) Gestione pulita gas / freno ABS / retromarcia / hill-hold
             bool braking = (acc < -0.05f && speed > 0.65f) || (acc > 0.05f && speed < -0.65f);
@@ -1093,7 +1098,7 @@ namespace Salento.Core
         public float mass, torque, maxSpeed, steer, wheelRadius, fwdGrip, sideGrip;
         public bool showsDriver;
         public float[] manubrio, pedane;
-        public float gambe, schienale;
+        public float gambe, schienale, piantone;
 
         public static VehicleSpec For(string kind, int model = 0)
         {
@@ -1118,6 +1123,7 @@ namespace Salento.Core
                 if (entry.pedane != null && entry.pedane.Length >= 3) spec.pedane = entry.pedane;
                 spec.gambe = entry.gambe;
                 spec.schienale = entry.schienale;
+                spec.piantone = entry.piantone;
             }
             return spec;
         }
