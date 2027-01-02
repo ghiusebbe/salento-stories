@@ -108,7 +108,7 @@ def f():
     for s in (-1, 1):
         sagomato([verso_su([(s * .03, -.440), (s * .30, -.33), (s * .30, -.56)])], .040, fi, .040, .012)
     borchia(0, -.440, .060, .055, fi)
-    sul_muro("ricotta · mozzarelle · giuncata", JOSEFINO, 0, -.690, 2.40, .130, pittura("bordeaux", .05), peso=700)
+    sul_muro("ricotta · mozzarelle · giuncata", JOSEFINO, 0, -.665, 1.56, .115, pittura("bordeaux", .05), peso=700)
 
 
 @insegna("cutrofiano_milo")
@@ -116,12 +116,12 @@ def f():
     """Caffè: il cornetto di Milo, marmo greco, secondo secolo. La punta l'ha persa a colazione."""
     strada((3.2, 1.6))
     ma = vero("plastered_wall", 1.4, tinge=(.92, .91, .87), forza=.35, luce=1.5)
-    n = 9
+    n = 13
     for k in range(n - 1):
         t = math.radians(172 - 160 * k / (n - 1))
         cx, cy = .92 * math.cos(t), .02 + .46 * math.sin(t)
         w = .115 + .150 * math.sin(math.pi * k / (n - 1))
-        sagomato([ovale(.150, w * 1.06, 40)], .070 + .24 * w, ma, .012 + .0015 * k, .050, cx, cy, math.degrees(math.atan2(-.46 * math.cos(t), .92 * math.sin(t))))
+        sagomato([ovale(.200, w * 1.06, 40)], .070 + .24 * w, ma, .012 + .010 * (5 - abs(k - 6)), .050, cx, cy, math.degrees(math.atan2(-.46 * math.cos(t), .92 * math.sin(t))))
     for w, h, y, d in ((2.50, .090, .030, .150), (2.34, .060, -.045, .130), (2.60, .100, -.690, .150)):
         sagomato([rett(w, h, .012)], d, ma, .012, .012, 0, y)
     z = pannello(rett(2.24, .600, .01), ma, .110, .012, y=-.360, smusso=.008)
@@ -129,7 +129,7 @@ def f():
     piatta("caffè · cornetti · pasticciotti", CINZEL, 0, -.555, z, 2.00, .105, pittura("bordeaux", .05), peso=800)
     r = random.Random(4)
     for k in range(7):
-        sagomato([poligono(5, r.uniform(.018, .040), r.uniform(0, 70))], .030, ma, .150, .008, .98 + r.uniform(-.14, .22), .105 + .004 * k)
+        sagomato([poligono(5, r.uniform(.034, .050), r.uniform(0, 70))], .050 + .004 * k, ma, .100, .004, .98 + r.uniform(-.14, .22), .105 + .004 * k)
 
 
 @insegna("cutrofiano_tarantolini")
@@ -138,27 +138,27 @@ def f():
     strada((3.2, 1.2))
     sa = granuloso((.50, .12, .08), (.36, .07, .05), 12, .010, .45)
     a = verso_su(coricato([(-1.28, .10), (-1.20, .34), (-.90, .46), (0, .49), (.90, .46), (1.20, .34), (1.28, .10)]))
-    z = pannello(a, sa, .130, .012, smusso=.090)
+    z = pannello(a, sa, .130, .012, smusso=.050)
     sp = corda_((.93, .89, .78))
     for k in range(12):
         t = 2 * math.pi * k / 12 + .13
         x, y = 1.20 * math.cos(t), .455 * math.sin(t)
-        tubo([(.30 * math.cos(t), .12 * math.sin(t), z + .004), (x * .82, y * .82, z + .002), (x, y, z - .060)], .009, sp, morbido=False)
-    for q in (.56, .76, .93):
+        tubo([(.30 * math.cos(t), .12 * math.sin(t), z + .004), (x * .90, y * .90, z + .004), (x, y, z - .030)], .009, sp, morbido=False)
+    for q in (.66, .80, .93):
         p = []
         for k in range(13):
             t = 2 * math.pi * k / 12 + .13
-            p.append((1.20 * q * math.cos(t), .455 * q * math.sin(t), z + .004 - (.040 if q > .9 else 0)))
+            p.append((1.20 * q * math.cos(t), .455 * q * math.sin(t), z + .006 - (.008 if q > .9 else 0)))
             if k < 12:
                 u = t + math.pi / 12
-                p.append((1.20 * q * .93 * math.cos(u), .455 * q * .90 * math.sin(u), z + .004 - (.030 if q > .9 else 0)))
+                p.append((1.20 * q * .93 * math.cos(u), .455 * q * .90 * math.sin(u), z + .006 - (.008 if q > .9 else 0)))
         tubo(p, .008, sp)
     for s in (-1, 1):
         sagomato([verso_su([(s * 1.25, .06), (s * 1.46, .15), (s * 1.46, -.15), (s * 1.25, -.06)])], .050, sa, .040, .020)
         sagomato([rett(.050, .170, .02)], .100, sp, .030, .020, s * 1.270, 0)
-    zt = pannello(ovale(.900, .290, 80, .7), liscio(col("crema"), .25, .6, .04), .014, z + .012, smusso=.004)
-    piatta("Tarantolini", LECKERLI, 0, .050, zt, 1.46, .270, pittura("bordeaux", .03))
-    piatta("carni fresche", JOSEFINO, 0, -.165, zt, .90, .110, pittura("bosco", .03), peso=700)
+    zt = pannello(ovale(.760, .235, 80, .7), liscio(col("crema"), .25, .6, .04), .014, z + .012, smusso=.004)
+    piatta("Tarantolini", LECKERLI, 0, .040, zt, 1.24, .230, pittura("bordeaux", .03))
+    piatta("carni fresche", JOSEFINO, 0, -.140, zt, .78, .095, pittura("bosco", .03), peso=700)
 
 
 @insegna("cutrofiano_all_amicone")
@@ -218,7 +218,7 @@ def f():
     """Bar: il rotolo di monete della banca, incartato. Ne è scappata qualcuna, e si sa dove è andata."""
     strada((3.2, 1.3))
     ca = liscio(tinta("#d9c49a"), .6, .2, .05)
-    z = pannello(rett(2.20, .760, .05), ca, .150, .012, x=-.340, y=.100, smusso=.100)
+    z = pannello(rett(2.20, .760, .05), ca, .150, .012, x=-.340, y=.100, smusso=.040)
     for x in (-1.40, .720):
         sagomato([rett(.060, .700, .02)], .120, liscio(tinta("#c4ad80"), .6, .2, .05), .020, .030, x, .100)
     or_, ar = metallo("ottone", .15, .15, .25), metallo("alluminio", .13, .15, .25)
@@ -291,9 +291,9 @@ def f():
     sagomato([verso_su([(-1.46, .02), (-1.20, .08), (-.70, .02), (.0, .05), (.60, .0), (1.10, .07), (1.46, .02), (1.46, -.14), (-1.46, -.14)])], .060, sa[0], .012, .012)
     ac = verso_su(curva([(-1.40, -.10), (0, -.08), (1.40, -.10), (1.46, -.26), (1.24, -.46), (.60, -.56), (-.50, -.57), (-1.24, -.46), (-1.46, -.26)], True, 8))
     z = pannello(ac, liscio((.34, .66, .74), .05, 1., 0), .040, .012, smusso=.008)
-    scritta("Il Miraggio", OLEO, 0, .160, .062, 2.20, .380, liscio(col("bordeaux"), .25, .6, .04), d=.040, smusso=.006)
-    b = lettere(testo="Il Miraggio", font=OLEO, larg=2.12)
-    b = [[(x + .016 * math.sin(38 * y), -y * .60 - .270) for x, y in q][::-1] for q in b]
+    scritta("Il Miraggio", OLEO, .180, .160, .062, 1.90, .340, liscio(col("bordeaux"), .25, .6, .04), d=.040, smusso=.006)
+    b = lettere(testo="Il Miraggio", font=OLEO, larg=1.84)
+    b = [[(x + .180 + .016 * math.sin(38 * y), -y * .60 - .270) for x, y in q][::-1] for q in b]
     sagomato(b, .0008, pittura((.60, .20, .24), .0), z, .0001)
     for x, y, w in ((-.9, -.500, .30), (.2, -.530, .40), (1.0, -.440, .26), (-1.2, -.160, .22)):
         sagomato([rett(w, .012, .005)], .0010, pittura("bianco", 0), z + .001, .0001, x, y)
