@@ -603,8 +603,7 @@ if __name__ == "__main__":
     print("TRIANGOLI", N.dividi())
     TB.collega_texture()
     bpy.data.objects["uscita"].visible_diffuse = False
-    piccole = "--piccole" in args
-    LM.cuoci("uvs", LUCI, (X, ALTO, Y), 16 if piccole else 96, 512 if piccole else 2048)
+    LM.cuoci("uvs", LUCI, (X, ALTO, Y), *((16, 512) if "--piccole" in args else (32, 1024) if "--medie" in args else (96, 2048)))      # piccole e medie: bozze
     esporta_prop(NOME)
     apri_stanze.apri(NOME)                                              # la porta vera la mette il gioco: World/StanzeVere.cs
     finta = os.path.join(apri_stanze.PROPS, NOME + "_porta.json")       # la porta ferma serve solo alle stanze della Gym
