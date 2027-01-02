@@ -705,8 +705,24 @@ def mazzetta(M):
 # ------------------------------------------------------------------ esporta e fotografa
 
 def dividi():
-    """esporta_prop legge un materiale per oggetto."""
+    """esporta_prop legge un materiale per oggetto: gli arredi scaricati che ne hanno di più si separano qui (se no nel gioco la pianta ha le
+    foglie del colore del vaso, e nelle anteprime di Blender non si vede). Torna il numero dei triangoli."""
     n = 0
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in [o for o in bpy.context.scene.objects if o.type == "MESH" and len({f.material_index for f in o.data.polygons}) > 1]:
+        o.data = o.data.copy() if o.data.users > 1 else o.data
+        bpy.context.view_layer.objects.active = o
+        o.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.mesh.separate(type="MATERIAL")
+        bpy.ops.object.mode_set(mode="OBJECT")
+        bpy.ops.object.select_all(action="DESELECT")
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH" and len(o.data.materials) > 1 and len(o.data.polygons):      # resta solo il materiale che usa davvero
+            suo = o.data.materials[o.data.polygons[0].material_index]
+            o.data.materials.clear()
+            o.data.materials.append(suo)
     for o in bpy.context.scene.objects:
         if o.type == "MESH":
             o.data.calc_loop_triangles()

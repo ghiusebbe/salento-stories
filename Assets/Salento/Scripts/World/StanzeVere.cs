@@ -29,8 +29,10 @@ namespace Salento.World
             public float gradi = 95f, fuori = 84f;
             /// <summary>Dove si appoggia la mano: al massimo a tanti metri dal cardine (più in là c'è la maniglia), e mezzo spessore dell'anta lì.</summary>
             public float mano, spessa = 0.004f;
-            /// <summary>Un luogo con più porte: dove sta questa nel modello (x e z), e verso dove ci si entra (gradi, 90 = verso x).</summary>
+            /// <summary>Dove sta la porta rispetto al luogo (x e z): chi ne ha più d'una, o ha il punto sul marciapiede. E verso dove ci si entra (gradi, 90 = verso x).</summary>
             public float postoX, postoZ, giro;
+            /// <summary>Il pavimento sta a "soglia" dal punto del luogo, non dal terreno sotto la stanza: un palazzo "rigido" ha già i suoi gradini.</summary>
+            public bool rigida;
             /// <summary>La casa è più piccola della stanza: dove sporge, da fuori si vede un muro.</summary>
             public bool guscio;
 
@@ -48,6 +50,13 @@ namespace Salento.World
                         porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_ferramenta", anta = "anta_ferramenta", mano = 0.74f },
             new Forma { nome = "putea", mezzaX = 2.8f, mezzaZ = 3.3f, alta = 3.95f, varchi = new[] { new Vector4(-0.5f, 0.5f, 0f, 2.3f), new Vector4(-2.4f, -0.56f, 0.6f, 2.3f), new Vector4(0.56f, 2.4f, 0.6f, 2.3f) },
                         porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_putea", anta = "anta_putea", mano = 0.74f },
+            new Forma { nome = "radio", mezzaX = 2.8f, mezzaZ = 3.3f, alta = 3.95f, varchi = new[] { new Vector4(-0.5f, 0.5f, 0f, 2.3f), new Vector4(-2.4f, -0.56f, 0.6f, 2.3f), new Vector4(0.56f, 2.4f, 0.6f, 2.3f) },
+                        porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_radio", anta = "anta_radio", mano = 0.74f },
+            new Forma { nome = "boutique", mezzaX = 2.8f, mezzaZ = 3.3f, alta = 3.95f, varchi = new[] { new Vector4(-0.5f, 0.5f, 0f, 2.3f), new Vector4(-2.4f, -0.56f, 0.6f, 2.3f), new Vector4(0.56f, 2.4f, 0.6f, 2.3f) },
+                        porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_boutique", anta = "anta_boutique", mano = 0.74f },
+            // il portone di caserme.py: il punto del luogo è 1,2 m davanti alla facciata, l'ingresso a 30 cm da terra e il vano alto 2,45
+            new Forma { nome = "caserma", mezzaX = 3.6f, mezzaZ = 3.3f, alta = 3.05f, postoZ = 1.2f, rigida = true, soglia = 0.35f, varchi = new[] { new Vector4(-1f, 1f, 0f, 2.39f) },
+                        porta0 = -0.98f, porta1 = 0.98f, portaAlta = 2.38f, ante = 2, ingresso = "ingresso_caserma", anta = "anta_caserma", mano = 0.72f, spessa = 0.022f },
             new Forma { nome = "casa", mezzaX = 2.7f, mezzaZ = 5f, alta = 3.95f, stringi = 0.92f, x = -1.936f, filo = 0.35f, soglia = 0.12f, varchi = new[] { new Vector4(-3.35f, -2.05f, 0f, 2.23f) },
                         porta0 = -2.99f, porta1 = -1.985f, portaAlta = 2.2f, ante = 2, ingresso = "ingresso_casa", anta = "anta_casa", mano = 0.36f, spessa = 0.028f, fuori = 70f },
             new Forma { nome = "officina", mezzaX = 5.5f, mezzaZ = 6.5f, alta = 4.4f, varchi = new[] { new Vector4(-1.8f, 1.8f, 0f, 2.45f) } },
@@ -103,6 +112,7 @@ namespace Salento.World
                 if (f.ingresso != null && !(lib.Has(f.ingresso) && lib.Has(f.anta))) continue;
                 s_di[poi.id] = f;
                 float suolo = Pavimento(f, p, r);
+                p = Posto(f, p, r);
                 void Buco(float x0, float x1, float y0, float y1, float z0, float z1) =>
                     Varchi.Aggiungi(new Vector3(p.x, suolo, p.z) + r * new Vector3((x0 + x1) / 2f, (y0 + y1) / 2f, (z0 + z1) / 2f), new Vector3(x1 - x0, y1 - y0, z1 - z0) / 2f, r);
                 foreach (var v in f.varchi) Buco(v.x, v.y, v.z + 0.01f, v.w, -0.19f, f.filo + 0.05f);
@@ -110,9 +120,14 @@ namespace Salento.World
             }
         }
 
+        /// <summary>Dove sta la porta di quel luogo, in piano.</summary>
+        public static Vector3 Posto(Forma f, Vector3 p, Quaternion r) => p + r * new Vector3(f.postoX, 0f, f.postoZ);
+
         /// <summary>La quota del pavimento: sopra il punto più alto del terreno che la stanza copre, così non spunta da nessuna parte.</summary>
         public static float Pavimento(Forma f, Vector3 p, Quaternion r)
         {
+            if (f.rigida) return Rilievo.Quota(p.x, p.z) + f.soglia;
+            p = Posto(f, p, r);
             float q = float.MinValue;
             for (int i = 0; i <= 6; i++)
                 for (int k = 0; k <= 8; k++)
@@ -151,7 +166,8 @@ namespace Salento.World
         {
             var go = new GameObject("Ingresso " + poi.name);
             go.transform.SetParent(world.BuildParent, false);
-            go.transform.SetPositionAndRotation(new Vector3(p.x, StanzeVere.Pavimento(f, p, r), p.z), r);
+            Vector3 posto = StanzeVere.Posto(f, p, r);
+            go.transform.SetPositionAndRotation(new Vector3(posto.x, StanzeVere.Pavimento(f, p, r), posto.z), r);
             go.AddComponent<PortaVera>().Costruisci(poi, f, mats);
             Interno.Crea(go.transform, poi.interno);        // gente e lampade, se le dice il luogo: z dalla facciata, pavimento a zero
         }
@@ -168,6 +184,20 @@ namespace Salento.World
                 go.transform.SetPositionAndRotation(modello.position + modello.rotation * new Vector3(f.postoX, f.soglia, f.postoZ), modello.rotation * Quaternion.Euler(0f, f.giro, 0f));
                 go.AddComponent<PortaVera>().Costruisci(poi, f, mats);
             }
+        }
+
+        static readonly List<PortaVera> s_tutte = new List<PortaVera>();
+        void OnEnable() => s_tutte.Add(this);
+        void OnDisable() => s_tutte.Remove(this);
+
+        /// <summary>Mette subito la stanza dietro la porta di quel luogo, senza aspettare che chi gioca ci passi: serve a chi ci compare dentro.
+        /// Falso se la porta non c'è o la stanza non si può fare.</summary>
+        public static bool Prepara(string poi)
+        {
+            var porta = s_tutte.Find(x => x.Poi == poi);
+            if (porta == null || !porta.Qui()) return false;
+            if (porta.m_buio != null) porta.m_buio.SetActive(false);
+            return true;
         }
 
         void Costruisci(PoiData poi, StanzeVere.Forma f, SalentoMaterials mats)
@@ -229,7 +259,7 @@ namespace Salento.World
         /// <summary>Dove sta il centro della stanza, a quota pavimento.</summary>
         public Vector3 Centro => transform.TransformPoint(new Vector3(Forma.x, 0f, Forma.filo + Forma.mezzaZ));
         /// <summary>Sulla strada, a tanti metri dalla porta.</summary>
-        public static Vector3 Davanti(StanzeVere.Forma f, Vector3 p, Quaternion r, float metri) => Rilievo.A(p + r * new Vector3((f.porta0 + f.porta1) / 2f, 0f, -metri));
+        public static Vector3 Davanti(StanzeVere.Forma f, Vector3 p, Quaternion r, float metri) => Rilievo.A(StanzeVere.Posto(f, p, r) + r * new Vector3((f.porta0 + f.porta1) / 2f, 0f, -metri));
 
         /// <summary>Mette la stanza dietro questa porta.</summary>
         public void Posa(Transform stanza)
@@ -375,7 +405,7 @@ namespace Salento.World
             "sala_slot" => Missions.SalaSlotInterno.Dietro(this),
             "tabacchi" or "putea" => Missions.Tabacchi.Dietro(this),
             "casa" => Missions.Casa.Dietro(this),
-            "ferramenta" => StanzaFerma.Dietro(this),
+            "ferramenta" or "radio" or "boutique" or "caserma" => StanzaFerma.Dietro(this),
             _ => true,
         };
 
