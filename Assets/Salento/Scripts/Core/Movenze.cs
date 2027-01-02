@@ -46,6 +46,7 @@ namespace Salento.Core
             float dt = Time.deltaTime;
             if (dt <= 0f) return;                              // in pausa la posa resta quella di prima
             if (m_ped.Animatore != m_anim) Prendi();           // il primo giro, o si è cambiato vestito
+            if (m_ped.InBalia) { m_toccato = false; return; }   // le ossa le muove la caduta (Fantoccio)
             if (!m_intero) return;
             // se l'animazione non ha riscritto le ossa si riparte da com'erano, se no la piega si sommerebbe a sé stessa
             bool ferme = m_toccato && m_ossa[0].localRotation.Equals(m_scritto[0]) && m_ossa[1].localRotation.Equals(m_scritto[1]);

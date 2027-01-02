@@ -404,6 +404,7 @@ namespace Salento.EditorTools
             Colpo("Entra", "Entra_Auto", drive, 0.95f);
             Colpo("Entra_Destra", "Entra_Auto_Destra", drive, 0.95f);
             Colpo("SaleMoto", "Sale_Moto", moto, 0.95f);
+            Colpo("RialzatiAvanti", "Rialzati_Avanti", move, 0.9f);      // da faccia in giù (Tools/cade_avanti.py rialzati, che fa lo stesso stato)
             Colpo("Atterrato", "Hit_Knockback", Colpo("Rialzati", "LayToIdle", move, 0.9f) ?? move, 0.97f);
 
             // I gesti (gesti.json): le clip non vengono da un FBX, le scrive Tools/gesti_rocketbox.py, che fa al controller queste stesse cose

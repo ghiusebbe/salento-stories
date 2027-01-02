@@ -42,6 +42,10 @@ namespace Salento.Core
         /// <summary>A quante persone vicine si muove anche il corpo sopra l'animazione (World/Vicini.cs); le altre hanno l'animazione e basta.</summary>
         public static int Corpi => Attivo ? 4 : 12;
 
+        /// <summary>Quanti corpi alla volta cadono per conto loro (Core/Fantoccio.cs) e fino a che distanza; gli altri cadono con l'animazione.</summary>
+        public static int Fantocci => Attivo ? 3 : 10;
+        public static float FantocciEntro => Attivo ? 30f : 60f;
+
         /// <summary>Passanti attorno a chi gioca quando un centro è pieno (World/Affluenza.cs dice quando).</summary>
         public static int Passanti => Attivo ? 30 : 34;
 

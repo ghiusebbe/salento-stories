@@ -24,7 +24,7 @@ CAMMINA, CORRE = 1.6 * 1.6, 5.5
 Z = np.diag([1.0, 1, -1])
 
 
-def prepara():
+def prepara(conti="Movenze.Conti.cs", prova="prova_movenze.cs"):
     tmp = tempfile.mkdtemp(prefix="salento_movenze_")
     os.environ.setdefault("DOTNET_ROLL_FORWARD", "Major")
     dati = os.path.join(cc.CASA, "Editor", "Data")
@@ -33,7 +33,7 @@ def prepara():
     nucleo = os.path.join(dati, "Managed", "UnityEngine", "UnityEngine.CoreModule.dll")
     lib = [p for p in glob.glob(os.path.join(sdk, "*.dll")) if re.match(r"(System\.|mscorlib|netstandard|Microsoft\.CSharp)", os.path.basename(p)) and "Native" not in p]
     exe = os.path.join(tmp, "prova.dll")
-    if cc.compila("banco", csc, [os.path.join(CORE, "Movenze.Conti.cs"), os.path.join(QUI, "prova_movenze.cs")], lib + [nucleo], ["PROVA"], exe, ["-target:exe", "-optimize+"])[0]:
+    if cc.compila("banco", csc, [os.path.join(CORE, conti), os.path.join(QUI, prova)], lib + [nucleo], ["PROVA"], exe, ["-target:exe", "-optimize+"])[0]:
         sys.exit(1)
     shutil.copy(nucleo, tmp)
     v = os.path.basename(sdk)

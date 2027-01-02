@@ -718,6 +718,7 @@ namespace Salento.Core
             ped.Damage(hit * 6f, Driver, transform.position);
             SalentoChatter.SayHitByCar(ped);   // se è un passante ed è ancora in piedi, protesta
             Vector3 v = m_velPrima; v.y = 0f;
+            if (ped.IsDead) ped.Travolto(v);
             if (v.sqrMagnitude < 9f) return;   // auto quasi ferma (è lui che le è corso addosso): resta un ostacolo
             m_investito = true;
             // una persona non è un muro: botto più piano e un quarto del danno alla carrozzeria
@@ -728,7 +729,7 @@ namespace Salento.Core
             Vector3 lato = transform.right; lato.y = 0f;
             if (Vector3.Dot(ped.transform.position - transform.position, lato) < 0f) lato = -lato;
             ped.Spingi(lato.normalized + v.normalized * 0.4f, Mathf.Clamp(hit * 0.3f, 1.5f, 4f), 0.3f);
-            if (hit > 7f) ped.Abbatti();
+            if (hit > 7f) { ped.Abbatti(); ped.Travolto(v); }
             if (m_body != null)
             {
                 Ignora(col, true);
@@ -1039,6 +1040,7 @@ namespace Salento.Core
                         ped.Spingi(ped.transform.position - c, 2.4f * forte, 0.25f);
                         ped.Abbatti();
                     }
+                    ped.Scaraventato(c, (ripari ? 6.5f : 9f) * Mathf.Sqrt(forte) * (coperto ? 0.3f : 1f));
                     continue;
                 }
                 var car = col.GetComponentInParent<Car>();

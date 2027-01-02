@@ -318,11 +318,17 @@ namespace Salento.Core
         string m_ultimaAttesa;
         static readonly int S_Piedi = Animator.StringToHash("A piedi");
 
-        /// <summary>Buttato a terra (mazzata, calcio, tirato giù dall'auto): cade e si rialza.</summary>
-        public void Abbatti()
+        /// <summary>Buttato a terra (mazzata, calcio, tirato giù dall'auto): cade e si rialza. inScena: con l'animazione, sempre uguale e sempre lì.</summary>
+        public void Abbatti(bool inScena = false)
         {
             // chi è già giù, o si è appena rialzato, non ricade: se no una mazza dopo l'altra lo terrebbe a terra per sempre
-            if (IsDead || IsInVehicle || Time.time < m_nonRicadeFino) return;
+            if (IsDead || IsInVehicle || InBalia || Time.time < m_nonRicadeFino) return;
+            if (!inScena && Stramazza(false))
+            {
+                RestaGiu();
+                if (Time.time - m_ultimoDanno < 0.1f) SpingiCorpo(95f);      // la botta che l'ha buttato giù
+                return;
+            }
             Gesto("Atterrato", TempoATerra);
             m_aTerraFino = Time.time + TempoATerra;
             m_nonRicadeFino = m_aTerraFino + TempoInPiedi;
@@ -572,13 +578,14 @@ namespace Salento.Core
         {
             if (m_cc != null) m_cc.enabled = false;
             Vector3 from = transform.position;
-            for (float t = 0f; t < 0.7f && !IsDead && !IsInCraft; t += Time.deltaTime)   // salito su un mezzo a metà salto: il posto lo decide il mezzo
+            for (float t = 0f; t < 0.7f && !IsDead && !IsInCraft && !InBalia; t += Time.deltaTime)   // salito su un mezzo a metà salto: il posto lo decide il mezzo
             {
                 float k = t / 0.7f;   // prima su (mani sul muretto), poi avanti
                 transform.position = new Vector3(Mathf.Lerp(from.x, dest.x, Mathf.SmoothStep(0, 1, (k - 0.3f) / 0.7f)),
                     Mathf.Lerp(from.y, dest.y, Mathf.SmoothStep(0, 1, k / 0.7f)), Mathf.Lerp(from.z, dest.z, Mathf.SmoothStep(0, 1, (k - 0.3f) / 0.7f)));
                 yield return null;
             }
+            if (InBalia) yield break;                       // l'hanno buttato giù a metà: dove va lo decide la caduta
             if (!IsDead && !IsInCraft) { transform.position = dest; if (m_cc != null) m_cc.enabled = true; }
             m_vy = -1f;
         }
@@ -637,7 +644,8 @@ namespace Salento.Core
             WantedSystem.NotifyPedHarmed(this, attacker, killed);
             if (!killed)
             {
-                if (davanti) SetAnimTrigger(P_Hit);      // la clip va solo all'indietro: a chi è preso alle spalle o di lato basta il corpo
+                if (InBalia) { if (!da.HasValue) SpingiCorpo(Mathf.Clamp(amount, 10f, 50f)); }
+                else if (davanti) SetAnimTrigger(P_Hit);      // la clip va solo all'indietro: a chi è preso alle spalle o di lato basta il corpo
                 return;
             }
             Health = 0;
@@ -645,13 +653,16 @@ namespace Salento.Core
             if (IsInBoat) ExitBoat();
             if (IsInPlane) ExitPlane();
             ChiudiParacadute();
-            StartCoroutine(Precipita());
+            bool inBalia = Stramazza(true);
+            if (inBalia && !da.HasValue) SpingiCorpo(Mathf.Clamp(amount * 1.3f, 22f, 80f));
+            if (!inBalia) StartCoroutine(Precipita());
             Movement = Vector3.zero;
             IsSwimming = false;
             IsTalking = false;
             Rialza();
             if (m_cc != null) m_cc.enabled = false;
-            if (m_anim != null && m_animParams.Contains(P_Dead))
+            if (inBalia) { }                                // non c'è animazione da far partire
+            else if (m_anim != null && m_animParams.Contains(P_Dead))
             {
                 SetAnimInt(P_Morte, ComeCade());
                 SetAnimBool(P_Aim, false);
@@ -1124,6 +1135,7 @@ namespace Salento.Core
             if (!calmo || !car.HasDoors) SalentoAudio.PlayDoor(car.transform.position);
             if (!IsDead && !calmo) car.SwingDoor(true, 0.75f);
             float exitSpeed = Mathf.Abs(car.Speed);
+            Vector3 lanciato = car.transform.forward * (car.Speed * 0.85f);
             CurrentVehicle = null;
             if (car.Driver == this) car.Driver = null;
             car.accelerator = car.steering = 0;
@@ -1141,7 +1153,12 @@ namespace Salento.Core
             else if (calmo) SaleScende.Scende(this, car, sinistra, true);
             else if (!IsDead) Gesto("A piedi", exitSpeed > 9f ? 0f : 0.3f);   // in corsa, ribaltata o fra due muri: è già fuori
             // buttarsi giù da un mezzo lanciato fa male (oltre ~32 km/h)
-            if (this == Instance && !IsDead && exitSpeed > 9f) Damage((exitSpeed - 9f) * 3.5f, null);
+            if (exitSpeed > 4f) m_andando = lanciato;          // il corpo ha ancora la velocità del mezzo
+            if (this == Instance && !IsDead && exitSpeed > 9f)
+            {
+                Damage((exitSpeed - 9f) * 3.5f, null);
+                Abbatti();                                  // e rotola
+            }
         }
 
         // ------------------------------------------------------------------ barche

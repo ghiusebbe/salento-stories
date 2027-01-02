@@ -240,7 +240,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   4. [x] I passanti si accorgono di Uccio (`World/Pedestrians.Attenti.cs`): occhiata, scansarsi, spallata e protesta (`spallata` in `frasi_salento.json`).
   5. [x] Reazioni a clacson, incidenti, jet e fuochi (`Pedestrians.Curiosi.cs`, `Sorvolo.cs`, `Ped.Riprende`). Da provare in Unity: quanto spesso passano i jet e quanto si sentono.
   6. [x] Pioggia (`World/Pedestrians.Pioggia.cs`, `Core/Ombrello.cs`): ombrello, corsa al riparo, attesa sotto. Da provare in Unity: se il riparo scelto è sensato (portici, balconi) e nessuno ci si incastra.
-  - **Chiesto il 2/1/2027**: "per le cadute non possiamo usare il ragdoll?". Si fa prima del punto 7.
+  - [x] **Ragdoll per le cadute** (chiesto il 2/1/2027). Fatto dal cloud, **da provare in Unity**: `Core/Fantoccio.Conti.cs` (i conti, provati con `Tools/prova_fantoccio.py`), `Core/Fantoccio.cs` (ossa, ostacoli, rialzarsi), `Core/Ped.Cade.cs` (chi spinge e quanto).
+    - Da guardare: uno sparo di fronte, di spalle e a chi corre; un calcio e una mazzata, e come si rialza; investire piano e forte, con chi finisce sul cofano; una granata fra più persone; cadute sulle scale, contro un muro, in discesa e vicino all'acqua; buttarsi da un'auto in corsa (telecamera compresa); un morto investito di nuovo; la fluidità con tanti a terra (`Cellulare.Fantocci`).
   7. [ ] Vita di paese. 8. [ ] Animali. 9. [ ] Piccole cose di Uccio.
   - Da guardare (tutto fatto dal cloud, compila, **da provare in Unity**): i passanti non si incastrano nello scansarsi sui marciapiedi stretti e non finiscono in strada; la spallata si sente ma non li butta contro i muri; fermi a parlare restano al loro posto; fotogrammi al secondo in una piazza piena (se calano, si abbassa `Cellulare.Corpi`); chi zoppica, Uccio compreso (sotto un terzo della vita).
 

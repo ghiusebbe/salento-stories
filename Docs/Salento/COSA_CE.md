@@ -448,7 +448,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - I passanti fermi da soli parlano al telefono, stanno a braccia conserte o fumano; agli spari vicini alcuni si buttano giù con le mani sulla testa e poi scappano, e attorno a una rissa la gente si ferma a guardare.
 - Per salire in auto si va allo sportello, lo si apre dalla maniglia, si abbassa la testa, ci si siede e lo si richiude; per scendere il contrario. Vale per Uccio, Gino, i clienti del taxi (dal lato passeggero) e tutti gli altri, su ogni auto con gli sportelli; se dalla parte del volante c'è un muro si passa dall'altra; chi viene derubato dell'auto finisce a terra e si rialza.
 - Il terzo colpo a mani nude è un calcio, la mazza si dà con tutto il corpo, e calci e mazzate buttano a terra.
-- Si muore in due modi. Saltando contro un muretto basso Uccio ci sale sopra con le mani, e dopo un volo alto rotola o cade a terra.
+- **Chi cade cade davvero** (2/1/2027, da provare in Unity): spari, mazzate, auto e scoppi buttano giù il corpo col suo peso, ogni volta in modo diverso. Rotola se correva, finisce sul cofano, scivola giù per i gradini, resta seduto contro il muro. Chi è vivo si rialza da come è finito, a pancia in su o a faccia in giù; anche Uccio, che rotola se si butta da un mezzo in corsa. Da lontano resta l'animazione.
+- Saltando contro un muretto basso Uccio ci sale sopra con le mani, e dopo un volo alto rotola o cade a terra.
 
 ## Modelli e modding
 
