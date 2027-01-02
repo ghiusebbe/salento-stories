@@ -162,6 +162,9 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
 | Abbazia di Santa Maria di Cerrate, fra Squinzano e Casalabate (ripresa da `abbazia-cerrate`, fermo dal 27/12: deciso dall'utente) | `cerrate_abbazia` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
+| Radio Grecìa, interno (Corigliano, Piazza Castello) | `radio_interno` | claude/eager-feynman-9lm1hx | 2/1/2027 |
+| Caserma dei Carabinieri, interno (Galatina) | `caserma_interno` | claude/eager-feynman-9lm1hx | 2/1/2027 |
+| Negozio di vestiti, interno (Galatina) | `boutique_interno` | claude/eager-feynman-9lm1hx | 2/1/2027 |
 
 ## Fatti
 
