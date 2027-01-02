@@ -1,0 +1,122 @@
+{
+ "nota": "Metri nel riferimento del campo: u lungo il campo verso sud-est (curva), v verso nord-est (gradinata), z dal piazzale. Origine nel punto del luogo.",
+ "giro_gradi": -31.1,
+ "quota_piazzale": 34.6,
+ "recinto": {
+  "u": [
+   -58.2,
+   58.4
+  ],
+  "v": [
+   -36.0,
+   36.4
+  ]
+ },
+ "campo": {
+  "centro": [
+   0.5,
+   2.0
+  ],
+  "lungo": 100,
+  "largo": 64
+ },
+ "muro_di_cinta": {
+  "u": [
+   -98.0,
+   91.6
+  ],
+  "v": [
+   -54.9,
+   54.9
+  ],
+  "nord_ovest_v": 57.0
+ },
+ "tribuna": {
+  "parapetto_d": [
+   3.1,
+   3.35
+  ],
+  "parapetto_z": [
+   3.0,
+   4.0
+  ],
+  "camminamento_z": 3.5,
+  "prima_fila_d": 4.45,
+  "pedata": 0.67,
+  "alzata": 0.47,
+  "file": 11,
+  "corridoio_d": [
+   11.82,
+   14.35
+  ],
+  "tetto_d": [
+   2.2,
+   15.0
+  ],
+  "tetto_z": [
+   12.9,
+   12.45
+  ],
+  "lunga": 106,
+  "telai_dal_centro": [
+   0,
+   6.35,
+   10.9,
+   17.25,
+   23.6,
+   29.95,
+   36.3,
+   40.9,
+   46.5,
+   52.0
+  ]
+ },
+ "gradinata": {
+  "u": [
+   -21.2,
+   20.8
+  ],
+  "prima_fila_d": 5.8,
+  "pedata": 0.72,
+  "alzata": 0.47,
+  "file": 11
+ },
+ "curva": {
+  "u": [
+   66.2,
+   74.2
+  ],
+  "v": [
+   -11.2,
+   14.7
+  ],
+  "file": 8
+ },
+ "torri_faro": {
+  "punti": [
+   [
+    62.5,
+    42.7
+   ],
+   [
+    62.0,
+    -41.5
+   ],
+   [
+    -62.0,
+    45.0
+   ],
+   [
+    -63.0,
+    -41.0
+   ]
+  ],
+  "alte": 30
+ },
+ "portale": {
+  "u": 91.6,
+  "v": -0.8,
+  "largo": 9.0,
+  "alto": 9.6
+ }
+}

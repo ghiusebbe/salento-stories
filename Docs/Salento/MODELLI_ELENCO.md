@@ -69,7 +69,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Convento degli Agostiniani · San Giorgio con Torre dell'Orologio e Cappella dell'Assunta · Palazzo Marchesale
 
 **Nardò**
-- ✅ Piazza Salandra (Guglia, Palazzo di Città, Sedile, San Trifone) · Fontana del Toro · San Domenico · Cattedrale · Teatro Comunale · Osanna · Castello · Chiesa di Sant'Antonio da Padova · Chiesa del Carmine col portale del convento · Chiesa di San Francesco da Paola · Chiesa di Santa Chiara
+- ✅ Piazza Salandra (Guglia, Palazzo di Città, Sedile, San Trifone) · Stadio Giovanni Paolo II · Fontana del Toro · San Domenico · Cattedrale · Teatro Comunale · Osanna · Castello · Chiesa di Sant'Antonio da Padova · Chiesa del Carmine col portale del convento · Chiesa di San Francesco da Paola · Chiesa di Santa Chiara
 - ❌ Chiese: Immacolata, Purità, Santa Teresa, Santa Maria degli Angeli, Santa Famiglia, Sacro Cuore
 
 **Noha**
@@ -161,7 +161,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Stadio Giovanni Paolo II, Nardò | `nardo_stadio` | claude/gracious-clarke-7obvmm | 2/1/2027 |
 | Galatina, negozio casual Uvs (interno) | `uvs_interno` | claude/eager-feynman-9lm1hx | 2/1/2027 |
 | Furgoni, camion, bus e Ape (14): vetri trasparenti, interni e chi guida, come le auto | `418`, `482`, `440`, `498`, `588`, `416`, `478`, `499`, `455`, `573`, `525`, `431`, `437`, `600` | claude/happy-euler-xz2qmv | 2/1/2027 |
 | Abbazia di Santa Maria di Cerrate, fra Squinzano e Casalabate (ripresa da `abbazia-cerrate`, fermo dal 27/12: deciso dall'utente) | `cerrate_abbazia` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
@@ -306,6 +305,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Gallipoli | Fontana Greca | `gallipoli_fontana_greca` | in gioco | dicembre 2026; non ancora visto in gioco; rilievi modellati, lato nord liscio |
 | Gallipoli | Torre del Pizzo, la torre tonda imbiancata sulla punta a sud della città | `torrepizzo_torre` | in gioco | nuova, 26/12/2026, dal rilievo in scala 1:100 di una tesi di laurea (piante, quattro lati, sezioni) e da tre foto aeree: base a scarpa, cordone, tamburo, la scala che gira attorno al muro e si sale fino alla porta, il cancelletto di rete, le persiane chiuse, il casotto e il comignolo sul tetto; intonaco caduto, crepe e macchie sono uno per uno ai posti veri, dipinti da un programma; attorno la macchia, i sassi e il sentiero fino alla sterrata; 152.385 triangoli (14.850 da lontano, collisioni 846); non ancora vista in gioco; stimati i colori della terrazza, le piante e quanto è incavato l'intonaco (vedi `Tools/sorgenti/torrepizzo_torre/LEGGIMI.md`) |
 | Nardò | Piazza Salandra: Guglia dell'Immacolata, Palazzo di Città, Sedile, San Trifone e case attorno | `nardo_piazza` | in gioco | dicembre 2026; 76.215 triangoli, 10.545 da lontano; il 22/12/2026 staccate le case della mappa che riempivano il loggiato e coprivano una vetrata del Sedile (`Tools/stacca_case.py`); non ancora vista in gioco; altezze stimate dalle foto (vedi `Tools/sorgenti/nardo_piazza/LEGGIMI.md`) |
+| Nardò | Stadio Giovanni Paolo II, fra Via Rubichi e Via XX Settembre | `nardo_stadio` | in gioco | nuovo, 2/1/2027, tutto l'isolato a grandezza naturale (190 per 112 m), su Carta Tecnica, ortofoto e due foto risolte: tribuna coperta da 106 m con undici file, seggiolini bianchi e granata, cabina stampa e tralicci sul tetto; gradinata scoperta, curva di tubi, portale di pietra, campetto, spogliatoi, quattro torri faro; cancelli aperti, si sale su tutti gli spalti; 84 mila triangoli, 13 mila da lontano; non ancora visto in gioco; stimati portale da vicino e scale dietro i boccaporti: note in `Tools/sorgenti/nardo_stadio/LEGGIMI.md` |
 | Nardò | Fontana del Toro | `nardo_fontana_toro` | in gioco | dicembre 2026; non ancora visto in gioco; colori stimati da foto in bianco e nero |
 | Nardò | Chiesa di San Domenico | `nardo_san_domenico` | in gioco | dicembre 2026; 106.363 triangoli; prefab scritto senza Unity, non ancora visto in gioco; stimati campanile, lato destro e coro (vedi `Tools/sorgenti/nardo_san_domenico/LEGGIMI.md`) |
 | Nardò | Cattedrale di Santa Maria Assunta | `nardo_cattedrale` | in gioco | nuovo, 23/12/2026, sulle misure di cinque foto, ortofoto e Carta Tecnica: facciata del 1725 tutta modellata, navata con gli archetti, muro sud col portale, cappellone a sei lati e campanile di circa 32 m con le campane; 78.448 triangoli, 25.000 da lontano, 1.876 di collisioni; senza interno; prefab scritto senza Unity, non ancora visto in gioco; stimati finestre e portale del lato sud, retro, piani del campanile e testo della lapide (vedi `Tools/sorgenti/nardo_cattedrale/LEGGIMI.md`) |
@@ -744,7 +744,7 @@ In gioco niente squadre vere: i nomi delle squadre sono quelli inventati (Lupi L
 | Paese | Stadio | Punto (lat, lon) | Dove cade | Note |
 |---|---|---|---|---|
 | Lecce | Via del Mare | 40.36511, 18.20841 | 240 m fuori dal paese, verso San Cataldo | **fatto** (`lecce_stadio`): due anelli, pista d'atletica |
-| Nardò | Giovanni Paolo II | 40.18363, 18.03587 | dentro | in lavorazione |
+| Nardò | Giovanni Paolo II | 40.18363, 18.03587 | dentro | **fatto** (`nardo_stadio`): tribuna coperta, gradinata, curva, portale di pietra |
 | Casarano | Giuseppe Capozza | 40.01458, 18.15545 | dentro | oggi solo il campo |
 | Galatina | Stadio comunale | 40.17928, 18.18616 | fuori, verso Soleto | |
 | Gallipoli | Antonio Bianco | 40.04625, 18.00746 | fuori | |

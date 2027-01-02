@@ -326,3 +326,8 @@ capo sul rilievo dopo quattro giri a occhio sulle foto.
 - **Altezze senza foto da terra** → due ortofoto di anni diversi: ogni oggetto alto pende in modo diverso; una quota nota della Carta Tecnica (il tetto) dà la scala e tutte le altre si ricavano dalla pendenza.
 - **Luogo fuori dai paesi che nella foto aerea sembra sbagliato** → `controlla_aerea.py` aggiunge l'`offset`, che lì serve solo a compensare la mappa accorciata → `lat`/`lon` devono essere il centro vero del modello, e il controllo si rifà con l'`offset` tolto in una copia.
 - **Scritte coi seggiolini tagliate** → un boccaporto o una scala ci cade sopra → prima si fissano i varchi, poi le lettere negli spazi liberi.
+- **Stadio di paese con tribune dritte** → si parte da `Modelli/stadio_pezzi.py` e `Modelli/nardo_stadio.py`, non da Lecce: ricetta dritta sugli assi del campo, la gira `heading` in `world.json` (`clearArea` e `ingombro` restano in est/nord, `arredi` girano).
+- **Un foglio disegnato esce con la trama di un altro materiale** → stesso nome di file fra `pietre_texture` (`<prefisso><materiale>.png`) e i fogli disegnati → nomi diversi.
+- **L'esportazione si ferma con "is not in list"** → un materiale c'è solo nella collezione `Lontano` → metterne un francobollo nascosto anche nel modello vicino.
+- **Righe o pareti che spariscono solo da lontano** → facce girate nei fogli `FAR`, che in Blender si vedono lo stesso → guardare sempre l'FBX col retro delle facce nascosto, anche il LOD1.
+- **Scale e cancelli sbarrati** → un pilastro o un muretto cade sul passaggio e nel render non si nota → far camminare un punto sulle collisioni (`ray_cast` in giù, intorno e sopra la testa) dalla strada a ogni settore.
