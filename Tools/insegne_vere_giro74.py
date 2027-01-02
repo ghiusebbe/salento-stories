@@ -485,7 +485,7 @@ def f():
     for k in range(16):
         x = r.uniform(.50, 1.40)
         sagomato([goccia(x, -.500, .15, .060, r.uniform(0, 360))], .012, le if k % 3 else gi, .012 + .004 * k, .003)
-    figura_("cat", -.960, -.430, .012, .300, liscio((.05, .045, .05), .4, .5, .02), d=.030)
+    figura_("cat", -.960, -.465, .012, .260, liscio((.05, .045, .05), .4, .5, .02), d=.030)
 
 
 costruisci_tutte()
