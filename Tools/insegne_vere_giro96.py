@@ -26,7 +26,7 @@ def f():
     """Edicola: il giornale di ieri, arrotolato con l'elastico. Le notizie sono vecchie, ma a Nardò non lo sa ancora nessuno."""
     strada((3.2, 1.2))
     ca, gr = liscio(tinta("#efebdd"), .9, .1, .05), liscio(tinta("#cfcaba"), .9, .1, .04)
-    z = pannello(rett(2.50, .780, .04), ca, .190, .012, x=-.100, smusso=.090)
+    z = pannello(rett(2.50, .780, .04), ca, .190, .012, x=-.100, smusso=.030)
     sagomato([rett(2.44, .050, .01)], .010, gr, .150, .003, -.100, -.300)
     sagomato([ovale(.250 / 2, .780 / 2, 60)], .190, gr, .014, .020, 1.170, 0)
     for k in range(5):
@@ -111,21 +111,22 @@ def f():
     strada((3.2, 1.6))
     ne, pe = liscio(tinta("#3a2a4a"), .8, .2, .02), liscio(tinta("#e2a67c"), .5, .45, .02)
     sagomato([verso_su(curva([(-1.20, .30), (-.90, .24), (-.60, .22), (-.22, .06), (.06, -.16), (.00, -.30), (-.22, -.32), (-.50, -.28), (-.62, -.34), (-.60, -.60), (-.78, -.72), (-1.00, -.66), (-1.16, -.40), (-1.26, .0)], True, 8))], .100, pe, .014, .040)
+    tubo([(-.86, .12, .114), (-.76, .07, .116), (-.64, .10, .114)], .012, liscio(tinta("#2c180e"), .6, .3, 0))
     sagomato([verso_su(curva([(-.66, -.33), (-.50, -.36), (-.28, -.42), (-.14, -.56), (-.30, -.52), (-.50, -.48), (-.70, -.44)], True, 6))], .040, liscio(tinta("#2c180e"), .6, .3, .02), .096, .014)
     a = verso_su(curva([(-1.46, .26), (-1.10, .22), (-.60, .26), (-.10, .36), (-.26, .46), (-.56, .46), (-.66, .68), (-.96, .72), (-1.20, .62), (-1.26, .42)], True, 8))
     sagomato([a], .140, ne, .024, .040)
     for k in range(11):
         t = k / 10
-        sagomato([goccia(-1.18 + .40 * t * 1.2, .44 + .10 * math.sin(3 * t), .34, .100, 150 - 110 * t)], .016, liscio(col("carminio"), .8, .1, .01), .168 + .002 * k, .005)
+        sagomato([goccia(-1.18 + .40 * t * 1.2, .44 + .08 * math.sin(3 * t), .22, .100, 150 - 110 * t)], .016, liscio(col("carminio"), .8, .1, .01), .168 + .002 * k, .005)
     tubo([(.02, -.16, .090), (.22, -.02, .080), (.30, .22, .080)], .020, liscio(col("bosco"), .4, .5, 0))
-    sagomato([goccia(.22, .0, .22, .110, -20)], .014, liscio(col("verde"), .4, .5, 0), .080, .004)
+    sagomato([goccia(.20, -.02, .17, .090, 200)], .014, liscio(col("verde"), .4, .5, 0), .080, .004)
     ro = [liscio(tinta(c), .5, .4, .01) for c in ("#a3142a", "#c81f38", "#8a0f22")]
     for j, (m, q) in enumerate(((6, .150), (5, .110), (4, .070))):
         for k in range(m):
             t = 2 * math.pi * k / m + .5 * j
             sagomato([ovale(q * 1.1 / 2, q / 2, 24)], .030, ro[(j + k) % 3], .085 + .016 * j + .0015 * k, .012, .30 + q * .55 * math.cos(t), .34 + q * .55 * math.sin(t))
     borchia(.30, .34, .150, .034, ro[1])
-    scritta("Roxana", LOBSTER, .900, .020, .012, 1.10, .400, liscio(col("carminio"), .2, .7, .04), d=.042, smusso=.007)
+    scritta("Roxana", LOBSTER, .950, .020, .012, 1.02, .400, liscio(col("carminio"), .2, .7, .04), d=.042, smusso=.007)
     sul_muro("caffè leccese", JOSEFINO, .740, -.350, 1.40, .210, pittura("bosco", .05), peso=700)
     sul_muro("rustici", JOSEFINO, .740, -.610, .80, .200, pittura("bosco", .05), peso=700)
 
@@ -297,7 +298,7 @@ def f():
     for x, y, dx, dy in ((.14, .30, .22, .20), (.44, .34, .18, -.18), (.72, .33, .24, .18), (1.00, .30, .20, -.16), (.26, .32, .10, -.16)):
         tubo([(x, y, .050), (x + dx * .5, y + dy * .7, .044), (x + dx, y + dy, .036)], .014, ra)
     ve = [liscio(tinta(c), .5, .4, .02) for c in ("#4f8a35", "#3d7029", "#6aa545")]
-    for k, (g, l) in enumerate(((186, .86), (208, .80), (164, .82), (232, .66), (142, .56), (256, .50))):
+    for k, (g, l) in enumerate(((186, .86), (208, .80), (164, .82), (230, .52), (142, .56), (254, .36))):
         d = []
         for j in range(7):
             t = j / 6
@@ -311,7 +312,7 @@ def f():
     for j, (m, q) in enumerate(((18, .175), (14, .130), (9, .080))):
         for k in range(m):
             sagomato([goccia(-.70, .575, q, .046, 360 / m * k + 9 * j)], .010, gi[(k + j) % 2], .100 + .012 * j + .0005 * k, .003)
-    scritta("L'Erbaccia", LOBSTER, .300, -.240, .012, 2.10, .500, liscio(col("bosco"), .2, .7, .04), d=.042, smusso=.007)
+    scritta("L'Erbaccia", LOBSTER, .440, -.250, .012, 1.96, .500, liscio(col("bosco"), .2, .7, .04), d=.042, smusso=.007)
     sul_muro("libri · eventi", JOSEFINO, .300, -.640, 1.50, .180, pittura("bordeaux", .05), peso=700)
 
 
@@ -382,7 +383,7 @@ def f():
         sagomato([verso_su(q)], .012, liscio(col("carminio"), .25, .7, .01), z - .006 + .002 * (g > 260), .004)
     sagomato([cerchio(.110, 40)], .010, fu, z + .070, .006, cx, cy)
     piatta("1", ALFA, cx, cy, z + .082, .10, .130, pittura("bordeaux", .02))
-    piatta("FASCION", LIMELIGHT, .320, .030, z + .004, 1.56, .290, pittura("bordeaux", .02), grasso=.012, gradi=-4)
+    piatta("FASCION", LIMELIGHT, .260, .030, z + .004, 1.36, .230, pittura("bordeaux", .02), grasso=.012, gradi=-5)
     sul_muro("caffè in ghiaccio · panini", JOSEFINO, .260, -.530, 2.10, .180, pittura("bosco", .05), peso=700)
 
 

@@ -114,8 +114,6 @@ def f():
     z = pannello(verso_su(curva(a, True, 5)), cr, .170, .012, smusso=.080)
     b = [(.40, .36), (.60, .33), (.52, .22), (.68, .10), (.56, -.06), (.69, -.17), (.52, -.25), (.38, -.20), (.46, .06)]
     sagomato([verso_su(curva(b, True, 5))], .050, mo, .110, .020)
-    for k, x in enumerate((-1.10, .22)):
-        sagomato([goccia(x - .08, -.10, .46, .070, 66)], .006, mo, z - .004, .002)
     r = random.Random(4)
     for k in range(18):
         x = .84 + .56 * r.random()
@@ -129,7 +127,7 @@ def f():
     for x in (1.10, 1.22):
         tubo([(x, -.02, .060), (x + .01, -.16, .050)], .010, pi[1], morbido=False)
     piatta("Lo Spizzico", LOBSTER, -.440, .060, z + .003, 1.46, .340, pittura("crema", .02))
-    sul_muro("cucina salentina", JOSEFINO, -.300, -.450, 1.66, .150, pittura("bosco", .05), peso=700)
+    sul_muro("cucina salentina", JOSEFINO, -.300, -.465, 1.66, .135, pittura("bosco", .05), peso=700)
 
 
 @insegna("nardo_lo_spizzichino")
@@ -385,7 +383,7 @@ def f():
     """Ferramenta: il barattolo di vernice caduto dal furgone. Il nome è rimasto sull'asfalto, e il vigile l'ha multato per affissione."""
     strada((3.2, 1.1))
     ac = metallo("alluminio", .15)
-    z = pannello(rett(.760, .700, .03), liscio(col("giallo"), .3, .6, .03), .190, .012, x=-1.020, y=.060, smusso=.080)
+    z = pannello(rett(.760, .700, .03), liscio(col("giallo"), .3, .6, .03), .190, .012, x=-1.020, y=.060, smusso=.030)
     for x in (-1.400, -.640):
         sagomato([rett(.070, .760, .02)], .210, ac, .012, .030, x, .060)
     piatta("2 L", ANTON, -1.020, .060, z + .002, .40, .260, pittura("carminio", .02))
