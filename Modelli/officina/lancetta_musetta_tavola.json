@@ -1,0 +1,134 @@
+{
+ "fonte": "getoutlines.com '2005 Lancia Musa Hatchback' (https://getoutlines.com/blueprints/2345/2005-lancia-musa-hatchback-blueprints, CC BY 4.0), 1262x750 px al tratto, ingrandito 4 volte (LANCZOS): 203 px/m dal passo 2,508. Controllo con la scheda (3,985 x 1,698 x 1,660): lunghezza 3,99, larghezza 1,685-1,709, altezza 1,658 con le gomme tonde (nel disegno sono schiacciate di 2 cm). Gomme 0,304 (vere 195/60 R15: 0,307).",
+ "soglia": 200,
+ "viste": {
+  "fianco": {
+   "box": [
+    20,
+    16,
+    3300,
+    1384
+   ],
+   "origine": [
+    1720.8,
+    1383.6
+   ],
+   "scala": 811.8,
+   "assi": [
+    1,
+    -1
+   ],
+   "ruote": [
+    [
+     702.7,
+     1137.2,
+     246.4
+    ],
+    [
+     2738.7,
+     1137.2,
+     246.4
+    ]
+   ],
+   "semi": [
+    [
+     1720,
+     1340
+    ],
+    [
+     60,
+     1340
+    ],
+    [
+     3200,
+     1340
+    ]
+   ]
+  },
+  "fronte": {
+   "box": [
+    3390,
+    30,
+    5010,
+    1384
+   ],
+   "origine": [
+    4202,
+    1394
+   ],
+   "scala": 811.8,
+   "assi": [
+    1,
+    -1
+   ],
+   "semi": [
+    [
+     4202,
+     1340
+    ],
+    [
+     3450,
+     1200
+    ],
+    [
+     4960,
+     1200
+    ]
+   ]
+  },
+  "dietro": {
+   "box": [
+    3390,
+    1600,
+    5010,
+    2956
+   ],
+   "origine": [
+    4202,
+    2958
+   ],
+   "scala": 811.8,
+   "assi": [
+    -1,
+    -1
+   ],
+   "semi": [
+    [
+     4202,
+     2900
+    ],
+    [
+     3450,
+     2700
+    ],
+    [
+     4960,
+     2700
+    ]
+   ]
+  },
+  "sopra": {
+   "box": [
+    20,
+    1400,
+    3300,
+    2980
+   ],
+   "origine": [
+    1720.8,
+    2184
+   ],
+   "scala": 811.8,
+   "assi": [
+    1,
+    1
+   ],
+   "ponti": [
+    [
+     1100,
+     1290
+    ]
+   ]
+  }
+ }
+}
