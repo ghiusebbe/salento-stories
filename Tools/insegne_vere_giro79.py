@@ -140,12 +140,12 @@ def f():
     for k in range(7):
         sagomato([rett(.210, 1.16, .002)], .0006, liscio(tinta("#8cbd48"), .8, .2, .03), z, .0001, -1.26 + .42 * k, -.090)
     ve = [liscio(c, .6, .3, .02) for c in ((.05, .25, .05), (.08, .33, .07), (.03, .18, .04))]
-    scritta("GRSS", ALFA, -.270, -.020, z, 2.20, .640, ve[0], d=.040, smusso=.010)
+    scritta("GRSS", ALFA, -.270, .050, z, 2.20, .600, ve[0], d=.040, smusso=.010)
     for k in range(110):
         x = r.choice((r.uniform(-1.44, 1.44), r.choice((-1.42, 1.42))))
         y = r.choice((-.66, .47)) + r.uniform(-.01, .02)
         sagomato([goccia(x, y, r.uniform(.05, .11), .026, 90 + r.uniform(-25, 25))], .006, ve[k % 3], z + .0003 * k, .002)
-    piatta("moda donna · uomo", JOSEFINO, -.270, -.510, z + .001, 1.70, .150, pittura("bordeaux", .03), peso=700)
+    piatta("moda donna · uomo", JOSEFINO, -.270, -.425, z + .001, 1.70, .135, pittura("bordeaux", .03), peso=700)
     ro = liscio(col("carminio"), .1, .9, .03)
     sagomato([rett(.440, .360, .06)], .100, ro, z + .030, .030, 1.130, -.060)
     sagomato([cerchio(.110, 40)], .060, liscio((.06, .06, .065), .4, .5, .03), z + .128, .020, 1.130, -.060)
@@ -171,7 +171,7 @@ def f():
             x = -1.330 + .104 * k if k < n else -.100 - .104 * (8 - k)
             sagomato([ovale(.049, .096, 30)], .090, co[j], .026 + .001 * (k % 2), .040, x, y)
     scritta("120", ALFA, .760, .110, .012, 1.34, .480, co[0], d=.046, smusso=.008)
-    sul_muro("cucina salentina", JOSEFINO, .760, -.330, 1.36, .150, pittura("bordeaux", .05), peso=700)
+    sul_muro("cucina salentina", JOSEFINO, .790, -.330, 1.24, .140, pittura("bordeaux", .05), peso=700)
 
 
 @insegna("tricase_sanda_lucia")
@@ -181,13 +181,13 @@ def f():
     ab, sc = vero("oak_veneer_01", .7, forza=.4, luce=1.3), vero("dark_wood", .5, luce=1.5)
     a = curva([(-1.44, .0), (-1.34, .42), (-.96, .66), (-.46, .58), (-.02, .30), (.34, .10), (.34, -.10), (-.02, -.30), (-.46, -.58), (-.96, -.66), (-1.34, -.42)], True, 9)
     z = pannello(verso_su(a), ab, .110, .012, orlo=sc, largo=.030, smusso=.016)
-    zm = pannello(rett(1.20, .140, .01), sc, .030, .100, x=.740, smusso=.010)
+    zm = pannello(rett(.98, .140, .01), sc, .030, .100, x=.720, smusso=.010)
     sagomato([verso_su([(1.20, .11), (1.46, .16), (1.43, .0), (1.46, -.16), (1.20, -.11)])], .070, sc, .060, .012)
     for k in range(4):
         for s in (-1, 1):
             borchia(1.26 + .052 * k, s * .175, .080, .020, metallo("ottone", .15))
     for k in range(9):
-        sagomato([rett(.010, .130, .002)], .004, metallo("ottone", .15), zm, .001, .30 + .100 * k, 0)
+        sagomato([rett(.010, .130, .002)], .004, metallo("ottone", .15), zm, .001, .32 + .100 * k, 0)
     sagomato([cerchio(.155, 50)], .002, liscio((.03, .015, .01), .8, .1, 0), z, .0004, -.170, 0)
     for s in (-1, 1):
         for d in (.012, .034):
@@ -313,14 +313,14 @@ def f():
         sagomato([rett(.270, .020, .008)], .070, liscio(col("bianco"), .5, .3, 0), .044, .006, x, .438)
     sagomato([rett(2.80, .030, .008)], .090, ot, .030, .010, 0, .415)
     sagomato([rett(2.94, 1.00, .05), rett(2.84, .900, .03)[::-1]], .140, ot, .012, .016, 0, .250)
-    piatta("Che Voglia", LOBSTER, 0, .110, .0425, 2.10, .400, pittura("carminio", .03))
+    piatta("Che Voglia", LOBSTER, 0, .110, .0425, 1.90, .400, pittura("carminio", .03))
     bi = liscio((.97, .98, 1.), .6, .3, 0)
     for s in (-1, 1):
-        cx, cy = s * 1.200, .060
-        sagomato([ovale(.062, .072, 24)], .0016, bi, .0425, .0004, cx, cy - .050)
-        for g, l in ((130 if s > 0 else 50, .09), (104, .125), (88, .135), (72, .125), (40 if s > 0 else 140, .09)):
+        cx, cy = s * 1.230, .040
+        sagomato([ovale(.088, .092, 24)], .0016, bi, .0425, .0004, cx, cy - .050)
+        for g, l in ((158 if s > 0 else 22, .130), (112, .180), (93, .200), (74, .185), (55 if s > 0 else 125, .155)):
             t = math.radians(g)
-            sagomato([ovale(.040, .017, 16)], .0016, bi, .0425, .0004, cx + l * math.cos(t), cy - .050 + l * 1.05 * math.sin(t), g)
+            sagomato([ovale(.070, .020, 20)], .0016, bi, .0425, .0004, cx + l * math.cos(t), cy - .050 + l * 1.05 * math.sin(t), g)
     z = pannello(rett(2.94, .400, .03), liscio(col("bordeaux"), .2, .7, .04), .120, .012, y=-.500, smusso=.020)
     piatta("pasticciotti · dolci salentini", JOSEFINO, 0, -.500, z, 2.50, .170, pittura("crema", .03), peso=700)
 
@@ -361,9 +361,6 @@ def f():
     piatta("da Luigu", LOBSTER, 0, .170, z + .0005, 1.40, .340, pittura("bosco", .03))
     pe = liscio(tinta("#d99c74"), .55, .4, .03)
     sagomato([verso_su(raccorda([(-.050, -.56), (-.050, -.24), (0, -.19), (.050, -.24), (.050, -.56)], .03))], .080, pe, .012, .030)
-    for s in (-1, 1):
-        for k, (x, y) in enumerate(((.42, -.300), (.66, -.240))):
-            tubo([(s * (x + .22 * t / 8), y + .055 * (t / 8) ** 1.5, .030) for t in range(9)], .010, liscio(col("carminio"), .3, .5, .03))
     sul_muro("cucina", JOSEFINO, -.620, -.430, .80, .150, pittura("bordeaux", .05), peso=700)
     sul_muro("salentina", JOSEFINO, .640, -.430, .90, .150, pittura("bordeaux", .05), peso=700)
 
@@ -421,13 +418,13 @@ def f():
         x = -1.22 + 2.44 * k / (n - 1)
         h = .50 + .38 * math.cos(x * 1.15) + (.05 if k % 2 else 0)
         sagomato([goccia(x * .90, -.16, h, .220, 90 - x * 24)], .050, liscio(col(C[k * 7 // n]), .3, .6, .03), .014 + .0022 * (k * 5 % n), .018)
-    z = pannello(verso_su(curva([(-1.40, -.10), (-.70, .02), (0, .06), (.70, .02), (1.40, -.10), (1.36, -.50), (0, -.60), (-1.36, -.50)], True, 8)), liscio((.05, .045, .05), .35, .6, .04), .120, .012, smusso=.040)
+    z = pannello(verso_su(curva([(-1.40, -.10), (-.70, .02), (0, .06), (.70, .02), (1.40, -.10), (1.36, -.44), (0, -.52), (-1.36, -.44)], True, 8)), liscio((.05, .045, .05), .35, .6, .04), .120, .012, smusso=.040)
     for s in (-1, 1):
         for k in range(4):
             tornito([(0, 0), (.034, 0), (.012, .05), (0, .07)], metallo("alluminio", .1), s * 1.22, -.20 - .080 * k, z - .012, "Z", 16)
-    piatta("Estro", SHRIK, 0, -.150, z, 1.30, .270, pittura("crema", .03))
-    piatta("PARRUCCHIERI", OSWALD, 0, -.400, z, 1.24, .125, pittura("giallo", .03), peso=700)
-    sul_muro("taglio · piega", JOSEFINO, 0, -.690, 1.30, .125, pittura("bordeaux", .05), peso=700)
+    piatta("Estro", SHRIK, 0, -.130, z, 1.30, .250, pittura("crema", .03))
+    piatta("PARRUCCHIERI", OSWALD, 0, -.355, z, 1.24, .115, pittura("giallo", .03), peso=700)
+    sul_muro("taglio · piega", JOSEFINO, 0, -.675, 1.40, .135, pittura("bordeaux", .05), peso=700)
 
 
 @insegna("tricase_chalmant")
