@@ -81,5 +81,24 @@ namespace Salento.Core
         }
 
         Vector3 m_cade;                                        // da che parte l'ha buttato l'ultimo colpo
+
+        /// <summary>Il parametro Morte: 2 in avanti se preso alle spalle, se no 0 o 1 all'indietro. Preso di lato, cadendo si gira verso chi l'ha colpito.</summary>
+        int ComeCade()
+        {
+            int come = Random.value < 0.5f ? 0 : 1;
+            if (m_cade.sqrMagnitude < 0.01f) return come;
+            bool avanti = Vector3.Dot(m_cade, transform.forward) > 0.45f;
+            StartCoroutine(GiraCadendo(Quaternion.LookRotation(avanti ? m_cade : -m_cade)));
+            return avanti ? 2 : come;
+        }
+
+        System.Collections.IEnumerator GiraCadendo(Quaternion verso)
+        {
+            for (float t = 0f; t < 0.3f; t += Time.deltaTime)
+            {
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, verso, 260f * Time.deltaTime);
+                yield return null;
+            }
+        }
     }
 }

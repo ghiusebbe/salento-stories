@@ -234,7 +234,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Movimenti di tutti gli altri**: 2/1/2027, nove idee proposte, risposta: "ok con calma fai tutti questi punti". Si fanno una per volta, in ordine.
   1. [ ] Gente al volante: vetri, interni e guidatore seduto li fa un'altra sessione. Qui restano, dopo, solo i movimenti: volante che gira con le mani, testa in curva, gomito fuori dal finestrino, passeggeri.
   2. [x] Peso ai passanti vicini (`World/Vicini.cs` sceglie chi, `Cellulare.Corpi` quanti: 12 sul PC, 4 sul telefono; `Ped.Passeggia`, `MovenzeConti.SlancioPassante`).
-  3. [ ] Colpi dalla parte giusta e ferito che zoppica: c'è (`Ped.Corpo.cs`, `MovenzeConti.Botta` e `Zoppica`); manca cadere in avanti se si è presi alle spalle.
+  3. [x] Colpi dalla parte giusta e ferito che zoppica (`Ped.Corpo.cs`, `MovenzeConti.Botta` e `Zoppica`); chi è preso alle spalle cade in avanti (clip `Cade_Avanti`, `Tools/cade_avanti.py`).
   4. [x] I passanti si accorgono di Uccio (`World/Pedestrians.Attenti.cs`): occhiata, scansarsi, spallata e protesta (`spallata` in `frasi_salento.json`).
   5. [ ] Clacson, incidenti, jet. 6. [ ] Pioggia. 7. [ ] Vita di paese. 8. [ ] Animali. 9. [ ] Piccole cose di Uccio.
   - Da guardare (tutto fatto dal cloud, compila, **da provare in Unity**): i passanti non si incastrano nello scansarsi sui marciapiedi stretti e non finiscono in strada; la spallata si sente ma non li butta contro i muri; fermi a parlare restano al loro posto; fotogrammi al secondo in una piazza piena (se calano, si abbassa `Cellulare.Corpi`); chi zoppica, Uccio compreso (sotto un terzo della vita).

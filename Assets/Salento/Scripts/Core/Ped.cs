@@ -651,7 +651,7 @@ namespace Salento.Core
             if (m_cc != null) m_cc.enabled = false;
             if (m_anim != null && m_animParams.Contains(P_Dead))
             {
-                SetAnimInt(P_Morte, Random.value < 0.5f ? 0 : 1);
+                SetAnimInt(P_Morte, ComeCade());
                 SetAnimBool(P_Aim, false);
                 SetAnimBool(P_Armed, false);
                 SetAnimBool(P_Dead, true);

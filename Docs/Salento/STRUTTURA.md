@@ -168,6 +168,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   prende_lancia.py      le mosse di chi prende la lancia dall'autopompa e la ripone (clip Prende_Lancia, Ripone_Lancia); tempi e percorsi li legge da Core/PrendeLancia.cs
   prova_tubo.py         il tubo del naspo mosso dal codice vero (Core/Tubo.cs), senza Unity: quanto si piega, quanto si allunga, e un disegno della passeggiata
   spinge_porta.py       Uccio che spinge una porta, con gli stessi conti del gioco: controlla che il palmo resti sull'anta e che il corpo non la tocchi
+  cade_avanti.py        la caduta in avanti di chi è colpito alle spalle: clip e stato dell'animatore (--prova per guardarla)
   prova_movenze.py      Uccio e i passanti che corrono, frenano, salgono le scale, prendono colpi e spallate coi conti veri (Core/Movenze.Conti.cs), senza Unity: piedi nel suolo, scatti del bacino, vertici prima e dopo
   mangia_panino.py      Uccio che compra panino, pasticciotto o caffè e se lo manda giù, o se lo fa a casa con la moka, con gli stessi conti del gioco: controlla che le mani ci arrivino e non passino nel bancone
   anteprima_prende_lancia.py  le stesse mosse accanto all'autopompa vera, in immagini (Blender)

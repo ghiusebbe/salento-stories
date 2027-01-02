@@ -347,10 +347,11 @@ namespace Salento.EditorTools
                 toMoto.AddCondition(AnimatorConditionMode.If, 0, "OnMoto");
             }
 
-            // due modi di morire: Morte 0 si accascia, 1 vola all'indietro (Hit_Knockback finisce a terra)
+            // tre modi di morire: Morte 0 si accascia, 1 vola all'indietro (Hit_Knockback finisce a terra), 2 cade in avanti (Tools/cade_avanti.py, che fa lo stesso stato)
             var deadBack = State(sm, "MortoIndietro", Get("Hit_Knockback", "Death01"));
+            var deadFront = State(sm, "MortoAvanti", Get("Cade_Avanti", "Death01"));
             int nMorte = 0;
-            foreach (var d in new[] { dead, deadBack })
+            foreach (var d in new[] { dead, deadBack, deadFront })
             {
                 var toDead = sm.AddAnyStateTransition(d);
                 toDead.hasExitTime = false;
