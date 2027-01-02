@@ -261,26 +261,57 @@ def fogli():
 
 
 def graniglia():
-    """Marmette di graniglia chiara coi sassolini, 2 per lato."""
-    n, s = 512, 2
+    """Marmette di graniglia da 40 cm, 2 per lato: cemento chiaro, sassolini di marmo di tutte le misure, la fuga scura e il bordo un po' consumato."""
+    n, s = 1024, 2
     caso = random.Random(9)
-    im = Image.new("RGB", (n * s, n * s), (198, 190, 176))
-    d = ImageDraw.Draw(im)
+    l = n * s // 2
+    im = Image.new("RGB", (n * s, n * s), (120, 112, 101))
     for q in range(4):
-        b = caso.randint(-6, 6)
-        x, y = q % 2 * n * s // 2, q // 2 * n * s // 2
-        d.rectangle([x, y, x + n * s // 2, y + n * s // 2], fill=(198 + b, 190 + b, 176 + b))
-    for k in range(5200):
-        x, y, g = caso.uniform(0, n * s), caso.uniform(0, n * s), caso.uniform(1, 4.2) * 1.3 * 4 / 3
-        c = caso.choice(((232, 226, 212), (150, 142, 132), (96, 90, 86), (176, 130, 104), (224, 214, 194), (120, 124, 128)))
-        a = caso.uniform(0, 3)
-        d.polygon([(x + g * caso.uniform(0.6, 1.2) * math.cos(a + e), y + g * caso.uniform(0.6, 1.2) * math.sin(a + e)) for e in (0, 1.3, 2.6, 4, 5.2)], fill=c)
-    for k in range(3):
-        d.line([k * n * s // 2, 0, k * n * s // 2, n * s], fill=(128, 120, 108), width=3)
-        d.line([0, k * n * s // 2, n * s, k * n * s // 2], fill=(128, 120, 108), width=3)
+        b = (-9, 5, 8, -3)[q]
+        lastra = Image.new("RGB", (l, l), (200 + b, 191 + b, 176 + b))
+        d = ImageDraw.Draw(lastra)
+        for grandi, quanti in (((1.5, 4), 5200), ((4, 9), 1500), ((9, 17), 260)):
+            for k in range(quanti):
+                x, y, g = caso.uniform(0, l), caso.uniform(0, l), caso.uniform(*grandi) * s / 2
+                c = caso.choice(((234, 228, 215), (234, 228, 215), (160, 151, 140), (112, 105, 99), (181, 138, 112), (224, 212, 190), (134, 137, 140)))
+                a = caso.uniform(0, 6.3)
+                d.polygon([(x + g * caso.uniform(0.6, 1.2) * math.cos(a + e), y + g * caso.uniform(0.6, 1.2) * math.sin(a + e)) for e in (0, 1.3, 2.6, 4, 5.2)], fill=c)
+        x, y = q % 2 * l, q // 2 * l
+        f = 3 * s // 2
+        im.paste(Image.blend(lastra, Image.new("RGB", (l, l), (150, 141, 128)), 0.45), (x, y))
+        im.paste(lastra.crop((0, 0, l - 4 * f, l - 4 * f)), (x + 2 * f, y + 2 * f))
+        d = ImageDraw.Draw(im)
+        d.rectangle([x, y, x + l - 1, y + l - 1], outline=(104, 96, 86), width=f)
     im.resize((n, n), Image.LANCZOS).save(os.path.join(USCITA, "cas_graniglia.png"))
+
+
+def bandiere():
+    """Italia ed Europa, 1,5 x 1 m l'una: trama della stoffa, orli cuciti, la fascia dell'asta."""
+    import numpy as np
+    l, h = 768, 512
+    im = Image.new("RGB", (l * 2, h * 2))
+    for x, c in enumerate(((0, 140, 69), (244, 245, 240), (205, 33, 42))):
+        im.paste(c, (x * 512, 0, x * 512 + 512, h))
+    eu = Image.new("RGB", (l * 4, h * 4), (0, 51, 153))
+    d = ImageDraw.Draw(eu)
+    for k in range(12):
+        a = k * math.tau / 12
+        cx, cy = (l / 2 + h / 3 * math.sin(a)) * 4, (h / 2 - h / 3 * math.cos(a)) * 4
+        d.polygon([q for i in range(10) for q in (cx + (h / 18 if i % 2 == 0 else h / 18 * 0.382) * 4 * math.sin(i * math.pi / 5), cy - (h / 18 if i % 2 == 0 else h / 18 * 0.382) * 4 * math.cos(i * math.pi / 5))], fill=(255, 204, 0))
+    im.paste(im.crop((0, 0, 1536, h)).resize((l, h), Image.LANCZOS), (0, 0))
+    im.paste(eu.resize((l, h), Image.LANCZOS), (l, 0))
+    a = np.asarray(im.crop((0, 0, l * 2, h)), float)
+    yy, xx = np.mgrid[0:h, 0:l * 2]
+    x1 = xx % l
+    trama = 0.965 + 0.035 * np.where((xx // 2 + yy // 2) % 2 == 0, 1, -1) * 0.6 + np.random.default_rng(3).normal(0, 0.012, (h, l * 2))
+    orlo = np.minimum(np.minimum(yy, h - 1 - yy), l - 1 - x1)
+    trama = trama * np.where(orlo < 9, 0.93, 1) * np.where((orlo > 7) & (orlo < 10) & ((xx + yy) % 8 < 5), 0.84, 1)
+    a = a * trama[..., None]
+    a[x1 < 16] = (np.array([238, 236, 228]) * trama[..., None])[x1 < 16]      # la fascia di tela dove passa l'asta
+    Image.fromarray(np.clip(a, 0, 255).astype("uint8")).resize((1024, 512), Image.LANCZOS).save(os.path.join(USCITA, "cas_bandiere.png"))
 
 
 if __name__ == "__main__":
     fogli()
     graniglia()
+    bandiere()

@@ -410,3 +410,15 @@ Cosa ha insegnato:
 - **lampeggianti**: base in `Lightbar_Base`, vetri in `Lightbar_LenteSx` e `Lightbar_LenteDx`. Il convertitore li mette sotto `Mod_Lampeggiante`, e il gioco li sa far lampeggiare;
 - **lunghezza che cresce di qualche centimetro**: il convertitore scala su `"lunghezza"`, che comprende quello che sporge (lampeggiante dietro, attacchi). Va data la misura del modello intero, letta dai triangoli;
 - **controlli veloci**: Workbench dalle stesse macchine fotografiche delle foto (4 secondi per quattro viste) a ogni giro; EEVEE solo alla fine.
+
+## 26. Astona Martina Vantaggiu: coupé tonda col lunotto lungo (gennaio 2027)
+
+Modello `506`, V8 Vantage 2005-2017. Disegno getoutlines 6817 (416 px/m, al tratto): 98,1 fianco / 96,4 fronte / 97,0 dietro / 98,6 sopra. Base: ricetta della Cinqueporte.
+Triangoli: 26.700 nella zip, 34.900 nell'FBX. Prima auto nata già con `abitacolo`, `arredo` e volante a parte.
+
+- **viste che non vanno d'accordo** (abitacolo da sopra 3-7 cm per lato più largo che da davanti) → si aggancia una foto a tre quarti con la fotocamera e si tiene la vista che torna con la foto;
+- **griglia con la rientranza** (non convessa): `taglia_vista(convesso=True)` la riempie → tagliarla a strisce convesse e fare un `inset_region` solo sull'insieme;
+- **bordo del tetto che fa pancia** sopra parabrezza e lunotto: il taglio convesso si mangia la lamiera → si ritaglia la pancia a parte e si rimette in vernice;
+- **schegge chiare alla base del parabrezza viste da dentro**: la plancia è più bassa del vetro e si vede il rovescio del cofano → una mensola fra plancia e `fondo_parabrezza`;
+- **cornice cromata dentellata o riga della porta tratteggiata**: il taglio dello sportello corre sopra il filo → la linea di `sportelli.json` passa 1 cm sotto la cornice (nel nero del vetro) e il filo sta 9,5 mm dentro la porta;
+- **cerchi crepati dopo la conversione**: `"budget": {"Ruota": 1500}` era meno dei triangoli veri (1.755) → budget sopra il numero della ruota.
