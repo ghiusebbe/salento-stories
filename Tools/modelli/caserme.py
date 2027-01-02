@@ -811,6 +811,9 @@ def luogo(l):
         poi["arredi"] = ";".join(arredi)
     if mezzi:
         poi["mezzi"] = ";".join(f"{k},{x:.1f},{y:.1f},{a:.0f}" for k, x, y, a in mezzi)
+    for k in ("stanza", "interno"):                      # dove si entra davvero (World/StanzeVere.cs, Interno.cs): si scrive in caserme.json
+        if k in l:
+            poi[k] = l[k]
     tri, kb = m.scrivi(l["id"])
     if terra.p:
         a, b = terra.scrivi(l["id"] + "_terra")

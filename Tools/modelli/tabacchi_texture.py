@@ -3,7 +3,7 @@
 I materiali del tabacchi (Tools/modelli/tabacchi.py): noce, intonaco, conci di pietra leccese, marmo. I fogli coi pacchetti, le riviste e
 i cartelli sono quelli di negozio_texture.py. Legno e grana dell'intonaco: Poly Haven, CC0 (wood_cabinet_worn_long, plastered_wall).
 
-    python3 Tools/modelli/tabacchi_texture.py       scrive Assets/Salento/Resources/Salento/Textures/props/tab_*.png (256 px, ripetibili)
+    python3 Tools/modelli/tabacchi_texture.py       scrive Assets/Salento/Resources/Salento/Textures/props/tab_*.png (512 px, ripetibili)
 """
 import os
 
@@ -13,7 +13,8 @@ from PIL import Image
 QUI = os.path.dirname(os.path.abspath(__file__))
 USCITA = os.path.join(QUI, "..", "..", "Assets", "Salento", "Resources", "Salento", "Textures", "props")
 FOTO = os.path.join(QUI, "..", "ref_models", "polyhaven")
-N = 256
+N = 512
+Q = N // 4                                                             # un quarto di lato: l'altezza di un concio
 
 
 def foto(nome):
@@ -30,7 +31,7 @@ def morbido(seme, celle):
 
 
 def salva(nome, rgb):
-    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).quantize(128, dither=Image.Dither.NONE).convert("RGB").save(os.path.join(USCITA, nome + ".png"), optimize=True)
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).quantize(256, dither=Image.Dither.NONE).convert("RGB").save(os.path.join(USCITA, nome + ".png"), optimize=True)
 
 
 def tinta(colore, forza):
@@ -42,15 +43,15 @@ legno = foto("wood_cabinet_worn_long")
 salva("tab_noce", tinta((126, 76, 44), 0.62 + 0.38 * np.clip(legno, 0.3, 1.9)))
 salva("tab_intonaco", tinta((238, 216, 168), 0.5 + 0.5 * grana + 0.022 * morbido(3, 5) + 0.012 * morbido(4, 17)))
 
-# conci 50 x 25 cm: 256 px = 1 m, quattro file sfalsate, ogni pietra col suo tono
+# conci 50 x 25 cm: il lato = 1 m, quattro file sfalsate, ogni pietra col suo tono
 yy, xx = np.mgrid[0:N, 0:N]
-fila = yy // 64
-x = (xx + (fila % 2) * 64) % N
-toni = np.random.default_rng(8).uniform(0.96, 1.03, (4, 2))[fila, x // 128]
-bordo = np.minimum(np.minimum(x % 128, 127 - x % 128), np.minimum(yy % 64, 63 - yy % 64))
+fila = yy // Q
+x = (xx + (fila % 2) * Q) % N
+toni = np.random.default_rng(8).uniform(0.96, 1.03, (4, 2))[fila, x // (2 * Q)]
+bordo = np.minimum(np.minimum(x % (2 * Q), 2 * Q - 1 - x % (2 * Q)), np.minimum(yy % Q, Q - 1 - yy % Q))
 pietra = tinta((232, 208, 160), toni * (0.45 + 0.55 * grana + 0.03 * morbido(6, 23)))
-pietra[bordo < 1] *= 0.84
-pietra[bordo == 1] *= 0.95
+pietra[bordo < 2] *= 0.84
+pietra[(bordo >= 2) & (bordo < 4)] *= 0.95
 salva("tab_conci", pietra)
 
 # marmo di Carrara: velature grigie larghe e poche vene sottili, che si perdono

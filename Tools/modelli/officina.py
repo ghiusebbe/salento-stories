@@ -366,7 +366,7 @@ def parete_sinistra(M, r):
             box("maniglia", (x + 0.698, yy + s, 0.19 + k * 0.2), (0.014, 0.12, 0.02), M["acciaio"])
     uv_cubo(box("scrivania_piano", (x + 0.39, yy, 0.72), (0.72, 1.42, 0.035), M["noce"]), 1.1)
     z = 0.755
-    arredo("boombox", 420, 128, (x + 0.2, yy + 0.38, z), rot=math.pi / 2, scala=0.75)
+    arredo("boombox", 420, 256, (x + 0.2, yy + 0.38, z), rot=math.pi / 2, scala=0.75)
     for k in range(5):
         disteso(M, "carta", x + 0.42 + r.uniform(-0.06, 0.06), yy - 0.1 + r.uniform(-0.08, 0.08), z + 0.003 + k * 0.0025, 0.21, 0.3, math.pi / 2 + r.uniform(-0.5, 0.5))
     for k in range(6):

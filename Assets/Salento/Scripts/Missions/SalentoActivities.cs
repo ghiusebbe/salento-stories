@@ -230,6 +230,7 @@ namespace Salento.Missions
             AddSpot("act_gar_gallipoli", "gallipoli_officina", "Officina del Porto", "Gallipoli", new Vector2(-4.2f, -0.2f), ActivityType.Garage);
 
             AddSpot("act_bounty_galatina", "galatina_villa", "Bacheca Taglie — Maresciallo Greco", "Galatina", new Vector2(11f, -8f), ActivityType.Bounty);
+            AddSpot("act_bounty_caserma", "caserma_cc_galatina", "Bacheca Taglie — Carabinieri di Galatina", "Galatina", Vector2.zero, ActivityType.Bounty);
             AddSpot("act_bounty_lecce", "lecce_santoronzo", "Bacheca Taglie — Lecce", "Lecce", new Vector2(14f, 10f), ActivityType.Bounty);
 
             foreach (var s in world.Data.pois.FindAll(Ferrovia.EStazione))
@@ -306,7 +307,6 @@ namespace Salento.Missions
                 var bottega = world.Data.pois.Find(x => x.id == poi);
                 if (Interno.Punto(world, bottega, bottega?.interno?.banco, out var alBanco))
                 {
-                    alBanco.y = StanzeVere.Pavimento(stanza, p, verso);
                     spot.banco = alBanco;
                     spot.marker = MissionMarker.Create(alBanco, 0.6f, MissionMarker.Kind.Activity, title);
                     return;
@@ -859,7 +859,7 @@ namespace Salento.Missions
                         : NearbySpot.garage ? "Ripara o noleggia un mezzo — per le modifiche porta dentro l'auto"
                         : "Ripara o noleggia un mezzo — al volante: vernice, pezzi, motore"
                 };
-                Hud.InvitoLuogo(NearbySpot.title, Hud.Tufo, sub, interactKey, NearbySpot.garage && NearbySpot.vera ? "Parla" : NearbySpot.banco.HasValue ? "Ordina" : "Entra");
+                Hud.InvitoLuogo(NearbySpot.title, Hud.Tufo, sub, interactKey, NearbySpot.garage && NearbySpot.vera ? "Parla" : NearbySpot.type == ActivityType.Bounty ? "Leggi" : NearbySpot.banco.HasValue ? "Ordina" : "Entra");
             }
 
             bool lavoro = SalentoJobs.Meta.HasValue;       // l'obiettivo del lavoro prende il posto della taglia
