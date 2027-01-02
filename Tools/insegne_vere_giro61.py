@@ -411,8 +411,8 @@ def f():
     b = lettere(testo="LENTO", font=RACING, larg=9, alt=.300, tondo=.001)
     o = sagomato(b, .020, acceso((1., .72, .16), 1.9), z + .004, .003, -.56, -.100)
     LUCI.append(o)
-    sp = [(.96 + (.02 + .027 * q) * math.cos(q), -.110 + (.02 + .027 * q) * math.sin(q)) for q in (.3 * k for k in range(20))]
-    neon([sp, curva([(.40, -.060), (.44, -.200), (.56, -.300), (.90, -.310), (1.34, -.320)], False, 6), [(.30, -.050), (.44, -.200)]], (.25, 1., .40), 1.5, z + .010, r=.011)
+    sp = [(.98 + (.02 + .0175 * q) * math.cos(q - 1.2), -.110 + (.02 + .0175 * q) * math.sin(q - 1.2)) for q in (.3 * k for k in range(37))]
+    neon([sp, curva([(.40, -.060), (.44, -.200), (.56, -.300), (.90, -.310), (1.34, -.320)], False, 6), [(.30, -.050), (.44, -.200)]], (.25, 1., .40), z + .010, r=.011, forza=1.5)
     piatta("panini · patatine", RACING, -.42, -.430, z, 1.50, .130, pittura("bianco", .0))
 
 
@@ -685,7 +685,8 @@ def f():
     piatta("LIMONE", LILITA, .610, -.110, z, 1.46, .250, pittura("rosso", .03))
     ruote((-.06, .610, 1.28))
     scatola(.120, .040, .030, leg, -.310, -.330, .030, .005)
-    sul_muro("giochi · giocattoli", FREDOKA, .100, -.610, 1.50, .140, pittura("blu", .05))
+    zt = pannello(rett(1.70, .170, .02), pittura("crema", .1, lucido=.4), .016, .010, x=.100, y=-.605)
+    piatta("giochi · giocattoli", FREDOKA, .100, -.605, zt, 1.50, .115, pittura("blu", .03))
 
 
 @insegna("casarano_direttissima")
@@ -784,12 +785,11 @@ def f():
     """Trattoria: la chiave inglese stesa per largo, tutta d'un pezzo, col nome stampato nell'acciaio."""
     strada((3.2, 1.35))
     acc = metallo("cromo", .28, .15, .3)
-    te = spostata(cerchio(.500, 60), -1.00, 0)
-    bo = verso_su(spostata([(-.9, -.190), (.10, -.190), (.10, .190), (-.9, .190)], -1.30, 0, 0))
-    an = spostata(cerchio(.400, 60), 1.07, 0)
-    a = fusa(te, spostata(rett(2.0, .560, .05), .05, 0), an, tondo=.02)
-    sagomato(margine([a], 0, .004, meno=[bo]), .050, acc, .012, .010)
-    sagomato([poligono(6, .215)], .0008, liscio((.03, .03, .034), .6, .2, 0), .0622, .0001, 1.07, 0)
+    bo = verso_su([(-1.60, -.170), (-.96, -.190), (-.90, 0), (-.96, .190), (-1.60, .170)])
+    sagomato([rett(1.60, .560, .03)], .049, acc, .012, .010, .18, 0)
+    sagomato(margine([spostata(cerchio(.500, 60), -1.00, 0)], 0, .004, meno=[bo]), .052, acc, .012, .010)
+    sagomato([cerchio(.390, 60)], .050, acc, .012, .010, 1.07, 0)
+    sagomato([poligono(6, .215)], .0008, liscio((.03, .03, .034), .6, .2, 0), .0630, .0001, 1.07, 0)
     z = .0622
     zt = pannello(rett(1.50, .460, .05), liscio(col("carminio"), .2, .7, .1), .006, z, x=-.020, smusso=.002)
     piatta("FERRAMENTA", STAAT, -.020, .100, zt, 1.34, .205, pittura("crema", .03), spazio=.02)
