@@ -159,7 +159,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   guarda_interno.py     (con Blender) una stanza di Props vista come nel gioco, da un punto a scelta
   modelli/ferramenta.py (con Blender) l'interno della ferramenta di Galatina (la monta World/StanzaFerma.cs); etichette e cartelli: ferramenta_texture.py
   modelli/putea.py (con Blender) l'interno dell'alimentari di Nardò (lo monta Missions/Tabacchi.cs); etichette, cibi, legno e iuta: putea_texture.py
-  modelli/radio.py, caserma.py, boutique.py (con Blender) gli interni di Radio Grecìa, della caserma di Galatina e del negozio Cielo (li monta World/StanzaFerma.cs); disegni: <nome>_texture.py; luce_mappa.py (luce, rilievo e riflessi) e stoffa.py (le bandiere che cadono davvero)
+  modelli/radio.py, caserma.py, boutique.py, uvs.py (con Blender) gli interni di Radio Grecìa, della caserma di Galatina, del negozio Cielo e della catena Uvs (li monta World/StanzaFerma.cs); disegni: <nome>_texture.py; luce_mappa.py (luce, rilievo e riflessi) e stoffa.py (le bandiere che cadono davvero)
+  modelli/varianti.py           la stessa stanza con altri colori e cartelli, senza rifarla (gli Uvs Kids): scrive Props/<variante>.json
   modelli/finiture.py   i pezzi che rendono definito un interno: grane di legno, vernice e tessuto (finiture_texture.py), spigoli smussati, prese, interruttori, cavi, maniglie, orologi
   nitidezza_interni.py  quanto sono definite le texture di una stanza e dove resta la tinta piatta
   modelli/ingressi.py   (con Blender) porte, ante e cornici dei posti in cui si entra dalla strada (le monta World/StanzeVere.cs)
@@ -227,7 +228,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
   stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
   insegne_vere.py       le insegne dei negozi come le farebbe un artigiano, una funzione l'una (Blender)
-  insegne_vere_giro9.py, _giro10, _giro11, _giro12, _giro13, _giro14, _giro15, _giro16, _giro17, _giro18, _giro19, _giro20, _giro21, _giro22, _giro23, _giro24, _giro25, _giro26, _giro27, _giro28, _giro29, _giro30, _giro31, _giro32, _giro33, _giro34, _giro35, _giro36, _giro37, _giro38, _giro39, _giro40, _giro41, _giro42, _giro43, _giro44, _giro45, _giro46, _giro47, _giro48, _giro49, _giro50, _giro51, _giro55, _giro56, _giro57, _giro58   le ultime 1405, da tutti i paesi: le nuove si aggiungono nell'ultimo
+  insegne_vere_giro9.py, _giro10, _giro11, _giro12, _giro13, _giro14, _giro15, _giro16, _giro17, _giro18, _giro19, _giro20, _giro21, _giro22, _giro23, _giro24, _giro25, _giro26, _giro27, _giro28, _giro29, _giro30, _giro31, _giro32, _giro33, _giro34, _giro35, _giro36, _giro37, _giro38, _giro39, _giro40, _giro41, _giro42, _giro43, _giro44, _giro45, _giro46, _giro47, _giro48, _giro49, _giro50, _giro51, _giro55, _giro56, _giro57, _giro58, _giro59, _giro60, _giro61, _giro62, _giro63, _giro64, _giro65, _giro66, _giro67, _giro68, _giro69, _giro70, _giro71, _giro72, _giro73, _giro74, _giro75, _giro76, _giro77, _giro78, _giro79, _giro80, _giro81, _giro82, _giro83, _giro84, _giro85   le ultime 1405, da tutti i paesi: le nuove si aggiungono nell'ultimo
   insegne_vere_galatina.py, _lecce, _costa, _paesi   le altre, divise per zona
   insegne_sagome.py     sagome, colori e montaggi già pronti per scriverne una in poche righe
   insegne_rapide.py     gli stessi in forma ancora più corta: dischi, facce, tazze, targhe (da Casarano in poi)

@@ -351,7 +351,9 @@
    "testo": "#f2e6c9",
    "lat": 40.015576,
    "lon": 18.158627,
-   "ispirato_a": "OVS"
+   "ispirato_a": "OVS",
+   "stanza": "uvs",
+   "interno": {"stanza": "-3.6,3.6,0.3,6.9,0,3.2", "luci": "-2.1,2.8,2.1;2.1,2.8,2.1;-2.1,2.8,4.5;2.1,2.8,4.5", "raggio": 6, "persone": "963:-1.78,6.2,180"}
   },
   {
    "id": "casarano_solidoro_fotoglafi",

@@ -422,3 +422,14 @@ Triangoli: 26.700 nella zip, 34.900 nell'FBX. Prima auto nata già con `abitacol
 - **schegge chiare alla base del parabrezza viste da dentro**: la plancia è più bassa del vetro e si vede il rovescio del cofano → una mensola fra plancia e `fondo_parabrezza`;
 - **cornice cromata dentellata o riga della porta tratteggiata**: il taglio dello sportello corre sopra il filo → la linea di `sportelli.json` passa 1 cm sotto la cornice (nel nero del vetro) e il filo sta 9,5 mm dentro la porta;
 - **cerchi crepati dopo la conversione**: `"budget": {"Ruota": 1500}` era meno dei triangoli veri (1.755) → budget sopra il numero della ruota.
+
+## 27. Lancetta Musetta: monovolume piccola, fasce nere sopra un gradino (gennaio 2027)
+
+Modello `458`, prima serie 2004-2007. Disegno getoutlines 2345 (203 px/m, al tratto, ingrandito 4 volte): 96,9 fianco / 96,0 fronte / 94,8 dietro / 98,6 sopra.
+Triangoli: 26.800 nella zip, 35.100 nell'FBX.
+
+- **viste di fronte e dietro più basse del fianco** di 1 cm (gomme schiacciate nel disegno) → si corregge l'origine della vista nella tavola, non il modello;
+- **fascia nera sopra lo spigolo del paraurti**: `kit.nastro_3d` cade da una parte o dall'altra dello scalino → `guscio` nella ricetta, righe di punti sulla superficie alzate lungo la normale; l'ultimo punto delle righe deve essere lo stesso, se no la punta fa un dente;
+- **schegge chiare attorno ai vetri dietro, viste da fuori**: il convertitore salta i rovesci sottili dei montanti → il rovescio lo mette la ricetta, solo sulle facce nere: su quelle verniciate le facce storte spuntano fuori come macchie nere;
+- **riga della porta spezzata in cima**: lì il taglio dello sportello corre già nel nero del vetro → il filo si ferma alla cintura;
+- **la palestra di prova non ha più posto** (`genera_gym.py`, autorimessa): 52 auto in due file con 1,78 m fra l'una e l'altra; dalla prossima auto serve una fila in più.

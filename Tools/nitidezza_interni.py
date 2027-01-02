@@ -48,6 +48,8 @@ def materiali(nome):
 def main():
     nomi = sys.argv[1:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(RES, "Props", "*_interno.json")))
     for nome in nomi:
+        if os.path.getsize(os.path.join(RES, "Props", nome + ".json")) < 20000:       # una variante (varianti.py): stesse forme, solo altri colori
+            continue
         righe, tri = materiali(nome)
         piatti = [r for r in righe if r[2] is None and not r[0].startswith("neon_")]
         print(f"== {nome}: {tri} triangoli; a tinta piatta {sum(r[4] for r in piatti) / sum(r[4] for r in righe):.0%} della superficie")

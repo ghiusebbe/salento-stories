@@ -54,6 +54,11 @@ namespace Salento.World
                         porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_radio", anta = "anta_radio", mano = 0.74f },
             new Forma { nome = "boutique", mezzaX = 2.8f, mezzaZ = 3.3f, alta = 3.95f, varchi = new[] { new Vector4(-0.5f, 0.5f, 0f, 2.3f), new Vector4(-2.4f, -0.56f, 0.6f, 2.3f), new Vector4(0.56f, 2.4f, 0.6f, 2.3f) },
                         porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_boutique", anta = "anta_boutique", mano = 0.74f },
+            // la catena: quattro negozi da grandi e tre da bambini, stessa stanza con altri colori. A Galatone la casa è più corta: di là si vede il muro
+            new Forma { nome = "uvs", mezzaX = 3.6f, mezzaZ = 3.3f, alta = 3.25f, varchi = new[] { new Vector4(-0.5f, 0.5f, 0f, 2.3f), new Vector4(-2.4f, -0.56f, 0.6f, 2.3f), new Vector4(0.56f, 2.4f, 0.6f, 2.3f) },
+                        porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_uvs", anta = "anta_uvs", mano = 0.74f },
+            new Forma { nome = "uvs_kids", mezzaX = 3.6f, mezzaZ = 3.3f, alta = 3.25f, varchi = new[] { new Vector4(-0.5f, 0.5f, 0f, 2.3f), new Vector4(-2.4f, -0.56f, 0.6f, 2.3f), new Vector4(0.56f, 2.4f, 0.6f, 2.3f) },
+                        porta0 = -0.49f, porta1 = 0.49f, portaAlta = 2.28f, ante = 1, ingresso = "ingresso_uvs_kids", anta = "anta_uvs_kids", guscio = true, mano = 0.74f },
             // il portone di caserme.py: il punto del luogo è 1,2 m davanti alla facciata, l'ingresso a 30 cm da terra e il vano alto 2,45
             new Forma { nome = "caserma", mezzaX = 3.6f, mezzaZ = 3.3f, alta = 3.05f, postoZ = 1.2f, rigida = true, soglia = 0.35f, varchi = new[] { new Vector4(-1f, 1f, 0f, 2.39f) },
                         porta0 = -0.98f, porta1 = 0.98f, portaAlta = 2.38f, ante = 2, ingresso = "ingresso_caserma", anta = "anta_caserma", mano = 0.72f, spessa = 0.022f },
@@ -405,7 +410,7 @@ namespace Salento.World
             "sala_slot" => Missions.SalaSlotInterno.Dietro(this),
             "tabacchi" or "putea" => Missions.Tabacchi.Dietro(this),
             "casa" => Missions.Casa.Dietro(this),
-            "ferramenta" or "radio" or "boutique" or "caserma" => StanzaFerma.Dietro(this),
+            "ferramenta" or "radio" or "boutique" or "caserma" or "uvs" or "uvs_kids" => StanzaFerma.Dietro(this),
             _ => true,
         };
 
