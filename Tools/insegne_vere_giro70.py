@@ -29,7 +29,7 @@ def f():
     ne = granuloso((.93, .94, .96), (.82, .86, .92), 14, .014, .8)
     sagomato([verso_su(curva([(-1.47, -.30), (-1.0, -.36), (-.2, -.33), (.7, -.37), (1.46, -.31), (1.44, -.60), (.5, -.64), (-.5, -.62), (-1.44, -.64)], True, 8))], .040, ne, .010, .024)
     for y, x in ((.390, -.02), (-.020, .04)):
-        b = [(-1.40 + x, .165), (1.00 + x, .165), (1.20 + x, .190), (1.36 + x, .235), (1.43 + x, .225), (1.37 + x, .05), (1.24 + x, -.09), (1.00 + x, -.165), (-1.40 + x, -.165)]
+        b = [(-1.40 + x, .165), (1.00 + x, .165), (1.16 + x, .150), (1.29 + x, .105), (1.38 + x, .045), (1.41 + x, 0), (1.38 + x, -.045), (1.29 + x, -.105), (1.16 + x, -.150), (1.00 + x, -.165), (-1.40 + x, -.165)]
         zz = pannello([(px, py + y) for px, py in verso_su(b)], le, .050, .040, smusso=.016)
         for px in (-1.28, 1.02):
             sagomato([rett(.050, .330, .004)], .003, pittura("carminio", .04), zz, .001, px + x, y)
@@ -45,16 +45,15 @@ def f():
     ot = metallo("ottone", .14, .2, .3)
     ca = liscio(col("crema"), .3, .5, .02)
     for s in (-1, 1):
-        tubo([(0, -.30, .060), (s * .50, -.42, .060), (s * 1.06, -.34, .060), (s * 1.28, -.02, .060)], .030, ot)
-        tubo([(0, -.22, .060), (s * .30, -.28, .060), (s * .56, -.20, .060), (s * .66, .02, .060)], .026, ot)
+        tubo([(0, -.30, .060), (s * .50, -.42, .060), (s * 1.06, -.34, .060), (s * 1.28, -.10, .060)], .030, ot)
+        tubo([(0, -.22, .060), (s * .30, -.28, .060), (s * .56, -.22, .060), (s * .66, -.08, .060)], .026, ot)
     tornito([(0, 0), (.30, .0), (.28, .05), (.10, .10), (.050, .18), (.085, .26), (.045, .36), (.045, .62), (0, .62)], ot, 0, -.74, .070, "Y", 44)
-    for x, y in ((-1.28, .0), (-.66, .03), (0, -.12), (.66, .03), (1.28, .0)):
+    for x, y in ((-1.28, -.08), (-.66, -.06), (0, -.15), (.66, -.06), (1.28, -.08)):
         tornito([(0, 0), (.040, .0), (.110, .05), (.115, .07), (.05, .075), (0, .075)], ot, x, y, .070, "Y", 30)
-    for x, y, h in ((-1.28, .07, .30), (1.28, .07, .30), (-.66, .10, .13), (.66, .10, .13), (0, -.05, .22)):
+    for x, y, h in ((-1.28, -.01, .20), (1.28, -.01, .20), (-.66, .01, .11), (.66, .01, .11), (0, -.08, .14)):
         tornito([(0, 0), (.046, 0), (.046, h - .02), (.03, h), (0, h)], ca, x, y, .070, "Y", 24)
         tornito([(0, 0), (.034, .05), (.040, .09), (.018, .17), (0, .22)], acceso((1., .55, .14), 3.4), x, y + h + .01, .070, "Y", 20)
-    scritta("Il Lume", MARCELLUS, 0, .620, .012, 1.50, .250, liscio(col("bordeaux"), .3, .5, .05), d=.032, grasso=.008, smusso=.004)
-    scritta("del Greco", MARCELLUS, 0, .370, .012, 1.50, .250, liscio(col("bordeaux"), .3, .5, .05), d=.032, grasso=.008, smusso=.004)
+    scritta("Il Lume del Greco", MARCELLUS, 0, .590, .012, 2.70, .330, liscio(col("bordeaux"), .3, .5, .05), d=.032, grasso=.008, smusso=.004)
     sul_muro("ciceri e tria", MARCELLUS, -.880, -.600, 1.00, .150, pittura("petrolio", .05), peso=700)
     sul_muro("orecchiette", MARCELLUS, .880, -.600, .96, .150, pittura("petrolio", .05), peso=700)
 
@@ -130,8 +129,8 @@ def f():
         for s in (-1, 1):
             sagomato([goccia(x, y, .20 * (1 - .45 * u), .042, 46 + s * (46 - 20 * u))], .008, liscio(col("bianco" if k % 5 else "carminio"), .6, .2, .03), .125 + .0012 * (19 - k), .002)
     piatta("BRIGANTI", RYE, 0, .165, z, .98, .250, pittura("crema", .03))
-    sul_muro("LOUNGE BAR", RYE, 0, -.500, 1.30, .160, pittura("bordeaux", .05))
-    sul_muro("caffè · cornetti · pasticciotti", JOSEFINO, 0, -.700, 1.86, .120, pittura("bosco", .05), peso=700)
+    sul_muro("LOUNGE BAR", RYE, 0, -.545, 1.20, .130, pittura("bordeaux", .05))
+    sul_muro("caffè · cornetti · pasticciotti", JOSEFINO, 0, -.715, 1.76, .105, pittura("bosco", .05), peso=700)
 
 
 @insegna("copertino_san_sebastien")
@@ -176,7 +175,7 @@ def f():
     sagomato([rett(2.56, .160, .03)], .080, vero("dark_wood", .8, forza=.4, luce=1.4), .012, .014, 0, -.480)
     b = verso_su(curva([(-1.24, -.44), (-1.26, .14), (-1.0, .22), (-.3, .27), (.5, .25), (1.1, .20), (1.26, .10), (1.25, -.44), (.9, -.50), (.55, -.45), (.2, -.50), (-.15, -.45), (-.5, -.50), (-.85, -.45)], True, 6))
     z = pannello(b, stoffa("carminio", .1, .04), .110, .016, smusso=.056)
-    for w, x, g in ((.640, -.900, 9), (.560, -.420, -4)):
+    for w, x, g in ((.640, -.900, 9), (.600, -.460, -4)):
         sagomato([rett(w, .270, .11)], .090, stoffa("bianco", .1, .03), .014, .044, x, .360, g)
     ritaglia([[(-2, .085), (2, .085), (2, .160), (-2, .160)]], b, stoffa("crema", .1, .03), z - .002, d=.004, bordo=-.060)
     piatta("L'Antica Locanda", YESTER, 0, -.100, z, 2.16, .270, pittura("crema", .03), grasso=.006)
@@ -224,8 +223,8 @@ def f():
         for s in (-1, 1):
             borchia(x, .100 + s * (h / 2 - .075), z, .026, metallo("alluminio", .15))
         piatta(t, FREDOKA, x, .100, z, .32, .430, pittura("crema" if t not in "R" else "bordeaux", .02), peso=700)
-    sul_muro("abiti · maglie · jeans", FREDOKA, 0, -.650, 1.90, .150, pittura("petrolio", .05), peso=700)
-    for p, q in (((.62, -.40), (1.40, .02)), ((1.02, -.48), (1.44, -.26))):
+    sul_muro("abiti · maglie · jeans", FREDOKA, -.420, -.650, 1.80, .150, pittura("petrolio", .05), peso=700)
+    for p, q in (((.76, -.60), (1.44, -.40)), ((.92, -.70), (1.46, -.56))):
         tubo([(p[0], p[1], .130), (q[0], q[1], .130)], .016, le, morbido=False)
         tornito([(0, 0), (.055, .03), (.070, .07), (.055, .11), (0, .14)], liscio(col("bordeaux"), .2, .8, .03), p[0], p[1], .070, "Z", 26)
 
@@ -257,7 +256,7 @@ def f():
     z = pannello(verso_su(raccorda([(-1.28, .20), (-.20, .25), (-.20, -.25), (-1.28, -.20), (-1.28, .20)], .09)[:-1]), vi, .110, .014, y=.300, smusso=.050)
     tubo([(-1.28, .30, .060), (-1.44, .28, .050), (-1.46, .0, .030), (-1.38, -.40, .024), (-1.46, -.70, .024)], .022, ne)
     sagomato([rett(.100, .400, .04)], .120, ne, .012, .030, -.150, .300)
-    tornito([(0, 0), (.110, 0), (.110, 1.30), (.090, 1.36), (0, 1.38)], metallo("alluminio", .08, .1, .1), -.10, .300, .120, "X", 40)
+    tubo([(-.12, .300, .120), (1.28, .300, .120)], .090, metallo("alluminio", .08, .1, .1), morbido=False)
     ca = [liscio(tinta(c), .2, .8, .02) for c in ("#8a4a1c", "#a55e26")]
     p = []
     for j in range(140):
@@ -366,11 +365,11 @@ def f():
         g = -21 + 7 * k
         u = abs(k - 3) / 3
         m = liscio(tuple(a + (b - a) * u * .8 for a, b in zip(col("fucsia"), (.70, .60, .44))), .3, .5, .03)
-        zz = .060 - .007 * abs(k - 3)
+        zz = .066 - .016 * abs(k - 3) + (.006 if k > 3 else 0)
         b = [(0, -.14), (.98, -.60), (1.02, -.68), (.96, -.72), (-.96, -.72), (-1.02, -.68), (-.98, -.60)]
         d = [(0, -.235), (.80, -.63), (-.80, -.63)]
         R = lambda p: [(cx + x * math.cos(math.radians(g)) - y * math.sin(math.radians(g)), cy + x * math.sin(math.radians(g)) + y * math.cos(math.radians(g))) for x, y in p]
-        sagomato([verso_su(R(raccorda(b + [b[0]], .03)[:-1])), verso_su(R(d))[::-1]], .012, m, zz, .004)
+        sagomato([verso_su(R(raccorda(b + [b[0]], .03)[:-1])), verso_su(R(d))[::-1]], .005, m, zz, .004)
         h = [(0, -.14), (0, -.06), (.05, -.03), (.05, .03), (0, .05), (-.04, .02)]
         tubo([(x, y, zz + .008) for x, y in R(h)], .012, metallo("alluminio", .2, .1, .2) if k == 3 else m)
     sf = pannello(rett(2.50, .400, .06), liscio((.05, .05, .06), .3, .5, .04), .030, .084, y=-.330, smusso=.008)
@@ -383,13 +382,14 @@ def f():
     """Fiori: la babbuccia della sultana, ricamata d'oro, e dentro ci ha messo i fiori."""
     strada((3.2, 1.55))
     ve = stoffa("viola", .1, .04)
-    a = verso_su(curva([(-1.30, .10), (-1.02, .14), (-.50, .08), (.10, .10), (.66, -.02), (1.06, -.16), (1.28, -.02), (1.30, .22), (1.18, .34), (1.08, .26), (1.16, .20), (1.44, .30), (1.47, .0), (1.36, -.30), (1.06, -.52), (.5, -.62), (-.7, -.62), (-1.24, -.58), (-1.38, -.34)], True, 7))
+    a = verso_su(curva([(-1.30, .10), (-1.02, .14), (-.50, .08), (.10, .10), (.66, -.02), (1.06, -.16), (1.28, -.02), (1.30, .22), (1.20, .36), (1.08, .30), (1.16, .22), (1.26, .24), (1.40, .32), (1.47, .0), (1.36, -.30), (1.06, -.52), (.5, -.62), (-.7, -.62), (-1.24, -.58), (-1.38, -.34)], True, 7))
     r = random.Random(4)
     fg = liscio((.06, .22, .06), .5, .3, .05)
     for k in range(34):
         x = r.uniform(-1.16, -.10)
         sagomato([goccia(x, .06, r.uniform(.30, .60), .11, r.uniform(50, 130))], .012, fg, .012 + .0006 * k, .004)
     for k, (x, y, q, c) in enumerate(((-1.06, .34, .15, "carminio"), (-.76, .50, .17, "giallo"), (-.42, .54, .15, "rosa"), (-.14, .36, .15, "arancio"), (-.60, .26, .14, "bianco"), (-.92, .18, .11, "fucsia"), (-.30, .18, .11, "carminio"))):
+        sagomato([cerchio(q * .80, 30)], .010, liscio(tuple(v * .6 for v in col(c)), .5, .3, .03), .034, .002, x, y)
         for j in range(3):
             for p in range(8 - j):
                 t = 2 * math.pi * (p + .5 * j) / (8 - j)
@@ -400,7 +400,7 @@ def f():
     oro = metallo("oro", .2, .1, .2)
     tubo([(x, y, z) for x, y in curva([(-1.26, .06), (-.98, .09), (-.50, .035), (.08, .05)], False, 6)], .016, oro)
     sagomato([verso_su(curva([(-1.30, -.56), (-.7, -.57), (.5, -.57), (1.04, -.47), (1.06, -.53), (.5, -.64), (-.7, -.65), (-1.28, -.62)], True, 6))], .100, oro, .016, .016)
-    sagomato([cerchio(.060, 24)], .050, oro, .060, .020, 1.110, .300)
+    borchia(1.100, .310, .100, .066, oro)
     for k in range(9):
         tubo([(1.11 + .010 * (k - 4), .27, .090), (1.11 + .016 * (k - 4), .06, .080)], .006, liscio(col("giallo"), .5, .3, .03))
     piatta("Le Mille e Due Notti", LOBSTER, -.170, -.190, z, 1.96, .290, pittura("crema", .03))
