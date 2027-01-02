@@ -418,7 +418,7 @@ namespace Salento.Missions
             (410, "Fiet Pandora", "La macchina di casa, va ovunque", 50), (407, "Fiet Pandora 4x4", "Per le strade bianche tra gli ulivi", 70), (466, "Lancetta Epsilon", "Sportiva anni '90, grinta da rally", 95),
             (516, "Alfa Remo 157", "Veloce sulle statali", 120), (411, "Alfa Remo Duettino", "Scoperta, per la litoranea al tramonto", 160), (418, "Fiet Ducatone", "Furgone robusto da carico", 140),
             (531, "Lamborghina Trattore R1", "Lento ma inarrestabile", 180), (521, "Ducatti Monstro", "Moto sportiva per la litoranea", 200), (580, "Maserotti Cinqueporte", "Lusso e 280 km/h in Piazza San Pietro", 450),
-            (413, "Ferruri Testadura", "Bassa, larga e cattiva", 600),
+            (506, "Astona Martina Vantaggiu", "Coupé inglese a due posti, otto cilindri", 500), (413, "Ferruri Testadura", "Bassa, larga e cattiva", 600),
         };
 
         void PaginaOfficina(SalentoSave save, Rect r)

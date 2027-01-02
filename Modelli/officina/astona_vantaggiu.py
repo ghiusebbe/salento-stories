@@ -185,6 +185,11 @@ def su_fianco(pts):
     return [(F.x_di(y, z), y, z) for y, z in pts]
 
 
+def fuori(s, y, z, e=0.02):
+    """La normale della fiancata in un punto: i dischi piatti seguono la curva, se no ne spunta solo mezzo."""
+    return Vector((s, -(F.x_fianco(y + e, z) - F.x_fianco(y - e, z)) / (2 * e), -(F.x_fianco(y, z + e) - F.x_fianco(y, z - e)) / (2 * e))).normalized()
+
+
 def giro_porta():
     """Fessura della porta: giù davanti, sotto, su dietro fino al tetto. In alto il taglio corre sotto la cornice lucida, nel nero del vetro: non si disegna."""
     p = D["porta"]
@@ -220,14 +225,14 @@ def fili(ap):
         z_ = lambda y: za + (zb - za) * (y - ya) / (yb - ya)
         ap.riga([(s * F.x_fianco(y, z_(y)), y, z_(y)) for y in np.linspace(-0.985, -0.575, 7)], 0.013, 0.014, passo=0.08)           # il listello cromato dentro la presa
         y, z, r = P["freccia"]
-        kit.disco(ap.chiaro, (s * (F.x_fianco(y, z) + 0.002), y, z), (s, 0, 0), r, seg=12, spessore=0.006)
+        kit.disco(ap.chiaro, (s * (F.x_fianco(y, z) + 0.003), y, z), fuori(s, y, z), r, seg=12, spessore=0.006)
         y0, y1, zm = P["maniglia"]                                                            # maniglia a filo: placca in tinta col giro scuro
         q = [(y0 + 0.018 + 0.018 * math.cos(t), zm + 0.018 * math.sin(t)) for t in np.linspace(math.pi / 2, 1.5 * math.pi, 6)]
         q += [(y1 - 0.018 + 0.018 * math.cos(t), zm + 0.018 * math.sin(t)) for t in np.linspace(-math.pi / 2, math.pi / 2, 6)]
         giro = [(s * F.x_fianco(u, w), u, w) for u, w in q]
         ap.filo(giro, 0.006, 0.003, True, 0.05)
         y, z = P["serratura"]
-        kit.disco(ap.chiaro, (s * (F.x_fianco(y, z) + 0.001), y, z), (s, 0, 0), 0.011, seg=10, spessore=0.005)
+        kit.disco(ap.chiaro, (s * (F.x_fianco(y, z) + 0.002), y, z), fuori(s, y, z), 0.011, seg=10, spessore=0.005)
     ap.filo(rada(tutta(L["cofano_muso"])), 0.006, passo=0.08)
     ap.filo(rada(tutta(L["pannello"])), 0.007, passo=0.08)
     y, z, ry, rz = P["tappo"]                                                                 # sportellino del serbatoio, solo a sinistra
