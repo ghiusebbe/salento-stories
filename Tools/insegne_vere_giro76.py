@@ -31,10 +31,11 @@ def f():
         t = math.radians(168 - 156 * k / (n - 1))
         l = .84 + .46 * abs(math.cos(t)) ** 1.5
         sagomato([ovale(l / 2, .155, 50)], .050 + .002 * (k % 2), sm if k % 2 else liscio(tinta("#f9dfe0"), .12, .9, .02), .012 + .003 * abs(k - 5), .024, l / 2 * math.cos(t), -.12 + l / 2 * math.sin(t), math.degrees(t))
+    sagomato([cerchio(.270, 50)], .066, sm, .012, .010, 0, .060)
     z = pannello(verso_su(curva([(-1.36, -.06), (-.70, -.02), (0, .02), (.70, -.02), (1.36, -.06), (1.10, -.46), (.50, -.70), (-.50, -.70), (-1.10, -.46)], True, 8)), liscio(tinta("#e59aa8"), .12, .9, .02), .120, .012, smusso=.044)
     tornito([(0, 0), (.13, .01), (.170, .07), (.150, .15), (.08, .20), (0, .22)], liscio(col("bianco"), .04, 1., 0), 0, .130, .060, "Z", 50)
     piatta("Kiarissima", PLAYBALL, 0, -.245, z, 1.80, .300, pittura("bordeaux", .03), grasso=.010)
-    piatta("bellezza · benessere", JOSEFINO, 0, -.545, z, 1.10, .105, pittura("crema", .03), peso=700)
+    piatta("bellezza · benessere", JOSEFINO, 0, -.545, z, 1.10, .105, pittura("bordeaux", .03), peso=700)
 
 
 @insegna("aradeo_brindisino")
