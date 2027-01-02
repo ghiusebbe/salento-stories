@@ -169,7 +169,7 @@ namespace Salento.World
                 td.Init(Network, da, a, driver, VehicleAI.DriverProfile.Random(m_rng), m_rng.Next());
                 m_cars.Add(td);
                 // ogni tanto non è solo: uno accanto, ma solo dove si vede dentro
-                if (!soccorso && v.VedeDentro && m_rng.Next(100) < InDue && Accompagnati() < InDueMax)
+                if (!soccorso && v.VedeAccanto && m_rng.Next(100) < InDue && Accompagnati() < InDueMax)
                     InViaggio.DiPassaggio(v, CharacterCatalog.PickPedestrianModel(m_rng, driverModels), m_rng.Next());
                 if (soccorso)
                 {

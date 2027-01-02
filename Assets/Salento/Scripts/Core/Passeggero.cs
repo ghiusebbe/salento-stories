@@ -16,7 +16,7 @@ namespace Salento.Core
             p.transform.SetParent(car.transform, false);
             p.transform.localPosition = new Vector3(-car.Seat.x, car.Seat.y, car.Seat.z - (fila > 0 ? 0.9f : 0f));
             p.transform.localRotation = Quaternion.identity;
-            bool siVede = fila == 0 && car.VedeDentro;
+            bool siVede = fila == 0 && car.VedeAccanto;
             p.ComePasseggero(car, siVede);
             foreach (var r in p.GetComponentsInChildren<Renderer>()) r.enabled = siVede;
             if (siVede) InViaggio.Accanto(p, car);

@@ -39,6 +39,8 @@ namespace Salento.Core
         /// <summary>Auto chiusa coi vetri trasparenti e le misure del posto di guida: chi guida si vede, ma resta al riparo nell'abitacolo.</summary>
         public bool VedeDentro { get; private set; }
         public bool GuidaInVista => ShowsDriver || VedeDentro;
+        /// <summary>Si vede anche chi siede accanto a chi guida: solo nelle auto (nell'Ape il posto è uno, nei bus lì non c'è il sedile).</summary>
+        public bool VedeAccanto => VedeDentro && HasDoors && Mathf.Abs(Seat.x) > 0.2f;
         public bool IsWrecked => Health <= 0;
         public bool IsBurning => m_explodeAt > 0f && !IsWrecked;   // pochi secondi per scendere prima del botto
         public bool IsDrifting { get; private set; }
