@@ -184,43 +184,152 @@ def paglia(nastro):
 
 
 # ---- gli occhiali
-def occhiali(stile, montatura, lente, doppia=False, grosso=.0026, z0=.130, y0=1.6985, dx=.0335, giro=3.2):
-    """stile(a) -> (mezza larghezza, mezza altezza) del punto ad angolo a. La lente e' scura e piena, con il riflesso del cielo dipinto."""
-    fo = Forma(); MON, LEN = uv(40, 40), None; n = 28; a = np.arange(n) / n * 2 * np.pi; piega = lambda x: z0 - giro * x ** 2
+# Sagome in millimetri, meta' destra, zero fra le pupille: x verso la tempia, y in alto. Misure da montature vere (lente 46-54, ponte 16-20, frontale 140-146).
+OCCHI_Y, ORECCHIO = 1.6885, (.0810, 1.6890, .034)              # altezza delle pupille; dove finisce la stanghetta, sopra l'orecchio e sotto i capelli (utente: possono starci sotto)
+SAGOME = {
+    "squadrati": dict(
+        fuori=[(0, 13), (9, 14.5), (20, 19), (40, 21.5), (60, 23), (70.5, 22), (73, 17.5), (72, 8), (69.5, -6), (63, -17.5), (50, -23), (33, -23.5), (19, -19.5), (12, -9), (9, 0), (5, 5), (0, 6)],
+        lente=[(14, 8.5), (18, 13.5), (36, 16.5), (57, 17), (65, 13), (64.8, 2), (61.5, -9.8), (51, -17.2), (34, -18.3), (22.5, -15), (16.5, -6)]),
+    "tondi": dict(
+        fuori=[(0, 9.5), (7, 11), (14.5, 16), (24, 23), (37, 25.5), (50, 23), (59, 17), (68, 16), (71, 13), (69, 8.5), (62.5, 6), (61.5, -3), (57, -14), (48, -22), (36, -25), (23.5, -22), (14.5, -14), (11, -4), (8.5, 2), (4.5, 4.5), (0, 5)],
+        lente=[(14.5, 6), (18.5, 14), (26, 19.2), (37, 21), (48, 18.8), (55.5, 12), (57.5, 2), (54.5, -9), (47, -17.5), (36, -20.8), (25.5, -18.2), (17.5, -10.5), (14.2, -2)]),
+    "goccia": dict(
+        lente=[(10.5, 8), (13.5, 14), (24, 17), (41, 19), (57, 18.5), (65, 12.5), (66.5, 1), (63.5, -12), (55, -23), (42, -28), (28.5, -25.5), (18.5, -17), (12.5, -5)]),
+    "sport": dict(
+        fuori=[(0, 15), (12, 17), (34, 19), (58, 19), (77, 17.5), (85, 13.5), (85.5, 5), (80, -6), (66, -15.5), (47, -20), (29, -20.5), (16.5, -15.5), (10.5, -6), (6.5, 2.5), (0, 6)],
+        lente=[(9.5, 11.5), (20, 14), (38, 15.3), (58, 15), (74, 13), (79, 8), (76.5, -3), (63, -12.5), (46, -17), (30, -17.3), (19, -12.8), (12.5, -3)]),
+    "mascherina": dict(                                        # da corsa, una lente sola: sopra[] e sotto[] sono i suoi bordi
+        fuori=[(0, 21.5), (30, 23.5), (60, 22), (79, 17.5), (86.5, 14), (87, 6.5), (82, 5.5), (76, 11.5), (58, 16.5), (30, 18), (0, 16)],
+        sopra=[(0, 18), (30, 20), (60, 18.5), (80, 12)], sotto=[(0, 3), (6, .5), (11, -6), (17, -14), (27, -20.5), (40, -22), (55, -18.5), (70, -8.5), (80, 5)]),
+    "duemila": dict(
+        fuori=[(0, 13), (12, 15), (32, 16.5), (56, 16.5), (76, 15.5), (87, 12.5), (88, 5.5), (82, -5), (68, -13.5), (48, -17.5), (29, -17.5), (16.5, -12.5), (10, -3.5), (6, 3.5), (0, 5.5)],
+        lente=[(10.5, 9), (20, 11.5), (36, 12.8), (56, 12.8), (73, 11), (80.5, 6), (77, -3), (64, -10.5), (47, -14.2), (30.5, -14), (19.5, -9.8), (13, -1.5)]),
+    "misti": dict(                                             # sopra di plastica, sotto di filo
+        ciglia=[(10.5, 8), (13, 15.5), (24, 20.5), (44, 22), (64, 21), (72.5, 18.5), (74, 12), (67, 10), (62, 13.5), (44, 15.5), (26, 14.5), (17, 9.5)],
+        lente=[(12.5, 5), (17, 12.5), (28, 16), (44, 17), (58, 15.5), (63.5, 9), (62.5, -2), (57, -13), (46, -19), (33, -19.5), (21, -15), (14, -5)]),
+    "stretti": dict(
+        fuori=[(0, 7.5), (9, 9), (18, 13), (38, 15), (60, 15.5), (72, 14.5), (73.5, 10), (71.5, 2), (67, -8), (56, -13.5), (38, -15), (22, -13), (13, -7), (8.5, 0), (5, 2.5), (0, 3)],
+        lente=[(13.5, 4.5), (19, 8.8), (38, 10.8), (58, 11.2), (67, 9), (66, 1), (61.5, -6), (53, -9.5), (37, -10.8), (23.5, -9), (16.5, -4)]),
+}
+
+
+def curva(punti, n, chiusa=True):
+    """n punti a distanza uguale lungo una curva morbida che passa dai punti dati (millimetri -> metri)."""
+    P = np.asarray(punti, float) / 1000; k = len(P); q = []
+    for i in range(k if chiusa else k - 1):
+        a, b, c_, d = (P[(i + j) % k] if chiusa else P[min(max(i + j, 0), k - 1)] for j in (-1, 0, 1, 2)); t = np.linspace(0, 1, 12, endpoint=False)[:, None]
+        q.append(.5 * (2 * b + (c_ - a) * t + (2 * a - 5 * b + 4 * c_ - d) * t ** 2 + (3 * b - a - 3 * c_ + d) * t ** 3))
+    Q = np.concatenate(q + [P[:1] if chiusa else P[-1:]]); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]
+    w = np.linspace(0, s[-1], n, endpoint=not chiusa); return np.stack([np.interp(w, s, Q[:, 0]), np.interp(w, s, Q[:, 1])], 1)
+
+
+UV_MONT = lambda u, y: uv(256 + np.asarray(u) / .09 * 250, 100 - np.asarray(y) / .034 * 95)         # nell'immagine: frontale in alto, lente in basso, stanghetta in mezzo
+UV_LENTE = lambda u, y: uv(8 + np.abs(u) / .09 * 340, 390 - np.asarray(y) / .034 * 115)
+TINTE = {"metallo": uv(400, 300), "gomma": uv(400, 380), "retro": uv(400, 460)}
+
+
+def verga(fo, L, a, b, uvf, su=(0, 1, 0), lati=8, chiusa=False):
+    """Asta a sezione di rettangolo arrotondato: a = meta' spessore, b = meta' altezza."""
+    L = np.asarray(L, float); n = len(L); T = np.roll(L, -1, 0) - np.roll(L, 1, 0) if chiusa else np.gradient(L, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]
+    N = np.cross(T, np.broadcast_to(np.asarray(su, float), L.shape)); N /= np.linalg.norm(N, axis=1)[:, None]; B = np.cross(N, T)
+    a, b = np.broadcast_to(a, n), np.broadcast_to(b, n); w = (np.arange(lati) + .5) / lati * 2 * np.pi; e = .6; cw, sw = np.sign(np.cos(w)) * np.abs(np.cos(w)) ** e, np.sign(np.sin(w)) * np.abs(np.sin(w)) ** e
+    P = L[:, None] + N[:, None] * (a[:, None] * cw)[..., None] + B[:, None] * (b[:, None] * sw)[..., None]
+    if chiusa: P = np.concatenate([P, P[:1]])
+    f = np.linspace(0, 1, len(P)); U = np.stack([uvf(f, np.full(len(P), sw[j % lati])) for j in range(lati + 1)], 1); fo.griglia(P, U, True)
+    if not chiusa:
+        for i, s in ((0, 1), (-1, -1)): k = len(fo.v); fo.v += list(P[i]); fo.f.append(tuple(range(k, k + lati))[::s]); fo.uv.append([U[i, 0]] * lati)
+
+
+def occhiali(nome, pittura, lente, raggio_=.19, spesso=.0042, filo=None, asta=(.0016, .0050, .0026), pende=.085, metallo_=None):
+    """pittura(u, y) -> colore della montatura; lente = (colore in alto, colore in basso). filo: montatura di metallo invece che di acetato."""
+    fo = Forma(); d = SAGOME[nome]; unica = "sopra" in d; lenti = np.concatenate([curva(d["sopra"], 14, False), curva(d["sotto"], 24, False)]) if unica else curva(d["lente"], 28)[::-1]
+    def sul_viso(z0):
+        def f(u, y, h=0.):
+            u, y = np.asarray(u, float), np.asarray(y, float); t = u / raggio_; return np.stack([(raggio_ + h) * np.sin(t), OCCHI_Y + y, z0 - raggio_ + (raggio_ + h) * np.cos(t) + pende * y], -1)
+        return f
+    # quanto sta avanti: il retro a 1,5 mm dalla pelle nel punto piu' vicino (il naso passa in mezzo)
+    bordo = np.concatenate([curva(d["fuori"], 60, False) if "fuori" in d else lenti, lenti]); dietro = sul_viso(0)(bordo[:, 0], bordo[:, 1], -(spesso if not filo else 2 * filo))
+    naselli = [] if nome in ("sport", "duemila", "stretti") else [(.0108, -.004, -.0052 if filo else -.0074), (.0135, -.011, -.0056 if filo else -.0074)]          # e i naselli si appoggiano al naso, non ci entrano
+    naselli = [sul_viso(0)(*q) + [0, 0, -.0015] for q in naselli]
+    S = sul_viso(max(raggio(np.array([p[0], p[1], 0]), np.array([0, 0, 1.])) - p[2] for p in [*dietro, *naselli] if p[0] > .0107 and p[1] < OCCHI_Y and any(p is q for q in naselli) or p[0] > .0125 or p[1] > OCCHI_Y + .004) + .0015)
+    def lastra(giro, fori, h=0.):
+        cu = bpy.data.curves.new("frontale", "CURVE"); cu.dimensions, cu.fill_mode = "2D", "BOTH"; sm = .0009
+        for q in (giro, *fori):
+            s = cu.splines.new("POLY"); s.points.add(len(q) - 1); s.use_cyclic_u = True
+            for p, (x, y) in zip(s.points, q): p.co = (x * 100, y * 100, 0, 1)
+        cu.extrude, cu.bevel_depth, cu.bevel_resolution, cu.offset = (spesso / 2 - sm) * 100, sm * 100, 0, -sm * 100
+        ob = bpy.data.objects.new("frontale", cu); bpy.context.collection.objects.link(ob); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        k = len(fo.v); V = np.array([v.co for v in me.vertices]) / 100; fo.v += list(S(V[:, 0], V[:, 1], V[:, 2] - spesso / 2 + h))
+        for q in me.polygons: i = list(q.vertices); fo.f.append(tuple(k + j for j in i)); fo.uv.append(UV_MONT(V[i, 0], V[i, 1]))
+        bpy.data.objects.remove(ob)
+    if filo is None:                                           # il frontale di acetato: un pezzo solo coi due fori, bordi smussati
+        m = curva(d["fuori"], 36, False); lastra(np.concatenate([m, (m * [-1, 1])[-1 if unica else -2:0:-1]])[:-1 if unica else None], [] if unica else [curva(d["lente"], 28), curva(d["lente"], 28) * [-1, 1]]); fondo = -spesso * .45
+    else:
+        fondo = -filo
+        if "ciglia" in d: m = curva(d["ciglia"], 30); lastra(m, [], .0012); lastra((m * [-1, 1])[::-1], [], .0012)
+    if unica:                                                  # la lente unica, da una tempia all'altra
+        x = np.linspace(-.080, .080, 41); A, B = curva(d["sopra"], 80, False), curva(d["sotto"], 200, False); su_, giu_ = np.interp(abs(x), A[:, 0], A[:, 1]), np.interp(abs(x), B[:, 0], B[:, 1])
+        for h, v in ((fondo + .0004, 1), (fondo - .0012, -1)):
+            k = np.linspace(0, 1, 5)[:, None]; y = su_ * (1 - k) + giu_ * k; X = np.broadcast_to(x, y.shape); G = S(X, y, h); U = UV_LENTE(X, y) if v > 0 else np.broadcast_to(TINTE["retro"], (*y.shape, 2)); fo.griglia(G[::-v], U[::-v])
     for s in (1, -1):
-        e = np.array([stile(t) for t in a]); x, y = s * (dx + e[:, 0]), y0 + e[:, 1]; B = np.stack([x, y, piega(x)], 1)
-        fo.tubo(B, (0, 0, 1), grosso / 2 * 1.15, grosso / 2, MON, True)
-        C = np.array([s * dx, y0, piega(dx) + .0012]); u = np.stack([128 + 230 * (e[:, 0]) / .06, 330 - 230 * e[:, 1] / .06], 1); uu = uv(u[:, 0], u[:, 1]); cu = uv(128, 330)
-        for j in range(n):
-            k = len(fo.v); q = (j + 1) % n; fo.v += [C, B[j] + [0, 0, .0004], B[q] + [0, 0, .0004]]; giu = s > 0; fo.f.append((k, k + 1, k + 2) if giu else (k, k + 2, k + 1)); fo.uv.append([cu, uu[j], uu[q]] if giu else [cu, uu[q], uu[j]])
-            k = len(fo.v); fo.v += [C - [0, 0, .002], B[j] - [0, 0, .0006], B[q] - [0, 0, .0006]]; fo.f.append((k, k + 2, k + 1) if giu else (k, k + 1, k + 2)); fo.uv.append([uv(300, 40)] * 3)
-        i = np.argmax(s * x - 3 * abs(e[:, 1] - .012)); H = B[i]                                     # la cerniera e l'asta fino all'orecchio
-        lato = lambda y, z: max(raggio(np.array([0, y, z + q]), np.array([s, 0, 0.])) for q in (-.004, 0, .004)) + .0022
-        L = [H, H + [s * .004, .0005, -.004]] + [[s * max(lato(y, z), abs(H[0]) * (z - .03) / (H[2] - .03) + .004 if z > .03 else 0), y, z] for y, z in ((1.7035, .085), (1.7015, .060), (1.6985, .038), (1.6955, .022))] + [[s * .078, 1.688, .006], [s * .074, 1.676, -.004]]
-        fo.tubo(L, (0, 1, 0), .0013, np.array([1, 1, .95, .9, .8, .8, .8, .6]) * grosso, MON)
-    w = dx - min(stile(t)[0] for t in np.linspace(0, 2 * np.pi, 200)) * -1                          # il ponte sul naso
-    for h in ((.0065, .0155) if doppia else (.007,)): X = np.linspace(-(w + .0012), w + .0012, 7); fo.tubo(np.stack([X, y0 + h + .003 * (1 - (X / w) ** 2) * (0 if doppia and h > .01 else 1), piega(X) + .0005], 1), (0, 1, 0), grosso / 2, grosso / 2, MON)
-    mo, le = np.asarray(montatura), np.asarray(lente); im = np.ones((LATO, LATO, 3)) * mo; im *= (1 + .08 * np.sin(XX * .2 + 3 * np.sin(YY * .05)))[..., None]; im[20:60, 280:320] = .02
-    z = YY > 200; g = np.clip((YY - 262) / 140, 0, 1); q = le * (.55 + .9 * g)[..., None]; r1 = np.clip(1 - np.abs((XX - 128) + .55 * (YY - 330) + 34) / 15, 0, 1) * .5 + np.clip(1 - np.abs((XX - 128) + .55 * (YY - 330) + 8) / 4, 0, 1) * .35
-    cielo = np.clip(1 - (YY - 262) / 46, 0, 1) * .35; q = q + (np.array((.55, .65, .75)) * (r1 * .55 + cielo * .5)[..., None]); im[z] = q[z]; return fo, im
+        c0 = lenti.mean(0); k = len(fo.v); G = [c0[None] + (lenti - c0) * r for r in (1.012, .68, .25)]       # la lente: curva, ad anelli
+        for h, verso_, tinta in () if unica else ((fondo + .0006, 1, None), (fondo - .0008, -1, "retro")):
+            P = np.stack([S(s * g[:, 0], g[:, 1], h) for g in G]); U = np.stack([(lambda g: UV_LENTE(g[:, 0], g[:, 1]) if tinta is None else np.broadcast_to(TINTE[tinta], (len(g), 2)))(np.concatenate([g, g[:1]])) for g in G])
+            if s * verso_ < 0: P, U = P[:, ::-1], U[:, ::-1]; P = np.roll(P, 1, 1)
+            fo.griglia(P, U, True); k = len(fo.v); fo.v += list(P[-1]); fo.f.append(tuple(range(k, k + P.shape[1]))); fo.uv.append(list(U[-1][:-1]))
+        metallo = lambda f, w: np.broadcast_to(TINTE["metallo"], (len(f), 2)); gomma = lambda f, w: np.broadcast_to(TINTE["gomma"], (len(f), 2))
+        if filo:
+            n_ = np.array([0, 0, 1.]); verga(fo, S(s * lenti[:, 0], lenti[:, 1], -filo), filo, filo * 1.25, metallo, n_, 6, True)
+            if "ciglia" not in d: verga(fo, S(s * np.array([.0645, .0680, .0712, .0722]), np.array([.0132, .0145, .0145, .0145]), np.array([0, 0, -.001, -.004])), filo * 1.1, .0017, metallo, (0, 1, 0), 6)
+            H = S(s * .0722, .0145, -.003); naso = [(.0120, .002, -.001), (.0105, -.001, -.006), (.0108, -.005, -.0075)]
+            verga(fo, S(s * np.array([q[0] for q in naso]), np.array([q[1] for q in naso]), np.array([-.0010, -.0034, -.0038])), .0005, .0005, metallo, (0, 0, 1), 4)
+            verga(fo, S(s * np.array([.0098, .0112, .0128]), np.array([-.001, -.006, -.011]), np.array([-.0036, -.0042, -.0040])), .0011, np.array([.0018, .0032, .0018]), gomma, (0, 0, 1), 6)
+        else:
+            pass
+        if "fuori" in d or "ciglia" in d:
+            e = curva(d.get("fuori", d.get("ciglia")), 200, "ciglia" in d); i = np.argmax(e[:, 0]); H = S(s * (e[i, 0] - .0020), e[i, 1] - .0015, -spesso * .8)
+            if not filo and nome not in ("sport", "duemila", "stretti"): x = np.array([.0098, .0125, .0165]); verga(fo, S(s * x, np.array([-.001, -.008, -.0145]), np.array([-.0045, -.0060, -.0055])), .0016, np.array([.0016, .0026, .0014]), lambda f, w: UV_MONT(f * 0 + .011, f * 0), (0, 0, 1), 6)
+        ox, oy, oz = ORECCHIO; f = np.array([0, .10, .40, .70, 1]); zz = H[2] + (oz + .010 - H[2]) * f; yy = H[1] + (oy - H[1]) * f ** 1.1        # dritta fin sopra l'orecchio, poi s'infila decisa nei capelli
+        xx = [max(abs(H[0]) + (ox - abs(H[0])) * q, raggio(np.array([0, y, z]), np.array([s, 0, 0.])) + asta[0] + .0008 if z > .060 else 0) for q, y, z in zip(f, yy, zz)]
+        L = [(s * x, y, z) for x, y, z in zip(xx, yy, zz)] + [(s * (ox - .013), oy - .001, oz - .004)]
+        g = np.linspace(0, 1, len(L)); alta = np.interp(g, [0, .25, 1], [asta[1], asta[1] * .9, asta[2]])
+        if filo and "ciglia" not in d: verga(fo, L, asta[0], alta, metallo, lati=6)
+        else: verga(fo, L, asta[0], alta, lambda q, w: uv(10 + q * 490, 235 - np.asarray(w) * 18))
+    if filo:                                                   # il ponte, doppio sulle lenti a goccia
+        if nome == "goccia": x = np.linspace(-.0145, .0145, 9); verga(fo, S(x, .0143 + .0012 * (1 - (x / .0145) ** 2), -filo), filo * .9, filo * 1.1, metallo, lati=6)
+        x = np.linspace(-.0128, .0128, 9) if "ciglia" in d else np.linspace(-.0108, .0108, 9); verga(fo, S(x, .0055 + .0030 * (1 - (x / x[-1]) ** 2), -filo + .0006), filo * .9, filo * 1.1, metallo, lati=6)
+    im = np.zeros((LATO, LATO, 3)); im[:] = pittura(XX, YY); su, giu = np.asarray(lente[0]), np.asarray(lente[-1]); y = (390 - YY) / 115 * .034; u = (XX - 8) / 340 * .09
+    g = np.clip((.018 - y) / .040, 0, 1)[..., None]; q = su * (1 - g ** 1.3) + giu * g ** 1.3; m = np.exp(-((g - .5) / .24) ** 2) if len(lente) == 3 else 0; q = q * (1 - m) + np.asarray(lente[1]) * m; cielo = np.exp(-((y - .0105 + 6 * (u - .037) ** 2) / .0045) ** 2) * np.exp(-((u - .030) / .020) ** 2)
+    q = q + np.array((.30, .36, .42))[None, None] * (cielo * .55)[..., None]; z = (YY > 265) & (XX < 360); im[z] = np.clip(q, 0, 1)[z]
+    for n_, col in (("metallo", metallo_ if metallo_ else pittura(np.array([[256.]]), np.array([[100.]]))[0, 0]), ("gomma", (.62, .52, .42)), ("retro", (.03, .03, .03))):
+        cx, cy = TINTE[n_][0] * LATO, (1 - TINTE[n_][1]) * LATO; im[(np.abs(XX - cx) < 36) & (np.abs(YY - cy) < 36)] = col
+    return fo, im
 
 
-def sagoma(l, su, giu, n=2.6, storta=0., cade=0., goccia=0.):
-    def f(a):
-        cx, sy = math.cos(a), math.sin(a); x = l * math.copysign(abs(cx) ** (2 / n), cx); y = math.copysign(abs(sy) ** (2 / n), sy); h = su if y > 0 else giu
-        if y < 0: x = x * (1 + goccia * y) - .25 * goccia * l * y * (1 - abs(x) / l)
-        return x, y * h * (1 + storta * x / l) + cade * x
-    return f
+def pieno(col): return lambda x, y: np.asarray(col)[None, None] * (1 + .05 * np.sin(x * .05 + y * .09))[..., None]
+
+
+def tartaruga(x, y):
+    """Acetato tartarugato: macchie scure sfumate su miele."""
+    r = np.random.default_rng(5); m = np.zeros(np.shape(x))
+    for _ in range(260):
+        cx, cy, a, b, w = r.uniform(0, LATO), r.uniform(0, 262), r.uniform(10, 26), r.uniform(7, 15), r.uniform(-.6, .6); dx, dy = x - cx, y - cy
+        m = np.maximum(m, np.exp(-(((dx * math.cos(w) + dy * math.sin(w)) / a) ** 2 + ((dy * math.cos(w) - dx * math.sin(w)) / b) ** 2) ** 1.5) * r.uniform(.6, 1))
+    m = np.clip(m, 0, 1)[..., None]; return np.array((.34, .17, .065)) * (1 - m) + np.array((.060, .032, .022)) * m
 
 
 ACCESSORI = {
     "uccio_cappello_visiera": lambda: visiera((.09, .13, .22), toppa=toppa_sole), "uccio_cappello_visiera_indietro": lambda: visiera((.55, .12, .10), indietro=True),
     "uccio_cappello_pescatore": lambda: pescatore((.62, .55, .40)), "uccio_cappello_berretta": lambda: berretta((.13, .135, .14)),
     "uccio_cappello_coppola": lambda: coppola((.44, .40, .34), (.16, .14, .12)), "uccio_cappello_paglia": lambda: paglia((.10, .09, .09)),
-    "uccio_occhiali_goccia": lambda: occhiali(sagoma(.0285, .0185, .0265, 2.3, 0, 0, .14), (.62, .50, .26), (.055, .065, .05), doppia=True, grosso=.0016),
-    "uccio_occhiali_squadrati": lambda: occhiali(sagoma(.0265, .0195, .0200, 3.4, .12, .05), (.025, .025, .028), (.035, .035, .04), grosso=.0050),
-    "uccio_occhiali_tondi": lambda: occhiali(sagoma(.0228, .0228, .0228, 2.0), (.16, .15, .14), (.05, .045, .04), grosso=.0018),
-    "uccio_occhiali_sport": lambda: occhiali(sagoma(.0320, .0145, .0190, 2.5, .10, .10), (.03, .03, .035), (.06, .10, .20), grosso=.0030, dx=.0345, giro=5.0),
+    "uccio_occhiali_goccia": lambda: occhiali("goccia", pieno((.66, .52, .25)), ((.045, .055, .040), (.20, .22, .15)), filo=.0008, asta=(.0006, .0014, .0010)),
+    "uccio_occhiali_squadrati": lambda: occhiali("squadrati", pieno((.022, .022, .025)), ((.030, .033, .036), (.15, .155, .155)), asta=(.0019, .0058, .0030)),
+    "uccio_occhiali_tondi": lambda: occhiali("tondi", tartaruga, ((.075, .050, .035), (.30, .20, .125)), spesso=.0038, asta=(.0017, .0042, .0026)),
+    "uccio_occhiali_sport": lambda: occhiali("sport", pieno((.035, .037, .042)), ((.05, .10, .24), (.16, .34, .50)), raggio_=.092, spesso=.0030, asta=(.0018, .0062, .0036), pende=.06),
+    "uccio_occhiali_mascherina": lambda: occhiali("mascherina", pieno((.72, .72, .70)), ((.34, .07, .30), (.72, .20, .10), (.80, .52, .12)), raggio_=.094, spesso=.0030, asta=(.0018, .0064, .0038), pende=.06),
+    "uccio_occhiali_duemila": lambda: occhiali("duemila", pieno((.20, .21, .23)), ((.10, .16, .20), (.08, .34, .30), (.30, .50, .22)), raggio_=.090, spesso=.0034, asta=(.0020, .0056, .0034), pende=.06),
+    "uccio_occhiali_misti": lambda: occhiali("misti", tartaruga, ((.040, .050, .040), (.17, .20, .15)), spesso=.0036, filo=.0008, asta=(.0017, .0046, .0026), metallo_=(.66, .52, .25)),
+    "uccio_occhiali_stretti": lambda: occhiali("stretti", pieno((.20, .030, .036)), ((.085, .050, .040), (.30, .19, .13)), asta=(.0018, .0048, .0028)),
 }
 
 
