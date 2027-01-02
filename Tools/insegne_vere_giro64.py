@@ -69,24 +69,22 @@ def f():
 
 @insegna("maglie_officima_della_birra")
 def f():
-    """Birreria: la cassa delle bottiglie vista di lato, coi tappi che spuntano e il manico."""
-    strada((3.2, 1.5))
-    gi, ve = plastica("giallo", .3, .6, .12), liscio((.10, .045, .012), .05, 1., .03)
-    for k in range(9):
-        x = -1.200 + .300 * k
-        sagomato([verso_su(raccorda([(x - .115, .10), (x - .115, .24), (x - .050, .40), (x - .046, .58), (x + .046, .58), (x + .050, .40), (x + .115, .24), (x + .115, .10), (x - .115, .10)], .03)[:-1])], .090, ve, .012, .034)
-        sagomato([rett(.120, .060, .015)], .100, liscio(col(("rosso", "crema", "verde")[k % 3]), .2, .8, .05), .008, .010, x, .610)
-    a = rett(2.92, .900, .06)
-    ma = [spostata(rett(.500, .120, .060), 0, .310)]
-    sagomato([spostata(a, 0, -.240)] + [[(x, y - .240) for x, y in ma[0]][::-1]], .110, gi, .012, .016)
-    sagomato([spostata(rett(.520, .140, .060), 0, .070)], .030, liscio((.16, .10, .01), .8, 0, 0), .020, .002)
-    z = .1222
-    for s in (-1, 1):
-        for k in range(3):
-            sagomato([rett(.310, .080, .03)], .010, gi, z - .001, .004, s * (.55 + .350 * k), .090)
-    piatta("OFFICINA", BLACKOPS, -.560, -.180, z, 1.52, .280, pittura("nero", .05))
-    piatta("DELLA BIRRA", BLACKOPS, .760, -.180, z, 1.04, .200, pittura("carminio", .05))
-    piatta("birre · panini", BLACKOPS, 0, -.505, z, 1.60, .165, pittura("nero", .05))
+    """Birreria: l'apribottiglie di ferro, grosso come un attrezzo d'officina, e il tappo appena saltato."""
+    strada((3.2, 1.4))
+    fe, ro = metallo("alluminio", .22, .25, .4), plastica("rosso", .25, .7, .06)
+    o = ovale(.440, .450, 80)
+    bu = verso_su(raccorda([(-.24, -.24), (-.20, .25), (.26, .25), (.26, -.24), (.06, -.24), (.02, -.14), (-.06, -.14), (-.10, -.24), (-.24, -.24)], .05)[:-1])
+    sagomato([o, bu[::-1]], .060, fe, .010, .014, -1.020, .060)
+    scatola(.34, .250, .050, fe, -.520, .060, .012, .010)
+    z = pannello(rett(1.960, .620, .16), ro, .100, .010, x=.490, y=.060, smusso=.034)
+    sagomato([cerchio(.062, 30), cerchio(.040, 24)[::-1]], .008, fe, z - .002, .003, 1.340, .060)
+    sagomato([cerchio(.040, 24)], .001, liscio((.03, .02, .02), .8, 0, 0), z, .0002, 1.340, .060)
+    piatta("OFFICINA", BLACKOPS, .420, .165, z, 1.50, .240, pittura("crema", .04))
+    piatta("DELLA BIRRA", BLACKOPS, .420, -.090, z, 1.50, .170, pittura("giallo", .04))
+    t = [((.118 + (.012 if k % 2 else -.004)) * math.cos(math.pi * k / 21), (.118 + (.012 if k % 2 else -.004)) * math.sin(math.pi * k / 21)) for k in range(42)]
+    sagomato([t], .040, liscio(col("giallo"), .15, .9, .05), .012, .014, -1.300, -.510)
+    sagomato([cerchio(.060, 30)], .001, pittura("carminio", .05), .0525, .0002, -1.300, -.510)
+    sul_muro("birre · panini", BLACKOPS, .300, -.480, 1.60, .170, pittura("bordeaux", .05))
 
 
 @insegna("maglie_max_rispalmio")
@@ -210,7 +208,7 @@ def f():
     for k in range(22):
         t = 2 * math.pi * k / 22
         sagomato([ovale(.050, .036, 14)], .012, fr, .084, .006, x + .375 * math.cos(t), y + .375 * math.sin(t), math.degrees(t))
-    ma = liscio((.30, .11, .035), .2, .8, .03)
+    ma = liscio((.10, .032, .012), .2, .8, .03)
     scritta("IL", CHANGO, -1.260, .440, .012, None, .190, ma, d=.030, smusso=.005)
     scritta("Pasticci", CHANGO, -.470, .100, .012, 1.90, .420, ma, d=.050, smusso=.008)
     z = pannello(rett(1.96, .300, .15), ma, .020, .010, x=-.470, y=-.360, smusso=.006)
@@ -223,7 +221,7 @@ def f():
     strada((3.2, 1.55))
     ro = plastica("rosso", .22, .8, .05)
     fe = liscio((.05, .05, .055), .4, .5, .05)
-    tubo([(-.98, .20, .030), (-.84, .62, .030), (.84, .62, .030), (.98, .20, .030)], .022, fe)
+    tubo([(-.98, .20, .030), (-.84, .62, .030), (.84, .62, .030), (.98, .20, .030)], .022, fe, morbido=False)
     tubo([(-.44, .625, .030), (.44, .625, .030)], .044, fe, morbido=False)
     a = [(-1.36, .24), (1.36, .24), (1.16, -.66), (-1.16, -.66)]
     sagomato([verso_su(raccorda(a + [a[0]], .05)[:-1])], .010, liscio((.16, .012, .012), .6, .1, 0), .010, .002)
@@ -276,8 +274,8 @@ def f():
         sagomato([p] + fo, .050, m_, z, .010, x, y)
         sagomato([cerchio(q * .22, 30)], .070, m_, z, .010, x, y)
     ruota(.560, 18, -.880, .150, metallo("ferro", .35, .3, .5), .010)
-    ruota(.460, 15, .130, .250, metallo("rame", .3, .25, .5), .012, .5)
-    ruota(.590, 19, 1.000, -.090 + .22, metallo("ottone", .3, .25, .5), .010, .3)
+    ruota(.440, 15, .0, .290, metallo("rame", .3, .25, .5), .012, .5)
+    ruota(.560, 18, .890, .150, metallo("ottone", .3, .25, .5), .010, .3)
     z = pannello(rett(2.92, .560, .03), vero("blue_metal_plate", 1.2, tinge=(.10, .16, .17), forza=.5, luce=1.3), .030, .086, y=-.330, smusso=.006)
     for s in (-1, 1):
         for k in range(3):
@@ -399,8 +397,8 @@ def f():
         gi += [(x, -.045 - r.uniform(0, .055)), (x - .075, -.02)]
         x -= .165
     z = pannello(verso_su(curva(p + gi + [(-1.26, .0)], True, 6)), liscio((.085, .030, .012), .05, 1., .01), .024, .086, smusso=.014)
-    piatta("Policalita", LOBSTER, 0, .225, z, 1.80, .300, pittura("crema", .03))
-    piatta("PASTICCERIA", JOSEFINO, 0, .030, z, 1.30, .100, pittura("giallo", .03), peso=700, spazio=.06)
+    piatta("Policalita", LOBSTER, 0, .245, z, 1.80, .280, pittura("crema", .03))
+    piatta("PASTICCERIA", JOSEFINO, 0, .025, z, 1.30, .095, pittura("giallo", .03), peso=700, spazio=.06)
     zb = pannello(rett(2.00, .180, .09), liscio(col("crema"), .3, .6, .03), .012, .100, y=-.350, smusso=.003)
     piatta("pasticciotti · dolci salentini", LOBSTER, 0, -.350, zb, 1.76, .130, pittura("carminio", .03))
 
@@ -632,7 +630,7 @@ def f():
         for s in (-1, 1):
             p = [(x + t * a * .93, y + s * .0 + (.250 if s > 0 else -.235) * b / .56 + .030 * math.sin(t * 4)) for t in [-.80 + .08 * k for k in range(21)]]
             if s < 0:
-                sagomato([riga(p, .022)], .001, liscio((.030, .010, .004), .8, 0, 0), z, .0002)
+                sagomato([riga(p, .050)], .001, liscio((.030, .010, .004), .8, 0, 0), z, .0002)
     piatta("Le Cafè", PACIFICO, -.500, .150, .1006, 1.50, .440, pittura("crema", .03))
     piatta("Bis", PACIFICO, .920, .160, .1206, .74, .380, pittura("giallo", .03))
     sul_muro("caffè · cornetti · pasticciotti", PACIFICO, 0, -.580, 2.20, .170, pittura("cacao", .05))
