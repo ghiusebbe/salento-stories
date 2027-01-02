@@ -85,18 +85,18 @@ def f():
     for s in (-1, 1):
         sagomato([verso_su(curva([(s * .04, .440), (s * .22, .560), (s * .40, .575), (s * .42, .440), (s * .40, .305), (s * .22, .320)], True, 6))], .040, fa, z + .022, .018)
     sagomato([rett(.130, .150, .04)], .050, fa, z + .030, .018, 0, .440)
-    zt = pannello(rett(2.64, .400, .02), liscio((.030, .030, .036), .12, .9, .02), .010, z + .030, y=-.200, smusso=.004)
-    filetto(spostata(rett(2.64, .400, .02), 0, -.200), .018, .008, metallo("oro", .2, .1, .1), zt)
-    piatta("Gentleman", PLAYBALL, 0, -.145, zt, 1.70, .270, pittura("crema", .02), grasso=.004)
-    piatta("moda donna · uomo", JOSEFINO, 0, -.330, zt, 1.20, .090, pittura("ocra", .02), peso=700)
+    zt = pannello(rett(2.64, .460, .02), liscio((.030, .030, .036), .12, .9, .02), .010, z + .030, y=-.200, smusso=.004)
+    filetto(spostata(rett(2.64, .460, .02), 0, -.200), .018, .008, metallo("oro", .2, .1, .1), zt)
+    piatta("Gentleman", PLAYBALL, 0, -.140, zt, 1.70, .270, pittura("crema", .02), grasso=.004)
+    piatta("moda donna · uomo", JOSEFINO, 0, -.345, zt, 1.20, .095, pittura("ocra", .02), peso=700)
 
 
 @insegna("maglie_la_dimora_della_pipa")
 def f():
     """Tabacchi: la rastrelliera di noce con cinque pipe in piedi, una diversa dall'altra."""
-    strada((3.2, 1.5))
-    no = vero("smoked_walnut_veneer", 1.2, tinge=(.40, .22, .11), forza=.5, luce=1.4)
-    sagomato([arcata(2.80, .860, .14)], .020, no, .010, .006, 0, .240)
+    strada((3.2, 1.6))
+    no = vero("dark_wood", 1.1, tinge=(.26, .12, .05), forza=.5, luce=1.3)
+    sagomato([arcata(2.80, .860, .12)], .020, no, .010, .006, 0, .290)
     rad = [liscio(c, .15, .8, .05) for c in ((.28, .08, .03), (.16, .05, .025), (.42, .18, .06), (.10, .035, .02), (.50, .44, .34))]
     ne = liscio((.02, .02, .022), .1, .9, 0)
     for k in range(5):
@@ -133,12 +133,12 @@ def f():
     """Calzature: il calzascarpe di corno, lungo tre metri, con la cordicella per appenderlo."""
     strada((3.2, 1.25))
     a = verso_su(curva([(-1.44, .02), (-1.34, .22), (-.96, .34), (-.2, .40), (.8, .46), (1.28, .42), (1.46, .18), (1.47, -.08), (1.30, -.34), (.8, -.40), (-.2, -.34), (-.96, -.26), (-1.34, -.16)], True, 10))
-    z = pannello(a, liscio((.42, .22, .085), .08, 1., .05), .050, .010, smusso=.030)
+    z = pannello(a, liscio((.16, .060, .020), .08, 1., .05), .050, .010, smusso=.030)
     r = random.Random(3)
     for k in range(9):
         y = -.28 + .075 * k
         p = [(x, y * (1 + .12 * x) + .03 * math.sin(x * 2 + k)) for x in [-1.3 + .1 * i for i in range(27)]]
-        ritaglia([riga(p, .012 + .014 * r.random())], a, liscio(((.58, .36, .17), (.30, .14, .05))[k % 2], .08, 1., 0), z + .00005 * k, d=.0005, bordo=-.05)
+        ritaglia([riga(p, .012 + .014 * r.random())], a, liscio(((.27, .12, .045), (.09, .032, .012))[k % 2], .08, 1., 0), z + .00005 * k, d=.0005, bordo=-.05)
     sagomato([cerchio(.062, 30), cerchio(.036, 24)[::-1]], .012, metallo("ottone", .2, .1, .2), z, .004, -1.270, .030)
     tubo([(-1.270, .030, z + .018), (-1.36, .28, z), (-1.44, .50, .030), (-1.30, .56, .030), (-1.20, .36, z), (-1.262, .050, z + .018)], .012, corda_())
     piatta("Salvadore Caputo", PLAYBALL, .170, .130, z + .001, 2.20, .290, pittura("crema", .03), grasso=.004)
@@ -289,7 +289,7 @@ def f():
 def f():
     """Barbiere: la poltrona no, il boccettone di brillantina sì: etichetta verde, tappo d'ottone, coricato."""
     strada((3.2, 1.25))
-    ve = liscio((.06, .20, .11), .04, 1., .03)
+    ve = liscio((.012, .075, .035), .04, 1., .03)
     a = verso_su(raccorda([(-1.46, -.46), (.72, -.46), (.96, -.20), (1.10, -.18), (1.10, .24), (.96, .26), (.72, .52), (-1.46, .52), (-1.46, -.46)], .08)[:-1])
     z = pannello(a, ve, .070, .010, smusso=.034)
     sagomato([rett(.330, .520, .03)], .090, metallo("ottone", .2, .15, .25), .010, .018, 1.290, .030)
@@ -316,7 +316,7 @@ def f():
         x = -.875 + .350 * k
         y = .250 - .050 * (1 - abs(k - 2.5) / 2.5)
         tornito([(0, 0), (.160, .006), (.184, .040), (.178, .080), (.150, .112), (.100, .126), (0, .130)], liscio((.42, .62, .12), .2, .8, .02), x, y, .030, "Z", 50)
-        piatta(l, TITAN, x, y, .1605, None, .190, pittura("crema", .02))
+        piatta(l, TITAN, x, y, .1605, None, .190, pittura((.02, .09, .04), .02))
     sagomato([verso_su(curva([(-1.44, .28), (-1.0, .05), (-.4, -.07), (.4, -.07), (1.0, .05), (1.40, .30), (1.10, -.20), (.5, -.40), (-.5, -.40), (-1.10, -.20)], True, 10))], .070, ve, .060, .026)
     piatta("BIO", TITAN, -.560, -.240, .1306, .60, .190, pittura("giallo", .03))
     piatta("alimentari · casa", TITAN, .330, -.240, .1306, 1.00, .120, pittura("crema", .03))
@@ -341,8 +341,8 @@ def f():
         sagomato([rett(.080, .110, .01)], .012, stoffa("carminio", .2, .05), .080, .003, -1.24 + .310 * k, .630)
     zt = pannello(rett(2.20, .560, .02), stoffa("crema", .25, .05), .006, z + .003, y=.120, smusso=.001)
     filetto(spostata(rett(2.20, .560, .02), 0, .120), .024, .010, pittura("carminio", .05), zt)
-    piatta("I Feudi di Maglie", GOTICO, 0, .180, zt, 1.96, .300, pittura("bordeaux", .04))
-    piatta("cucina salentina", GOTICO, 0, -.070, zt, 1.10, .130, pittura("bosco", .04))
+    piatta("I Feudi di Maglie", GOTICO, 0, .205, zt, 1.96, .300, pittura("bordeaux", .04))
+    piatta("cucina salentina", GOTICO, 0, -.045, zt, 1.10, .130, pittura("bosco", .04))
 
 
 @insegna("maglie_marden")
@@ -446,7 +446,7 @@ def f():
             c = "rosso" if k < 5 or k > 40 or (k // 3) % 2 else "bianco"
             tornito([(0, -.026), (.026, -.022), (.034, 0), (.026, .022), (0, .026)], plastica(c), -1.350 + .060 * k, y, z + .016, "X", 14)
     piatta("POZZOBIO", RACING, 0, .030, z + .002, 2.40, .360, pittura("bianco", .02))
-    piatta("SPORT", RACING, -.0, .425, z + .002, 1.00, .175, pittura("giallo", .02), spazio=.06)
+    piatta("SPORT", RACING, -.0, .440, z + .002, 1.00, .135, pittura("giallo", .02), spazio=.06)
     piatta("articoli sportivi", RACING, 0, -.430, z + .002, 1.40, .140, pittura("bianco", .02))
 
 
@@ -486,9 +486,9 @@ def f():
     sagomato([ovale(.120, .100, 30)], .060, metallo("ferro", .4, .2, .3), .030, .030, 0, -.650)
     c = verso_su(curva([(-.80, .36), (0, .42), (.80, .36), (.98, .10), (1.08, -.30), (1.20, -.56), (0, -.62), (-1.20, -.56), (-1.08, -.30), (-.98, .10)], True, 8))
     zc = pannello(c, br, .090, .052, smusso=.040)
-    piatta("L'Allegra", LOBSTER, 0, .195, zc, 1.10, .230, pittura("bordeaux", .04))
-    piatta("Scottona", LOBSTER, 0, -.110, zc, 1.66, .340, pittura("bordeaux", .04))
-    piatta("cucina salentina", LOBSTER, 0, -.420, zc, 1.34, .150, pittura((.06, .03, .015), .04))
+    piatta("L'Allegra", LOBSTER, 0, .195, zc, 1.10, .230, pittura("crema", .04))
+    piatta("Scottona", LOBSTER, 0, -.110, zc, 1.66, .340, pittura("crema", .04))
+    piatta("cucina salentina", LOBSTER, 0, -.420, zc, 1.34, .150, pittura("giallo", .04))
 
 
 @insegna("maglie_monia_hair_desugn")
@@ -510,8 +510,8 @@ def f():
     for s in (-1, 1):
         sagomato([goccia(1.150, .395, .230, .130, 90 + s * 90 * 0 + (70 if s > 0 else -70))], .030, fu, .090 + .002 * s, .010)
     z = pannello(rett(2.90, .740, .10), liscio(col("crema"), .3, .5, .05), .030, .010, y=-.260, smusso=.010)
-    piatta("Monica", DAFOE, -.560, -.180, z, 1.40, .420, pittura("fucsia", .03), grasso=.008)
-    piatta("HAIR DESIGN", JOSEFINO, .720, -.160, z, 1.16, .200, pittura("cacao", .03), peso=700)
+    piatta("Monica", DAFOE, -.680, -.190, z, 1.26, .400, pittura("fucsia", .03), grasso=.008)
+    piatta("HAIR DESIGN", JOSEFINO, .760, -.170, z, 1.10, .200, pittura("cacao", .03), peso=700)
     piatta("taglio · piega", JOSEFINO, .720, -.430, z, .96, .130, pittura("fucsia", .03), peso=700)
 
 
