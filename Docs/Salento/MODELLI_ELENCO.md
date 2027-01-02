@@ -161,6 +161,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Ogni paese | Cose in mano ai passanti: scopa, chitarra con la custodia, bastone, buste della spesa | `scopa`, `chitarra`, `chitarra_custodia`, `bastone`, `busta_1`, `busta_2` | `claude/inspiring-newton-tqw00j` | 2/1/2027 |
 | Abbazia di Santa Maria di Cerrate, fra Squinzano e Casalabate (ripresa da `abbazia-cerrate`, fermo dal 27/12: deciso dall'utente) | `cerrate_abbazia` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
 
 ## Fatti
