@@ -30,7 +30,7 @@ def cade(**altri):
 
 def tenda(**altri):
     """Una tenda arricciata sugli anelli: telo largo `l`, tirato a occupare solo `largo`. Righe dal basso, x da 0 a `largo`, in cima z = 0."""
-    p = {**PARAMETRI, "n": 76, "m": 44, "l": 2.0, "h": 2.05, "largo": 0.65, "anelli": 8, "fondo": 0.0, "muro": 9.0, "secondi": 3.0, "spessore": 0.016, "piega": 0.004, "aria": 0.96, **altri}
+    p = {**PARAMETRI, "n": 76, "m": 44, "l": 2.0, "h": 2.05, "largo": 0.65, "anelli": 8, "fondo": 0.0, "muro": 9.0, "secondi": 3.0, "spessore": 0.016, "piega": 0.004, "aria": 0.94, "gioco": 0.035, "davanti": 0.062, **altri}
     n, m, l, h, se = p["n"], p["m"], p["l"], p["h"], p["seme"]
     s, t = np.meshgrid(np.linspace(0, 1, n + 1), np.linspace(1, 0, m + 1))
     onde = p["anelli"] - 1                                            # una piega per ogni tratto fra due anelli
@@ -124,6 +124,9 @@ def _ferma(x, libero, n, m, dx, dy, p, asta):
             x[i] += 0.1 * (media - (x[i] - prima[i])) * libero[i][:, None]
             x[j] += 0.1 * (media - (x[j] - prima[j])) * libero[j][:, None]
         x[:, 1] = np.minimum(x[:, 1], p["muro"])
+        if not asta:                                                  # una tenda resta fra i suoi montanti e non passa loro attraverso
+            x[:, 0] = np.clip(x[:, 0], -p["gioco"], p["largo"] + p["gioco"])
+            x[:, 1] = np.clip(x[:, 1], -p["davanti"], p["davanti"])
         if asta:
             r = np.hypot(x[:, 0], x[:, 1]) + 1e-9
             dentro = (r < 0.018) & (libero > 0)

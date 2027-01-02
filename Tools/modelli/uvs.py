@@ -459,7 +459,7 @@ def tenda(M, quale, a, b, aperta, y, z):
     file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sorgenti", "uvs_interno", f"tenda_{quale}.json")
     largo, anelli = (b - a) * aperta, 8 if aperta < 0.8 else 10
     if not os.path.exists(file):
-        righe = stoffa.tenda(anelli=anelli, l=1.9, h=2.0, largo=largo, seme=1 if aperta < 0.8 else 4)
+        righe = stoffa.tenda(anelli=anelli, l=1.25 if aperta < 0.8 else 1.75, h=2.0, largo=largo, seme=1 if aperta < 0.8 else 4)
         json.dump([[[round(float(v), 4) for v in q] for q in r] for r in righe], open(file, "w"), separators=(",", ":"))
     righe = [[Vector(p) for p in riga] for riga in json.load(open(file))]
     m, n = len(righe) - 1, len(righe[0]) - 1
@@ -481,7 +481,7 @@ def tenda(M, quale, a, b, aperta, y, z):
                     f = bm.faces.new([g[c][d] for c, d in q])
                     f.smooth = True
                     for lo, (c, d) in zip(f.loops, q):
-                        lo[lay].uv = (d / n * 1.9 * 3, c / m * 2.0 * 3)
+                        lo[lay].uv = (d / n * 1.5 * 3, c / m * 2.0 * 3)
     me = bpy.data.meshes.new("tenda")
     bm.to_mesh(me)
     bm.free()
@@ -502,7 +502,7 @@ def camerini(M):
     foglio(M, "camerini", (mezzo, y - 0.0385, h + 0.215), 1.25, "-y")
     for k, (a, b) in enumerate(((x0 + 0.05, mezzo - 0.025), (mezzo + 0.025, x1 - 0.05))):
         tubo("bastone", [(a, y + 0.07, h - 0.07), (b, y + 0.07, h - 0.07)], [0.014] * 2, M["cromo"], 10)
-        aperta = 0.5 if k == 0 else 0.94                             # il due è occupato, o così pare
+        aperta = 0.42 if k == 0 else 1.0                             # il due è occupato, o così pare
         for xx in tenda(M, TENDE[k], a + 0.05, b - 0.05, aperta, y + 0.07, h - 0.098):
             tornito("anello_tenda", [(0.02, -0.003), (0.024, 0), (0.02, 0.003), (0.017, 0), (0.02, -0.003)], M["cromo"], T(xx, y + 0.07, h - 0.078, 0, math.pi / 2), 14)
         c = (a + b) / 2
@@ -533,11 +533,6 @@ def camerini(M):
             f.smooth = True
         bm.to_mesh(o.data)
         bm.free()
-    cilindro("attesa_base", (x + 0.78, y, 0), 0.12, 0.014, M["cromo"], lati=22)
-    cilindro("attesa_palo", (x + 0.78, y, 0.01), 0.01, 1.16, M["cromo"], lati=10)
-    box("attesa_cartello", (x + 0.78, y, 1.14), (0.46, 0.014, 0.17), M["laccato"])
-    for v, d in (("-y", -0.0085), ("+y", 0.0085)):
-        quadro("fig_attesa", (x + 0.78, y + d, 1.225), 0.445, 0.156, M["fogli"], v, riq("attesa"))
 
 
 def ingresso_e_muri(M):
