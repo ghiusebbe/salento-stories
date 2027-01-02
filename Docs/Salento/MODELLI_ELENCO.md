@@ -161,6 +161,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Lancetta Musetta (Lancia Musa, monovolume piccola a cinque porte) | `458`, `lancetta_musetta` | claude/keen-mccarthy-taz7q3 | 2/1/2027 |
 | Furgoni, camion, bus e Ape (14): vetri trasparenti, interni e chi guida, come le auto | `418`, `482`, `440`, `498`, `588`, `416`, `478`, `499`, `455`, `573`, `525`, `431`, `437`, `600` | claude/happy-euler-xz2qmv | 2/1/2027 |
 | Abbazia di Santa Maria di Cerrate, fra Squinzano e Casalabate (ripresa da `abbazia-cerrate`, fermo dal 27/12: deciso dall'utente) | `cerrate_abbazia` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
 | Uccio: vestiti a pezzi (sopra, pantaloni, scarpe) e magliette con stampe | `vestiti_uccio` | claude/eager-johnson-1rj6er | 2/1/2027 |
