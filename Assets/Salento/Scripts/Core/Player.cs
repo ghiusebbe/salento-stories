@@ -172,6 +172,7 @@ namespace Salento.Core
             }
             IsAiming = aiming;
             m_ped.Heading = aiming ? f : Vector3.zero;
+            if (aiming) m_ped.ColCibo = false;
 
             if (!Input.GetMouseButton(0)) FollowCamera.SwallowClick = false;
             var arma = Weapons.Get(m_ped.Weapon);

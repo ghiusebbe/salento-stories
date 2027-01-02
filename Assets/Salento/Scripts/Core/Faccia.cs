@@ -98,6 +98,9 @@ namespace Salento.Core
         /// <summary>Quanto tiene chiusi gli occhi quando non li sbatte: 1 = dorme, a metà chi ha bevuto.</summary>
         [System.NonSerialized] public float Chiusi;
 
+        /// <summary>Quanto apre la bocca per mangiare (Spuntino): 0 = la muovono solo le parole.</summary>
+        [System.NonSerialized] public float Bocca;
+
         /// <summary>Espressione: felice, triste, arrabbiato, sorpreso, paura, disgusto; vuoto o "neutro" = normale.</summary>
         public void Umore(string umore)
         {
@@ -158,6 +161,7 @@ namespace Salento.Core
                 vis = m_babbleVis; amp = vis == 0 ? 0f : 0.55f;
             }
             if (vis > 0) Set(Vis[vis], amp);
+            if (Bocca > 0f) Set(Vis[10], Bocca);
 
             // 2) umore
             foreach (var kv in m_mood) Set(kv.Key, kv.Value * 1.5f);   // in gioco, con la luce piatta, servono più marcate

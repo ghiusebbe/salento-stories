@@ -368,6 +368,13 @@ def main():
                     for nome, xz in punti:
                         if not dentro(float(xz[0]), float(xz[1])):
                             errors.append(f"POI '{p['id']}': interno, '{nome}' cade fuori dalla stanza")
+                    if q.get("servizio"):              # dove si serve con le mani (Missions/AlBanco.cs)
+                        x, piano, davanti, dietro = (float(n) for n in q["servizio"].split(","))
+                        pav = next((s[4] for s in stanze if s[0] < x < s[1] and s[2] < davanti - 0.4 < s[3]), None)
+                        if pav is None or not dentro(x, dietro + 0.3) or not 0.8 < piano - pav < 1.2 or not 0.4 < dietro - davanti < 0.9:
+                            errors.append(f"POI '{p['id']}': interno, 'servizio' è \"x,piano,davanti,dietro\" di un bancone alto 0,8-1,2 m e profondo 0,4-0,9, con posto davanti e dietro")
+                        if not any(len(d) == 3 and abs(float(d[0]) - x) < 1.5 and dietro < float(d[1]) < dietro + 1.5 for n, d in punti if n != "banco"):
+                            errors.append(f"POI '{p['id']}': interno, al 'servizio' non c'è nessuno in piedi dietro al bancone")
                     luci = [[float(n) for n in v.split(",")] for v in q.get("luci", "").split(";") if v]
                     if any(len(l) != 3 or not dentro(l[0], l[2], l[1]) for l in luci):
                         errors.append(f"POI '{p['id']}': una lampada dell'interno non è \"x,altezza,z\" o cade fuori dalla stanza")
@@ -1255,12 +1262,17 @@ def main():
         al = rap["allarme"]
         if not (al["dopo"] >= 0 and 0 <= al["parte"] < 1 and 0 < al["cresce"] < 1 and al["distratto"] >= 1 and 1 <= al["stelle"] <= 5):
             errors.append("rapine.json: i numeri di 'allarme' non vanno bene")
-        if rap["nonna"]["nome"] not in rubrica or len(rap["nonna"]["dopo"]) != 2 or not rap["nonna"]["chiamate"]:
-            errors.append("rapine.json, 'nonna': il nome non è in rubrica, 'dopo' non ha due numeri o mancano le 'chiamate'")
-        for i, c in enumerate(rap["nonna"]["chiamate"], 1):
-            righe_rapina(f"chiamata {i} della nonna", c["righe"])
+        if rap["nonna"]["nome"] not in rubrica or len(rap["nonna"]["dopo"]) != 2 :
+            errors.append("rapine.json, 'nonna': il nome non è in rubrica, o 'dopo' non ha due numeri")
         for n in rap["negozi"]:
             c = n["cassiera"]
+            for i, scena in enumerate(n.get("chiamate") or [{}], 1):
+                righe_rapina(f"'{n['id']}', chiamata {i} della nonna", scena.get("righe"))
+            b = n.get("banco", {})
+            if not b.get("invito") or not b.get("sotto") or not b.get("diario") or not b.get("prezzo", 0) > 0 or (b.get("vita", 0) > 0 and not b.get("dopo")):
+                errors.append(f"rapine.json: '{n['id']}': 'banco' vuole 'invito', 'sotto', 'diario', 'prezzo' e, se ridà vita, 'dopo'")
+            if n.get("stanza", "tabacchi") not in ("tabacchi", "putea"):
+                errors.append(f"rapine.json: '{n['id']}': la stanza '{n['stanza']}' non c'è in World/StanzeVere.cs")
             if n["poi"] not in botteghe or len(n["offset"]) != 2 or not n.get("nome") or not n.get("paese") or not 0 <= n["apre"] < n["chiude"] <= 24:
                 errors.append(f"rapine.json: '{n['id']}': il luogo non esiste, o 'offset', 'nome', 'paese' o gli orari non vanno bene")
             if not c.get("nome") or c.get("model") not in gente:
@@ -1270,7 +1282,7 @@ def main():
             for quando in ("riconosce", "riconosceSenza"):
                 for scena in c.get(quando) or [{}]:
                     righe_rapina(f"'{n['id']}', '{quando}'", scena.get("righe"))
-        for o in ("tabacchi_interno", "tabacchi_cassetto", "tabacchi_mazzetta", "passamontagna_uccio", "passamontagna_gino"):
+        for o in (*{n.get("stanza", "tabacchi") + "_interno" for n in rap["negozi"]}, "tabacchi_cassetto", "tabacchi_mazzetta", "passamontagna_uccio", "passamontagna_gino"):
             if not os.path.exists(os.path.join(ROOT, "Props", o + ".json")):
                 errors.append(f"rapine.json: manca il modello Props/{o}.json")
     except (OSError, KeyError, TypeError, ValueError, IndexError, json.JSONDecodeError) as e:

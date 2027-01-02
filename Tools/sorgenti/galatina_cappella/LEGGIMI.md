@@ -55,3 +55,5 @@ perso il 23/12/2026 (`riempi_isolati.py` aveva riempito il "vuoto" con due case,
 del luogo, in `world.json`, che gli strumenti e il gioco rispettano. Non toglierla.
 
 Il prefab è quello di prima, collegato allo stesso FBX: il modello nuovo non è ancora stato visto in gioco.
+
+- **Porte** (1/1/2027): nel modello non ci sono più le ante. Le mette il gioco, che le apre (`anta_cappella` in `Tools/modelli/ingressi.py`, misure in `World/StanzeVere.cs`). Luci e persone: campo `interno` in `world.json`.

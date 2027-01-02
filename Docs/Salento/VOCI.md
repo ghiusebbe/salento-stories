@@ -111,6 +111,7 @@ Parte 8 del [copione](COPIONE_DOPPIAGGIO.md). Scambi cortissimi: una riga a test
 
 ### Rapine ai negozi (`rapine.json`, Galatina)
 - **Za' Pippina**, la tabaccaia: galatinese. Conosce nonna Tetta e non si impressiona: con la pistola puntata ti fa la predica, e poi la spiata.
+- **Mesciu Pantaleu**, il salumiere di Nardò (Il Ripiano del Gusto): è di Galatina, quindi galatinese. Ha un tormentone: *Ete nu picca de cchiùi. Lassu?* Lo dice anche mentre ti svuota la cassa.
   Con chi ha il passamontagna non scherza: due parole e apre la cassa (deciso dall'utente).
 - **Nonna Tetta** al telefono, dopo: prima lo scorno, poi quanto c'era nella cassa, poi se hai mangiato.
 

@@ -50,10 +50,11 @@ namespace Salento.Missions
         public int parcheggiIncasso;
         public bool parcheggiTutti;
         // rapine ai negozi: il passamontagna, com'è messo ogni negozio, quante e per quanti soldi, quante a viso scoperto;
-        // nonnaSa: i soldi dell'ultima, finché la nonna non ha telefonato (0 = non ha niente da dire)
+        // nonnaSa: i soldi dell'ultima, finché la nonna non ha telefonato (0 = non ha niente da dire), e in quale negozio
         public bool passamontagna;
         public List<Rapine.Stato> negoziRapinati = new List<Rapine.Stato>();
-        public int rapine, rapineSoldi, rapineRiconosciute, nonnaSa, nonnaChiamate;
+        public int rapine, rapineSoldi, rapineRiconosciute, nonnaSa;
+        public string nonnaNegozio = "";
         // case comprate (case.json), e quella dove si è dormito l'ultima volta: da lì si riparte, all'ora di savedHour
         public List<string> caseMie = new List<string>();
         public string dormeA = "";

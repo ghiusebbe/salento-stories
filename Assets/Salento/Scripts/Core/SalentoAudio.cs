@@ -179,6 +179,8 @@ namespace Salento.Core
             Register("mazzo",    () => SynthMazzo());
             Register("versa",    () => SynthVersa(0.8f));
             Register("sorsi",    () => SynthSorsi(4));
+            Register("sorso",    () => SynthSorsi(1));
+            Register("morso",    () => SynthMorso());
             Register("tocco",    () => SynthTocco(0.32f));
             Register("posa",     () => SynthTocco(0.55f));
             Register("tonfo",    () => SynthThud(0.24f, 105f, 40f, 0.9f));
@@ -470,6 +472,12 @@ namespace Salento.Core
             Instance?.Play3D(apre ? "posa" : "door", pos, apre ? 0.45f : 0.35f, UnityEngine.Random.Range(0.9f, 1.05f));
         }
 
+        /// <summary>Chi mangia un panino: la crosta che si spezza, o la carta che si apre.</summary>
+        public static void PlaySorso(Vector3 pos) => Instance?.Play3D("sorso", pos, 0.5f, UnityEngine.Random.Range(0.94f, 1.06f));
+        public static void PlayVersa(Vector3 pos) => Instance?.Play3D("versa", pos, 0.6f, 1f);
+        public static void PlayTocco(Vector3 pos) => Instance?.Play3D("tocco", pos, 0.7f, UnityEngine.Random.Range(0.95f, 1.05f));
+        public static void PlayMorso(Vector3 pos, bool carta) => Instance?.Play3D(carta ? "carta" : "morso", pos, carta ? 0.5f : 0.45f, UnityEngine.Random.Range(0.9f, 1.1f));
+
         /// <summary>La serranda avvolgibile dell'autopompa: una raffica di stecche di lamiera.</summary>
         public static void PlaySerranda(Vector3 pos)
         {
@@ -713,6 +721,37 @@ namespace Salento.Core
                 data[i] = Mathf.Clamp(fruscio * gain * 2f + Mathf.Sin(fase) * colpo * Mathf.Exp(-u * 16f), -1f, 1f);
             }
             return MakeClip("carta", data);
+        }
+
+        /// <summary>Un morso al pane croccante: una manciata di schiocchi fitti che si diradano, poi due masticate sorde.</summary>
+        static AudioClip SynthMorso()
+        {
+            int n = Mathf.RoundToInt(0.95f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(41);
+            for (int k = 0; k < 34; k++)
+            {
+                float u = (float)rng.NextDouble();
+                int da = Mathf.RoundToInt(0.2f * u * u * SampleRate), lungo = Mathf.RoundToInt(Mathf.Lerp(0.003f, 0.011f, (float)rng.NextDouble()) * SampleRate);
+                float forte = Mathf.Lerp(0.34f, 0.08f, u), lp = 0f;
+                for (int i = 0; i < lungo; i++)
+                {
+                    lp += ((float)(rng.NextDouble() * 2.0 - 1.0) - lp) * 0.6f;
+                    data[da + i] += lp * forte * Mathf.Exp(-4f * i / lungo);
+                }
+            }
+            for (int k = 0; k < 2; k++)
+            {
+                int da = Mathf.RoundToInt((0.38f + k * 0.28f) * SampleRate), lungo = Mathf.RoundToInt(0.13f * SampleRate);
+                float lp = 0f;
+                for (int i = 0; i < lungo; i++)
+                {
+                    lp += ((float)(rng.NextDouble() * 2.0 - 1.0) - lp) * 0.14f;
+                    data[da + i] += lp * Mathf.Sin(Mathf.PI * i / lungo) * 0.34f;
+                }
+            }
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i], -1f, 1f);
+            return MakeClip("morso", data);
         }
 
         /// <summary>Il mazzo mescolato: due volte le carte che si infilano una nell'altra, sempre più in fretta.</summary>

@@ -271,7 +271,7 @@ namespace Salento.Core
         public void Frena(float massimo) { m_frena = massimo; m_frenaFino = Time.frameCount + 1; }
 
         /// <summary>Le mani che non tengono niente: la destra ha l'arma o il telefono, e un'arma da fuoco può volerle tutte e due.</summary>
-        public bool DestraLibera => !m_colTelefono && !AlTelefono && m_visualWeapon <= 0;
+        public bool DestraLibera => !m_colTelefono && !ColCibo && !AlTelefono && m_visualWeapon <= 0;
         public bool SinistraLibera => !Armato;
 
         const float Rilassa = 3f;          // secondi in guardia dopo l'ultimo colpo dato o preso
@@ -286,7 +286,10 @@ namespace Salento.Core
 
         /// <summary>L'arma in tasca finché dura una scena.</summary>
         public bool ArmaVia;
-        bool ManiLibere => m_colTelefono || ArmaVia;
+
+        /// <summary>Sta mangiando (Spuntino): l'arma torna in mano quando finisce. Falso = smette, perché la mano serve ad altro.</summary>
+        public bool ColCibo;
+        bool ManiLibere => m_colTelefono || ColCibo || ArmaVia;
 
         /// <summary>Chi sta fermo senza far niente ogni tanto sposta il peso o si guarda intorno; appena ha altro da fare smette.</summary>
         void Attende(bool tranquillo)
@@ -633,6 +636,7 @@ namespace Salento.Core
             if (IsInVehicle && (!driveBy || !Weapons.CanDriveBy(Weapon) || CurrentVehicle.ShowsDriver)) return false;
             // il giocatore che mira col tasto destro (Heading impostato) spara più preciso che dal fianco
             bool steady = Heading.sqrMagnitude > 0.01f;
+            ColCibo = false;
             SyncWeaponVisual();
             var w = Weapons.Get(Weapon);
             m_nextShot = Time.time + w.interval;
