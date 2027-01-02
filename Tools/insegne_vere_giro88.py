@@ -97,7 +97,7 @@ def f():
     sagomato([[(x + .930, y + .060) for x, y in ovale(.110, .210, 50)]], .020, liscio(tinta("#5d6a22"), .4, .5, .02), z - .030, .006)
     sagomato([[(x + .940, y + .060) for x, y in ovale(.080, .170, 50)]], .050, liscio(tinta("#d6412b"), .15, .85, .02), z - .030, .030)
     piatta("Oliviero", LOBSTER, -.100, .100, z + .002, 1.60, .440, pittura("crema", .03))
-    piatta("cocktail · stuzzichini", JOSEFINO, -.060, -.300, z + .002, 1.40, .145, pittura("giallo", .03), peso=700)
+    piatta("cocktail · stuzzichini", JOSEFINO, -.060, -.300, z + .002, 1.40, .145, pittura("bordeaux", .03), peso=700)
 
 
 @insegna("nardo_ali_e_i_40_kebab")
@@ -105,7 +105,7 @@ def f():
     """Kebab: la roccia che si apre a dire la parola giusta. Dentro non c'è il tesoro dei quaranta ladroni: se l'erano già mangiato."""
     strada((3.2, 1.6))
     ro = vero("sandstone_cracks", 1.4, luce=.85)
-    sagomato([rett(2.60, 1.36, .05)], .020, acceso((1., .62, .14), .55), .010, .004)
+    sagomato([rett(2.60, 1.36, .05)], .020, acceso((1., .68, .20), 1.1), .010, .004)
     for s in (-1, 1):
         p = [(s * 1.47, -.74), (s * 1.47, .30), (s * 1.36, .56), (s * 1.18, .68), (s * 1.02, .74), (s * .96, .48), (s * 1.06, .22), (s * .98, -.04), (s * 1.08, -.30), (s * 1.00, -.52), (s * 1.04, -.74)]
         pannello(verso_su(raccorda(p + [p[0]], .05)[:-1]), ro, .150, .014, smusso=.030)
@@ -165,7 +165,7 @@ def f():
         x += (.560, .470, .385, 0)[k]
     scritta("Le 4", LOBSTER, .900, .440, .012, .90, .390, liscio(col("carminio"), .2, .7, .04), d=.040, smusso=.006)
     scritta("Cugine", LOBSTER, .900, .010, .012, 1.08, .380, liscio(col("carminio"), .2, .7, .04), d=.040, smusso=.006)
-    sul_muro("cucina di casa", JOSEFINO, .900, -.420, 1.06, .150, pittura("bosco", .05), peso=700)
+    sul_muro("cucina di casa", JOSEFINO, 1.000, -.420, .92, .140, pittura("bosco", .05), peso=700)
 
 
 @insegna("nardo_moretto")
@@ -317,7 +317,7 @@ def f():
     sagomato([[(x - 1.140, y) for x, y in cerchio(.165, 50)], [(x - 1.140, y) for x, y in cerchio(.132, 50)][::-1]], .014, metallo("alluminio", .1), z, .005)
     zt = pannello(rett(1.96, .780, .02), liscio(tinta("#fbf6e6"), .8, .1, .04), .006, z, x=.130, smusso=.001)
     sagomato([largo_(rett(1.96, .780, .02), -.030), largo_(rett(1.96, .780, .02), -.042)[::-1]], .001, pittura("carminio", .05), zt, .0002, .130, 0)
-    piatta("ESSETÌ", PIXEL, .130, .110, zt + .001, 1.60, .330, pittura("notte", .04))
+    piatta("ESSETÌ", RIGHTEOUS, .130, .110, zt + .001, 1.60, .330, pittura("notte", .04))
     piatta("stampe · fotocopie", JOSEFINO, .130, -.210, zt + .001, 1.50, .150, pittura("carminio", .04), peso=700)
 
 

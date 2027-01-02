@@ -34,7 +34,7 @@ def f():
         y = .46 - .13 * k
         sagomato([verso_su([(-1.290, y), (-1.190, y - .10), (-1.090, y), (-1.090, y - .045), (-1.190, y - .145), (-1.290, y - .045)])], .002, lu, zd, .0003)
     for k, t in enumerate(("0", "-1", "-2", "-3", "-4", "!")):
-        x, y = .760 + .290 * (k % 3), (.460, .140)[k // 3]
+        x, y = .735 + .280 * (k % 3), (.460, .140)[k // 3]
         sagomato([cerchio(.125, 40), cerchio(.100, 40)[::-1]], .030, metallo("ottone", .15), z, .006, x, y)
         sagomato([cerchio(.098, 40)], .022, acceso((1., .55, .12), .9) if t == "-4" else liscio(col("bianco"), .2, .8, .03), z, .006, x, y)
         piatta(t, OSWALD, x, y, z + .023, None, .100, pittura("nero", .03), peso=700)
@@ -50,7 +50,8 @@ def f():
     """Arredamento: il tavolino di vetro appoggiato su un capitello corinzio. L'originale del tempio, dicono. Il tempio no."""
     strada((3.2, 1.6))
     pi = vero("sandstone_cracks", 1.0, luce=1.3)
-    pannello(rett(2.94, .070, .03), liscio(tinta("#a9dccf"), .03, 1., 0), .190, .012, y=.620, smusso=.014)
+    zt = pannello(rett(2.94, .330, .03), liscio(tinta("#1f4a46"), .06, .98, .02), .210, .012, y=.580, smusso=.016)
+    piatta("CAPITELLO", CINZEL, 0, .580, zt + .001, 2.00, .220, pittura("crema", .02), grasso=.008)
     sagomato([verso_su(curva([(-.86, .575), (-.80, .44), (0, .47), (.80, .44), (.86, .575)], False, 8))], .150, pi, .012, .014)
     sagomato([verso_su(curva([(-.70, .44), (-.52, .10), (-.44, -.34), (.44, -.34), (.52, .10), (.70, .44)], False, 7))], .100, pi, .012, .030)
     for s in (-1, 1):
@@ -64,9 +65,8 @@ def f():
     sagomato([rett(1.04, .090, .03)], .150, pi, .012, .024, 0, -.380)
     for k in range(7):
         sagomato([rett(.110, .320, .04)], .120, pi, .012, .030, -.384 + .128 * k, -.580)
-    for s, t, u in ((-1, "CAPI", "mobili"), (1, "TELLO", "arredo")):
-        scritta(t, CINZEL, s * 1.100, .180, .012, .74, .270, liscio(col("bordeaux"), .2, .7, .04), d=.034, grasso=.010, smusso=.003)
-        sul_muro(u, JOSEFINO, s * 1.090, -.180, .68, .190, pittura("notte", .05), peso=700)
+    for s, u in ((-1, "mobili"), (1, "arredo")):
+        sul_muro(u, JOSEFINO, s * 1.060, .020, .80, .230, pittura("notte", .05), peso=700)
 
 
 @insegna("nardo_la_sete")
@@ -167,7 +167,7 @@ def f():
     """Caffè: il cappello della regina madre, coi fiori e il velo. Lei dice che il gin è per la pressione; qui le danno il latte di mandorla."""
     strada((3.2, 1.1))
     st = granuloso((.56, .72, .86), (.44, .60, .76), 110, .004, .95)
-    b = curva([(-1.44, -.12), (-1.10, .02), (-.5, -.04), (.4, -.04), (1.1, .06), (1.46, -.06), (1.30, -.24), (.70, -.34), (-.30, -.36), (-1.14, -.28)], True, 9)
+    b = curva([(-1.44, -.12), (-1.10, .02), (-.5, -.04), (.4, -.04), (1.1, .06), (1.46, -.06), (1.30, -.20), (.70, -.28), (-.30, -.30), (-1.14, -.24)], True, 9)
     a = curva([(-.86, -.10), (-.88, .24), (-.66, .44), (-.10, .50), (.48, .46), (.74, .26), (.76, -.10)], False, 9)
     z = pannello(verso_su(a), st, .110, .012, smusso=.050)
     sagomato([rett(1.64, .120, .02)], .116, liscio(col("blu"), .5, .4, .02), .012, .006, -.055, -.020)
@@ -178,8 +178,8 @@ def f():
             sagomato([goccia(x + .03 * math.cos(math.radians(g)), y + .03 * math.sin(math.radians(g)), q, q * .75, g)], .030, liscio(col(c), .5, .4, .01), .150 + .004 * (j % 2), .010)
         borchia(x, y, .176, q * .30, liscio(col("giallo"), .4, .5, 0))
     piatta("La Regina", LOBSTER, -.180, .240, z + .002, 1.04, .260, pittura("notte", .03))
-    piatta("Madre", LOBSTER, -.240, -.180, .164, .80, .170, pittura("notte", .03))
-    sul_muro("caffè in ghiaccio · latte di mandorla", JOSEFINO, 0, -.460, 2.80, .130, pittura("bordeaux", .05), peso=700)
+    piatta("Madre", LOBSTER, -.240, -.165, .164, .76, .150, pittura("notte", .03))
+    sul_muro("caffè in ghiaccio · latte di mandorla", JOSEFINO, 0, -.460, 2.60, .120, pittura("bordeaux", .05), peso=700)
 
 
 @insegna("nardo_la_valletta")
@@ -194,8 +194,8 @@ def f():
         sagomato([verso_su(spostata(raccorda(t + [t[0]], .03)[:-1], x, .180, g))], .012, m, zz + .040, .005)
         sagomato([cerchio(.130, 40)], .010, liscio(col(c), .2, .8, .02), zz + .052, .004, x, .150)
         piatta(str(k + 1), ALFA, x, .150, zz + .063, None, .150, pittura("crema", .02))
-    scritta("La Valletta", LOBSTER, -.480, -.310, .012, 1.80, .300, liscio(col("viola"), .2, .7, .04), d=.038, smusso=.006)
-    sul_muro("taglio · piega", JOSEFINO, 1.000, -.330, .92, .150, pittura("bordeaux", .05), peso=700)
+    scritta("La Valletta", LOBSTER, -.480, -.350, .012, 1.80, .250, liscio(col("viola"), .2, .7, .04), d=.038, smusso=.006)
+    sul_muro("taglio · piega", JOSEFINO, 1.000, -.350, .92, .150, pittura("bordeaux", .05), peso=700)
 
 
 @insegna("nardo_pila_scarica_76")
@@ -276,8 +276,8 @@ def f():
         tubo([(bx + .10 * math.cos(g), by + .10 * math.sin(g), .180), (bx + .175 * math.cos(g), by + .175 * math.sin(g), .168)], .006, ne, morbido=False)
         sagomato([[(bx + a, by + b) for a, b in spostata([(0, .045), (.045, .0), (.03, -.045), (-.03, -.045), (-.045, 0)], .205 * math.cos(g), .205 * math.sin(g), math.degrees(g) - 90)][::-1]], .020, ne, .140, .004)
     piatta("AUTOGOL", BOWLBY, 0, .520, .161, 2.20, .320, pittura("carminio", .04))
-    sul_muro("articoli", JOSEFINO, -.700, -.180, .90, .240, pittura("bosco", .05), peso=700)
-    sul_muro("sportivi", JOSEFINO, -.700, -.500, .90, .240, pittura("bosco", .05), peso=700)
+    scritta("articoli", POPPINS, -.700, -.140, .060, 1.00, .230, liscio(col("bosco"), .3, .6, .03), d=.020, grasso=.008, smusso=.002)
+    scritta("sportivi", POPPINS, -.700, -.470, .060, 1.00, .230, liscio(col("bosco"), .3, .6, .03), d=.020, grasso=.008, smusso=.002)
 
 
 @insegna("nardo_la_baronessa")
@@ -374,8 +374,8 @@ def f():
     """Pub: il sottobicchiere di cartone, col cerchio bagnato del boccale. Il nome l'hanno deciso lì sopra, in un minuto."""
     strada((3.2, 1.6))
     ca = liscio(tinta("#e9dcc0"), .9, .1, .06)
-    pannello(rett(1.46, 1.46, .18), liscio(tinta("#c9b68f"), .9, .1, .08), .016, .012, x=1.00, y=.0, gradi=9, smusso=.003)
-    pannello(rett(1.46, 1.46, .18), ca, .018, .030, x=.72, y=.0, gradi=-4, smusso=.003)
+    pannello(rett(1.20, 1.20, .16), liscio(tinta("#c9b68f"), .9, .1, .08), .016, .012, x=.79, y=.0, gradi=9, smusso=.003)
+    pannello(rett(1.30, 1.34, .18), ca, .018, .030, x=.66, y=.0, gradi=-4, smusso=.003)
     z = pannello(rett(2.16, 1.46, .18), ca, .022, .052, x=-.390, smusso=.004)
     sagomato([largo_(rett(2.16, 1.46, .18), -.045), largo_(rett(2.16, 1.46, .18), -.065)[::-1]], .001, pittura("bosco", .05), z, .0002, -.390, 0)
     for rr, x, y in ((.300, .340, -.300), ):
@@ -384,7 +384,7 @@ def f():
     piatta("E BASTA.", BEBAS, -.440, -.110, z + .0015, 1.50, .300, pittura("carminio", .06))
     piatta("birre artigianali", JOSEFINO, -.530, -.480, z + .0015, 1.24, .150, pittura("nero", .06), peso=700)
     for k in range(3):
-        sagomato([spostata(rett(.140, .030, .012), 1.10 + .0 * k, .40 - .22 * k, 9)], .002, pittura("verde", .2), .049, .0005)
+        sagomato([spostata(rett(.140, .030, .012), 1.02, .40 - .22 * k, -4)], .002, pittura("verde", .2), .049, .0005)
 
 
 @insegna("nardo_pandimalket")
@@ -402,7 +402,7 @@ def f():
         while x < x1 - .1:
             sagomato([rett(.030, .172, .012)], .120, ve[(k + 1) % 4], zz - .052, .050, x, y)
             x += r.uniform(.42, .58)
-    for x, y, g in ((-1.20, .60, 30), (1.16, .62, 150), (-1.30, -.60, -28), (1.24, -.58, 205), (-.86, .63, 12)):
+    for x, y, g in ((-1.20, .56, 24), (1.16, .58, 160), (-1.28, -.58, -14), (1.24, -.58, 192), (-.86, .58, 12)):
         sagomato([goccia(x, y, .30 if abs(x) < 1.28 else .24, .070, g)], .010, ve[1], .150, .003)
     ca = liscio(col("bianco"), .5, .4, .03)
     for x in (-1.06, 1.06):
@@ -490,7 +490,7 @@ def f():
         pannello(rett(.440, 1.44, .01), liscio(col("bosco"), .5, .5, .06), .050, .012, x=s * 1.240, y=.010, smusso=.008)
         for k in range(11):
             sagomato([rett(.330, .060, .006)], .022, liscio(tinta("#2f6a45"), .5, .5, .06), .058, .010, s * 1.240, -.560 + .114 * k)
-    sagomato([rett(2.00, .070, .008)], .090, bi, .012, .010, 0, .715)
+    sagomato([rett(2.00, .070, .008)], .098, bi, .012, .010, 0, .715)
     pannello(rett(2.16, .090, .01), bi, .130, .012, y=-.720, smusso=.010)
     cr = liscio(tinta("#fff3d6"), .3, .6, .03)
     scritta("Vista", LOBSTER, 0, .440, .042, 1.10, .360, cr, d=.040, smusso=.006)
