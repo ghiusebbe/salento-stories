@@ -506,16 +506,6 @@ def mensola(M, y0, y1, z, fondo=0.22):
         box("staffa", (-X + 0.07, y, z - 0.13), (0.14, 0.03, 0.13), M["noce_scuro"])
 
 
-def moka(M, x, y, z, s=1.0, rz=0.0):
-    """La caffettiera: otto facce, la vita stretta, manico e pomello neri."""
-    g = T(x, y, z, 0, 0, rz) @ Matrix.Scale(s, 4)
-    tornito("moka", [(0.048, 0), (0.05, 0.01), (0.036, 0.082), (0.036, 0.09), (0.05, 0.168), (0.052, 0.172), (0.03, 0.186), (0.008, 0.192)], M["acciaio"], g, 8).data.polygons.foreach_set("use_smooth", [False] * 58)
-    box("moka_manico", (0.084, 0, 0.1), (0.014, 0.018, 0.07), M["nero"]).data.transform(g)
-    box("moka_manico", (0.068, 0, 0.158), (0.046, 0.018, 0.014), M["nero"]).data.transform(g)
-    box("moka_becco", (-0.053, 0, 0.145), (0.02, 0.02, 0.022), M["acciaio"]).data.transform(g)
-    palla("moka_pomello", (0, 0, 0.2), 0.01, M["nero"], 1, 8, 4).data.transform(g)
-
-
 def pomodori(M, x, y, z, quanti, r, fila=0.052):
     """La 'penda' di pomodorini appesi: un grappolo lungo e fitto attorno allo spago, con qualche foglia."""
     _comune.tubo("spago", [(x, y, z), (x, y, z - quanti * fila / 3.4)], [0.005, 0.005], M["paglia"], 5)
@@ -542,15 +532,16 @@ def cucina(M, r):
     _comune.tubo("rubinetto", [(x + 0.02, ya, 1.16), (x + 0.1, ya, 1.18), (x + 0.2, ya, 1.17), (x + 0.24, ya, 1.1)], [0.016, 0.014, 0.013, 0.014], M["ottone"], 8)
     for s in (-1, 1):
         tornito("manopola", [(0.012, 0), (0.012, 0.05), (0.03, 0.052), (0.03, 0.066), (0.008, 0.07)], M["ottone"], T(x + 0.01, ya + s * 0.09, 1.16, 0, math.pi / 2, 0), 8)
-    # sulla cucina: la moka che va, e la pentola del sugo
-    moka(M, x + 0.24, CUCINA_Y - 0.13, 0.9, 1.05, 2.4)
-    tornito("pentola", [(0.1, 0), (0.105, 0.012), (0.105, 0.12), (0.112, 0.124), (0.1, 0.13), (0.06, 0.15), (0.012, 0.156)], M["rosso"], T(x + 0.42, CUCINA_Y + 0.14, 0.9), 18)
-    palla("pentola_pomello", (x + 0.42, CUCINA_Y + 0.14, 1.067), 0.014, M["nero"], 1, 8, 4)
+    # sulla cucina: la pentola del sugo. La moka e la tazzina sono a parte, perché si prendono in mano (spuntini_bar.py): stanno sul fuoco davanti
+    # a destra e sul marmo lì accanto, che resta libero (Casa.cs, CaffeDellaMoka.cs)
+    px, py = x + 0.24, CUCINA_Y - 0.13
+    tornito("pentola", [(0.1, 0), (0.105, 0.012), (0.105, 0.12), (0.112, 0.124), (0.1, 0.13), (0.06, 0.15), (0.012, 0.156)], M["rosso"], T(px, py, 0.9), 18)
+    palla("pentola_pomello", (px, py, 1.067), 0.014, M["nero"], 1, 8, 4)
     for s in (-1, 1):
-        box("pentola_manico", (x + 0.42, CUCINA_Y + 0.14 + s * 0.122, 0.985), (0.05, 0.03, 0.014), M["nero"])
-    # la cappa in muratura, col bordo di legno dove stanno i piatti
+        box("pentola_manico", (px, py + s * 0.122, 0.985), (0.05, 0.03, 0.014), M["nero"])
+    # la cappa in muratura, alta più di una testa, col bordo di legno dove stanno i piatti
     bm = bmesh.new()
-    q = [(0.0, -0.5, 1.72), (0.62, -0.5, 1.72), (0.62, 0.5, 1.72), (0.0, 0.5, 1.72), (0.0, -0.22, 2.9), (0.26, -0.22, 2.9), (0.26, 0.22, 2.9), (0.0, 0.22, 2.9)]
+    q = [(0.0, -0.5, 1.92), (0.62, -0.5, 1.92), (0.62, 0.5, 1.92), (0.0, 0.5, 1.92), (0.0, -0.22, 2.9), (0.26, -0.22, 2.9), (0.26, 0.22, 2.9), (0.0, 0.22, 2.9)]
     vs = [bm.verts.new((x + a, CUCINA_Y + b, c)) for a, b, c in q]
     for g in ((0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 2, 1, 0)):
         bm.faces.new([vs[k] for k in g])
@@ -559,8 +550,8 @@ def cucina(M, r):
     bm.free()
     me.materials.append(M["intonaco"])
     _collega(bpy.data.objects.new("cappa", me))
-    box("cappa_trave", (x + 0.33, CUCINA_Y, 1.64), (0.68, 1.08, 0.1), M["noce_scuro"])
-    piatto(M, "galletto", (x + 0.56, CUCINA_Y, 2.02), 0.17, "+x")
+    box("cappa_trave", (x + 0.33, CUCINA_Y, 1.84), (0.68, 1.08, 0.1), M["noce_scuro"])
+    piatto(M, "galletto", (x + 0.55, CUCINA_Y, 2.2), 0.17, "+x")
     # i piatti di ceramica al muro, le mensole coi barattoli
     for y, z, n, ra in ((-3.62, 2.3, "fiorato", 0.14), (-3.3, 2.46, "galletto", 0.17), (-1.95, 2.42, "galletto", 0.15), (-1.55, 2.3, "fiorato", 0.14)):
         piatto(M, n, (x + 0.006, y, z), ra, "+x")
@@ -583,11 +574,11 @@ def cucina(M, r):
     for k in range(5):
         a = k * 1.3
         _comune.tubo("mestolo", [(x + 0.14 + 0.02 * math.cos(a), -1.42 + 0.02 * math.sin(a), 0.95), (x + 0.14 + 0.06 * math.cos(a), -1.42 + 0.06 * math.sin(a), 1.25 + 0.03 * (k % 3))], [0.007, 0.01], M["paglia" if k % 2 else "noce"], 5)
-    # pomodori e aglio appesi alla trave della cappa
-    for k, dy in enumerate((-0.47, 0.4, 0.5)):
-        pomodori(M, x + 0.64, CUCINA_Y + dy, 1.66, 20 + 4 * k, r)
+    # pomodori e aglio appesi alla trave della cappa; quelli a destra verso il muro, se no chi fa il caffè ci mette la faccia
+    for k, (dx, dy) in enumerate(((0.64, -0.47), (0.22, 0.4), (0.22, 0.5))):
+        pomodori(M, x + dx, CUCINA_Y + dy, 1.86, 20 + 4 * k, r)
     for k in range(9):
-        palla("aglio", (x + 0.665 + 0.012 * (k % 2), CUCINA_Y - 0.33 + 0.02 * (k % 2), 1.6 - 0.045 * k), 0.026, M["aglio"], 0.85, 7, 5)
+        palla("aglio", (x + 0.665 + 0.012 * (k % 2), CUCINA_Y - 0.33 + 0.02 * (k % 2), 1.8 - 0.045 * k), 0.026, M["aglio"], 0.85, 7, 5)
 
 
 def tavola(M, r):
