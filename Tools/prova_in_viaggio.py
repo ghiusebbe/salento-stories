@@ -91,15 +91,22 @@ def appoggia(s, n, punto, palmo, su, gomito):
     return manca
 
 
-def penzola(s, n, gomito, mezza):
+def liscio(x):
+    x = min(max(x, 0), 1)
+    return x * x * (3 - 2 * x)
+
+
+def penzola(s, n, gomito, mezza, quanto=1):
     """InViaggio.Penzola: il gomito sulla soglia del finestrino e l'avambraccio giù lungo la portiera, larga "mezza" auto."""
     fuori = -1 if n == ".L" else 1
     l2, med = np.linalg.norm(s.pos("DEF-hand" + n) - s.pos("DEF-forearm" + n)), np.linalg.norm(s.pos("DEF-f_middle.01" + n) - s.pos("DEF-hand" + n))
     largo = min(max((mezza + 0.05 - abs(gomito[0])) / 0.22, 0.05), 0.6)
-    giu = norma(np.array([fuori * largo, -1, 0.45]))
-    palmo = norma(piano(-DESTRA * fuori - AVANTI * 0.35, giu))
-    manca = appoggia(s, n, gomito + giu * (l2 + med * 0.6) + palmo * 0.032, palmo, giu - SU * 0.5, gomito - s.pos("DEF-upper_arm" + n) + SU * 0.3)
-    k = np.cross(norma(piano(giu - SU * 0.5, palmo)), palmo)
+    t = liscio((quanto - 0.35) / 0.65)
+    r = 1 - t
+    giu = norma(norma(np.array([fuori * 0.42, 0.42, 0.55])) * r * r + norma(np.array([fuori * 0.75, 0, 0.65])) * 3 * r * t + norma(np.array([fuori * largo, -1, 0.45])) * t * t)
+    palmo = norma(piano(-DESTRA * fuori - AVANTI * 0.35 - SU * 4.8 * r * t, giu))
+    manca = appoggia(s, n, gomito + giu * (l2 + med * 0.6) + palmo * 0.032, palmo, giu - SU * 0.5 * t, gomito - s.pos("DEF-upper_arm" + n) + SU * 0.3)
+    k = np.cross(norma(piano(giu - SU * 0.5 * t, palmo)), palmo)
     for d, g in (("index", 14), ("middle", 20), ("ring", 26), ("pinky", 30)):
         for i in (1, 2, 3):
             s.gira(f"DEF-f_{d}.0{i}{n}", asse(k, g))
@@ -141,11 +148,11 @@ def muovi(s, r, gomito=None, lato_fuori=".L"):
         i = s.nomi.index("DEF-hand" + n)
         s.gira("DEF-hand" + n, come @ s.r[i].T)
         if gomito is not None and n == lato_fuori and r[6] > 0:
-            k = r[6] * r[6] * (3 - 2 * r[6])
+            k = liscio(r[6] / 0.5)
             ossa = [j for j in s.sotto[s.nomi.index("DEF-upper_arm" + n)]]
             locale = lambda: {j: Matrix(s.r[s.padre[j]].T @ s.r[j]).to_quaternion() for j in ossa}
             prima = locale()
-            manca[-1] = max(manca[-1], penzola(s, n, *gomito))
+            manca[-1] = max(manca[-1], penzola(s, n, *gomito, r[6]))
             if k < 1:
                 dopo = locale()
                 for j in ossa:                               # i padri vengono prima dei figli
@@ -158,13 +165,15 @@ def muovi(s, r, gomito=None, lato_fuori=".L"):
 GIRO = [(0, 0, 0, 0), (1.5, 0, 0, 1), (3.5, 8, 0, 1), (5, 8, 32, 1), (7.5, 14, 0, 0), (11, 14, -26, 0), (13, 14, 24, 0), (15, 14, 0, 0), (16.5, 0, 0, 0),
         (20.5, 0, 0, 0), (21, -2.5, -12, 0), (24.5, 0, 0, 0), (26, 0, 0, 0)]
 
+DRITTO = [(0, 8, 0, 0), (9, 8, 30, 0), (11, 8, 0, 0)]       # con --gomito: un rettilineo, poi una curva
 
-def giro(fps, sec=26):
+
+def giro(fps, sec=26, strada=GIRO):
     """Il mezzo: accelera a 2,5 m/s², frena a 7; la curva entra e esce in mezzo secondo."""
     v, w, fuori = 0.0, 0.0, []
     for i in range(int(sec * fps)):
         t = i / fps
-        _, vv, ww, fr = [g for g in GIRO if g[0] <= t][-1]
+        _, vv, ww, fr = [g for g in strada if g[0] <= t][-1]
         a = max(-7.0, min(2.5 if vv > v and vv > 0 else 7.0, (vv - v) * 4))
         v += a / fps
         w += (ww - w) * min(1, 5 / fps)
@@ -317,7 +326,7 @@ def main():
     cam.location = B(dove)
     cam.rotation_euler = (B(mira) - B(dove)).to_track_quat("-Z", "Y").to_euler()
     corse = {}
-    strada = giro(60)
+    strada = giro(60, strada=DRITTO if fuori else GIRO)
     for guida in (1, 0):
         banco("I", 7 if guida else 3, mezz if guida else -mezz, guida)
         corse[guida] = [banco("N", 1 / 60, *q, fuori and guida) for q in strada]

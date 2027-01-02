@@ -87,7 +87,7 @@ namespace Salento.Core
             TestaLato = -l * (Guida ? 1.25f : 0.5f);      // chi guida tiene gli occhi in piano e si piega un filo dentro la curva; il passeggero si lascia andare
 
             bool fuoriSta = gomito && (Guida ? m_drittoDa > 2.5f && m.va > 4f || m_fermoDa > 2f && m.freccia == 0 || Gomito > 0.5f && m_drittoDa > 0f : true) && !dietro;
-            Gomito = Mathf.MoveTowards(Gomito, fuoriSta ? 1f : 0f, dt * (fuoriSta ? 1.1f : 2.2f));
+            Gomito = Mathf.MoveTowards(Gomito, fuoriSta ? 1f : 0f, dt * (fuoriSta ? 0.75f : 1.5f));
         }
 
         /// <summary>Decide dove butta l'occhio, e quando.</summary>

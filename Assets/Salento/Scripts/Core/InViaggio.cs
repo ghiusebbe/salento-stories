@@ -295,7 +295,7 @@ namespace Salento.Core
 
             Rimetti(Corpo, pD, qD);
             Rimetti(Corpo + Braccio, pS, qS);
-            if (c.Gomito > 0f) Penzola(Mathf.SmoothStep(0f, 1f, c.Gomito) * w, destra, su, avanti);
+            if (c.Gomito > 0f) Penzola(c.Gomito, w, destra, su, avanti);
         }
 
         static Quaternion Giro(float gira, float giu, float lato, float k, Vector3 destra, Vector3 su, Vector3 avanti) =>
@@ -324,7 +324,7 @@ namespace Salento.Core
         }
 
         /// <summary>Il gomito sulla soglia del finestrino e l'avambraccio giù lungo la portiera.</summary>
-        void Penzola(float peso, Vector3 destra, Vector3 su, Vector3 avanti)
+        void Penzola(float quanto, float peso, Vector3 destra, Vector3 su, Vector3 avanti)
         {
             bool sinistra = FuoriASinistra;
             int b = sinistra ? Corpo + Braccio : Corpo;
@@ -335,8 +335,13 @@ namespace Salento.Core
             for (int i = 0; i < Braccio; i++) s_prima[i] = m_ossa[b + i].localRotation;
             float palmoLungo = Vector3.Distance(mano.position, m_ossa[b + ManiManubrio.Medio].position);
             float largo = Mathf.Clamp((m_mezza + 0.05f - Mathf.Abs(e.x)) / 0.22f, 0.05f, 0.6f);      // sotto il vetro la portiera è più larga
-            Vector3 giu = (destra * (fuori * largo) - su + avanti * 0.45f).normalized, dita = giu - su * 0.5f;
-            Vector3 palmo = Vector3.ProjectOnPlane(-destra * fuori - avanti * 0.35f, giu).normalized;
+            // dal volante la mano passa sopra il filo del finestrino, e solo quando è fuori scende: se no attraversa la portiera
+            float t = Mathf.SmoothStep(0f, 1f, (quanto - 0.35f) / 0.65f), r = 1f - t;
+            peso *= Mathf.SmoothStep(0f, 1f, quanto / 0.5f);
+            Vector3 giu = (su * 0.42f + destra * (fuori * 0.42f) + avanti * 0.55f).normalized * (r * r)
+                + (destra * (fuori * 0.75f) + avanti * 0.65f).normalized * (3f * r * t) + (destra * (fuori * largo) - su + avanti * 0.45f).normalized * (t * t);
+            giu.Normalize();
+            Vector3 dita = giu - su * (0.5f * t), palmo = Vector3.ProjectOnPlane(-destra * fuori - avanti * 0.35f - su * (4.8f * r * t), giu).normalized;
             Vector3 posto = m_car.transform.TransformPoint(e);
             Appoggia(b, posto + giu * (l2 + palmoLungo * 0.6f) + palmo * 0.032f, palmo, dita, posto - spalla.position + su * 0.3f);
             Vector3 k = Vector3.Cross(Vector3.ProjectOnPlane(dita, palmo).normalized, palmo);
