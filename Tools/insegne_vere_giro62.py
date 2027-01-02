@@ -29,7 +29,9 @@ def f():
     fo = rett(2.80, 1.04, .30)
     sagomato([fo], .016, liscio(col("crema"), .4, .3, .1), .010, .004)
     sca = [spostata(rett(.058, .040, .006), -1.40 + .062 * i, -.50 + .044 * k) for i in range(46) for k in range(24) if (i + k) % 2 or (i % 8 == k % 8)]
-    ritaglia(sca, fo, liscio(col("petrolio"), .35, .4, .05), .0262, d=.003)
+    sca = [q for q in sca if all(abs(x) < 1.36 and abs(y) < .48 and (abs(x) < 1.10 or abs(y) < .22 or math.hypot(abs(x) - 1.10, abs(y) - .22) < .262) for x, y in q)]
+    for k in range(3):
+        sagomato(sca[k::3], .003, liscio(col("petrolio"), .35, .4, .05), .0262, .0006)
     a = largo_(fo, .020)
     tubo([(x, y, .040) for x, y in a + [a[0]]], .040, bam, True)
     z = pannello(ovale(1.08, .350, 90, .8), liscio(col("bordeaux"), .2, .8, .08), .016, .036, smusso=.006)
@@ -193,6 +195,7 @@ def f():
     a = ovale(1.45, .690, 110, .75)
     z = pannello(a, liscio(col("crema"), .3, .5, .05), .020, .010, smusso=.006)
     q = [[(x, y + .070) for x, y in p] for p in lettere(testo="FURBO", font=TITAN, larg=2.40, alt=.600, tondo=.001)]
+    sagomato(q, .0004, pittura((.90, .58, .44), .03), z, .0001)
     def dentro_lettera(x, y):
         n = False
         for p in q:
@@ -218,10 +221,10 @@ def f():
         messi.append((x, y, d_))
     for m_, pu in ((0, 0), (1, 1), (2, 2), (3, 3)):
         v = [spostata(cerchio(d_, 14), x, y) for i, (x, y, d_) in enumerate(messi) if i % 4 == m_ and not dentro_lettera(x, y)]
-        sagomato(v, .0008, fuori[m_], z, .0001)
+        sagomato(v, .0010, fuori[m_], z, .0001)
     for m_ in range(3):
         v = [spostata(cerchio(d_, 14), x, y) for i, (x, y, d_) in enumerate(messi) if i % 3 == m_ and dentro_lettera(x, y)]
-        sagomato(v, .0008, den[m_], z, .0001)
+        sagomato(v, .0010, den[m_], z, .0001)
     piatta("OTTICA · occhiali · lenti", FREDOKA, 0, -.445, z, 1.56, .130, pittura("bordeaux", .03), peso=700)
 
 
@@ -281,7 +284,7 @@ def f():
         tubo([(-1.20 + .40 * k - .08, .205, .085), (-1.20 + .40 * k + .08, .205, .085)], .0325, pittura("crema", .05), morbido=False)
     mu = [liscio(col(c), .2, .8, .03) for c in ("petrolio", "arancio", "fucsia")]
     for k, l in enumerate("LOW"):
-        q = lettere(testo=l, font=TITAN, alt=.370, tondo=.001)
+        q = lettere(testo=l, font=TITAN, larg=3., alt=.370, tondo=.001)
         sagomato([[(px * 1.75, py) for px, py in a] for a in q], .050, mu[k], .012, .008, (-.80, -.06, .80)[k], -.080)
     sul_muro("DESIGN", TITAN, 0, .420, 1.90, .250, pittura("bordeaux", .05), spazio=.10)
     sul_muro("moda donna · uomo", TITAN, 0, -.480, 1.80, .145, pittura("bordeaux", .05))
@@ -307,8 +310,7 @@ def f():
     sagomato([b, largo_(b, -.026)[::-1]], .010, le, z - .002, .004)
     for s in (-1, 1):
         tornito([(0, 0), (.040, 0), (.034, .020), (.072, .046), (.066, .076), (.030, .092), (0, .094)], metallo("ottone", .2, .1, .2), s * 1.130, -.210, z, "Z", 40)
-    piatta("Intimo", PARISIENNE, -.470, -.130, z, .84, .300, pittura("bordeaux", .03), grasso=.010)
-    piatta("Maglie", PARISIENNE, .450, -.130, z, .84, .300, pittura("bordeaux", .03), grasso=.010)
+    piatta("Intimo Maglie", PARISIENNE, 0, -.140, z, 1.90, .360, pittura("bordeaux", .03), grasso=.010)
     piatta("moda donna · uomo", JOSEFINO, 0, -.420, z, 1.40, .130, pittura("bosco", .03), peso=700)
 
 
