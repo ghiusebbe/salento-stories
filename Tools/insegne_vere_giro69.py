@@ -242,7 +242,6 @@ def f():
     le = liscio((.03, .025, .02), .35, .5, .04)
     sagomato([verso_su(curva([(.20, .36), (.32, .52), (.50, .53), (.54, .47), (.40, .44), (.34, .36)], True, 5))], .050, al, .020, .012)
     tubo([(-.92, -.40, .060), (-.90, -.50, .060), (-.34, -.50, .060), (-.30, -.40, .060)], .030, le)
-    piatta("La", PACIFICO, -.960, .050, z, .30, .250, pittura("bordeaux", .03))
     zt = pannello(ovale(.980, .285, 90, .7), liscio(col("crema"), .25, .6, .05), .014, .126, x=-.060, orlo=liscio(col("bordeaux"), .3, .5, .04), largo=.022, smusso=.004)
     piatta("La Caffettiera", PACIFICO, -.060, .060, zt, 1.60, .290, pittura("bordeaux", .03))
     piatta("caffè leccese · dolci", JOSEFINO, -.060, -.160, zt, 1.24, .110, pittura("bosco", .03), peso=700)
@@ -354,7 +353,7 @@ def f():
     for s in (-1, 1):
         sagomato([rett(.130, .330, .01)], .020, liscio(col("carminio"), .4, .4, .05), z, .005, s * .285, .255)
     zt = pannello(rett(1.90, .600, .06), pittura("crema", .08), .014, z, y=-.260, orlo=metallo("ottone", .2), largo=.020, smusso=.004)
-    piatta("Anticaglia", YESTER, 0, -.170, zt, 1.60, .310, pittura("bordeaux", .03), grasso=.008)
+    piatta("Anticaglia", YESTER, 0, -.170, zt, 1.70, .360, pittura("bordeaux", .03), grasso=.008)
     piatta("caffè in ghiaccio · latte di mandorla", JOSEFINO, 0, -.430, zt, 1.74, .100, pittura("bosco", .03), peso=700)
 
 
@@ -411,8 +410,8 @@ def f():
         sagomato([verso_su([(cx, cy)] + arco)], .030, pittura(cl[k % 4], .05), .020, .003)
         g = (t0 + t1) / 2
         x, y = cx + q * .93 * math.cos(g), cy + q * .82 * math.sin(g)
-        sagomato([ovale(.170, .150, 30)], .010, liscio((.80, .50, .16), .6, .2, .05), .050, .003, x, y)
-        sagomato([ovale(.136, .116, 30)], .004, liscio(col("crema"), .4, .4, .03), .060, .001, x, y)
+        sagomato([ovale(.142, .134, 30)], .010, liscio((.80, .50, .16), .6, .2, .05), .050, .003, x, y)
+        sagomato([ovale(.112, .104, 30)], .004, liscio(col("crema"), .4, .4, .03), .060, .001, x, y)
         for dx, dy in ((-.03, .02), (.035, .0), (-.005, -.035)):
             sagomato([cerchio(.017, 14)], .003, pittura("carminio", .02), .064, .001, x + dx, y + dy)
     b = [(1.13 * math.cos(math.pi * j / 60), math.sin(math.pi * j / 60)) for j in range(61)]
@@ -459,7 +458,7 @@ def f():
     sagomato([rett(.110, .480, .02)], .110, ot, .012, .024, .140, 0)
     sagomato([rett(.220, .200, .03)], .090, ot, .014, .020, .290, 0)
     sagomato([rett(.120, .420, .03)], .080, ot, .016, .018, .400, .100)
-    tubo([(.34, -.06, .060), (.24, -.30, .060), (.22, -.52, .060)], .026, ot)
+    tubo([(.34, -.06, .060), (.27, -.20, .060), (.22, -.36, .060)], .026, ot)
     tornito([(0, 0), (.050, .0), (.050, .05), (.028, .07), (0, .07)], ot, .440, .250, .056, "X", 24)
     zt = pannello(rett(1.10, .660, .04), pittura("crema", .06), .008, z, x=-.780, orlo=ot, largo=.014, smusso=.002)
     piatta("barba", LOBSTER, -.780, .130, zt, .74, .210, pittura("petrolio", .03))
@@ -472,7 +471,7 @@ def f():
         y = .25 + (r.random() * 2 - 1) * (.04 + .34 * u)
         q = r.uniform(.010, .030)
         tornito([(0, 0), (q, 0), (q * .8, q * .5), (0, q * .8)], ac, min(x, 1.45), max(-.02, min(.60, y)), .010, "Z", 14)
-    scritta("Brillo", KAUSHAN, .880, -.240, .030, 1.12, .400, liscio(col("bordeaux"), .2, .7, .04), d=.036, smusso=.006)
+    scritta("Brillo", KAUSHAN, .930, -.330, .030, 1.06, .380, liscio(col("bordeaux"), .2, .7, .04), d=.036, smusso=.006)
 
 
 @insegna("copertino_principe_led")
