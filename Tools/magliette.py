@@ -79,7 +79,7 @@ def college():
 def palestra():
     """Ora di ginnastica, anni '80: PROPRIETA' DI ..., nome, taglia in un ovale, materia sotto."""
     s = Stampa()
-    s.riga("LICEO VALLONE", 690, 285, ROSSO, car="ArchivoBlack", raggio=2300, spazio=18)
+    s.riga("LICEO VALLONE", 690, 262, ROSSO, car="ArchivoBlack", raggio=2300, spazio=12)
     d = ImageDraw.Draw(s.im)
     d.ellipse((980, 800, 1820, 1290), outline=ROSSO + (255,), width=34)
     s.riga("XL", 1175, 360, ROSSO, grasso=23)
