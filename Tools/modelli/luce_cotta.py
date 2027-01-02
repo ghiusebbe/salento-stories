@@ -184,7 +184,8 @@ def cuoci(luci, campioni=192, raggio=0.2, buio=0.0012, forza_luci=1.0, pezzi=Non
         a = o.data.color_attributes.new("luce", "FLOAT_COLOR", "CORNER")
         a.data.foreach_set("color", q.ravel())
         o["luce"] = True
-        nere = [] if o.name.startswith("drappo") else [f.index for f in o.data.polygons if all(li in nascosti[o.name] for li in f.loop_indices)]
+        fitto = len(o.data.polygons) > 150 and sum(f.area for f in o.data.polygons) < 0.0012 * len(o.data.polygons)      # vasi e poltrone a due pareti: togliendo si aprono crepe
+        nere = [] if fitto or o.name.startswith("drappo") else [f.index for f in o.data.polygons if all(li in nascosti[o.name] for li in f.loop_indices)]
         if nere:
             tolte += len(nere)
             if len(nere) > 0.8 * len(o.data.polygons):

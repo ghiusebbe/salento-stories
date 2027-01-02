@@ -317,7 +317,7 @@ def angoli(M, r):
     foglio(M, "taglie", (-X + 0.026, 0.55, 1.75), 0.62, "+x", bordo="oro")
     foglio(M, "manifesto0", (-X + 0.026, 1.45, 1.75), 0.58, "+x", bordo="oro")
     foglio(M, "manifesto1", (X - 0.026, 0.27, 1.75), 0.5, "-x", bordo="oro")
-    O.arredo("potted_plant_02", 1400, 512, (-X + 0.36, 1.3, 0), 0.4, larghezza=0.52)
+    O.arredo("potted_plant_02", 3600, 512, (-X + 0.36, 1.3, 0), 0.4, larghezza=0.52)
 
 
 def interno(M):
@@ -347,7 +347,7 @@ def interno(M):
     TB.vesti(M, F.FINITI)
     muro, pietra = (0, 1, 0, 0.2), (0.02, 0.7, 0, 0.25)
     LM.lucida(M, {"cementine": (0.05, 0.2, 0, 0.25), "specchio": (0.9, 0.02, 1, 0), "oro": (0.6, 0.24, 1, 0), "fogli": (0.03, 0.4, 0, 0), "accesi": (0.04, 0.1, 0, 0), "intonaco": muro, "muro_giallo": muro, "conci": pietra, "pietra": pietra,
-                  "petrolio": (0.045, 0.4, 0, 0.06), "petrolio_scuro": (0.045, 0.4, 0, 0.06), "cipria": (0, 1, 0, 0.12), "scuro": (0.05, 0.3, 0, 0)})
+                  "petrolio": (0.045, 0.4, 0, 0), "petrolio_scuro": (0.045, 0.4, 0, 0), "cipria": (0, 1, 0, 0.12), "scuro": (0.05, 0.3, 0, 0)})
 
 
 CALDO, FREDDO = (1.0, 0.95, 0.86), (0.86, 0.93, 1.0)

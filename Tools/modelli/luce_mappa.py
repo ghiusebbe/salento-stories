@@ -42,7 +42,7 @@ def lucida(M, altri=None):
 
 
 def _grande(o):
-    if o.name.startswith(("presidente_cornice", "presidente_filo", "presidente_fondo", "metro")):     # grandi ma a fasce di 1-2 cm: nell'immagine un punto le copre intere e vengono nere
+    if o.name.startswith(("presidente_cornice", "presidente_filo", "presidente_fondo", "metro", "costola")):     # grandi ma a fasce di 1-2 cm: nell'immagine un punto le copre intere e vengono nere; le costole della volta entrano nel muro
         return False
     if len(o.data.polygons) > 150 and sum(f.area for f in o.data.polygons) < 0.0012 * len(o.data.polygons):      # piante e arredi fitti: lo stesso
         return False
@@ -69,7 +69,7 @@ def _pulisci(pezzi, stanza):
         via = []
         for f in bm.faces:
             c = f.calc_center_median()
-            punti = [c] + [c.lerp(v.co, 0.9) for v in f.verts] + [c.lerp(v.co, 0.5) for v in f.verts]
+            punti = [c] + [c.lerp(v.co, 0.985) for v in f.verts] + [c.lerp(v.co, 0.5) for v in f.verts]
             dentro = [q + f.normal * 0.0004 for q in punti]
             n, vv = f.normal, [v.co for v in f.verts]                 # tutta di là da un muro, o rivolta verso l'esterno
             fuori = any(all(sgn * q[k] > lim for q in vv) for k, sgn, lim in ((0, 1, X + 0.02), (0, -1, X + 0.02), (1, 1, Y + 0.02), (1, -1, Y + 0.26), (2, 1, alta + 0.02), (2, -1, 0.01))) or \
