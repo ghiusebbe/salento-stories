@@ -161,6 +161,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Stadio Giuseppe Capozza, Casarano | `casarano_stadio` | claude/gracious-clarke-7obvmm | 2/1/2027 |
 | Abbazia di Santa Maria di Cerrate, fra Squinzano e Casalabate (ripresa da `abbazia-cerrate`, fermo dal 27/12: deciso dall'utente) | `cerrate_abbazia` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
 | Uccio: vestiti a pezzi (sopra, pantaloni, scarpe) e magliette con stampe | `vestiti_uccio` | claude/eager-johnson-1rj6er | 2/1/2027 |
 
@@ -750,7 +751,7 @@ In gioco niente squadre vere: i nomi delle squadre sono quelli inventati (Lupi L
 |---|---|---|---|---|
 | Lecce | Via del Mare | 40.36511, 18.20841 | 240 m fuori dal paese, verso San Cataldo | **fatto** (`lecce_stadio`): due anelli, pista d'atletica |
 | Nardò | Giovanni Paolo II | 40.18363, 18.03587 | dentro | **fatto** (`nardo_stadio`): tribuna coperta, gradinata, curva, portale di pietra |
-| Casarano | Giuseppe Capozza | 40.01458, 18.15545 | dentro | oggi solo il campo |
+| Casarano | Giuseppe Capozza | 40.01458, 18.15545 | dentro | in lavorazione |
 | Galatina | Stadio comunale | 40.17928, 18.18616 | fuori, verso Soleto | |
 | Gallipoli | Antonio Bianco | 40.04625, 18.00746 | fuori | |
 | Copertino | Guido Vantaggiato | 40.27953, 18.06601 | fuori | |
