@@ -42,6 +42,8 @@ def lucida(M, altri=None):
 
 
 def _grande(o):
+    if o.name.startswith(("presidente_cornice", "presidente_filo", "presidente_fondo")):     # grandi ma a fasce di 1 cm: nell'immagine un punto le copre intere e vengono nere
+        return False
     if len(o.data.polygons) > 600:                                    # le stoffe: fitte abbastanza per i vertici, e nell'immagine andrebbero in mille pezzetti
         return False
     p = np.array([v.co for v in o.data.vertices])

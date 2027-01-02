@@ -54,6 +54,7 @@ def tavolozza():
     M["graniglia"] = N.tex("cas_t_graniglia", "cas_graniglia")
     M["pannelli"] = N.tex("cas_t_pannelli", "uvs_soffitto")
     M["bandiere"] = N.tex("cas_t_bandiere", "cas_bandiere")
+    M["presidente"] = N.tex("cas_t_presidente", "cas_presidente")
     M["nastro"] = F.tessuto("cas_nastro", (44, 108, 190))
     return M
 
@@ -308,10 +309,11 @@ def greco(M):
     for x in (xc - 0.5, xc + 0.5):                                     # le sedie davanti
         sedia_legno(M, x, 0.72, math.pi)
     # dietro: targa, attestati, calendario, bandiere
-    foglio(M, "targa", (xc, Y - 0.03, 2.35), 1.5, "-y", bordo="noce_scuro")
-    foglio(M, "diploma0", (xc - 0.52, Y - 0.026, 1.8), 0.4, "-y", bordo="noce_scuro")
-    foglio(M, "diploma1", (xc, Y - 0.026, 1.8), 0.4, "-y", bordo="noce_scuro")
-    foglio(M, "calendario", (xc + 0.5, Y - 0.026, 1.8), 0.3, "-y", bordo="noce_scuro")
+    foglio(M, "targa", (xc, Y - 0.03, 2.49), 1.5, "-y", bordo="noce_scuro")
+    presidente(M, xc, 1.89)
+    for k in (0, 1):
+        foglio(M, f"diploma{k}", (xc - 0.46, Y - 0.026, 2.05 - 0.34 * k), 0.38, "-y", bordo="noce_scuro")
+    foglio(M, "calendario", (xc + 0.42, Y - 0.026, 1.88), 0.3, "-y", bordo="noce_scuro")
     for x, b in ((0.47, "italia"), (2.84, "europa")):
         bandiera(M, x, Y - 0.24, b)
     # schedari e carta alla parete destra
@@ -321,6 +323,29 @@ def greco(M):
         box("faldoni", (X - 0.22, y, z), (0.24, 0.42, 0.28), M["plastica"])
         quadro("faldoni_dorsi", (X - 0.3425, y, z + 0.14), 0.42, 0.28, M["fogli"], "-x", mezzo(f"faldoni{k}"))
     foglio(M, "carta", (X - 0.026, 1.02, 2.0), 1.15, "-x", bordo="noce_scuro")
+
+
+def presidente(M, x, z, l=0.32, h=0.4):
+    """La foto del Presidente della Repubblica (presidente.py), al posto d'onore: cornice di noce a gradini, filo d'oro, passepartout avorio."""
+    box("presidente_fondo", (x, Y - 0.008, z - h / 2), (l, 0.016, h), M["avorio"])
+    quadro("presidente_foto", (x, Y - 0.0175, z), l - 0.036, h - 0.036, M["presidente"], "-y")
+    # la cornice è un profilo solo che gira attorno, con gli angoli a 45 gradi: (fuori dalla luce, sporgenza dal muro)
+    for nome, profilo, mat in (("presidente_filo", ((0, 0.016), (0, 0.021), (0.003, 0.023), (0.007, 0.021)), "ottone"),
+                               ("presidente_cornice", ((0.007, 0.018), (0.007, 0.022), (0.014, 0.024), (0.017, 0.024), (0.020, 0.029), (0.028, 0.032), (0.036, 0.030), (0.040, 0.025), (0.040, 0.0)), "noce_scuro")):
+        bm = bmesh.new()
+        lay = bm.loops.layers.uv.new()
+        giri = [[bm.verts.new((x + sx * (l / 2 + f), Y - sp, z + sz * (h / 2 + f))) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for f, sp in profilo]
+        for (r0, r1), (p0, p1) in zip(zip(giri, giri[1:]), zip(profilo, profilo[1:])):
+            for k in range(4):
+                f = bm.faces.new((r0[k], r1[k], r1[(k + 1) % 4], r0[(k + 1) % 4]))
+                for lo in f.loops:                                    # la vena corre lungo ogni asse
+                    c = lo.vert.co
+                    lungo, di_lato = (c.x, c.z) if k % 2 == 0 else (c.z, c.x)
+                    lo[lay].uv = (di_lato / 0.5 - c.y / 0.5, lungo / 0.5) if mat == "noce_scuro" else (0.5, 0.5)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if sum(f.normal.y * f.calc_area() for f in bm.faces) > 0:     # devono guardare verso la stanza
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        _comune._mesh_da_bmesh(nome, bm, M[mat])
 
 
 def mezzo(nome):
@@ -570,13 +595,14 @@ def interno(M):
         bpy.data.objects.remove(ob, do_unlink=True)
     F.smussa()
     TB.vesti(M, F.FINITI)
-    LM.lucida(M, {"graniglia": (0.05, 0.16, 0, 0.5), "fogli": (0.03, 0.45, 0, 0), "sbarre": (0.06, 0.35, 0, 0.15), "schedario": (0.06, 0.35, 0, 0.12), "bandiere": (0, 1, 0, 0), "pelle": (0.05, 0.4, 0, 0), "verde_lampada": (0.05, 0.15, 0, 0), "acqua": (0.06, 0.06, 0, 0), "pelle_blu": (0.05, 0.35, 0, 0), "pannelli": (0, 1, 0, 0.4), "noce_scuro": (0.05, 0.2, 0, 0.15)})
+    LM.lucida(M, {"graniglia": (0.05, 0.16, 0, 0.5), "fogli": (0.03, 0.45, 0, 0), "sbarre": (0.06, 0.35, 0, 0.15), "schedario": (0.06, 0.35, 0, 0.12), "bandiere": (0, 1, 0, 0), "presidente": (0.04, 0.08, 0, 0), "pelle": (0.05, 0.4, 0, 0), "verde_lampada": (0.05, 0.15, 0, 0), "acqua": (0.06, 0.06, 0, 0), "pelle_blu": (0.05, 0.35, 0, 0), "pannelli": (0, 1, 0, 0.4), "noce_scuro": (0.05, 0.2, 0, 0.15)})
 
 
 BIANCO = (0.96, 0.98, 1.0)
 LUCI = [((x, y, 2.9), 30, BIANCO, (1.24, 0.24)) for x, y in NEON] + [((x + q, y + s * 0.2, 2.93), 1.6, BIANCO) for x, y in NEON for q in (-0.4, 0.4) for s in (-1, 1)] \
     + [((0, -3.25, 1.6), 30, (0.86, 0.93, 1.0)), ((1.31, 1.5, 0.98), 2, (1.0, 0.86, 0.6))]
-VEDUTE = (((0.15, -3.1, 1.62), (0.1, 2.0, 1.25), 16), ((1.9, -0.05, 1.65), (-3.3, -1.1, 1.3), 17), ((-0.9, -0.6, 1.65), (2.3, 2.9, 1.15), 18), ((0.0, 0.1, 1.6), (-2.6, 2.9, 1.1), 19), ((-1.6, 0.2, 1.65), (3.0, -2.2, 1.05), 17), ((1.5, 0.75, 1.5), (1.05, 3.1, 1.52), 21))
+VEDUTE = (((0.15, -3.1, 1.62), (0.1, 2.0, 1.25), 16), ((1.9, -0.05, 1.65), (-3.3, -1.1, 1.3), 17), ((-0.9, -0.6, 1.65), (2.3, 2.9, 1.15), 18), ((0.0, 0.1, 1.6), (-2.6, 2.9, 1.1), 19), ((-1.6, 0.2, 1.65), (3.0, -2.2, 1.05), 17), ((1.5, 0.75, 1.5), (1.05, 3.1, 1.52), 21),
+          ((1.5, 1.35, 1.8), (1.7, 3.3, 1.93), 27))
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []

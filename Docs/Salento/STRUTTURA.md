@@ -175,6 +175,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   anteprima_prende_lancia.py  le stesse mosse accanto all'autopompa vera, in immagini (Blender)
   corporature.py        le corporature di passanti, scagnozzi e carabinieri, senza Blender: la differenza fra due corpi MakeHuman portata sui vestiti come forma dell'FBX (Corpo_*), con pancia e grosso tarati su misure di persone vere (VERE); si rilancia dopo aver rifatto un passante
   anziani.py            gli anziani (passanti, nonna Tetta, zia Filomena, za' Nunziata, donna Cesira, cummare Ndata, mesciu Chiccu), in Blender: la testa di un modello vecchio davvero (Sketchfab, voci "teste" di folla_salento.json) fusa col collo di un corpo Rocketbox, bocca che si apre coi denti, occhiali rifatti, corpo da anziano, scarpe basse, gonna più lunga; dopo genera_folla_rocketbox.py e prima di corporature.py
+  modelli/presidente.py la foto del Presidente della Repubblica per gli uffici pubblici: monta testa e vestito, sposta i lineamenti, mette occhiali e bandiere e scatta (python3, chiama Blender)
   anteprima_andature.py li fa vedere coi personaggi del gioco, con Blender: foglio di pose o video, col pavimento che scorre alla velocità vera
   bagnanti.py           la gente in costume delle spiagge, senza Blender: corpi MakeHuman (corpo_makehuman.py) sullo scheletro e sotto le teste dei passanti (fbx_corpo.py), pose da mare e figure leggere per chi è lontano
   altezze_dbt.py        sagome degli edifici e una prima altezza per isolato dal DBT Puglia (cache in Tools/dbt_cache)
