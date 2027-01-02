@@ -32,8 +32,7 @@ def f():
     for y in (.500, -.380):
         a = verso_su(curva([(-1.47, y), (-1.20, y + .150), (-.50, y + .190), (.50, y + .190), (1.20, y + .150), (1.47, y), (1.20, y - .150), (.50, y - .190), (-.50, y - .190), (-1.20, y - .150)], True, 8))
         zf.append(pannello(a, ro, .110, .012, smusso=.045))
-        sagomato([largo_(a, -.070), largo_(a, -.082)[::-1]], .002, pittura("crema", .03), zf[-1] - .001, .0004)
-    piatta("Paola Riva", LOBSTER, 0, .500, zf[0] + .002, 1.50, .270, pittura("crema", .03))
+    piatta("Paola Riva", LOBSTER, 0, .500, zf[0] + .002, 1.50, .250, pittura("crema", .03))
     piatta("moda donna · uomo", JOSEFINO, 0, -.380, zf[1] + .002, 1.66, .150, pittura("crema", .03), peso=700)
     for s in (-1, 1):
         tubo([(s * .30, .060, .050), (s * 1.10, .060, .080)], .016, le, morbido=False)
@@ -62,8 +61,7 @@ def f():
     z = pannello(rett(1.96, .480, .10), stoffa("petrolio", .08, .03), .090, .020, y=-.190, smusso=.040)
     piatta("La Bella Vita", LOBSTER, 0, -.170, z + .002, 1.62, .300, pittura("crema", .03))
     z2 = pannello(rett(2.10, .200, .08), stoffa("petrolio", .08, .03), .150, .020, y=-.510, smusso=.050)
-    sul_muro("caffè · cornetti", JOSEFINO, 0, -.690, 1.50, .120, pittura("bordeaux", .05), peso=700)
-    piatta("pasticciotti", JOSEFINO, 0, -.510, z2 + .002, .90, .110, pittura("giallo", .03), peso=700)
+    piatta("caffè · cornetti · pasticciotti", JOSEFINO, 0, -.510, z2 + .002, 1.70, .115, pittura("giallo", .03), peso=700)
 
 
 @insegna("tricase_tlicks")
@@ -215,8 +213,8 @@ def f():
         p.append((x + w / 2, y1))
         z = pannello(verso_su(p), stoffa(C[k], .05, .03), .014, .020 + .010 * (k % 2), smusso=.003)
         if k in (0, 3, 4):
-            for j in range(4):
-                sagomato([rett(.008, .960, .002)], .0008, pittura("crema" if k != 3 else "bordeaux", .1), z, .0002, x - .15 + .10 * j, .040)
+            for j in (0, 3.8):
+                sagomato([rett(.008, .960, .002)], .0008, pittura("crema" if k != 3 else "bordeaux", .1), z, .0002, x - .19 + .10 * j, .040)
         piatta(t, ABRIL, x, .100, z + .001, .36, .420, pittura("bordeaux" if C[k] in ("crema", "giallo", "salvia") else "crema", .02))
     sul_muro("moda donna · uomo", JOSEFINO, 0, -.640, 1.90, .150, pittura("bordeaux", .05), peso=700)
 
@@ -255,14 +253,14 @@ def f():
     st = stoffa("carminio", .07, .04)
     a = verso_su(curva([(-1.10, .60), (-1.12, -.30), (-1.06, -.62), (-.70, -.72), (.20, -.72), (1.10, -.70), (1.44, -.52), (1.46, -.20), (1.16, .02), (.40, .10), (.06, .20), (-.02, .60)], True, 9))
     z = pannello(a, st, .110, .012, smusso=.045)
-    for x, y, c, g, w, h in ((-.92, .700, "giallo", 12, .24, .20), (-.66, .720, "azzurro", -10, .22, .18), (-.36, .700, "viola", 16, .24, .20)):
+    for x, y, c, g, w, h in ((-.92, .650, "giallo", 12, .24, .20), (-.66, .660, "azzurro", -10, .22, .18), (-.36, .650, "viola", 16, .24, .20)):
         sagomato([rett(w, h, .03)], .070, liscio(col(c), .2, .8, .03), .020, .016, x, y, g)
-    for x, y, q in ((-.10, .690, .070), (-.52, .735, .050)):
+    for x, y, q in ((-.10, .655, .070), (-.52, .680, .050)):
         sagomato([poligono(7, q, 12)], .080, liscio((.05, .048, .05), .6, .5, 0), .024, .024, x, y)
     sagomato([rett(1.20, .190, .07)], .140, stoffa("bianco", .04, .02), .011, .050, -.560, .560)
     for x, y, w, h, g, c in ((1.20, -.34, .26, .24, 14, "verde"), (-.98, -.50, .22, .22, -8, "giallo")):
         pannello(spostata(rett(w, h, .01), x, y, g), stoffa(c, .05, .03), .006, z, smusso=.002)
-    tubo([(-1.10, .62, .080), (-1.24, .70, .070), (-1.20, .76, .070), (-1.08, .70, .080)], .016, corda_((.95, .9, .8)))
+    tubo([(-1.10, .62, .080), (-1.24, .68, .070), (-1.20, .74, .070), (-1.08, .68, .080)], .016, corda_((.95, .9, .8)))
     piatta("NON SOLO", LILITA, -.520, .260, z + .002, .90, .190, pittura("crema", .03))
     piatta("CALZE", LILITA, -.300, -.060, z + .002, 1.24, .330, pittura("giallo", .03))
     piatta("moda donna · uomo", JOSEFINO, .130, -.430, z + .002, 1.50, .140, pittura("crema", .03), peso=700)
@@ -289,8 +287,8 @@ def f():
             b = r.uniform(.014, .034)
             sagomato([ovale(b * 1.3, b, 20)], .034, oro, .012, b * .45, x, y, math.degrees(t))
     zt = pannello(ovale(1.02, .440, 90), liscio(col("notte"), .1, .9, .03), .006, z - .002, smusso=.002)
-    piatta("MACCHIA", CINZEL, 0, .130, zt, 1.50, .250, pittura("crema", .02), peso=900)
-    piatta("gioielli", PLAYBALL, 0, -.080, zt, .80, .200, pittura("giallo", .02), grasso=.006)
+    piatta("MACCHIA", CINZEL, 0, .155, zt, 1.50, .250, pittura("crema", .02), peso=900)
+    piatta("gioielli", PLAYBALL, 0, -.095, zt, .80, .200, pittura("giallo", .02), grasso=.006)
     piatta("oro · argento", JOSEFINO, 0, -.275, zt, .90, .105, pittura("crema", .02), peso=700)
     di = liscio((.75, .92, 1.), .02, 1., 0)
     for x, y, q in ((-1.08, .30, .052), (1.12, -.24, .060)):
@@ -427,9 +425,9 @@ def f():
     sagomato([rett(.480, .190, .06)], .150, ro, .010, .040, -.960, .330)
     tubo([(-.78, .22, .080), (-.66, .12, .080)], .050, ro, morbido=False)
     piatta("bar", LILITA, -1.080, -.300, .1445, .44, .220, pittura("giallo", .03))
-    piatta("Grida Cafè", KNEWAVE, .420, .105, z + .002, 1.50, .250, pittura("crema", .03))
-    zt = pannello(rett(1.86, .340, .04), liscio(col("giallo"), .2, .8, .03), .040, .020, x=.340, y=-.400, smusso=.010)
-    piatta("caffè · aperitivi", JOSEFINO, .340, -.400, zt, 1.50, .160, pittura("bordeaux", .03), peso=700)
+    sul_muro("caffè · aperitivi", JOSEFINO, .050, .560, 1.30, .160, pittura("bordeaux", .05), peso=700)
+    zt = pannello(rett(1.90, .400, .04), liscio(col("giallo"), .2, .8, .03), .040, .020, x=.340, y=-.400, smusso=.010)
+    piatta("Grida Cafè", KNEWAVE, .300, -.400, zt, 1.60, .290, pittura("carminio", .03))
 
 
 @insegna("tricase_sat_sysdem")
