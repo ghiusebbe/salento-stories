@@ -183,8 +183,15 @@ def gamba(s, n, lato, appoggio, apri):
     return round(float(d / (l1 + l2)), 2), round(punta)
 
 
-def in_sella(s, sella, manubrio, gambe, pedane=None):
+def in_sella(s, sella, manubrio, gambe, pedane=None, schienale=0):
     """ManiManubrio.Calcola. Restituisce i gradi del busto, quanto sono distese le braccia (1 = tese) e le due gambe."""
+    dove = np.array([sella[0], 0, 0.0])                  # in auto il posto non sta in mezzo: si lavora attorno a chi guida
+    if dove[0]:
+        manubrio = manubrio and [v - dove[k % 3] for k, v in enumerate(manubrio)]
+        pedane = pedane and [v - dove[k % 3] for k, v in enumerate(pedane)]
+        esito = in_sella(s, [0, *sella[1:]], manubrio, gambe, pedane, schienale)
+        s.sposta(dove)
+        return esito
     s.sposta(np.array(sella) + ANCHE - s.pos("DEF-hips"))
     if not manubrio:
         return 0, [], []
@@ -197,6 +204,9 @@ def in_sella(s, sella, manubrio, gambe, pedane=None):
     else:
         s.gira("DEF-thigh.R", gira_asse(su, gambe))
         s.gira("DEF-thigh.L", gira_asse(su, -gambe))
+
+    for osso, parte in (("spine.001", -1), ("neck", 0.5), ("head", 0.4)):
+        s.gira("DEF-" + osso, gira_asse(destra, schienale * parte))
 
     def lungo(a, b):
         return np.linalg.norm(s.pos(b) - s.pos(a))
@@ -319,7 +329,7 @@ def main():
         persona.riparti()
         man = voce.get("manubrio")
         ped = voce.get("pedane")
-        gradi, disteso, piedi = in_sella(persona, voce.get("seat") or classi[voce["classe"]]["seat"], man, voce.get("gambe", 0), ped)
+        gradi, disteso, piedi = in_sella(persona, voce.get("seat") or classi[voce["classe"]]["seat"], man, voce.get("gambe", 0), ped, voce.get("schienale", 0))
         print(f"[pilota] {i} {voce['modello']}: busto {gradi} gradi, braccia distese {disteso} (oltre 0.99: sella troppo indietro)"
               + (f", gambe distese {[p[0] for p in piedi]}, punte in giù {[p[1] for p in piedi]} gradi" if piedi else ", senza \"pedane\""))
         persona.in_scena()

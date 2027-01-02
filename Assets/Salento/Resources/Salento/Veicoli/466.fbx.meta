@@ -7,8 +7,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
-      name: 466_gomma_7
-    second: {fileID: 2800000, guid: 19d2db46bf9f5c54494a83198bf603b5, type: 3}
+      name: 466_fanale_4
+    second: {fileID: 2800000, guid: 99dd1085e57e5d978b54aabef0173f08, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 466_fanale_rosso_chiaro_7
+    second: {fileID: 2800000, guid: cb30185847ab5240a92b1c80c6e23c86, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 466_gomma_10
+    second: {fileID: 2800000, guid: 74e455fc5af55e909c41dc8478abfc0c, type: 3}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
@@ -17,8 +27,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
+      name: 466_interni_stoffa_2
+    second: {fileID: 2800000, guid: 46727de25ff658d6af3260b40d2b8a83, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
       name: 466_plastica_sotto_0
     second: {fileID: 2800000, guid: 234f0a863860c86488cd7c59a1c0792f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 466_vetro_auto_chiaro_6
+    second: {fileID: 2800000, guid: aa9269d7c1d755478c909851fd9c0a4e, type: 3}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule

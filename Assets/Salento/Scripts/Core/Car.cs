@@ -29,12 +29,16 @@ namespace Salento.Core
         public float[] Manubrio { get; private set; }
         public float[] Pedane { get; private set; }
         public float Gambe { get; private set; }
+        public float Schienale { get; private set; }
         /// <summary>Quando ha preso l'ultimo urto forte (le chiacchiere in auto si interrompono).</summary>
         public float LastCrash { get; private set; } = -99f;
         public float HalfWidth { get; private set; }
         public Vector3 BodySize => m_bodySize;
         public string Kind => m_kind;
         public bool ShowsDriver { get; private set; }   // su moto e trattori il guidatore si vede
+        /// <summary>Auto chiusa coi vetri trasparenti e le misure del posto di guida: chi guida si vede, ma resta al riparo nell'abitacolo.</summary>
+        public bool VedeDentro { get; private set; }
+        public bool GuidaInVista => ShowsDriver || VedeDentro;
         public bool IsWrecked => Health <= 0;
         public bool IsBurning => m_explodeAt > 0f && !IsWrecked;   // pochi secondi per scendere prima del botto
         public bool IsDrifting { get; private set; }
@@ -148,7 +152,9 @@ namespace Salento.Core
                 Manubrio = s.manubrio;   // vale solo per il modello su cui è stato misurato
                 Pedane = s.pedane;
                 Gambe = s.gambe;
-                if (!ShowsDriver)
+                Schienale = s.schienale;
+                VedeDentro = !ShowsDriver && Manubrio != null && Looks.VetriChiari(m_visual);
+                if (!ShowsDriver && !VedeDentro)
                     Seat = new Vector3(-size.x * 0.2f, Seat.y, Seat.z);
             }
             m_bodySize = size;
@@ -1087,7 +1093,7 @@ namespace Salento.Core
         public float mass, torque, maxSpeed, steer, wheelRadius, fwdGrip, sideGrip;
         public bool showsDriver;
         public float[] manubrio, pedane;
-        public float gambe;
+        public float gambe, schienale;
 
         public static VehicleSpec For(string kind, int model = 0)
         {
@@ -1111,6 +1117,7 @@ namespace Salento.Core
                 if (entry.manubrio != null && entry.manubrio.Length >= 6) spec.manubrio = entry.manubrio;
                 if (entry.pedane != null && entry.pedane.Length >= 3) spec.pedane = entry.pedane;
                 spec.gambe = entry.gambe;
+                spec.schienale = entry.schienale;
             }
             return spec;
         }

@@ -162,6 +162,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
 | Abbazia di Santa Maria di Cerrate, fra Squinzano e Casalabate (ripresa da `abbazia-cerrate`, fermo dal 27/12: deciso dall'utente) | `cerrate_abbazia` | claude/inspiring-cerf-h2w6en | 1/1/2027 |
+| Uccio: vestiti a pezzi (sopra, pantaloni, scarpe) e magliette con stampe | `vestiti_uccio` | claude/eager-johnson-1rj6er | 2/1/2027 |
 
 ## Fatti
 
@@ -494,6 +495,7 @@ Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py` (`--gi
 - **Nostri, dall'officina (28)**: 401, 402, 404, 405, 408, 409, 412, 426, 427, 428, 429, 431, 436, 437, 467, 474, 481, 482, 499, 507, 523, 531, 540, 541, 573, 580, 585, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
+- **Vetri trasparenti, interni e chi guida (50, tutte le auto)**: 406 (il campione) e 400, 401, 402, 403, 404, 405, 407, 408, 409, 410, 411, 412, 413, 414, 415, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 436, 445, 451, 466, 467, 474, 479, 492, 507, 516, 529, 540, 541, 543, 544, 546, 547, 549, 550, 551, 566, 580, 585, 2/1/2027, da provare in Unity. Restano coi vetri scuri furgoni, camion, bus e Ape.
 - **Col modello semplice**: nessuno.
 
 Gli ultimi fatti o rifatti:

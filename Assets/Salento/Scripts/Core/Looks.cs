@@ -138,7 +138,7 @@ namespace Salento.Core
             Person(PlayerModel, ped.transform);
             ped.RefreshAnimator();
             // dentro un'auto chiusa il corpo resta nascosto nell'abitacolo
-            if (ped.IsInVehicle && !ped.CurrentVehicle.ShowsDriver)
+            if (ped.IsInVehicle && !ped.CurrentVehicle.GuidaInVista)
                 foreach (var ren in ped.GetComponentsInChildren<Renderer>()) ren.enabled = false;
         }
 
@@ -384,6 +384,12 @@ namespace Salento.Core
                 {
                     if (mats[i] == null || !mats[i].name.StartsWith("fanale_rosso")) continue;
                     r.GetPropertyBlock(s_mpb, i);
+                    if (mats[i].name.StartsWith("fanale_rosso_chiaro"))   // ha il suo disegno (rosso, bianco, arancio): si accende, non si tinge
+                    {
+                        s_mpb.SetColor("_EmissionColor", on ? new Color(1.9f, 0.35f, 0.25f) : s_fanaleSpento);
+                        r.SetPropertyBlock(s_mpb, i);
+                        continue;
+                    }
                     s_mpb.SetColor("_Color", col);
                     s_mpb.SetColor("_EmissionColor", em);
                     r.SetPropertyBlock(s_mpb, i);
@@ -392,6 +398,16 @@ namespace Salento.Core
         }
 
         static readonly System.Collections.Generic.HashSet<Material> s_polished = new();
+        static readonly Color s_fanaleSpento = new Color(0.25f, 0.25f, 0.25f);
+
+        /// <summary>L'auto ha i vetri trasparenti, con un abitacolo vero dietro ("abitacolo" in Modelli/veicoli_esterni.json).</summary>
+        public static bool VetriChiari(Transform t)
+        {
+            foreach (var r in t.GetComponentsInChildren<Renderer>(true))
+                foreach (var m in r.sharedMaterials)
+                    if (m != null && m.name.StartsWith("vetro_auto_chiaro")) return true;
+            return false;
+        }
 
         /// <summary>Dà riflessi realistici ai materiali dei veicoli FBX (carrozzeria lucida, vetri, cerchi in lega, dischi freno, gomme opache).</summary>
         static void PolishVehicle(Transform t)
@@ -408,6 +424,19 @@ namespace Salento.Core
                     {
                         if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.28f);
                         if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.72f);
+                    }
+                    else if (n.StartsWith("vetro_auto_chiaro"))
+                    {
+                        var sh = Resources.Load<Shader>("Salento/VetroAuto");
+                        if (sh != null) { m.shader = sh; m.renderQueue = -1; }
+                    }
+                    else if (n.StartsWith("fanale_vetro_chiaro") || n.StartsWith("fanale_rosso_chiaro"))
+                    {
+                        // la luce segue il disegno del vetrino: senza, un velo uguale dappertutto lo sbiadirebbe
+                        m.EnableKeyword("_EMISSION");
+                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.85f);
+                        if (m.HasProperty("_EmissionMap")) m.SetTexture("_EmissionMap", m.mainTexture);
+                        if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", s_fanaleSpento);
                     }
                     else if (n.StartsWith("vetro_auto"))
                     {

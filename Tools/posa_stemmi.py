@@ -28,7 +28,7 @@ from mathutils import Vector
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 VEICOLI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "Veicoli")
 OUT = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "stemmi_veicoli.json")
-SALTA = ("Vetro_", "Ruota", "Mod_", "Interni", "Specchietti", "Targhe")
+SALTA = ("Vetro_", "Ruota", "Mod_", "Interni", "Volante", "Specchietti", "Targhe")
 SCRITTA = 0.18                      # larghezza della scritta del modello
 
 

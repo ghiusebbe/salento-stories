@@ -655,14 +655,27 @@ def main():
             posto = v.get("seat")
             if posto is not None and (len(posto) != 3 or not all(isinstance(x, (int, float)) and abs(x) < 6 for x in posto)):
                 errors.append(f"veicoli.json: model {vm} ha 'seat' sbagliato: servono tre misure in metri [x, y, z]")
-            man = v.get("manubrio")
+            man, ped = v.get("manubrio"), v.get("pedane")
+            if posto and len(posto) == 3 and posto[0] and (man or ped):
+                # auto coi vetri trasparenti: il posto è di lato, volante e pedali si guardano da lì
+                buono = man and ped and len(man) == 6 and len(ped) == 6
+                if not buono:
+                    errors.append(f"veicoli.json: model {vm} ha il posto di guida ('seat') ma non volante e pedali: servono 'manubrio' (corona del "
+                                  "volante sotto la mano destra, da sopra a sotto, sei misure) e 'pedane' (piede destro e sinistro, sei misure)")
+                    continue
+                if not (posto[0] < man[0] and posto[0] < man[3] and man[1] > man[4] and ped[3] < posto[0] < ped[0]):
+                    errors.append(f"veicoli.json: model {vm}: volante o pedali dalla parte sbagliata rispetto al posto di guida")
+                if not 0 <= v.get("schienale", 0) <= 40:
+                    errors.append(f"veicoli.json: model {vm} ha 'schienale' sbagliato: gradi da 0 a 40")
+                if not 0 < v.get("piantone", 0) <= 60:
+                    errors.append(f"veicoli.json: model {vm}: 'piantone' mancante o sbagliato: gradi da 1 a 60 (Tools/posto_guida.py)")
+                man = ped = None
             if man is not None and (len(man) != 6 or not all(isinstance(x, (int, float)) and abs(x) < 3 for x in man)
                                     or not 0 < man[0] < man[3]):
                 errors.append(f"veicoli.json: model {vm} ha 'manubrio' sbagliato: servono sei misure in metri, manopola destra, "
                               "capo interno e capo esterno [x, y, z, x, y, z]")
             if v.get("tipo") == "moto" and man is None:
                 warnings.append(f"veicoli.json: la moto {vm} non ha 'manubrio': chi guida terrà le mani sulle ginocchia")
-            ped = v.get("pedane")
             if ped is not None and (len(ped) not in (3, 6) or not all(isinstance(x, (int, float)) and abs(x) < 3 for x in ped)
                                     or ped[0] <= 0 or (len(ped) == 6 and ped[3] >= 0)):
                 errors.append(f"veicoli.json: model {vm} ha 'pedane' sbagliato: servono tre misure in metri, dove poggia la suola "
