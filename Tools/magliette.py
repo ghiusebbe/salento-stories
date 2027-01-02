@@ -11,6 +11,7 @@ Le magliette di Uccio: stoffa, taglio e stampa sulle immagini della maglietta Ro
   A PIOMBO: la stampa non segue la pelle del modello (le lettere si storcevano su petto e scapole) ma la maglietta che cade, con le
   braccia giu': Tools/sorgenti/magliette/forma.npz dice per ogni punto dell'immagine quanto sta di lato (misurato sulla stoffa) e a che
   altezza. Se cambia il modello si rifa': python3 Tools/magliette.py --forma <uccio_su_maglietta*.fbx>
+  Gli altri gruppi (strada, sport, base) stanno in Tools/magliette_gruppi.py: qui ci sono le vintage e gli attrezzi.
   Serve: pip install numpy pillow scipy
 """
 import math
@@ -453,8 +454,9 @@ RIGHE = ((0, 44, (206, 84, 44)), (50, 88, (232, 160, 62)), (94, 122, (240, 208, 
 
 
 def veste(pieghe, orlo, xx, base, bordo=None, melange=0., fit="", davanti=None, dietro=None, raglan=None, righe=None,
-          marinare=None, sotto=None, fianchi=None, lavata=0., taschino=False):
-    """davanti / dietro: (stampa, larga, quanto sotto il collo[, spostata verso il cuore]), in pixel: circa 11 per centimetro."""
+          marinare=None, sotto=None, fianchi=None, lavata=0., taschino=False, trama=None, maniche=None):
+    """davanti / dietro: (stampa, larga, quanto sotto il collo[, spostata verso il cuore]), in pixel: circa 11 per centimetro; anche una lista.
+    trama(lato, giu, davanti): coppie (dove, colore) sul busto, in pixel dal centro e sotto l'ascella."""
     yy = np.mgrid[0:N, 0:N][0]; torso = (xx > 640) & (xx < 1400)
     caso = np.random.default_rng(7); rum = lambda s: nd.gaussian_filter(caso.normal(0, 1, (N, N)).astype(np.float32), s)
     fino, fili = rum(.8), rum((.9, 4.5)) + .7 * rum((4, 1.)); fino /= fino.std(); fili /= fili.std()
@@ -471,6 +473,9 @@ def veste(pieghe, orlo, xx, base, bordo=None, melange=0., fit="", davanti=None, 
     if marinare:                                        # righe da 1 cm ogni 2,6, dal petto in giu'; sulle maniche seguono il braccio
         m = (torso & (giu_ > -45) & (np.mod(giu_ + 45, 29) < 11)) | (~torso & (yy > 985) & (yy < 1112) & (np.mod(yy - 985, 29) < 11))
         alb[m] = marinare
+    for dove, c in trama(lato, giu_, yy >= 940) if trama else ():
+        m = (torso * np.clip(dove, 0, 1).astype(np.float32))[..., None]; alb = alb * (1 - m) + np.array(c, np.float32) * m
+    if maniche: alb[~torso] = maniche
     if sotto:                                           # due colori a blocchi, con la cucitura
         alb[torso & (giu_ > 40)] = sotto; ombra *= 1 - .35 * (torso & (np.abs(giu_ - 40) < 1.6))
     if fianchi:                                         # maglia tecnica: pannelli ai lati e cucitura piatta
@@ -486,8 +491,7 @@ def veste(pieghe, orlo, xx, base, bordo=None, melange=0., fit="", davanti=None, 
         ombra *= 1 - .30 * np.exp(-(fuori / 1.6) ** 2) - .16 * np.exp(-((fuori - 3) / 4.) ** 2) * (w > 4)
         ombra *= 1 - .22 * ((fuori < -5) & (fuori > -7)) - .22 * ((np.abs(w - 20) < 1.1) & (fuori < 0))
     alb *= (1 + .018 * fino + melange * fili)[..., None]
-    for st, giu in ((davanti, False), (dietro, True)):
-        if not st: continue
+    for st, giu in [(q, g) for l, g in ((davanti, False), (dietro, True)) for q in (l if isinstance(l, list) else [l]) if q]:
         (im, larga, y), x0 = st[:3], (st[3:] or (0,))[0]; h = larga * im.height / im.width; su = alto[905 if giu else 1042, 1024] - y
         im = im.resize((larga * 3, round(h * 3)), Image.LANCZOS)
         p = np.pad(np.asarray(im, np.float32) / 255, ((9, 9), (9, 9), (0, 0))); p[..., :3] *= p[..., 3:]
@@ -552,10 +556,6 @@ NUOVE = {
     "uccio_maglietta_tono": lambda: dict(base=(.20, .31, .22), davanti=(scritta("COPERTINO", (32, 52, 36), "ArchivoBlack", alta=1.5), 320, 95)),
     "uccio_maglietta_pesce": lambda: dict(base=(.80, .80, .79), davanti=(pesce(), 210, 95)),
     "uccio_maglietta_kallipolis": lambda: dict(base=(.09, .17, .36), davanti=(kallipolis(), 260, 105)),
-    "uccio_prova_oversize": lambda: dict(fit="_oversize", base=(.78, .77, .74)),
-    "uccio_prova_aderente": lambda: dict(fit="_aderente", base=(.10, .105, .115)),
-    "uccio_prova_lunga": lambda: dict(fit="_lunga", base=(.10, .15, .27)),
-    "uccio_prova_canotta": lambda: dict(fit="_canotta", base=(.80, .80, .79)),
     "uccio_maglietta_cutrofiano": lambda: dict(base=(.50, .24, .15), lavata=.03, davanti=(cutrofiano(), 230, 105)),
 }
 MAGLIETTE = {**USATE, **NUOVE}

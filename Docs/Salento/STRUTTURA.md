@@ -197,6 +197,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   ritratti_telefono.py  (con Blender) fotografa il volto dei personaggi per il telefono
   pettorine.py          (con Blender) dipinge sui vestiti la pettorina dei parcheggiatori e la divisa del vigile
   vestiti_uccio.py      (con Blender) i vestiti di Uccio a pezzi: sopra, pantaloni, scarpe e giacche, dai corpi Rocketbox. Poi vestiti_fit.py (tagli della maglietta), vestiti_colori.py (colori), cappelli_occhiali.py, magliette.py (stampe); si guardano con anteprima_vestiti.py
+  magliette_gruppi.py   le magliette di Uccio a gruppi: le dieci squadre di calcio, le marche inventate (Tufo, Riccio, Strale, Ostro, Geco), tinta unita
+  stemmi_squadre.py     gli stemmi delle dieci squadre di SalentoBet
   vestiti_strati.py     (con Blender) che cosa nascondere e far rientrare della maglia sotto ogni giacca, perché non si compenetrino; --prova conta i punti fuori in 22 pose
   stemmi_radio.py       i loghi delle stazioni radio, in smalto come gli stemmi delle marche (Resources/Salento/Hud)
   icone_armi.py         (con Blender) fotografa un modello d'arma per la sua icona
