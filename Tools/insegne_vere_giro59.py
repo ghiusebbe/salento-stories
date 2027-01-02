@@ -543,7 +543,7 @@ def f():
         for s in (-1, 1):
             cc, d2, tt = (c, c2, t) if s > 0 else (("blu", "crema", "quadri"), ("salmone", "carminio", "righe"), ("acqua", "blu", "pois"), ("lilla", "viola", "quadri"), ("giallo", "arancio", "pois"), ("petrolio", "menta", "righe"), ("rosso", "crema", "quadri"))[k]
             h = .58
-            a = rett(w - .006, h - .006, .003)
+            a = rett(w - .004, h - .004, .010)
             z = pannello(a, stoffa(cc, .2, .05), .014, .010 + .001 * ((k + (s > 0)) % 2), x=x + w / 2, y=s * .29, smusso=.004)
             pez = []
             if tt == "righe":
