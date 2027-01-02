@@ -223,3 +223,20 @@ def penne(M, x, y, z, colori=("blu", "rosso", "nero", "ottone"), mat="nero"):
 
 # metri per ripetizione delle due grane, per TB.vesti
 FINITI = {"fin_legno": 1.1, "fin_vernice": 1.5, "fin_tessuto": 0.5}
+
+
+def tenda(nome, a, b, y, z0, z1, mat, onde=8, apre=0.05):
+    """Una tenda a pieghe lungo x, da a a b, vista da tutte e due le parti."""
+    n = onde * 5
+    bm = bmesh.new()
+    for lato in (1, -1):
+        righe = [[bm.verts.new((a + (b - a) * k / n + apre * (1 - q) * (k / n), y + lato * 0.002 + 0.045 * math.sin(k * math.tau / 5) * (0.7 + 0.3 * (1 - q)), z0 + (z1 - z0) * q)) for k in range(n + 1)] for q in (0, 0.5, 1)]
+        for u in range(2):
+            for k in range(n):
+                v = [righe[u][k], righe[u][k + 1], righe[u + 1][k + 1], righe[u + 1][k]]
+                bm.faces.new(v if lato < 0 else v[::-1]).smooth = True
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    return _collega(bpy.data.objects.new(nome, me))

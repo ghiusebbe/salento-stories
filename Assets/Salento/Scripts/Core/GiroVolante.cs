@@ -13,6 +13,7 @@ namespace Salento.Core
         public const float Presa = 40f;          // da qui in poi la mano può staccarsi; dall'altra parte è dove riprende
         public const float Fine = 70f;           // oltre non va: il volante aspetta che l'altra mano abbia ripreso
         const float Arriva = 58f;                // dove si trova, a sterzata finita, la mano che ha ripreso: così al ritorno non si stacca di nuovo
+        const float InAlto = 25f;                // non riprende più su di così: con un volante piccolo e l'altra mano in cima gli avambracci si sfiorano
         const float Veloce = 360f;               // gradi al secondo
         const float Pronto = 12f;                // quanto in fretta insegue lo sterzo
         const float Stacca = 0.18f, Torna = 0.32f;   // secondi per riprendere la corona: girando, e con calma a volante fermo
@@ -96,7 +97,7 @@ namespace Salento.Core
             if (chi < 0) return;
             m_da[chi] = m_a[chi];
             // riprende quel tanto più indietro che basta a finire la sterzata
-            m_va[chi] = fermo ? Riposo : Mathf.Sign(Segno(chi) * manca) * Mathf.Clamp(Arriva - Mathf.Abs(manca), -Presa, Presa - 20f);
+            m_va[chi] = fermo ? Riposo : Mathf.Min(InAlto, Mathf.Sign(Segno(chi) * manca) * Mathf.Clamp(Arriva - Mathf.Abs(manca), -Presa, Presa - 20f));
             m_dura[chi] = fermo ? Torna : Stacca;
             m_t[chi] = 0f;
         }

@@ -20,7 +20,7 @@ namespace Salento.EditorTools
         public override int GetPostprocessOrder() => 100;
 
         /// <summary>Da alzare quando cambiano le regole qui sotto: senza, Unity tiene le immagini già importate con quelle vecchie.</summary>
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         void OnPreprocessTexture()
         {
@@ -54,6 +54,8 @@ namespace Salento.EditorTools
             if (path.StartsWith(R + "Textures/segnali")) return 0;
             // i fogli con cartelli, schermi e manifesti degli interni: si leggono a un metro dal naso
             if (path.StartsWith(R + "Textures/props/") && path.EndsWith("_fogli.png")) return 0;
+            // la luce delle stanze (Tools/modelli/luce_mappa.py): ombre, non scritte
+            if (path.StartsWith(R + "Textures/props/") && path.EndsWith("_luce.jpg")) return 1024;
             // muri, tetti, strade, facciate: 512 (le facciate alte 1024 diventano 256 x 512, come su PS2)
             if (path.StartsWith(R + "Textures/")) return 512;
             return 0;
