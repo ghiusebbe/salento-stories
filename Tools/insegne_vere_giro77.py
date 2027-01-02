@@ -28,7 +28,7 @@ def f():
     ra = metallo("rame", .16, .2, .3)
     for k in range(9):
         x = -1.120 + .280 * k
-        h = .20 + .50 * math.cos(x * 1.08)
+        h = .20 + .45 * math.cos(x * 1.08)
         sagomato([arcata(.270, .23 + h, .134)], .130 + .006 * (k % 2), ra, .012, .050, x, (h - .23) / 2)
     z = pannello(rett(2.90, .540, .10), ra, .160, .012, y=-.400, smusso=.030)
     for y in (-.155, -.645):
@@ -307,7 +307,7 @@ def f():
         for x in (1.26, .44):
             sagomato([verso_su(curva([(s * x - .05, -.48), (s * x + .05, -.48), (s * (x + .03) + .03, -.62), (s * (x - .01) + .03, -.72), (s * (x - .01) - .03, -.72), (s * (x + .01) - .03, -.60)], True, 6))], .100, oro, .014, .024)
     figura_("fleur-de-lys", 0, .590, z + .001, .150, oro, d=.008)
-    piatta("LUIGI XV", CINZEL, 0, .275, z + .001, 1.80, .270, pittura("crema", .03), peso=900)
+    piatta("LUIGI XV", CINZEL, 0, .235, z + .001, 1.66, .240, pittura("crema", .03), peso=900)
     piatta("taglio · piega", CINZEL, 0, .035, z + .001, 1.20, .110, pittura("giallo", .03), peso=800)
     for k in range(9):
         borchia(-1.08 + .27 * k, -.440, z3, .022, metallo("oro", .1))
