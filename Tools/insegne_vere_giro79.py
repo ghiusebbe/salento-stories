@@ -317,7 +317,7 @@ def f():
     bi = liscio((.97, .98, 1.), .6, .3, 0)
     for s in (-1, 1):
         cx, cy = s * 1.230, .040
-        sagomato([ovale(.088, .092, 24)], .0016, bi, .0425, .0004, cx, cy - .050)
+        sagomato([ovale(.088, .092, 24)], .0040, bi, .0425, .0004, cx, cy - .050)
         for g, l in ((158 if s > 0 else 22, .130), (112, .180), (93, .200), (74, .185), (55 if s > 0 else 125, .155)):
             t = math.radians(g)
             sagomato([ovale(.070, .020, 20)], .0016, bi, .0425, .0004, cx + l * math.cos(t), cy - .050 + l * 1.05 * math.sin(t), g)
