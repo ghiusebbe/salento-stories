@@ -211,6 +211,10 @@ namespace Salento.Core
             Register("sirena_soccorso", () => SynthSirenaSoccorso());
             Register("jet",      () => SynthJetLoop(1.6f));
             Register("allarme",  () => SynthAllarmeLoop(4f));
+            Register("tuba",     () => MakeClip("tuba", VersiAnimali.Tuba(SampleRate)));
+            Register("ali",      () => MakeClip("ali", VersiAnimali.Ali(SampleRate)));
+            Register("miao",     () => MakeClip("miao", VersiAnimali.Miao(SampleRate)));
+            Register("abbaia",   () => MakeClip("abbaia", VersiAnimali.Abbaia(SampleRate)));
 
             m_engineSource.clip = GetClip("engine");
             m_skidSource.clip = GetClip("skid");
@@ -541,6 +545,9 @@ namespace Salento.Core
 
         /// <summary>Un corpo che cade per terra.</summary>
         public static void PlayTonfo(Vector3 pos, float volume) => Instance?.Play3D("tonfo", pos, volume, UnityEngine.Random.Range(0.88f, 1.1f));
+
+        /// <summary>Un animale: tuba, ali, miao, abbaia (VersiAnimali).</summary>
+        public static void PlayVerso(string che, Vector3 pos, float volume, float tono = 1f) => Instance?.Play3D(che, pos, volume, tono);
 
         /// <summary>Colpo di cannone che scoppia: da lontano non si sente, e allora non occupa una voce.</summary>
         public static void PlayScoppietto(Vector3 pos)

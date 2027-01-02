@@ -44,6 +44,7 @@ namespace Salento.World
             s_instance = this;
             maxPeds = Cellulare.Passanti;
             if (GetComponent<Sorvolo>() == null) gameObject.AddComponent<Sorvolo>();
+            if (GetComponent<Animali>() == null) gameObject.AddComponent<Animali>();
         }
 
         /// <summary>Un pedone nato altrove (es. automobilista derubato) sparisce come gli altri: solo lontano e fuori vista.</summary>
@@ -240,6 +241,8 @@ namespace Salento.World
         public Chiacchiera Chiacchiera;
         /// <summary>La scena di paese in cui sta (seduto in panchina, a spazzare, a suonare); null se va per i fatti suoi.</summary>
         public Scenetta Scenetta;
+        /// <summary>Il cane che porta al guinzaglio; null se non ce l'ha.</summary>
+        public Guinzaglio Cane;
         /// <summary>Cammina senza fretta: se qualcuno lo chiama si ferma.</summary>
         public bool Libero => enabled && m_ped != null && Chiacchiera == null && Scenetta == null && !InFuga && !m_riparo.HasValue && Time.time >= m_pauseUntil && Time.time >= m_coverUntil && Time.time >= m_assisteFino
             && !m_ped.IsDead && !m_ped.IsInCraft && !m_ped.ATerra && !m_ped.IsSwimming;
@@ -393,6 +396,8 @@ namespace Salento.World
                 return;
             }
 
+            if (!fleeing && Cane != null && Cane.Aspetta) { m_giveUpAt += Time.deltaTime; Stand(); return; }      // il cane annusa
+
             if (m_dest == null || Time.time > m_giveUpAt || Flat(m_dest.Value - transform.position).magnitude < 1.5f)
             {
                 if (m_dest != null && !fleeing && !SiBagna && m_rng.NextDouble() < 0.35)
@@ -430,12 +435,13 @@ namespace Salento.World
             float ora = SalentoAtmosphere.Instance != null ? SalentoAtmosphere.Instance.Hours : 12f;
             string passo = m_ped.Andatura?.id;
             if ((passo == "vecchio" && rng.NextDouble() < 0.45) || (passo == "zoppo" && rng.NextDouble() < 0.7)) { Arnese.Dai(m_ped, ArneseConti.Cosa.Bastone); return; }
+            if (passo != "manidietro" && passo != "telefono" && passo != "tasche" && Guinzaglio.Esce(rng, ora)) { Guinzaglio.Dai(this, rng); return; }
             bool spesa = (ora > 8f && ora < 13.3f) || (ora > 17f && ora < 20.7f);
             if (!spesa || passo == "manidietro" || passo == "telefono" || passo == "tasche" || rng.NextDouble() > (m_ped.Donna ? 0.2 : 0.1)) return;
             Arnese.Dai(m_ped, ArneseConti.Cosa.Busta, false, rng.NextDouble() < 0.6 ? "busta_1" : "busta_2");
         }
 
-        void MollaLaSpesa() { if (TryGetComponent<Arnese>(out var a) && a.InMano) a.Molla(); }
+        void MollaLaSpesa() { if (TryGetComponent<Arnese>(out var a) && a.InMano && Cane == null) a.Molla(); }
 
         /// <summary>Finito di parlare: un attimo, e si rimette in cammino.</summary>
         public void Riparte(float fra)

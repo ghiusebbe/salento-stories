@@ -12,7 +12,7 @@ namespace Salento.Core
     {
         const float Vicino = 32f;                    // più in là mani e schiena non si vedono: la cosa resta dov'era
         const float GiraTesta = 62f;
-        static readonly string[] s_modelli = { null, "scopa", "chitarra", "bastone", "busta_1" };
+        static readonly string[] s_modelli = { null, "scopa", "chitarra", "bastone", "busta_1", null };
         static readonly string[] s_nomi = { "DEF-spine.001", "DEF-spine.002", "DEF-spine.003", "DEF-neck", "DEF-head", "DEF-hips" };
         const int Collo = 3, Testa = 4, Anche = 5, Braccia = 5;      // m_ossa: le prime cinque le muove, poi le due braccia; le anche le legge e basta
 
@@ -36,6 +36,13 @@ namespace Salento.Core
         /// <summary>Ha in mano qualcosa.</summary>
         public bool InMano => m_cosa != null;
         public bool Lavora { set => m_conti.Lavora = value; }
+        /// <summary>Il guinzaglio: dove sta il collare. Dà il punto della maniglia da cui parte la corda.</summary>
+        public Vector3 Corda(Vector3 collare)
+        {
+            if (m_cosa == null) return transform.position + Vector3.up * 0.8f;
+            m_conti.Tira = transform.InverseTransformDirection(collare - m_cosa.position) / CaneConti.Corda;
+            return m_cosa.TransformPoint(Guinzaglio.Attacco);
+        }
         public bool Seduto { set => m_conti.Seduto = value; }
         /// <summary>La musica che sta suonando: le mani vanno a tempo con lei.</summary>
         public AudioSource Suono { set => m_suono = value; }
@@ -56,6 +63,7 @@ namespace Salento.Core
             var world = SalentoWorld.Instance;
             var fatto = modello != null && world != null ? OsmTownBuilder.Lib(world.Materials).CreaOggetto(modello, ped.transform) : null;
             if (fatto.HasValue) { a.m_cosa = fatto.Value.oggetto; a.m_ingombro = fatto.Value.bounds; }
+            else if (che == ArneseConti.Cosa.Guinzaglio) { a.m_cosa = Guinzaglio.Maniglia(ped.transform); a.m_ingombro = default; }
             else a.m_conti.Che = ArneseConti.Cosa.Niente;
             a.m_peso = 1f;
             a.m_posa = -1f;
@@ -73,8 +81,9 @@ namespace Salento.Core
             if (m_cosa == null) return;
             var c = m_cosa;
             m_cosa = null;
+            bool corda = m_conti.Che == ArneseConti.Cosa.Guinzaglio;      // il guinzaglio se lo trascina il cane
             m_conti.Che = ArneseConti.Cosa.Niente;
-            if (Ped.Instance == null || (Ped.Instance.transform.position - transform.position).sqrMagnitude > 60f * 60f) { Destroy(c.gameObject); return; }
+            if (corda || Ped.Instance == null || (Ped.Instance.transform.position - transform.position).sqrMagnitude > 60f * 60f) { Destroy(c.gameObject); return; }
             c.SetParent(null, true);
             c.gameObject.layer = CrolloMuretti.Livello;          // per le auto non pesa
             var scatola = c.gameObject.AddComponent<BoxCollider>();

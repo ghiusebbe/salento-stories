@@ -8,7 +8,7 @@ namespace Salento.Core
     /// </summary>
     public class ArneseConti
     {
-        public enum Cosa { Niente, Scopa, Chitarra, Bastone, Busta }
+        public enum Cosa { Niente, Scopa, Chitarra, Bastone, Busta, Guinzaglio }
 
         /// <summary>Quello che una mano stringe (Presa.Stringi).</summary>
         public struct Mano { public Vector3 capo, punta, palmo, gomito; public float raggio, chiude, peso; }
@@ -26,6 +26,8 @@ namespace Salento.Core
         public bool Lavora = true;
         /// <summary>Chitarra: a che ottavo di battuta è la musica.</summary>
         public float Battito;
+        /// <summary>Guinzaglio: verso dove tira il cane, e quanto (0-1 di lunghezza).</summary>
+        public Vector3 Tira;
 
         // quello che esce
         public float Piega, Torce, Pende;          // il busto, in gradi: avanti, verso destra, verso la spalla destra
@@ -48,6 +50,8 @@ namespace Salento.Core
         // ---- busta
         float m_dondola, m_dondolaV, m_manoZ, m_manoV;
         bool m_appesa;
+        // ---- guinzaglio
+        Vector3 m_tira;
 
         static float Liscio(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
         static Vector3 Mezzo(Vector3 a, Vector3 b, float k) => a + (b - a) * k;
@@ -96,6 +100,7 @@ namespace Salento.Core
                 case Cosa.Chitarra: Chitarra(c, dt); break;
                 case Cosa.Bastone: if (Seduto) BastoneSeduto(c); else BastoneInPiedi(c); break;
                 case Cosa.Busta: Busta(c, dt); break;
+                case Cosa.Guinzaglio: Guinzaglio(c, dt); break;
             }
         }
 
@@ -202,6 +207,19 @@ namespace Salento.Core
             Dove = m_terra;
             Davanti = Piano(Vector3.back, Su);
             Destra = Impugna(m_terra + Su * AltoBastone + Davanti * Gancio * 0.8f, Vector3.forward, 0.0125f, new Vector3(-0.75f, -0.65f, 0f));
+        }
+
+        // ---------------------------------------------------------------- guinzaglio
+        void Guinzaglio(in Corpo c, float dt)
+        {
+            // il pugno davanti al fianco, il gomito piegato; si allunga un po' dalla parte del cane
+            m_tira += (Vector3.ClampMagnitude(Tira, 1f) - m_tira) * Mathf.Min(1f, dt * 6f);
+            Vector3 p = c.spallaD + new Vector3(0.07f, -c.braccio * 0.74f, 0.17f + Mathf.Clamp(c.manoD.z - c.spallaD.z, -0.3f, 0.3f) * 0.22f);
+            p += new Vector3(m_tira.x * 0.07f, Mathf.Min(0f, m_tira.y) * 0.03f, m_tira.z * 0.10f);
+            Dove = p;
+            Davanti = (Vector3.forward * 0.65f + Vector3.up * 0.75f).normalized;
+            Su = Piano(Vector3.up, Davanti);
+            Destra = Impugna(p, Davanti, 0.009f, new Vector3(-1f, -0.15f, 0f));
         }
 
         // ---------------------------------------------------------------- busta della spesa

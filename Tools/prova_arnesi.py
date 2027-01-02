@@ -3,7 +3,7 @@ Chi spazza, chi suona, chi sta seduto col bastone, chi cammina col bastone o con
 (Core/Arnese.Conti.cs, compilato qui) sulle clip e sui personaggi veri, senza Unity. Le mani le chiude la stessa Presa di Tools/prende_lancia.py.
 
     bash Tools/librerie_unity.sh                          # una volta per sessione
-    python3 Tools/prova_arnesi.py [uscita.npz] [scena]    # scopa, riposo, chitarra, panchina, sedia, bastone, busta, parla (senza nome: tutte)
+    python3 Tools/prova_arnesi.py [uscita.npz] [scena]    # scopa, riposo, chitarra, panchina, sedia, bastone, busta, guinzaglio, parla (senza nome: tutte)
     python3 Tools/prova_arnesi.py --suono chitarra.wav    # la musica di Core/SuonoChitarra.cs
 
 Stampa di quanto una mano non arriva a quello che deve stringere, quanto si piega il polso e quanto si sposta da un fotogramma all'altro.
@@ -22,7 +22,7 @@ import prende_lancia as L
 import prova_movenze as P
 
 FPS = 30
-COSE = ("", "scopa", "chitarra", "bastone", "busta_1")
+COSE = ("", "scopa", "chitarra", "bastone", "busta_1", "")
 SCHIENA = ("DEF-spine.001", "DEF-spine.002", "DEF-spine.003")
 LAVORO = lambda t: t < 99
 # chi, cosa, seduto, clip da fermo (None = cammina), velocità, secondi, quando lavora
@@ -35,6 +35,7 @@ SCENE = {
     "parla": ("folla_anziano_01", 0, 1, "Sitting_Talking_Loop", 0.0, 2.9, LAVORO),
     "bastone": ("folla_anziano_03", 3, 0, None, 0.95, 3.0, LAVORO),
     "busta": ("folla_anziana_03", 4, 0, None, 1.3, 3.0, LAVORO),
+    "guinzaglio": ("folla_uomo_03", 5, 0, None, 1.25, 6.0, LAVORO),
 }
 VECCHIO = {0: "Andatura_vecchio_Fermo_Loop", 1: "Andatura_vecchio_Passo_Loop"}
 

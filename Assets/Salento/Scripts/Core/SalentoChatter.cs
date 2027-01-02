@@ -92,6 +92,7 @@ namespace Salento.Core
             if (Time.time - s_lastGunshotNotifyAt < 0.55f) return;
             s_lastGunshotNotifyAt = Time.time;
             Bagnanti.Spari(pos);
+            Animali.Spavento(pos, 70f);
 
             Ped panickedSpeaker = null;
             float bestD = 20f;

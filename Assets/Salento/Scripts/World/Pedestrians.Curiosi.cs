@@ -58,6 +58,7 @@ namespace Salento.World
         public static void Clacson(Car auto, bool chiGioca)
         {
             if (auto == null) return;
+            Animali.Spavento(auto.transform.position, 14f);
             Vector3 qui = auto.transform.position, avanti = Flat(auto.transform.forward).normalized, destra = Vector3.Cross(Vector3.up, avanti);
             if (chiGioca)
             {
@@ -116,6 +117,7 @@ namespace Salento.World
         {
             if (Time.time - s_ultimoUrto < 1.5f || Ped.Instance == null || (Ped.Instance.transform.position - dove).sqrMagnitude > 80f * 80f) return;
             s_ultimoUrto = Time.time;
+            Animali.Spavento(dove, Mathf.Lerp(18f, 45f, forza));
             float raggio = Mathf.Lerp(20f, 42f, forza), quanti = Mathf.Lerp(0.15f, 0.55f, forza);
             int fermi = 0, telefoni = 0;
             var gente = PedestrianManager.Passanti;
