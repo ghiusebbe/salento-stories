@@ -659,6 +659,16 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
+### A66 · Stemma Astona Martina
+
+Misura: `--logo 256 → Resources/Salento/Marche/astona_martina.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Astona Martina": Marca inglese di coupé di lusso. Ottagono largo di smalto verde scuro bordato di cromo, con tre trulli di Martina Franca (muri bianchi, tetto a cono cromato) e la scritta "ASTONA MARTINA" cromata sotto. Niente ali. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
 ## H · Interfaccia
 
 Logo del gioco, radio, stelle del ricercato, icone delle armi e della mappa, schermate di caricamento.
