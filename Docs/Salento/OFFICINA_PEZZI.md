@@ -128,7 +128,7 @@ Con questi hanno qualcosa anche le 20 auto a cui il sarto oggi non dà niente (i
 | D'epoca | 401, 474, 547, 467, 549, 585, 507 (e 402, 411, 541, 546, 566) | portapacchi cromato sul baule, fari tondi supplementari, aletta sopra il parabrezza, *batteria di quattro fari da rally* |
 | Fuoristrada e pickup | 400, 423, 422, 543, 407, 410 | paracolpi a tubi, snorkel, portapacchi a cesto, roll-bar sul cassone, *barra di fari sul tetto* |
 | Familiari e monovolume | 404, 479, 424, 412, 429, 425 | barre e baule da tetto, tavola da surf o bici, deflettori ai finestrini, *altoparlanti sul tetto* |
-| Eleganti | 421, 426, 445, 580, 405 | cromature, tendine al lunotto, doppio scarico cromato, *ribassata larga alla giapponese* |
+| Eleganti | 421, 426, 445, 580, 405, 506 | cromature, tendine al lunotto, doppio scarico cromato, *ribassata larga alla giapponese* |
 | Per quasi tutte | tutte | scarico, paraspruzzi, fendinebbia, lamelle sul lunotto, *tubi alti da matti* |
 
 **Il tema d'epoca è in gioco**, scelto da `Auto.accessori`; il tema viene dalla targa nera. Ogni pezzo ha una funzione

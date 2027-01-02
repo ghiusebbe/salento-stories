@@ -1,0 +1,10 @@
+{
+ "fonte": "getoutlines.com '2006 Aston Martin V8 Vantage Coupe' (https://getoutlines.com/blueprints/6817/2006-aston-martin-v8-vantage-coupe-blueprints, CC BY 4.0), 2981x1743 px al tratto, quattro viste alla stessa scala: 416,1 px/m dal passo 2,600. Controllo con la scheda (4,380 x 1,866 x 1,255): lunghezza 4,380, altezza 1,254. Gomme disegnate con raggio 0,353 (vere 0,335-0,341).",
+ "soglia": 200,
+ "viste": {
+  "fianco": {"box": [1100, 40, 2980, 583], "origine": [2018, 585], "scala": 416.1, "assi": [1, -1], "ruote": [[1477, 437, 147.5], [2559, 437.5, 147.5]], "semi": [[2018, 560], [1120, 560], [2940, 560], [1410, 578], [1545, 578], [2490, 578], [2628, 578]]},
+  "fronte": {"box": [30, 40, 930, 583], "origine": [471.5, 585], "scala": 416.1, "assi": [1, -1], "semi": [[471, 560], [60, 560], [890, 560]]},
+  "dietro": {"box": [30, 1085, 930, 1624], "origine": [471.5, 1626.5], "scala": 416.1, "assi": [-1, -1], "semi": [[471, 1605], [60, 1605], [890, 1605]]},
+  "sopra": {"box": [1100, 790, 2980, 1700], "origine": [2018, 1237.5], "scala": 416.1, "assi": [1, 1], "togli": [[1200, 1640, 1665, 1700]], "ponti": [[1780, 1975]]}
+ }
+}

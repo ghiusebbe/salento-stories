@@ -15,6 +15,15 @@ Blender 5 con MPFB c'è solo sul PC dell'utente (vedi "Ambiente" in `SKILL.md`).
 - Per scegliere, scarica le anteprime da `raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Avatars/<Adults|Professions>/<Nome>/<Nome>.png` (il repo non usa LFS). Per un personaggio servono `Export/<Nome>.fbx` e `Textures/*.tga`.
 - Dentro ci sono anche animali utili al Salento: asini, capre, galline, cani, mucche.
 - Uccio = `Male_Adult_20` (viso mediterraneo, felpa scura, jeans), circa 7k triangoli.
+- Vestiti di Uccio a pezzi (sopra, pantaloni, scarpe): `Tools/vestiti_uccio.py`, si guardano con `Tools/anteprima_vestiti.py`; magliette con `Tools/magliette.py`.
+  Tagli della maglietta `Tools/vestiti_fit.py`, colori `Tools/vestiti_colori.py`, cappelli e occhiali `Tools/cappelli_occhiali.py`.
+  - **Strati**: la maglia che buca la giacca non si cura gonfiando la giacca. `Tools/vestiti_strati.py` calcola per ogni coppia giacca+maglia quali punti
+    nascondere e quali far rientrare verso l'osso (mai lungo la normale: spuntoni), senza finire dentro i pantaloni. Rifatto un capo, si rilancia con `--prova`.
+  - Maglie e giacche hanno gli **stessi pesi** sul busto (`pesi_busto`), se no si separano appena ci si muove. Giacche e colletti aperti vogliono la fodera: il rovescio non si disegna.
+  - **La testa sta ferma** cambiando capo (`testa_ferma`): i corpi Rocketbox la portano fino a 3 cm piu' su o piu' giu', e cappelli e occhiali non tornavano.
+  - **Occhiali** (i primi bocciati: lenti tutte uguali, montatura molle, troppo alti): sagome da montatura vera in `SAGOME`, centrate sulle pupille, frontale spesso e smussato;
+    stanghette dritte che entrano **sotto i capelli** sopra l'orecchio (utente). Quelli sportivi senza loghi.
+  **Stampe**: non devono sembrare fatte dall'IA (utente, gennaio 2027). Ognuna copia un tipo di maglietta che esiste davvero (college, palestra, staff di festa, surf a righe, baseball, torneo, officina, concerto, souvenir), mai due volte lo stesso; uno o due colori pieni, scritte del posto; niente mascotte, retini, ombre o proverbi. Due liste in `magliette.py`: `USATE` (stampe d'epoca, per il negozio dell'usato) e `NUOVE` (linea di oggi, per il negozio normale: tinte unite, loghi piccoli, righe). Le stampe cadono a piombo con `Tools/sorgenti/magliette/forma.npz`, non seguendo le UV; larghe al massimo 300 pixel, se no camminando si tirano verso le ascelle. Sulla schiena stanno sotto le scapole. Bianco mai sopra 0,80: al sole si brucia.
 - Procedura:
   1. Apri l'FBX in Blender e ricollega le immagini a `Textures/`, perché i percorsi puntano a una cartella interna di Microsoft.
   2. Salva il `.blend`.
