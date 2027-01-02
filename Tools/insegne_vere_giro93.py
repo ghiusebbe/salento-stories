@@ -53,7 +53,7 @@ def f():
     tubo([(-1.10, -.56, z - .016), (-1.20, -.40, z - .002), (-1.14, -.24, z - .002), (-1.00, -.20, z - .002)], .010, liscio(tinta("#c88a66"), .5, .4, 0))
     sc = ("fucsia", "viola", "petrolio")
     for k, c in enumerate(sc):
-        p = [(1.44 - .30 * t * 1.0 - 1.60 * t, -.520 - .110 * k + .050 * math.sin(7 * t + k)) for t in [j / 20 for j in range(21)]]
+        p = [(1.44 - .30 * t * 1.0 - 1.60 * t, -.480 - .100 * k + .050 * math.sin(7 * t + k)) for t in [j / 20 for j in range(21)]]
         tubo([(x, y, .030) for x, y in p if x > -.30 + .1 * k], .016, liscio(col(c), .3, .6, 0))
     scritta("Danielina", LOBSTER, .560, .400, .012, 1.74, .470, liscio(col("viola"), .2, .7, .04), d=.042, smusso=.007)
     sul_muro("cosmesi", JOSEFINO, .560, .010, .94, .200, pittura("petrolio", .05), peso=700)
@@ -294,7 +294,8 @@ def f():
     rs = liscio(col("carminio"), .75, .25, .03)
     sagomato([verso_su(curva([(.34, .26), (.34, .50), (.56, .66), (.96, .68), (1.28, .52), (1.24, .28)], False, 8))], .160, rs, .016, .070)
     sagomato([verso_su(curva([(.20, .22), (.34, .33), (.70, .34), (.72, .25), (.44, .23)], True, 7))], .200, rs, .014, .030)
-    sul_muro("hamburger · panini", JOSEFINO, 0, -.725, 1.50, .110, pittura("bosco", .05), peso=700)
+    piatta("hamburger", JOSEFINO, -.740, -.525, .145, .90, .135, pittura("bordeaux", .02), peso=700)
+    piatta("panini", JOSEFINO, .740, -.525, .145, .70, .135, pittura("bordeaux", .02), peso=700)
     sul_muro("e", LOBSTER, 0, .360, .26, .260, pittura("bordeaux", .05))
 
 
