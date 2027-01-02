@@ -53,21 +53,22 @@ def f():
         a = spostata(rett(w, h, .006), x, y)
         sagomato([a, largo_(a, -.022)[::-1]], .0008, m, z, .0001)
         piatta(t, FREDOKA, x, y, z, w * .66, h * .62, m, peso=700)
-    q = .340
-    x = -1.240
+    q = .322
+    x = -1.215
     for k, t in enumerate(("V", "AM", "O", "S")):
         if len(t) == 1:
             casa(x, .200, q, q + .06, t, ge[k % 5])
         else:
             casa(x, .200 + .205, q, q + .05, t[0], ge[1]); casa(x, .200 - .205, q, q + .05, t[1], ge[3])
         x += q + .006
+    x += .110
     for k, t in enumerate(("J", "UN", "I", "OR")):
         if len(t) == 1:
             casa(x, .200, q, q + .06, t, ge[(k + 2) % 5])
         else:
             casa(x, .200 + .205, q, q + .05, t[0], ge[4 if k == 1 else 1]); casa(x, .200 - .205, q, q + .05, t[1], ge[0 if k == 1 else 2])
         x += q + .006
-    sagomato([verso_su(curva([(-.07, -.02), (-.02, .06), (.06, .04), (.08, -.03), (.0, -.06)], True, 5))], .030, liscio((.50, .48, .44), .7, .1, .1), z, .012, 1.180, .44)
+    sagomato([verso_su(curva([(-.07, -.02), (-.02, .06), (.06, .04), (.08, -.03), (.0, -.06)], True, 5))], .030, liscio((.50, .48, .44), .7, .1, .1), z, .012, .085, .44)
     piatta("scarpe · borse", FREDOKA, 0, -.430, z, 1.80, .190, ge[0], peso=700)
 
 
@@ -172,7 +173,7 @@ def f():
     for g in (45, -45):
         sagomato([rett(.280, .060, .008)], .006 + .001 * (g > 0), liscio(col("bianco"), .3, .5, .02), z + .030, .002, x - .920, y + .080, g)
     piatta("PC NOT", PIXEL, x + .260, y + .130, z, 1.56, .300, pittura("notte", .03))
-    piatta("computer · riparazioni", OVERPASS, x + .260, y - .140, z, 1.54, .130, pittura("notte", .03), peso=700)
+    piatta("computer · riparazioni", JOSEFINO, x + .260, y - .140, z, 1.54, .130, pittura("notte", .03), peso=700)
     zt = pannello(rett(.620, .190, .01), liscio((.78, .78, .76), .5, .3, .04), .024, z, x=x + .100, y=y - .420, smusso=.008)
     piatta("OK?", PIXEL, x + .100, y - .420, zt, .28, .100, pittura("nero", .02))
 
@@ -208,7 +209,7 @@ def f():
     for s in (-1, 1):
         for x, yy in ((.94, .16), (.94, .26), (.86, .34), (.86, .20), (1.02, .18)):
             sagomato([cerchio(.018, 16)], .004, bu, z - .003, .001, s * x, yy)
-    piatta("Biondo", LOBSTER, 0, .260, z, 1.36, .360, pittura("bordeaux", .03))
+    piatta("Biondo", LOBSTER, 0, .290, z, 1.24, .320, pittura("bordeaux", .03))
     zt = pannello(nastro(2.10, .200, .10, .0), liscio(col("bordeaux"), .3, .5, .05), .014, .100, y=-.290, smusso=.004)
     piatta("pentole · piatti · regali", JOSEFINO, 0, -.290, zt, 1.66, .125, pittura("crema", .03), peso=700)
 
@@ -224,7 +225,7 @@ def f():
     for s, c in ((-1, "giallo"), (1, "celeste")):
         tornito([(0, 0), (.25, .02), (.345, .10), (.345, .20), (.25, .29), (0, .33)], liscio(col(c), .05, 1., .02), s * 1.100, .050, .010, "Z", 60)
         sagomato([rett(.110, .190, .03)], .100, metallo("ottone", .2), .030, .020, s * .750, .050)
-    scritta("Lalla", PACIFICO, 0, .060, .012, 1.16, .480, liscio(col("viola"), .25, .6, .05), d=.040, smusso=.006)
+    scritta("Lalla", PACIFICO, 0, .070, .012, 1.00, .400, liscio(col("viola"), .25, .6, .05), d=.040, smusso=.006)
     sul_muro("taglio · piega", JOSEFINO, 0, -.540, 1.50, .170, pittura("bordeaux", .05), peso=700)
 
 
@@ -245,7 +246,7 @@ def f():
                 sagomato([spostata(riga([a, b], .014), x, y)], .001, so, zc, .0002)
     piatta("TECNO", AUDIO, .480, .250, z, 1.40, .270, pittura("crema", .03))
     piatta("CELLULA", AUDIO, .480, -.080, z, 1.56, .270, pittura("giallo", .03))
-    piatta("smartphone · ricariche", OVERPASS, .220, -.490, z, 1.90, .140, pittura("crema", .03), peso=700)
+    piatta("smartphone · ricariche", JOSEFINO, .220, -.490, z, 1.90, .140, pittura("crema", .03), peso=700)
 
 
 @insegna("galatone_vale_la_pena")
@@ -260,7 +261,7 @@ def f():
         catena((*a, .060), (*b, .050), fe, .100, .018)
     q = [(1.28 + .17 * math.cos(math.radians(t)), .30 + .17 * math.sin(math.radians(t)), .060) for t in range(-60, 241, 20)]
     tubo(q, .034, fe)
-    scritta("Vale la Pena", LOBSTER, .500, .060, .012, 1.84, .400, liscio(col("arancio"), .25, .6, .05), d=.036, smusso=.005)
+    scritta("Vale la Pena", LOBSTER, .540, .020, .012, 1.66, .370, liscio(col("arancio"), .25, .6, .05), d=.036, smusso=.005)
     sul_muro("taglio · colore · piega", JOSEFINO, .500, -.350, 1.80, .150, pittura("petrolio", .05), peso=700)
     for k in range(6):
         sagomato([rett(.030, .120, .004)], .010, liscio(col("bordeaux"), .4, .4, .03), .012, .003, .10 + .080 * k if k < 4 else .10 + .080 * (k + .6), -.620)
@@ -280,7 +281,7 @@ def f():
         ritaglia([spostata(rett(.090, .60, .001), s * 1.345, .12, s * 18)], a, co, z - .001, d=.003, bordo=-.016)
     tubo([(-.25, .59, .060), (-.13, .47, .066), (0, .44, .068), (.13, .47, .066), (.25, .59, .060)], .030, co)
     bu = liscio((.50, .43, .30), .9, 0, 0)
-    for x, y, q in ((-1.10, .26, .050), (1.06, .30, .060), (.74, -.40, .045), (-.76, .42, .036), (1.20, .14, .030)):
+    for x, y, q in ((-1.10, .26, .050), (1.06, .30, .060), (.76, -.20, .045), (-.76, .42, .036), (1.20, .14, .030)):
         b = curva([(q * (1 + .3 * math.sin(k * 2.3)) * math.cos(k * 1.0472), q * (1 + .3 * math.sin(k * 2.3)) * math.sin(k * 1.0472)) for k in range(6)], True, 4)
         sagomato([spostata(largo_(verso_su(b), .012), x, y)], .003, la, z - .001, .001)
         sagomato([spostata(verso_su(b), x, y)], .002, bu, z + .0025, .0004)
@@ -300,8 +301,8 @@ def f():
         sagomato([rett(.004, .880, .001)], .0004, pittura((.75, .48, .38), 0), z, .0001, -1.26 + .165 * k, .070)
     for y in (.44, .25, -.16, -.34):
         sagomato([rett(2.28, .004, .001)], .0005, pittura((.75, .48, .38), 0), z, .0001, -.28, y)
-    piatta("Franco", PLAYFAIR, -.900, .235, z + .0005, .96, .310, pittura("bordeaux", .03), peso=900)
-    piatta("e Sincero", PLAYFAIR, .160, .235, z + .0005, 1.10, .300, pittura("bordeaux", .03), peso=900)
+    piatta("Franco", PLAYFAIR, -.950, .235, z + .0005, .86, .290, pittura("bordeaux", .03), peso=900)
+    piatta("e Sincero", PLAYFAIR, .220, .235, z + .0005, 1.04, .290, pittura("bordeaux", .03), peso=900)
     p = [(-1.42, -.120), (-.90, -.120), (-.87, -.05), (-.84, -.20), (-.81, -.120), (.90, -.120)]
     for a, e in zip(p, p[1:]):
         sagomato([riga([a, e], .014)], .0007, pittura("carminio", 0), z, .0001)
@@ -337,7 +338,7 @@ def f():
     ch = liscio((.14, .055, .02), .25, .7, .03)
     for k in range(34):
         x = r.uniform(-.30, 1.30)
-        y = -.540 + r.uniform(-.045, .030)
+        y = -.522 + r.uniform(-.018, .018)
         sagomato([ovale(.044, .030, 16)], .030, ch, .010 + .0008 * k, .014, x, y, r.uniform(0, 180))
 
 
@@ -444,8 +445,8 @@ def f():
         if -1.46 < x < 1.46 and abs(y) < .64 and x > .10:
             borchia(x, y, .012, r.uniform(.008, .020), liscio(col("rosa"), .8, .1, 0))
     piatta("Giolì", MOLLE, .780, .070, z, .92, .400, pittura("bianco", .02))
-    sul_muro("bellezza", JOSEFINO, -.900, -.400, .76, .160, pittura("bordeaux", .05), peso=700)
-    sul_muro("benessere", JOSEFINO, -.860, -.590, .86, .150, pittura("bordeaux", .05), peso=700)
+    sul_muro("bellezza", JOSEFINO, -.900, -.380, .76, .140, pittura("bordeaux", .05), peso=700)
+    sul_muro("benessere", JOSEFINO, -.860, -.590, .86, .130, pittura("bordeaux", .05), peso=700)
 
 
 @insegna("galatone_ideale_o_quasi")
